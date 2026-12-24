@@ -137,6 +137,15 @@ export async function getSnapshot<TSnapshot>(
   seq: number,
   gameType: HistoryGameType,
 ): Promise<TSnapshot> {
+  if (gameType === 'sevenwonders') {
+    if (!Number.isInteger(seq) || seq < -1) throw new Error('回放序号无效');
+    // The paginated endpoint preserves the new typed union in the deployed
+    // gateway. Offset zero is the initial frame; event N is at offset N + 1.
+    const page = await getSnapshotPage<TSnapshot>(id, gameType, { offset: seq + 1, limit: 1 });
+    const snapshot = page.snapshots[0];
+    if (!snapshot) throw new Error('回放快照不可用');
+    return snapshot;
+  }
   const response = await GetSnapshot({
     id: String(id),
     game_type: gameType,
