@@ -17,6 +17,7 @@ interface GameTabsProps<TValue extends string | number> {
   value: TValue;
   onChange: (value: TValue) => void;
   ariaLabel: string;
+  appearance?: 'inherit' | 'underline';
   className?: string;
   activeClassName?: string;
   itemClassName?: string;
@@ -39,6 +40,7 @@ export function GameTabs<TValue extends string | number>({
   onChange,
   ariaLabel,
   className,
+  appearance = 'inherit',
   activeClassName,
   itemClassName,
   trailing,
@@ -80,7 +82,7 @@ export function GameTabs<TValue extends string | number>({
   };
 
   return <div
-    className={[styles.list, className].filter(Boolean).join(' ')}
+    className={[styles.list, appearance === 'underline' ? styles.underlineList : '', className].filter(Boolean).join(' ')}
     role="tablist"
     aria-label={ariaLabel}
   >
@@ -89,6 +91,7 @@ export function GameTabs<TValue extends string | number>({
       const props = getItemProps?.(item, index);
       const buttonClassName = [
         styles.item,
+        appearance === 'underline' ? styles.underlineItem : '',
         itemClassName,
         props?.className,
         selected ? activeClassName : '',

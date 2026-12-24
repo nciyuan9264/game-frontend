@@ -114,8 +114,8 @@ export function GameMobileRoom({
           <ArrowLeft size={19} />
         </button>
         <div data-game-room-heading-copy><small data-game-room-heading-kicker>
-          {kicker}</small><h1 data-game-room-heading-title>{title}
-            <span>{statusLabel}</span></h1></div>
+          {kicker}</small><h1 data-game-room-heading-title><span className={styles.roomTitle} data-game-room-id title={typeof title === 'string' ? title : undefined}>{title}</span>
+            <span data-game-room-status>{statusLabel}</span></h1></div>
       </div>
       <div className={styles.headingActions} data-game-room-heading-actions>
         {owner && <ActionButton onClick={onSettings}>
