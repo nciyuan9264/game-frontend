@@ -1,3 +1,4 @@
+import catanArtwork from '@/features/catan/assets/hero.webp';
 import acquireArtwork from '@/features/acquire/assets/city-art.webp';
 import cantStopArtwork from '@/features/cantstop/assets/camp.webp';
 import davinciArtwork from '@/features/davinci/assets/hero.jpg';
@@ -79,6 +80,7 @@ const festivalCopy = {
 } as const;
 
 export const resultCardThemes = {
+  catan: { title: "卡坦岛", englishTitle: "CATAN", scoreLabel: "远征得分", family: "commerce", emblem: "catan", motif: "island", metricStyle: "score", primary: "#163335", secondary: "#293a32", paper: "#f0dcba", ink: "#193230", accent: "#b95833", surface: "#f7efd8", muted: "#788273", winner: "#b95833", self: "#416e65", headlineCopy: { win: ["成为岛主", "每次交换，都为胜利铺路"], draw: ["共享海岛", "这次远征，留下共同的高光"], loss: ["远征落幕", "带上经验，下一座海岛再见"] }, artwork: { src: catanArtwork, position: "center", treatment: "dark" } },
   azul: { title: "花砖物语", englishTitle: "AZUL", scoreLabel: "作品总分", family: "festival", emblem: "azul", motif: "azulejo", metricStyle: "score", primary: "#102e5b", secondary: "#244e80", paper: "#fcf3df", ink: "#102e5b", accent: "#edc585", surface: "#fff3dc", muted: "#64758b", winner: "#edc585", self: "#2854a0", headlineCopy: festivalCopy },
   acquire: {
     title: '并购风云',

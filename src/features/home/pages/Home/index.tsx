@@ -1,3 +1,4 @@
+import catanHero from '@/features/catan/assets/hero.webp';
 import azulHero from '@/features/azul/assets/hero.webp';
 import type { CSSProperties } from 'react';
 import { useCallback, useMemo, useState } from 'react';
@@ -684,6 +685,7 @@ const ForSaleVisual = () => (
 
 const gameVisuals: Record<GameKey, () => JSX.Element> = {
   acquire: AcquireVisual,
+  catan: () => <img src={catanHero} alt="原创卡坦岛远征" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   azul: () => <img src={azulHero} alt="原创花砖工坊" style={{ width: "100%", maxWidth: 520, borderRadius: 20 }} />,
   davinci: DaVinciVisual,
   splendor: SplendorVisual,

@@ -1,3 +1,7 @@
+import CatanLobby from '@/features/catan/pages/Lobby';
+import CatanSession from '@/features/catan/pages/Session';
+import CatanReplay from '@/features/catan/pages/Replay';
+import { Rankings as CatanRankings, Guide as CatanGuide, My as CatanMy } from '@/features/catan/pages/Community';
 import AzulLobby from '@/features/azul/pages/Lobby';
 import { Rankings as AzulRankings, Guide as AzulGuide, My as AzulMy } from '@/features/azul/pages/Community';
 import AcquireLobby from "@/features/acquire/pages/Lobby";
@@ -282,6 +286,12 @@ export const routes: AppRoute[] = [
   { path: "/game/forsale/me", element: <ForSaleMy /> },
   { path: "/game/forsale/match", element: <ForSaleSession /> },
   { path: "/game/forsale/replay/:gameId", element: <ForSaleReplay /> },
+  { path: '/game/catan', element: <CatanLobby /> },
+  { path: '/game/catan/rankings', element: <CatanRankings /> },
+  { path: '/game/catan/guide', element: <CatanGuide /> },
+  { path: '/game/catan/me', element: <CatanMy /> },
+  { path: '/game/catan/match', element: <CatanSession /> },
+  { path: '/game/catan/replay/:gameId', element: <CatanReplay /> },
   ...developmentRoutes,
   {
     path: "/",

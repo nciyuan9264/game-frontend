@@ -3,6 +3,7 @@ import type { GameType } from '@/hooks/useGameType';
 export const previewGames = [
   ['acquire', 'Acquire'],
   ['azul', 'Azul 花砖物语'],
+  ['catan', 'Catan 卡坦岛'],
   ['davinci', '达芬奇密码'],
   ['splendor', '璀璨宝石'],
   ['yinsh', 'YINSH'],
@@ -33,6 +34,11 @@ export const previewScenes = [
   ['play', 'Azul · 取砖与落位'],
   ['play-four', 'Azul · 四人九工坊'],
   ['round', 'Azul · 轮末上墙'],
+  ['opening', 'Catan · 起始放置'],
+  ['roll', 'Catan · 掷骰产出'],
+  ['discard', 'Catan · 强制弃牌'],
+  ['robber', 'Catan · 移动强盗'],
+  ['development', 'Catan · 发展卡'],
 ] as const;
 
 export type PreviewScene = typeof previewScenes[number][0];
@@ -52,8 +58,10 @@ export function supportsPreviewScene(
   game: PreviewGame,
   scene: PreviewScene,
 ) {
-  if (scene === 'play' || scene === 'play-four' || scene === 'round') return game === 'azul';
-  return scene !== 'result' || game === 'acquire' || game === 'azul';
+  if (['opening', 'roll', 'discard', 'robber', 'development'].includes(scene)) return game === 'catan';
+  if (scene === 'play') return game === 'azul' || game === 'catan';
+  if (scene === 'play-four' || scene === 'round') return game === 'azul';
+  return scene !== 'result' || game === 'acquire' || game === 'azul' || game === 'catan';
 }
 
 export function previewScenesForGame(game: PreviewGame) {
@@ -77,7 +85,7 @@ export function previewPath(
       ? '/guide'
       : safeScene === 'profile'
         ? '/me'
-        : (safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
+        : (safeScene.startsWith('room-') || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
           ? '/match'
           : '';
   const params = new URLSearchParams({
@@ -85,7 +93,7 @@ export function previewPath(
     game,
     scene: safeScene,
   });
-  if ((safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
+  if ((safeScene.startsWith('room-') || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
     params.set('roomID', previewRoomID(game));
   }
   if (!controls) params.set('controls', '0');
@@ -94,3 +102,5 @@ export function previewPath(
   }
   return `/game/${game}${suffix}?${params.toString()}`;
 }
+
+export function isCatanPlayScene(scene: PreviewScene) { return ['play', 'opening', 'roll', 'discard', 'robber', 'development', 'result'].includes(scene); }

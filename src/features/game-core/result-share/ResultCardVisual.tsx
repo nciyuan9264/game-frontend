@@ -3,6 +3,8 @@ import styles from './ResultCardVisual.module.less';
 
 function GameEmblem({ design }: { design: ResultCardTheme }) {
   switch (design.emblem) {
+    case 'catan':
+      return <svg viewBox="0 0 120 120"><path d="m60 12 39 23v47l-39 23-39-23V35ZM21 35l39 23 39-23M60 58v47" /><path d="M37 76h46l-9 13H46ZM59 33v40M59 33 39 64h20ZM64 40l17 24H64" /></svg>;
     case 'acquire':
       return <svg viewBox="0 0 120 120">
         <path d="M18 98V55h22v43M48 98V27h25v71M81 98V43h21v55M12 98h96" />

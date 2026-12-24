@@ -31,7 +31,8 @@ export type HistoryGameType =
   | 'forsale'
   | 'onitama'
   | 'hive'
-  | 'azul';
+  | 'azul'
+  | 'catan';
 export type HistoryGameStatus = string;
 export type CmdType = string;
 export type Stats = HistoryStats;

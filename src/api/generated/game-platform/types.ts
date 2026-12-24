@@ -144,6 +144,11 @@ export interface AzulRoomMetrics {
   progressTotal: number;
 }
 
+export interface CatanRoomMetrics {
+  progressCurrent: number;
+  progressTotal: number;
+}
+
 export interface RoomInfo {
   roomID: string;
   gameType: GameType;
@@ -238,6 +243,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -256,6 +262,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -274,6 +281,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -292,6 +300,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -310,6 +319,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -328,6 +338,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -346,6 +357,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -364,6 +376,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -382,6 +395,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -400,6 +414,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -418,6 +433,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -436,6 +452,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -454,6 +471,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -472,6 +490,7 @@ export type RoomMetrics =
       onitama: OnitamaRoomMetrics;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -490,6 +509,7 @@ export type RoomMetrics =
       onitama?: never;
       cantstop: CantStopRoomMetrics;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -508,6 +528,26 @@ export type RoomMetrics =
       onitama?: never;
       cantstop?: never;
       azul: AzulRoomMetrics;
+      catan?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan: CatanRoomMetrics;
     };
 
 export interface AcquireTile {
@@ -2195,6 +2235,360 @@ export interface AzulReplaySnapshot {
 export type AzulCommandPayload =
   { takeTiles: AzulTakeTilesPayload; nextRound?: never } | { takeTiles?: never; nextRound: EmptyPayload };
 
+export interface CatanTile {
+  id: number;
+  q: number;
+  r: number;
+  resource: number;
+  number: number;
+  vertices: number[];
+}
+
+export interface CatanVertex {
+  id: number;
+  x: number;
+  y: number;
+  hexes: number[];
+  edges: number[];
+  owner: string;
+  level: number;
+}
+
+export interface CatanEdge {
+  id: number;
+  a: number;
+  b: number;
+  owner: string;
+}
+
+export interface CatanPort {
+  a: number;
+  b: number;
+  resource: number;
+  ratio: number;
+}
+
+export interface CatanBoard {
+  tiles: CatanTile[];
+  vertices: CatanVertex[];
+  edges: CatanEdge[];
+  ports: CatanPort[];
+}
+
+export interface CatanScore {
+  buildings: number;
+  longestRoad: number;
+  largestArmy: number;
+  victoryPoints: number;
+  total: number;
+}
+
+export interface CatanPublicPlayer {
+  score: number;
+  resourceCount: number;
+  developmentCount: number;
+  knights: number;
+  roads: number;
+  settlements: number;
+  cities: number;
+}
+
+export interface CatanPrivatePlayer {
+  resources: number[];
+  development: number[];
+  newDevelopment: number[];
+  usedDevelopment: boolean;
+  score: CatanScore;
+}
+
+export interface CatanOffer {
+  id: number;
+  playerID: string;
+  give: number[];
+  want: number[];
+  responses: Record<string, boolean>;
+}
+
+export interface CatanBuildOption {
+  kind: string;
+  target: number;
+  cost: number[];
+}
+
+export interface CatanAction {
+  id: number;
+  turnNumber: number;
+  playerID: string;
+  kind: string;
+  target: number;
+  message: string;
+}
+
+export interface CatanResult {
+  winnerIDs: string[];
+  scores: Record<string, number>;
+  ranks: Record<string, number>;
+  breakdown: Record<string, CatanScore>;
+  rounds: number;
+  reason: string;
+}
+
+export interface CatanRoomData {
+  gameStatus: string;
+  currentPlayer: string;
+  round: number;
+  turnNumber: number;
+  phaseVersion: number;
+  board: CatanBoard;
+  bank: number[];
+  deckCount: number;
+  dice: number[];
+  robber: number;
+  legalBuilds: CatanBuildOption[];
+  victims: string[];
+  discards: Record<string, number>;
+  freeRoads: number;
+  longestRoadOwner: string;
+  largestArmyOwner: string;
+  offer?: CatanOffer;
+  activityLog: CatanAction[];
+  turnDeadline?: string;
+  turnTimeoutMs?: string;
+  players: Record<string, RoomPlayer>;
+  playerOrder: string[];
+  portRatios: number[];
+}
+
+export interface CatanRoomView {
+  playerId: string;
+  ownerID: string;
+  visibility: string;
+  playerData: Record<string, CatanPublicPlayer>;
+  roomData: CatanRoomData;
+  self?: CatanPrivatePlayer;
+  result?: CatanResult;
+}
+
+export interface CatanReplaySnapshot {
+  seq: number;
+  totalEvents: number;
+  currentEvent?: ReplayEvent;
+  roomData: CatanRoomData;
+  playersData: Record<string, CatanPublicPlayer>;
+  result?: CatanResult;
+}
+
+export interface CatanActionPayload {
+  turnNumber: number;
+  phaseVersion: number;
+  building?: string;
+  target?: number;
+  resources?: number[];
+  give?: number[];
+  want?: number[];
+  offerID?: number;
+  playerID?: string;
+  accept?: boolean;
+  card?: number;
+}
+
+export type CatanCommandPayload =
+  | {
+      rollDice: CatanActionPayload;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build: CatanActionPayload;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment: CatanActionPayload;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade: CatanActionPayload;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade: CatanActionPayload;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade: CatanActionPayload;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade: CatanActionPayload;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade: CatanActionPayload;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard: CatanActionPayload;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber: CatanActionPayload;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal: CatanActionPayload;
+      playDevelopment?: never;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment: CatanActionPayload;
+      endTurn?: never;
+    }
+  | {
+      rollDice?: never;
+      build?: never;
+      buyDevelopment?: never;
+      bankTrade?: never;
+      offerTrade?: never;
+      respondTrade?: never;
+      confirmTrade?: never;
+      cancelTrade?: never;
+      discard?: never;
+      moveRobber?: never;
+      steal?: never;
+      playDevelopment?: never;
+      endTurn: CatanActionPayload;
+    };
+
 export interface HistoryGamePlayer {
   id: string;
   gameID: string;
@@ -2596,6 +2990,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2612,6 +3007,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2628,6 +3024,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2644,6 +3041,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2660,6 +3058,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2676,6 +3075,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2692,6 +3092,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2708,6 +3109,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2724,6 +3126,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2740,6 +3143,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2756,6 +3160,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2772,6 +3177,7 @@ export type ReplaySnapshot =
       onitama: OnitamaReplaySnapshot;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2788,6 +3194,7 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop: CantStopReplaySnapshot;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -2804,6 +3211,24 @@ export type ReplaySnapshot =
       onitama?: never;
       cantstop?: never;
       azul: AzulReplaySnapshot;
+      catan?: never;
+    }
+  | {
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan: CatanReplaySnapshot;
     };
 
 export interface DavinciCard {
@@ -3144,6 +3569,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3163,6 +3589,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3182,6 +3609,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3201,6 +3629,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3220,6 +3649,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3239,6 +3669,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3258,6 +3689,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3277,6 +3709,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3296,6 +3729,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3315,6 +3749,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3334,6 +3769,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3353,6 +3789,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3372,6 +3809,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3391,6 +3829,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3410,6 +3849,7 @@ export type ClientCommandPayload =
       onitama: OnitamaCommandPayload;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3429,6 +3869,7 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop: CantStopCommandPayload;
       azul?: never;
+      catan?: never;
     }
   | {
       common?: never;
@@ -3448,6 +3889,27 @@ export type ClientCommandPayload =
       onitama?: never;
       cantstop?: never;
       azul: AzulCommandPayload;
+      catan?: never;
+    }
+  | {
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan: CatanCommandPayload;
     };
 
 export type MatchSetupView = { warchest: WarChestMatchSetup };
@@ -3470,6 +3932,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3488,6 +3951,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3506,6 +3970,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3524,6 +3989,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3542,6 +4008,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3560,6 +4027,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3578,6 +4046,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3596,6 +4065,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3614,6 +4084,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3632,6 +4103,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3650,6 +4122,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3668,6 +4141,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3686,6 +4160,7 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3704,6 +4179,7 @@ export type RoomView =
       onitama: OnitamaRoomView;
       cantstop?: never;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3722,6 +4198,7 @@ export type RoomView =
       onitama?: never;
       cantstop: CantStopRoomView;
       azul?: never;
+      catan?: never;
     }
   | {
       acquire?: never;
@@ -3740,6 +4217,26 @@ export type RoomView =
       onitama?: never;
       cantstop?: never;
       azul: AzulRoomView;
+      catan?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan: CatanRoomView;
     };
 
 export type ServerMessage =
