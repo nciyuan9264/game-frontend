@@ -158,6 +158,10 @@ function gamePayload(
   payload: unknown,
 ): ClientCommandPayload {
   const objectPayload = record(payload) ?? {};
+  if (gameType === 'azul') {
+    if (commandType === 'game_take_tiles') return { azul: { takeTiles: objectPayload as { source: number; color: number; row: number } } };
+    if (commandType === 'game_next_round') return { azul: { nextRound: {} } };
+  }
   if (gameType === 'acquire') {
     switch (commandType) {
       case 'game_place_tile':

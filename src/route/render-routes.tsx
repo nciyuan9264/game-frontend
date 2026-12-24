@@ -1,3 +1,4 @@
+import { AzulLoading } from '@/features/azul/components/LoadingState';
 import { Route, Routes } from 'react-router-dom';
 import { routes, AppRoute } from './routes.tsx';
 import { Suspense } from 'react';
@@ -57,6 +58,7 @@ export const RenderRoutes = () => {
                                         ? <LoveLetterLoading fullScreen title="正在拆开掌心密信。" description="正在准备庭院与角色牌" />
                         : route.path.startsWith('/game/sixnimmt')
                                         ? <SixNimmtLoading fullScreen title="正在进入牧场牌桌。" description="正在准备数字牌与在线玩家" />
+                        : route.path.startsWith('/game/azul') ? <AzulLoading fullScreen />
                         : route.path.startsWith('/game/cantstop')
                                         ? <CantStopLoading fullScreen title="正在进入山路牌桌。" description="正在准备骰子、路线与在线玩家" />
                                     : route.path.startsWith('/game/forsale')

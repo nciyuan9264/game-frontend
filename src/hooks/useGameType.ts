@@ -16,7 +16,8 @@ export type GameType =
   | 'hex'
   | 'forsale'
   | 'onitama'
-  | 'hive';
+  | 'hive'
+  | 'azul';
 export enum GameTypeEnum {
   Acquire = 'acquire',
   Splendor = 'splendor',
@@ -33,6 +34,7 @@ export enum GameTypeEnum {
   ForSale = 'forsale',
   Onitama = 'onitama',
   Hive = 'hive',
+  Azul = 'azul',
 }
 
 const gameTypes: GameType[] = [
@@ -51,6 +53,7 @@ const gameTypes: GameType[] = [
   GameTypeEnum.ForSale,
   GameTypeEnum.Onitama,
   GameTypeEnum.Hive,
+  GameTypeEnum.Azul,
 ];
 
 export const useGameType = () => {

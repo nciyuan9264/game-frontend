@@ -6,6 +6,7 @@ import { resultCardThemes } from './themes';
 
 const gameTypes: GameType[] = [
   'acquire',
+  'azul',
   'splendor',
   'davinci',
   'yinsh',

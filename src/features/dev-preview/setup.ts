@@ -18,6 +18,7 @@ const profile = {
 
 const maxPlayers: Record<PreviewGame, number> = {
   acquire: 6,
+  azul: 4,
   davinci: 2,
   splendor: 4,
   yinsh: 2,
@@ -59,6 +60,7 @@ function player(
 
 function roomMetrics(game: PreviewGame) {
   const metrics = {
+    azul: {},
     acquire: { emptyTileCount: 108, progressCurrent: 0, progressTotal: 108 },
     davinci: { boardCardCount: 26, progressCurrent: 0, progressTotal: 0 },
     splendor: { maxScore: 0, progressCurrent: 0, progressTotal: 15 },
@@ -153,6 +155,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
 
 const rankGames = new Set<PreviewGame>([
   'acquire',
+  'azul',
   'splendor',
   'loveletter',
   'sixnimmt',
@@ -337,9 +340,18 @@ function matchSnapshot(game: PreviewGame, scene: PreviewScene) {
   };
 }
 
+function azulSnapshot(scene: PreviewScene) {
+  const current = rooms('azul', 'room-ready')[0];
+  const players = Object.fromEntries(current.players.map(value => [value.playerID, value]));
+  const board = () => ({ score: scene === 'result' ? 63 : 0, lines: Array.from({ length: 5 }, () => ({ color: -1, count: 0 })), wall: Array.from({ length: 5 }, (_, row) => Array.from({ length: 5 }, () => scene === 'result' && row === 0)), floor: [] as number[] });
+  const option = (row: number) => ({ source: 0, color: 0, row, count: 2, placed: row < 0 ? 0 : Math.min(2, row + 1), overflow: row < 0 ? 2 : Math.max(0, 1 - row), first: false, penalty: row < 0 ? 2 : Math.max(0, 1 - row), points: row < 2 && row >= 0 ? 1 : 0, complete: row < 2 && row >= 0, horizontal: 1, vertical: 1 });
+  const roundResult = () => ({ before: 44, gain: 0, penalty: 0, after: 63, moves: [], bonus: { rows: 1, columns: 1, colors: 1, total: 19 } });
+  return { schemaVersion: 2, type: 'ROOM_SYNC', roomID: current.roomID, matchID: current.currentMatchID, seq: 2, view: { azul: { playerId: profile.user_id, ownerID: profile.user_id, visibility: 'public', playerData: Object.fromEntries(current.players.map(value => [value.playerID, board()])), roomData: { gameStatus: scene === 'result' ? 'end' : 'drafting', currentPlayer: profile.user_id, nextStarter: profile.user_id, round: 1, turnNumber: 1, factories: [[0, 0, 1, 2], [0, 2, 3, 4], [1, 1, 3, 4], [0, 1, 4, 4], [2, 2, 3, 3]], center: [], firstAvailable: true, bagCount: 80, legalMoves: scene === 'result' ? [] : [-1, 0, 1, 2, 3, 4].map(option), roundResults: scene === 'result' ? Object.fromEntries(current.players.map(value => [value.playerID, roundResult()])) : {}, activityLog: [], lastAction: undefined as undefined | { id: number; round: number; playerID: string; kind: string; source: number; color: number; row: number; count: number; placed: number; overflow: number; first: boolean; automatic: boolean }, players, playerOrder: current.players.map(value => value.playerID) }, result: scene === 'result' ? { winnerIDs: [profile.user_id], scores: { [profile.user_id]: 63, 'preview-rival': 52 }, ranks: { [profile.user_id]: 1, 'preview-rival': 2 }, rounds: 5, reason: 'completed_row' } : undefined } } };
+}
+
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const NativeWebSocket = window.WebSocket;
-  const snapshot = matchSnapshot(game, scene);
+  let snapshot: unknown = game === "azul" && (scene === "play" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene);
 
   class PreviewWebSocket {
     static readonly CONNECTING = 0;
@@ -370,7 +382,20 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
       });
     }
 
-    send() {}
+    send(message: string) {
+      if (game !== 'azul' || (scene !== 'play' && scene !== 'result')) return;
+      const command = JSON.parse(message) as { type: string; commandID: string; payload: { azul?: { takeTiles?: { source: number; color: number; row: number } } } };
+      if (command.type !== 'game_take_tiles') return;
+      const state = snapshot as ReturnType<typeof azulSnapshot>;
+      const move = command.payload.azul?.takeTiles;
+      if (!move) return;
+      state.seq += 1;
+      state.view.azul.roomData.lastAction = { id: 1, round: 1, playerID: profile.user_id, kind: 'take', source: move.source, color: move.color, row: move.row, count: 2, placed: 2, overflow: 0, first: false, automatic: false };
+      state.view.azul.roomData.currentPlayer = 'preview-rival';
+      state.view.azul.roomData.legalMoves = [];
+      if (move.row >= 0) state.view.azul.playerData[profile.user_id].lines[move.row] = { color: move.color, count: 2 };
+      window.setTimeout(() => this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(state) })));
+    }
 
     close() {
       if (this.readyState === PreviewWebSocket.CLOSED) return;

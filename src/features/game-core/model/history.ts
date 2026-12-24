@@ -30,7 +30,8 @@ export type HistoryGameType =
   | 'hex'
   | 'forsale'
   | 'onitama'
-  | 'hive';
+  | 'hive'
+  | 'azul';
 export type HistoryGameStatus = string;
 export type CmdType = string;
 export type Stats = HistoryStats;

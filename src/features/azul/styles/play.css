@@ -1,0 +1,167 @@
+.az-tile { --tile-face: #2854a0; position: relative; display: inline-flex; flex: none; width: 37px; height: 37px; align-items: center; justify-content: center; border: 1px solid #ffffff55; border-radius: 5px; background: var(--tile-face); color: #fff3dc; box-shadow: inset 0 -3px 0 #00000018, 0 2px 3px #00000015; }
+.az-tile svg { width: 93%; height: 93%; }
+.az-tile-1 { --tile-face: #eab547; color: #96621f; }
+.az-tile-2 { --tile-face: #c6554b; color: #fff1d5; }
+.az-tile-3 { --tile-face: #273449; color: #edc585; }
+.az-tile-4 { --tile-face: #fff6df; color: #2854a0; border-color: #d7cbae; }
+.az-tile-ghost { opacity: .27; box-shadow: none; }
+.az-tile-blank { background: #ede6d4; border: 1px dashed #b8ab8c; box-shadow: none; }
+.az-tile-blank i { width: 3px; height: 3px; border-radius: 50%; background: #b8ab8c; }
+.az-tile-first { background: #edc585; color: #102e5b; }
+.az-tile small { position: absolute; bottom: 0; left: 1px; font-size: 8px; background: #ffffffdf; color: #102e5b; border-radius: 2px; padding: 0 2px; }
+.az-tile em { position: absolute; right: -5px; top: -5px; display: grid; width: 17px; height: 17px; place-items: center; border-radius: 50%; background: #edc585; color: #102e5b; }
+.az-play { padding: 22px 32px 30px; }
+.az-play-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+.az-play-heading h1 { margin: 7px 0; font-size: 29px; }
+.az-play-heading small { color: var(--az-gold); font-size: 9px; letter-spacing: .14em; }
+.az-play-heading span { color: var(--az-muted); font-size: 12px; }
+.az-play-heading nav { display: flex; gap: 10px; }
+.az-player-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+.az-player-strip > button { display: flex; min-width: 0; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--az-line); border-radius: 8px; background: #183b69; color: #fff3dc; text-align: left; }
+.az-player-strip > button > span { min-width: 0; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.az-player-strip small { display: block; color: var(--az-muted); font-size: 9px; margin-top: 3px; }
+.az-player-strip b { flex: none; margin-left: auto; color: var(--az-gold); font-size: 14px; }
+.az-player-strip .az-current { border-color: #edc58588; }
+.az-play-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; }
+.az-workspace { display: grid; min-width: 0; grid-template-columns: minmax(250px, .8fr) minmax(420px, 1.2fr); gap: 18px; align-items: start; }
+.az-source-panel { min-width: 0; padding: 18px; border: 1px solid var(--az-line); border-radius: 8px; background: linear-gradient(140deg, #244e80, #183b69); }
+.az-source-panel > header, .az-center > header { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.az-source-panel h2 { display: flex; gap: 8px; font-size: 15px; margin: 0; }
+.az-source-panel header small { font-size: 9px; color: var(--az-muted); }
+.az-factories { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 7px; padding: 22px 0; }
+.az-factory { display: flex; align-items: center; flex-direction: column; gap: 7px; min-width: 0; }
+.az-factory > small { font-size: 9px; color: var(--az-muted); }
+.az-factory-circle { display: grid; grid-template-columns: repeat(2, 29px); grid-template-rows: repeat(2, 29px); width: 87px; height: 87px; gap: 5px; align-content: center; justify-content: center; border: 1px solid #edc58575; border-radius: 50%; background: #fcf3df; color: #2854a0; }
+.az-factory-circle button { padding: 0; background: transparent; border: 0; }
+.az-factory-circle .az-tile { width: 29px; height: 29px; }
+.az-center { padding: 15px; border: 1px solid #ffffff20; border-radius: 8px; background: #112f5a; }
+.az-center h3 { margin: 0; font-size: 13px; }
+.az-center header > span { display: flex; align-items: center; gap: 5px; color: var(--az-muted); font-size: 8px; }
+.az-center header .az-tile { width: 19px; height: 19px; }
+.az-center-groups { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.az-center-groups button { display: flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: #fff3dc; }
+.az-center p { margin: 22px 0 3px; font-size: 11px; color: var(--az-muted); }
+.az-center p small { display: block; margin-top: 8px; font-size: 9px; }
+.az-source-note { margin: 15px 0 0; font-size: 9px; line-height: 1.8; color: var(--az-muted); }
+.az-personal-board { min-width: 0; }
+.az-player-board { --az-board-tile: 37px; min-width: 0; padding: 22px 18px; border: 1px solid #d1bc8f; border-radius: 8px; background: #fcf3df; color: #102e5b; color-scheme: light; }
+.az-player-board > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+.az-player-board > header small { font-size: 8px; color: #64758b; }
+.az-player-board h2 { margin: 5px 0 0; font-size: 18px; }
+.az-player-board > header > strong { font-size: 28px; }
+.az-board-labels { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; color: #64758b; font-size: 9px; margin-bottom: 14px; }
+.az-board-row { display: grid; grid-template-columns: minmax(0, 1fr) 15px minmax(0, 1fr); gap: 6px; align-items: center; padding: 5px 0; }
+.az-pattern-row { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; padding: 3px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #64758b; }
+.az-pattern-row > b { flex: none; font-size: 9px; }
+.az-pattern-row > span, .az-wall-row { display: flex; min-width: 0; gap: 4px; }
+.az-board-row .az-tile { width: var(--az-board-tile); height: var(--az-board-tile); }
+.az-wall-row { justify-content: flex-start; }
+.az-board-row-selected .az-pattern-row { border-color: #b08232; background: #efd6a65e; }
+.az-wall-cell { position: relative; display: inline-flex; }
+.az-wall-cell > b { position: absolute; right: -5px; top: -5px; border-radius: 8px; padding: 2px 4px; background: #2854a0; color: #fff3dc; font-size: 8px; }
+.az-wall-highlight { outline: 2px solid #b08232; outline-offset: 2px; border-radius: 4px; }
+.az-floor-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 23px 0 10px; font-size: 10px; }
+.az-floor-heading span { color: #8a6654; font-size: 8px; }
+.az-floor { display: flex; justify-content: space-between; gap: 7px; width: 100%; padding: 8px; border: 1px solid #c3b79b; border-radius: 5px; background: #ede6d4; }
+.az-floor > span { display: flex; align-items: center; flex-direction: column; gap: 5px; color: #9d5c46; }
+.az-floor > span > small { font-size: 9px; }
+.az-floor-selected { border: 2px solid #b08232; }
+.az-action-panel, .az-activity { padding: 22px; margin-bottom: 18px; border: 1px solid var(--az-line); border-radius: 8px; background: #244e80; }
+.az-action-panel > small { color: var(--az-muted); font-size: 9px; }
+.az-action-panel h2 { margin: 20px 0 15px; font-size: 23px; line-height: 1.5; }
+.az-action-panel h3 { font-size: 14px; margin: 20px 0 14px; }
+.az-action-panel p { color: #b7c9df; font-size: 11px; line-height: 1.9; }
+.az-action-panel > header { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.az-action-panel header h2 { margin: 5px 0; font-size: 17px; }
+.az-action-panel header small { font-size: 9px; color: #b7c9df; }
+.az-action-panel header button, .az-activity button { margin-left: auto; border: 0; background: transparent; color: #edc585; }
+.az-action-panel > button { width: 100%; margin-top: 16px; }
+.az-impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.az-impact span { display: flex; flex-direction: column; gap: 6px; }
+.az-impact small { font-size: 8px; color: #b7c9df; }
+.az-impact b { font-size: 17px; color: #edc585; }
+.az-activity { background: #183b69; }
+.az-activity h2 { display: flex; align-items: center; font-size: 15px; }
+.az-activity p { margin: 13px 0; font-size: 10px; line-height: 1.8; color: #b7c9df; }
+.az-bird-tip { display: flex; gap: 12px; align-items: center; padding: 12px; font-size: 11px; line-height: 1.8; }
+.az-bird-tip img { width: 64px; height: 64px; border-radius: 50%; }
+.az-bird-tip p { margin: 0; color: #b7c9df; }
+.az-round-results { grid-column: 1 / -1; padding: 20px; border: 1px solid var(--az-line); border-radius: 8px; background: #183b69; }
+.az-round-results h2 { font-size: 18px; }
+.az-round-results p { color: #b7c9df; font-size: 12px; }
+.az-mobile-action { display: none; }
+.az-factory-picker > div { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+.az-factory-picker > button { display: flex; width: 100%; gap: 14px; align-items: center; padding: 14px; margin-bottom: 10px; border: 1px solid var(--az-line); border-radius: 8px; background: #244e80; color: #fff3dc; }
+.az-factory-picker > button > span:last-child { margin-left: auto; }
+.az-log { max-height: 55dvh; overflow-y: auto; }
+.az-log p { padding: 12px 0; margin: 0; border-bottom: 1px solid var(--az-line); font-size: 12px; }
+.az-settings label { display: flex; gap: 12px; align-items: center; min-height: 48px; }
+.az-result-hero { text-align: center; padding: 40px 20px; color: #edc585; }
+.az-result-hero > small { display: block; margin-top: 14px; }
+.az-result-hero h1 { margin: 18px 0; color: #fff3dc; }
+.az-result-hero p { color: #b7c9df; }
+.az-result-standings, .az-result-summary { padding: 24px; border: 1px solid var(--az-line); border-radius: 8px; background: #183b69; }
+.az-result-standings article { display: flex; gap: 14px; align-items: center; min-height: 70px; border-bottom: 1px solid var(--az-line); }
+.az-result-standings article strong { margin-left: auto; color: #edc585; }
+.az-result-standings .az-self { background: #ffffff09; }
+.az-result-actions { padding: 20px; background: #112f5a; }
+.az-replay { padding: 24px 32px; }
+.az-replay-grid { display: grid; grid-template-columns: minmax(250px, .7fr) minmax(420px, 1fr); gap: 22px; max-width: 1050px; margin: 0 auto; }
+.az-replay-info, .az-replay-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0; }
+.az-replay-info label { display: flex; gap: 12px; align-items: center; }
+.az-replay-controls input { flex: 1; }
+@media (min-width: 768px) and (max-width: 1199px) { .az-play-grid { grid-template-columns: minmax(0, 1fr) 250px; } .az-workspace { grid-template-columns: minmax(0, 1fr); } .az-player-board { max-width: 570px; } }
+@media (min-width: 1200px) and (max-width: 1399px) { .az-player-board { --az-board-tile: 31px; } .az-workspace { grid-template-columns: minmax(230px, .7fr) minmax(360px, 1fr); } }
+@media (max-width: 767px) {
+  .az-in-match.az-hide-header { overflow: hidden; }
+  .az-in-match.az-hide-header .az-main { min-height: 0; height: 100dvh; }
+  .az-in-match.az-hide-header .az-content { min-height: 0; height: 100%; }
+  .az-play { display: flex; height: 100%; min-height: 0; flex-direction: column; padding: 0; overflow: hidden; }
+  .az-play-heading { display: none; }
+  .az-player-strip { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin: 8px 14px; }
+  .az-player-strip > button { padding: 7px; gap: 7px; }
+  .az-player-strip > button > span { font-size: 10px; }
+  .az-player-strip b { font-size: 12px; }
+  .az-play-grid { display: block; min-height: 0; flex: 1; overflow-y: auto; padding: 6px 14px 14px; overscroll-behavior: contain; }
+  .az-play-grid > aside { display: none; }
+  .az-workspace { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .az-source-panel { padding: 18px; }
+  .az-factory-circle { width: min(84px, 100%); height: 84px; }
+  .az-player-board { --az-board-tile: clamp(20px, calc((100vw - 124px) / 10), 30px); padding: 18px 12px; }
+  .az-player-board > header { margin-bottom: 18px; }
+  .az-player-board h2 { font-size: 15px; }
+  .az-board-row { gap: 3px; grid-template-columns: minmax(0, 1fr) 11px minmax(0, 1fr); }
+  .az-pattern-row { gap: 2px; padding: 2px 0; }
+  .az-pattern-row > span, .az-wall-row { gap: 2px; }
+  .az-board-row > svg { width: 11px; }
+  .az-pattern-row > b { font-size: 8px; }
+  .az-floor { gap: 3px; padding: 6px; }
+  .az-floor .az-tile { width: clamp(26px, 7.7vw, 34px); height: clamp(26px, 7.7vw, 34px); }
+  .az-board-labels { font-size: 8px; gap: 10px; }
+  .az-mobile-action { display: block; flex: none; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--az-line); background: #112f5a; }
+  .az-mobile-action .az-action-panel { padding: 0; margin: 0; border: 0; background: transparent; }
+  .az-mobile-action .az-action-panel > small, .az-mobile-action .az-action-panel > p, .az-mobile-action .az-action-panel > h3 { display: none; }
+  .az-mobile-action .az-action-panel h2 { margin: 0; font-size: 16px; }
+  .az-mobile-action .az-action-panel > header { margin: 0 0 8px; }
+  .az-mobile-action .az-action-panel > header .az-tile { width: 29px; height: 29px; }
+  .az-mobile-action .az-action-panel header h2 { font-size: 14px; }
+  .az-mobile-action .az-action-panel > button { margin-top: 8px; min-height: 40px; }
+  .az-mobile-action .az-impact b { font-size: 14px; }
+  .az-round-results { padding: 18px; }
+  .az-result-hero { padding: 18px; }
+  .az-result-standings, .az-result-summary { padding: 18px; }
+  .az-result-standings article { gap: 9px; font-size: 12px; }
+  .az-replay { height: 100%; min-height: 0; overflow-y: auto; padding: 14px; }
+  .az-replay-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .az-replay-info { flex-wrap: wrap; font-size: 11px; }
+  .az-replay-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 11px; }
+  .az-replay-controls input { grid-column: 1 / -1; }
+}
+.az-reduced * { scroll-behavior: auto !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .azul-root * { scroll-behavior: auto !important; } }
+
+.az-pattern-eligible { background: #edc58535; border-color: #b0823266; }
+
+@media (max-width: 767px) { .az-mobile-action .az-action-selected > p { display: block; margin: 6px 0; font-size: 9px; } }
+
+@media (max-width: 767px) { .az-pattern-row { min-height: 40px; } .az-board-row { padding-block: 2px; } }

@@ -2,6 +2,7 @@ import type { GameType } from '@/hooks/useGameType';
 
 export const previewGames = [
   ['acquire', 'Acquire'],
+  ['azul', 'Azul 花砖物语'],
   ['davinci', '达芬奇密码'],
   ['splendor', '璀璨宝石'],
   ['yinsh', 'YINSH'],
@@ -29,6 +30,7 @@ export const previewScenes = [
   ['room-ready', '房间 · 双人准备'],
   ['room-ai', '房间 · AI 对手'],
   ['result', '结算 · 最终结果'],
+  ['play', 'Azul · 取砖与落位'],
 ] as const;
 
 export type PreviewScene = typeof previewScenes[number][0];
@@ -48,7 +50,8 @@ export function supportsPreviewScene(
   game: PreviewGame,
   scene: PreviewScene,
 ) {
-  return scene !== 'result' || game === 'acquire';
+  if (scene === 'play') return game === 'azul';
+  return scene !== 'result' || game === 'acquire' || game === 'azul';
 }
 
 export function previewScenesForGame(game: PreviewGame) {
@@ -72,7 +75,7 @@ export function previewPath(
       ? '/guide'
       : safeScene === 'profile'
         ? '/me'
-        : safeScene.startsWith('room-')
+        : (safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'result'))
           ? '/match'
           : '';
   const params = new URLSearchParams({
@@ -80,11 +83,11 @@ export function previewPath(
     game,
     scene: safeScene,
   });
-  if (safeScene.startsWith('room-')) {
+  if ((safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'result'))) {
     params.set('roomID', previewRoomID(game));
   }
   if (!controls) params.set('controls', '0');
-  if (safeScene === 'result') {
+  if (safeScene === 'result' && game === 'acquire') {
     return `/__dev/acquire-result?${params.toString()}`;
   }
   return `/game/${game}${suffix}?${params.toString()}`;
