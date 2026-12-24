@@ -31,6 +31,7 @@ export type HistoryGameType =
   | 'forsale'
   | 'onitama'
   | 'hive'
+  | 'sevenwonders'
   | 'azul'
   | 'catan'
   | 'tickettoride';

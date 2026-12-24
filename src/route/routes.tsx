@@ -1,3 +1,5 @@
+import SevenWondersLobby from '@/features/sevenwonders/pages/Lobby';
+import { Guide as SevenWondersGuide, My as SevenWondersMy, Rankings as SevenWondersRankings } from '@/features/sevenwonders/pages/Community';
 import TicketToRideLobby from '@/features/tickettoride/pages/Lobby';
 import TicketToRideSession from '@/features/tickettoride/pages/Session';
 import TicketToRideReplay from '@/features/tickettoride/pages/Replay';
@@ -156,7 +158,15 @@ const developmentRoutes: AppRoute[] = import.meta.env.DEV
     ]
   : [];
 
+const SevenWondersSession = lazy(() => import('@/features/sevenwonders/pages/Session'));
+const SevenWondersReplay = lazy(() => import('@/features/sevenwonders/pages/Replay'));
 export const routes: AppRoute[] = [
+ { path:'/game/sevenwonders',element:<SevenWondersLobby/> },
+ { path:'/game/sevenwonders/rankings',element:<SevenWondersRankings/> },
+ { path:'/game/sevenwonders/guide',element:<SevenWondersGuide/> },
+ { path:'/game/sevenwonders/me',element:<SevenWondersMy/> },
+ { path:'/game/sevenwonders/match',element:<SevenWondersSession/> },
+ { path:'/game/sevenwonders/replay/:gameId',element:<SevenWondersReplay/> },
   {
     path: "/admin/*",
     element: <AdminApp />

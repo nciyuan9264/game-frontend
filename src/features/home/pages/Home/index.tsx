@@ -1,3 +1,4 @@
+import sevenWondersHero from '@/features/sevenwonders/assets/coast.webp';
 import ticketToRideHero from '@/features/tickettoride/assets/hero.webp';
 import catanHero from '@/features/catan/assets/hero.webp';
 import azulHero from '@/features/azul/assets/hero.webp';
@@ -685,6 +686,7 @@ const ForSaleVisual = () => (
 );
 
 const gameVisuals: Record<GameKey, () => JSX.Element> = {
+  sevenwonders: () => <img src={sevenWondersHero} alt="原创地中海文明海岸" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   acquire: AcquireVisual,
   tickettoride: () => <img src={ticketToRideHero} alt="原创蒸汽铁路之旅" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   catan: () => <img src={catanHero} alt="原创卡坦岛远征" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,

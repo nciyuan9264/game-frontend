@@ -6,7 +6,7 @@ import { resultCardThemes } from './themes';
 
 const gameTypes: GameType[] = [
   'acquire',
-  'azul',
+  'sevenwonders', 'azul',
   'catan',
   'tickettoride',
   'splendor',

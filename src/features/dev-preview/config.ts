@@ -2,6 +2,7 @@ import type { GameType } from '@/hooks/useGameType';
 
 export const previewGames = [
   ['acquire', 'Acquire'],
+  ['sevenwonders', '7 Wonders Duel 七大奇迹：对决'],
   ['azul', 'Azul 花砖物语'],
   ['catan', 'Catan 卡坦岛'],
   ['tickettoride', 'Ticket to Ride 铁路之旅'],
@@ -33,6 +34,9 @@ export const previewScenes = [
   ['room-ai', '房间 · AI 对手'],
   ['result', '结算 · 最终结果'],
   ['play', 'Azul · 取砖与落位'],
+  ['draft', '7 Wonders Duel · 奇迹选秀'],
+  ['progress', '7 Wonders Duel · 进步标记'],
+  ['starter', '7 Wonders Duel · 时代先手'],
   ['play-four', 'Azul · 四人九工坊'],
   ['round', 'Azul · 轮末上墙'],
   ['initial', 'Ticket to Ride · 初始选票'],
@@ -62,6 +66,9 @@ export function supportsPreviewScene(
   game: PreviewGame,
   scene: PreviewScene,
 ) {
+  if (['draft','progress','starter'].includes(scene)) return game === 'sevenwonders';
+  if (scene === 'opening' && game === 'sevenwonders') return true;
+  if ((scene === 'play' || scene === 'result') && game === 'sevenwonders') return true;
   if (['initial','draw','tickets'].includes(scene)) return game === 'tickettoride';
   if ((scene === 'play' || scene === 'result') && game === 'tickettoride') return true;
   if (['opening', 'roll', 'discard', 'robber', 'development'].includes(scene)) return game === 'catan';
@@ -91,7 +98,7 @@ export function previewPath(
       ? '/guide'
       : safeScene === 'profile'
         ? '/me'
-        : (safeScene.startsWith('room-') || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
+        : (safeScene.startsWith('room-') || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
           ? '/match'
           : '';
   const params = new URLSearchParams({
@@ -99,7 +106,7 @@ export function previewPath(
     game,
     scene: safeScene,
   });
-  if ((safeScene.startsWith('room-') || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
+  if ((safeScene.startsWith('room-') || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
     params.set('roomID', previewRoomID(game));
   }
   if (!controls) params.set('controls', '0');
@@ -112,3 +119,5 @@ export function previewPath(
 export function isCatanPlayScene(scene: PreviewScene) { return ['play', 'opening', 'roll', 'discard', 'robber', 'development', 'result'].includes(scene); }
 
 export function isTicketToRidePlayScene(scene: PreviewScene) { return ['play','initial','draw','tickets','result'].includes(scene); }
+
+export function isSevenWondersPlayScene(scene: PreviewScene) {return ['draft','progress','starter','opening','play','result'].includes(scene)}
