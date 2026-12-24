@@ -46,6 +46,23 @@ test('Azul public pages, preparation and results use platform routes', async ({ 
   await expect(page.getByRole('heading', { name: '这一局，你铺得刚刚好。' })).toBeVisible();
 });
 
+test('Azul desktop lobby uses Acquire hero and list proportions', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const read = async (game: string) => {
+    await page.goto(`/__dev/game?game=${game}&scene=lobby&controls=0`);
+    await expect(page.getByRole('button', { name: '创建房间', exact: true })).toBeVisible();
+    return page.evaluate(game => {
+      const hero = document.querySelector(game === 'azul' ? '.az-lobby-hero' : '[class*="_hero_"]')!;
+      return { height: hero.getBoundingClientRect().height, title: getComputedStyle(hero.querySelector('h1')!).fontSize };
+    }, game);
+  };
+  const acquire = await read('acquire');
+  const azul = await read('azul');
+  expect(azul).toEqual(acquire);
+  expect(await page.locator('.az-room-list').evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
+  await page.screenshot({ path: '../.artifacts/azul/mobile-audit/azul-desktop-lobby.png' });
+});
+
 test('Azul public geometry and typography match the actual Acquire pages', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const scene of ['lobby', 'rankings', 'guide', 'profile', 'room-ready']) {

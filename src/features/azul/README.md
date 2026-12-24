@@ -25,3 +25,7 @@ geometry is checked at 390x844, 360x800 and 320x568.
 Use `e2e/azul-responsive.spec.ts` for parity and geometry checks. Development
 scenes `play`, `play-four`, `round` and `result` render the real UI against
 development-only snapshots; they do not install a production client engine.
+
+The desktop lobby also follows Acquire: a 252px hero with a 34px title, two
+room-card columns, a 302px side column (250px at medium desktop widths), and
+15px gaps between room cards. The shell retains its 1700px outer boundary.
