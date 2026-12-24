@@ -18,3 +18,15 @@
 
 .sw-player-strip .sw-avatar {flex:0 0 auto;min-width:0;padding:4px}
 @media(max-width:767px){.sw-brand-link b,.sw-brand b{font-size:20px}.sw-slot .sw-card-caption strong{font-size:9px}}
+
+.sw-replay-cities { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px; }
+.sw-replay-cities h3 { margin:0 0 10px; font-size:13px; }
+.sw-replay-cities p { color:var(--sw-muted); font-size:11px; }
+.sw-replay-decision { padding:16px; border:1px solid var(--game-line); border-radius:8px; background:var(--game-panel); }
+.sw-replay-decision h2 { font-size:17px; }
+.sw-replay-decision p { margin-top:10px; font-size:12px; line-height:1.7; }
+.sw-replay-targets { display:grid; grid-template-columns:repeat(auto-fit,minmax(110px,150px)); gap:12px; margin-top:14px; }
+@media(max-width:767px) { .sw-draft.sw-replay-draft > .sw-replay-cities { grid-template-columns:minmax(0,1fr); } .sw-replay-cities { grid-template-columns:minmax(0,1fr); } }
+
+.sw-replay-draft > .sw-replay-cities { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:767px) { .sw-replay-draft > .sw-replay-cities { grid-template-columns:minmax(0,1fr); } }
