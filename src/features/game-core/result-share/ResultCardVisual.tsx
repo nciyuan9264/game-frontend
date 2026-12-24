@@ -3,6 +3,8 @@ import styles from './ResultCardVisual.module.less';
 
 function GameEmblem({ design }: { design: ResultCardTheme }) {
   switch (design.emblem) {
+    case 'tickettoride':
+      return <svg viewBox="0 0 120 120"><rect x="29" y="14" width="62" height="77" rx="15"/><path d="M29 48h62M45 27h30M39 104l10-13M81 104 71 91M20 108h80"/><circle cx="43" cy="72" r="6"/><circle cx="77" cy="72" r="6"/></svg>;
     case 'catan':
       return <svg viewBox="0 0 120 120"><path d="m60 12 39 23v47l-39 23-39-23V35ZM21 35l39 23 39-23M60 58v47" /><path d="M37 76h46l-9 13H46ZM59 33v40M59 33 39 64h20ZM64 40l17 24H64" /></svg>;
     case 'acquire':

@@ -514,6 +514,7 @@ export const gameCatalog = [
       { icon: EyeOff, title: '最终追缉', desc: '一次失误，逃亡者立即脱身' },
     ],
   },
+  { key: 'tickettoride', title: 'Ticket to Ride', englishTitle: 'TICKET TO RIDE', status: '铁路之旅', badge: '经典美国版 · 30 张目的地票', description: '收集火车牌，连接北美城市。每一段铁路，都让你的目的地更近一些。', route: '/game/tickettoride', guideRoute: '/game/tickettoride/guide', rankingsRoute: '/game/tickettoride/rankings', cta: '进入铁路大厅', footer: 'One Ticket. A World of Journeys.', players: '2–5 人', duration: '30–60 分钟', difficulty: '轻中量', categories: ['strategy','multiplayer'], tags: ['路线规划','同色套组','私密车票'], theme: { primary: '#d8b46b', secondary: '#173c3d', soft: 'rgba(216,180,107,.15)', border: 'rgba(216,180,107,.4)' }, features: [{ icon: Users, title: '2–5 人', desc: '好友同桌，支持 AI 旅人' }, { icon: Trophy, title: '完成车票', desc: '连接城市，争取最长连续铁路' }] },
 ] as const satisfies readonly GameCatalogRecord[];
 
 export type GameCatalogItem = typeof gameCatalog[number];

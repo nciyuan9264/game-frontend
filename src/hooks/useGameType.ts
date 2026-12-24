@@ -18,7 +18,8 @@ export type GameType =
   | 'onitama'
   | 'hive'
   | 'azul'
-  | 'catan';
+  | 'catan'
+  | 'tickettoride';
 export enum GameTypeEnum {
   Acquire = 'acquire',
   Splendor = 'splendor',
@@ -37,6 +38,7 @@ export enum GameTypeEnum {
   Hive = 'hive',
   Azul = 'azul',
   Catan = 'catan',
+  TicketToRide = 'tickettoride',
 }
 
 const gameTypes: GameType[] = [
@@ -57,6 +59,7 @@ const gameTypes: GameType[] = [
   GameTypeEnum.Hive,
   GameTypeEnum.Azul,
   GameTypeEnum.Catan,
+  GameTypeEnum.TicketToRide,
 ];
 
 export const useGameType = () => {

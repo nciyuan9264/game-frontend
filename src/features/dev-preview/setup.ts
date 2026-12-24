@@ -1,3 +1,6 @@
+import type { TicketToRideRoomView } from '@/api/generated/game-platform';
+import ticketToRideFixtures from './tickettoride-fixtures.json';
+import { isTicketToRidePlayScene } from './config';
 import type { CatanRoomView } from '@/api/generated/game-platform';
 import catanFixtures from './catan-fixtures.json';
 import { isCatanPlayScene } from './config';
@@ -24,6 +27,7 @@ const maxPlayers: Record<PreviewGame, number> = {
   acquire: 6,
   azul: 4,
   catan: 4,
+  tickettoride: 5,
   davinci: 2,
   splendor: 4,
   yinsh: 2,
@@ -64,9 +68,11 @@ function player(
 }
 
 function roomMetrics(game: PreviewGame) {
+  if (game === 'tickettoride') return { tickettoride: { progressCurrent: 0, progressTotal: 0 } };
   if (game === 'catan') return { catan: { progressCurrent: 0, progressTotal: 0 } };
   const metrics = {
     catan: {},
+    tickettoride: {},
     azul: { progressCurrent: 0, progressTotal: 0 },
     acquire: { emptyTileCount: 108, progressCurrent: 0, progressTotal: 108 },
     davinci: { boardCardCount: 26, progressCurrent: 0, progressTotal: 0 },
@@ -148,7 +154,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
   const me = player(profile.user_id, profile.display_name, 0, game);
   const rival = player('preview-rival', '远山对手', 1, game);
   const ai = player('preview-ai', '困难 AI', 1, game, true);
-  const targetPlayers = game === 'catan' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, player('preview-third', '海岛船员', 2, game, scene === 'room-ai')] : game === 'azul' && scene === 'play-four' ? [me, rival, player('preview-third', '南风工匠', 2, game), player('preview-fourth', '阿禾工匠', 3, game)] : scene === 'room-empty'
+  const targetPlayers = game === 'tickettoride' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, ...['阿麦','栗子','小野'].map((name,index) => player(`preview-peer-${index+2}`,name,index+2,game,scene === 'room-ai'))] : game === 'catan' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, player('preview-third', '海岛船员', 2, game, scene === 'room-ai')] : game === 'azul' && scene === 'play-four' ? [me, rival, player('preview-third', '南风工匠', 2, game), player('preview-fourth', '阿禾工匠', 3, game)] : scene === 'room-empty'
     ? [{ ...me, ready: false }]
     : scene === 'room-ai'
       ? [me, ai]
@@ -164,6 +170,7 @@ const rankGames = new Set<PreviewGame>([
   'acquire',
   'azul',
   'catan',
+  'tickettoride',
   'splendor',
   'loveletter',
   'sixnimmt',
@@ -263,6 +270,13 @@ function fixture(
   if (path === '/platform/auth/acquisition-survey') {
     return envelope({ completed: true, options: [] });
   }
+  if (game === 'tickettoride' && path.includes('/result-card')) {
+    const result = ticketToRideFixtures.result.result!;
+    return envelope({ game_type: 'tickettoride', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: ticketToRideFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '同桌旅人', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
+  }  if (game === 'catan' && path.includes('/result-card')) {
+    const result = catanFixtures.result.result!;
+    return envelope({ game_type: 'catan', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: catanFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '海岛船员', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
+  }
   if (game === 'catan' && path.includes('/result-card')) {
     const result = catanFixtures.result.result!;
     return envelope({ game_type: 'catan', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: catanFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '海岛船员', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
@@ -276,6 +290,16 @@ function fixture(
       gamesByRole: { fugitive: 16, marshal: 16 },
       winsByRole: { fugitive: 11, marshal: 9 },
     });
+  }
+  if (game === 'tickettoride' && /^\/platform\/history\/games\/\d+/.test(path)) {
+    const views = [ticketToRideFixtures.play, ticketToRideFixtures.result];
+    const snapshots = views.map((view, index) => ({ seq: index - 1, totalEvents: 1, roomData: view.roomData, playersData: view.playerData, result: view.result ?? undefined }));
+    const page = { limit: 20, offset: 0, total: 2, hasMore: false };
+    if (path.endsWith('/snapshots')) return envelope({ snapshots: snapshots.map(view => ({ tickettoride: view })), totalEvents: 1, totalSnapshots: 2, page });
+    if (path.endsWith('/snapshot')) return envelope({ tickettoride: snapshots[0] });
+    const id = path.split('/').at(-1)!;
+    const gameRecord = { ...historyGames(game)[0], id, roomID: previewRoomID('tickettoride') };
+    return envelope({ game: gameRecord, players: gameRecord.players, events: [{ seq: 0, playerID: profile.user_id, cmdType: 'game_claim_route', displayName: profile.display_name }] });
   }
   if (game === 'catan' && /^\/platform\/history\/games\/\d+/.test(path)) {
     const views = [catanFixtures.play, catanFixtures.result];
@@ -379,6 +403,12 @@ function azulSnapshot(scene: PreviewScene) {
   return { schemaVersion: 2, type: 'ROOM_SYNC', roomID: current.roomID, matchID: current.currentMatchID, seq: 2, view: { azul: { playerId: profile.user_id, ownerID: profile.user_id, visibility: 'public', playerData: Object.fromEntries(current.players.map(value => [value.playerID, board()])), roomData: { gameStatus: scene === 'result' ? 'end' : scene === 'round' ? 'round_result' : 'drafting', currentPlayer: scene === 'round' ? '' : profile.user_id, nextStarter: profile.user_id, round: 1, turnNumber: 1, turnDeadline: scene === 'round' || scene === 'result' ? undefined : new Date(Date.now() + 60000).toISOString(), factories: scene === 'round' ? factories.map(() => []) : factories, center, firstAvailable: true, bagCount: 100 - factories.length * 4 - center.length, legalMoves: scene === 'result' || scene === 'round' ? [] : legalMoves, roundResults: scene === 'result' || scene === 'round' ? Object.fromEntries(current.players.map(value => [value.playerID, roundResult()])) : {}, activityLog: [] as AzulAction[], lastAction: undefined as AzulAction | undefined, players, playerOrder: current.players.map(value => value.playerID) }, result: scene === 'result' ? { winnerIDs: [profile.user_id], scores: { [profile.user_id]: 63, 'preview-rival': 52 }, ranks: { [profile.user_id]: 1, 'preview-rival': 2 }, rounds: 5, reason: 'completed_row' } : undefined } } };
 }
 
+function ticketToRideSnapshot(scene: PreviewScene) {
+  const key = scene in ticketToRideFixtures ? scene as keyof typeof ticketToRideFixtures : 'play';
+  const view = structuredClone(ticketToRideFixtures[key]) as unknown as TicketToRideRoomView;
+  view.roomData.turnDeadline = new Date(Date.now() + (scene === 'discard' ? 60 : 120) * 1000).toISOString();
+  return { schemaVersion: 2, type: 'ROOM_SYNC' as const, roomID: previewRoomID('tickettoride'), matchID: 'preview-tickettoride-r1', seq: 2, view: { tickettoride: view } };
+}
 function catanSnapshot(scene: PreviewScene) {
   const key = scene in catanFixtures ? scene as keyof typeof catanFixtures : 'play';
   const view = structuredClone(catanFixtures[key]) as unknown as CatanRoomView;
@@ -389,14 +419,14 @@ function catanSnapshot(scene: PreviewScene) {
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const NativeWebSocket = window.WebSocket;
   const engine = new URLSearchParams(window.location.search).get('engine');
-  if (game === 'catan' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
+  if ((game === 'catan' || game === 'tickettoride') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
     class CatanEngineWebSocket extends NativeWebSocket {
       constructor(_url: string | URL) { const url = new URL(engine!); url.searchParams.set('scene', scene); super(url); }
     }
     window.WebSocket = CatanEngineWebSocket;
     return () => { window.WebSocket = NativeWebSocket; };
   }
-  let snapshot: unknown = game === "catan" && isCatanPlayScene(scene) ? catanSnapshot(scene) : game === "azul" && (scene === "play" || scene === "play-four" || scene === "round" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene);
+  let snapshot: unknown = game === "tickettoride" && isTicketToRidePlayScene(scene) ? ticketToRideSnapshot(scene) : game === "catan" && isCatanPlayScene(scene) ? catanSnapshot(scene) : game === "azul" && (scene === "play" || scene === "play-four" || scene === "round" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene);
 
   class PreviewWebSocket {
     static readonly CONNECTING = 0;
@@ -428,7 +458,7 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
     }
 
     send(message: string) {
-      if (game === 'catan') {
+      if (game === 'catan' || game === 'tickettoride') {
         const command = JSON.parse(message) as { type: string; commandID: string };
         const state = snapshot as { seq: number; roomID: string; matchID: string };
         const data = { schemaVersion: 2, type: 'COMMAND_RESULT', roomID: state.roomID, matchID: state.matchID, seq: state.seq, commandID: command.commandID, accepted: false, message: '此场景为只读预览，请连接本地引擎进行对局。' };

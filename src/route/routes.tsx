@@ -1,3 +1,7 @@
+import TicketToRideLobby from '@/features/tickettoride/pages/Lobby';
+import TicketToRideSession from '@/features/tickettoride/pages/Session';
+import TicketToRideReplay from '@/features/tickettoride/pages/Replay';
+import { Rankings as TicketToRideRankings, Guide as TicketToRideGuide, My as TicketToRideMy } from '@/features/tickettoride/pages/Community';
 import CatanLobby from '@/features/catan/pages/Lobby';
 import CatanSession from '@/features/catan/pages/Session';
 import CatanReplay from '@/features/catan/pages/Replay';
@@ -286,6 +290,12 @@ export const routes: AppRoute[] = [
   { path: "/game/forsale/me", element: <ForSaleMy /> },
   { path: "/game/forsale/match", element: <ForSaleSession /> },
   { path: "/game/forsale/replay/:gameId", element: <ForSaleReplay /> },
+  { path: '/game/tickettoride', element: <TicketToRideLobby /> },
+  { path: '/game/tickettoride/rankings', element: <TicketToRideRankings /> },
+  { path: '/game/tickettoride/guide', element: <TicketToRideGuide /> },
+  { path: '/game/tickettoride/me', element: <TicketToRideMy /> },
+  { path: '/game/tickettoride/match', element: <TicketToRideSession /> },
+  { path: '/game/tickettoride/replay/:gameId', element: <TicketToRideReplay /> },
   { path: '/game/catan', element: <CatanLobby /> },
   { path: '/game/catan/rankings', element: <CatanRankings /> },
   { path: '/game/catan/guide', element: <CatanGuide /> },

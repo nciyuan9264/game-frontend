@@ -158,6 +158,16 @@ function gamePayload(
   payload: unknown,
 ): ClientCommandPayload {
   const objectPayload = record(payload) ?? {};
+  if (gameType === 'tickettoride') {
+    const action = objectPayload as { turnNumber: number; phaseVersion: number; index?: number; color?: string; routeID?: string; wild?: number; ticketIDs?: string[] };
+    switch (commandType) {
+      case 'game_draw_train': return { tickettoride: { drawTrain: action } };
+      case 'game_claim_route': return { tickettoride: { claimRoute: action } };
+      case 'game_draw_tickets': return { tickettoride: { drawTickets: action } };
+      case 'game_keep_tickets': return { tickettoride: { keepTickets: action } };
+      case 'game_pass': return { tickettoride: { pass: action } };
+    }
+  }
   if (gameType === 'catan') {
     const action = objectPayload as unknown as import('@/api/generated/game-platform').CatanActionPayload;
     switch (commandType) {
