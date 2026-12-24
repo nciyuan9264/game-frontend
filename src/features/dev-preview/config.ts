@@ -3,6 +3,7 @@ import type { GameType } from '@/hooks/useGameType';
 export const previewGames = [
   ['acquire', 'Acquire'],
   ['sevenwonders', '7 Wonders Duel 七大奇迹：对决'],
+  ['yahtzee', 'Yahtzee 好运骰桌'],
   ['azul', 'Azul 花砖物语'],
   ['catan', 'Catan 卡坦岛'],
   ['tickettoride', 'Ticket to Ride 铁路之旅'],
@@ -66,6 +67,7 @@ export function supportsPreviewScene(
   game: PreviewGame,
   scene: PreviewScene,
 ) {
+  if (game === 'yahtzee' && ['play','roll','result'].includes(scene)) return true;
   if (['draft','progress','starter'].includes(scene)) return game === 'sevenwonders';
   if (scene === 'opening' && game === 'sevenwonders') return true;
   if ((scene === 'play' || scene === 'result') && game === 'sevenwonders') return true;
@@ -98,7 +100,7 @@ export function previewPath(
       ? '/guide'
       : safeScene === 'profile'
         ? '/me'
-        : (safeScene.startsWith('room-') || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
+        : (safeScene.startsWith('room-') || game === 'yahtzee' && ['play','roll','result'].includes(safeScene) || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
           ? '/match'
           : '';
   const params = new URLSearchParams({
@@ -106,7 +108,7 @@ export function previewPath(
     game,
     scene: safeScene,
   });
-  if ((safeScene.startsWith('room-') || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
+  if ((safeScene.startsWith('room-') || game === 'yahtzee' && ['play','roll','result'].includes(safeScene) || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
     params.set('roomID', previewRoomID(game));
   }
   if (!controls) params.set('controls', '0');

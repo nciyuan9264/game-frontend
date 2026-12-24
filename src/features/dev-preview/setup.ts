@@ -1,3 +1,5 @@
+import type { YahtzeeRoomView } from '@/api/generated/game-platform';
+import yahtzeeFixtures from './yahtzee-fixtures.json';
 import type { SevenWondersRoomView } from '@/api/generated/game-platform';
 import sevenWondersFixtures from './sevenwonders-fixtures.json';
 import { isSevenWondersPlayScene } from './config';
@@ -28,6 +30,7 @@ const profile = {
 
 const maxPlayers: Record<PreviewGame, number> = {
   sevenwonders: 2,
+  yahtzee: 4,
   acquire: 6,
   azul: 4,
   catan: 4,
@@ -76,6 +79,7 @@ function roomMetrics(game: PreviewGame) {
   if (game === 'catan') return { catan: { progressCurrent: 0, progressTotal: 0 } };
   const metrics = {
     sevenwonders: {progressCurrent:8,progressTotal:60},
+    yahtzee: {progressCurrent:8,progressTotal:52},
     catan: {},
     tickettoride: {},
     azul: { progressCurrent: 0, progressTotal: 0 },
@@ -172,6 +176,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
 }
 
 const rankGames = new Set<PreviewGame>([
+ 'yahtzee',
   'sevenwonders',
   'acquire',
   'azul',
@@ -443,6 +448,7 @@ function sevenWondersSnapshot(scene: PreviewScene) {
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const NativeWebSocket = window.WebSocket;
   const engine = new URLSearchParams(window.location.search).get('engine');
+  if (game === 'yahtzee' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {class YahtzeeEngineWebSocket extends NativeWebSocket{constructor(_url:string|URL){const url=new URL(engine!);url.searchParams.set('scene',scene);super(url)}}window.WebSocket=YahtzeeEngineWebSocket;return()=>{window.WebSocket=NativeWebSocket};}
   if (game === 'sevenwonders' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) { class SevenWondersEngineWebSocket extends NativeWebSocket {constructor(_url: string | URL) {super(engine!)} } window.WebSocket=SevenWondersEngineWebSocket;return () => {window.WebSocket=NativeWebSocket}; }
   if ((game === 'catan' || game === 'tickettoride') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
     class CatanEngineWebSocket extends NativeWebSocket {
@@ -451,7 +457,9 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
     window.WebSocket = CatanEngineWebSocket;
     return () => { window.WebSocket = NativeWebSocket; };
   }
-  let snapshot: unknown = game === 'sevenwonders' && isSevenWondersPlayScene(scene) ? sevenWondersSnapshot(scene) : game === "tickettoride" && isTicketToRidePlayScene(scene) ? ticketToRideSnapshot(scene) : game === "catan" && isCatanPlayScene(scene) ? catanSnapshot(scene) : game === "azul" && (scene === "play" || scene === "play-four" || scene === "round" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene);
+  const yahtzeeView=game==='yahtzee'&&['play','roll','result'].includes(scene)?structuredClone(yahtzeeFixtures[scene as 'play'|'roll'|'result']) as unknown as YahtzeeRoomView:undefined;
+  if(yahtzeeView&&yahtzeeView.roomData.gameStatus!=='end')yahtzeeView.roomData.turnDeadline=new Date(Date.now()+120000).toISOString();
+  let snapshot: unknown = yahtzeeView?{schemaVersion:2,type:'ROOM_SYNC',roomID:previewRoomID('yahtzee'),matchID:'preview-yahtzee-r1',seq:2,view:{yahtzee:yahtzeeView}}: game === 'sevenwonders' && isSevenWondersPlayScene(scene) ? sevenWondersSnapshot(scene) : game === "tickettoride" && isTicketToRidePlayScene(scene) ? ticketToRideSnapshot(scene) : game === "catan" && isCatanPlayScene(scene) ? catanSnapshot(scene) : game === "azul" && (scene === "play" || scene === "play-four" || scene === "round" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene);
 
   class PreviewWebSocket {
     static readonly CONNECTING = 0;
@@ -483,6 +491,7 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
     }
 
     send(message: string) {
+      if(game==='yahtzee'){const command=JSON.parse(message) as {commandID:string};const state=snapshot as {seq:number;roomID:string;matchID:string};const data={schemaVersion:2,type:'COMMAND_RESULT',roomID:state.roomID,matchID:state.matchID,seq:state.seq,commandID:command.commandID,accepted:false,message:'此场景为只读预览，请连接本地引擎进行对局。'};window.setTimeout(()=>this.onmessage?.(new MessageEvent('message',{data:JSON.stringify(data)})));return;}
       if (game === 'sevenwonders') { const command=JSON.parse(message) as {commandID:string};const state=snapshot as {seq:number;roomID:string;matchID:string};const data={schemaVersion:2,type:'COMMAND_RESULT',roomID:state.roomID,matchID:state.matchID,seq:state.seq,commandID:command.commandID,accepted:false,message:'此场景为只读预览，请连接本地引擎进行对局。'};window.setTimeout(()=>this.onmessage?.(new MessageEvent('message',{data:JSON.stringify(data)})));return; }
       if (game === 'catan' || game === 'tickettoride') {
         const command = JSON.parse(message) as { type: string; commandID: string };

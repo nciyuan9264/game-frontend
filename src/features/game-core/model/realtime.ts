@@ -194,6 +194,12 @@ function gamePayload(
     if (commandType === 'game_choose_starter') return { sevenwonders: { chooseStarter: decision } };
     if (commandType === 'game_resolve_wonder') return { sevenwonders: { resolveWonder: decision } };
   }
+  if (gameType === 'yahtzee') {
+ const action = objectPayload as { turnNumber: number; phaseVersion: number; index?: number; category?: string };
+ if (commandType === 'game_roll_dice') return { yahtzee: { rollDice: action } };
+ if (commandType === 'game_hold_die') return { yahtzee: { holdDie: action } };
+ if (commandType === 'game_score') return { yahtzee: { score: action } };
+ }
   if (gameType === 'azul') {
     if (commandType === 'game_take_tiles') return { azul: { takeTiles: objectPayload as { source: number; color: number; row: number } } };
     if (commandType === 'game_next_round') return { azul: { nextRound: {} } };

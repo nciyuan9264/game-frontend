@@ -1,0 +1,2105 @@
+{
+  "play": {
+    "matchID": "preview-yahtzee-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "ai_001": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      },
+      "ai_002": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      },
+      "ai_003": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      },
+      "preview-player": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      }
+    },
+    "playerId": "preview-player",
+    "result": null,
+    "roomData": {
+      "activityLog": [],
+      "currentPlayer": "preview-player",
+      "dice": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "gameStatus": "play",
+      "held": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "phaseVersion": 2,
+      "playerOrder": [
+        "preview-player",
+        "ai_001",
+        "ai_002",
+        "ai_003"
+      ],
+      "players": {
+        "ai_001": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "小满",
+          "online": true,
+          "playerID": "ai_001",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": ""
+        },
+        "ai_002": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "松子",
+          "online": true,
+          "playerID": "ai_002",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": ""
+        },
+        "ai_003": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "米拉",
+          "online": true,
+          "playerID": "ai_003",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": ""
+        },
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "预览玩家",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        }
+      },
+      "rollCount": 0,
+      "scoreOptions": [],
+      "turnDeadline": "2026-12-24T11:41:02.581751181Z",
+      "turnNumber": 1,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "PREVIEW-YAHTZEE",
+    "seq": 2,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  },
+  "result": {
+    "matchID": "preview-yahtzee-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "ai_001": {
+        "scores": {
+          "chance": 25,
+          "fives": 20,
+          "four-kind": 0,
+          "fours": 4,
+          "full-house": 25,
+          "large-straight": 0,
+          "ones": 1,
+          "sixes": 18,
+          "small-straight": 30,
+          "three-kind": 14,
+          "threes": 6,
+          "twos": 10,
+          "yahtzee": 50
+        },
+        "summary": {
+          "upper": 59,
+          "upperBonus": 0,
+          "lower": 144,
+          "yahtzeeBonus": 100,
+          "total": 303,
+          "filled": 13
+        }
+      },
+      "ai_002": {
+        "scores": {
+          "chance": 19,
+          "fives": 15,
+          "four-kind": 0,
+          "fours": 12,
+          "full-house": 0,
+          "large-straight": 0,
+          "ones": 1,
+          "sixes": 18,
+          "small-straight": 30,
+          "three-kind": 12,
+          "threes": 12,
+          "twos": 2,
+          "yahtzee": 0
+        },
+        "summary": {
+          "upper": 60,
+          "upperBonus": 0,
+          "lower": 61,
+          "yahtzeeBonus": 0,
+          "total": 121,
+          "filled": 13
+        }
+      },
+      "ai_003": {
+        "scores": {
+          "chance": 18,
+          "fives": 10,
+          "four-kind": 17,
+          "fours": 4,
+          "full-house": 25,
+          "large-straight": 40,
+          "ones": 3,
+          "sixes": 24,
+          "small-straight": 30,
+          "three-kind": 24,
+          "threes": 6,
+          "twos": 0,
+          "yahtzee": 0
+        },
+        "summary": {
+          "upper": 47,
+          "upperBonus": 0,
+          "lower": 154,
+          "yahtzeeBonus": 0,
+          "total": 201,
+          "filled": 13
+        }
+      },
+      "preview-player": {
+        "scores": {
+          "chance": 17,
+          "fives": 10,
+          "four-kind": 0,
+          "fours": 16,
+          "full-house": 25,
+          "large-straight": 0,
+          "ones": 1,
+          "sixes": 30,
+          "small-straight": 30,
+          "three-kind": 11,
+          "threes": 6,
+          "twos": 4,
+          "yahtzee": 50
+        },
+        "summary": {
+          "upper": 67,
+          "upperBonus": 35,
+          "lower": 133,
+          "yahtzeeBonus": 100,
+          "total": 335,
+          "filled": 13
+        }
+      }
+    },
+    "playerId": "preview-player",
+    "result": {
+      "winnerIDs": [
+        "preview-player"
+      ],
+      "ranks": {
+        "ai_001": 2,
+        "ai_002": 4,
+        "ai_003": 3,
+        "preview-player": 1
+      },
+      "breakdown": {
+        "ai_001": {
+          "upper": 59,
+          "upperBonus": 0,
+          "lower": 144,
+          "yahtzeeBonus": 100,
+          "total": 303,
+          "filled": 13
+        },
+        "ai_002": {
+          "upper": 60,
+          "upperBonus": 0,
+          "lower": 61,
+          "yahtzeeBonus": 0,
+          "total": 121,
+          "filled": 13
+        },
+        "ai_003": {
+          "upper": 47,
+          "upperBonus": 0,
+          "lower": 154,
+          "yahtzeeBonus": 0,
+          "total": 201,
+          "filled": 13
+        },
+        "preview-player": {
+          "upper": 67,
+          "upperBonus": 35,
+          "lower": 133,
+          "yahtzeeBonus": 100,
+          "total": 335,
+          "filled": 13
+        }
+      },
+      "reason": "十三项填写完成，按总分排名；同分并列"
+    },
+    "roomData": {
+      "activityLog": [
+        {
+          "id": 317,
+          "turnNumber": 44,
+          "playerID": "ai_003",
+          "kind": "score",
+          "dice": [
+            6,
+            2,
+            5,
+            6,
+            5
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 3,
+          "category": "fives",
+          "score": 10,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 318,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            4,
+            1,
+            4,
+            2,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 319,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            4,
+            1,
+            4,
+            2,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 320,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            4,
+            1,
+            4,
+            2,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 321,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            4,
+            5,
+            4,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 322,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            4,
+            5,
+            4,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 323,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            4,
+            5,
+            4,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 324,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            4,
+            5,
+            4,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 325,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            4,
+            5,
+            4,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 326,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            4,
+            5,
+            6,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 327,
+          "turnNumber": 45,
+          "playerID": "preview-player",
+          "kind": "score",
+          "dice": [
+            4,
+            5,
+            6,
+            3,
+            6
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "category": "large-straight",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 328,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "roll",
+          "dice": [
+            5,
+            5,
+            6,
+            4,
+            1
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 329,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "hold",
+          "dice": [
+            5,
+            5,
+            6,
+            4,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 330,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "hold",
+          "dice": [
+            5,
+            5,
+            6,
+            4,
+            1
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 331,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "roll",
+          "dice": [
+            5,
+            5,
+            6,
+            5,
+            1
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 332,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "hold",
+          "dice": [
+            5,
+            5,
+            6,
+            5,
+            1
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 333,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "roll",
+          "dice": [
+            5,
+            5,
+            5,
+            5,
+            1
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 334,
+          "turnNumber": 46,
+          "playerID": "ai_001",
+          "kind": "score",
+          "dice": [
+            5,
+            5,
+            5,
+            5,
+            1
+          ],
+          "held": [
+            true,
+            true,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 3,
+          "category": "fives",
+          "score": 20,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 335,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "roll",
+          "dice": [
+            6,
+            1,
+            3,
+            4,
+            1
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 336,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "hold",
+          "dice": [
+            6,
+            1,
+            3,
+            4,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 337,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "hold",
+          "dice": [
+            6,
+            1,
+            3,
+            4,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 338,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "roll",
+          "dice": [
+            5,
+            1,
+            3,
+            1,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 339,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "hold",
+          "dice": [
+            5,
+            1,
+            3,
+            1,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 340,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "roll",
+          "dice": [
+            2,
+            1,
+            3,
+            1,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 341,
+          "turnNumber": 47,
+          "playerID": "ai_002",
+          "kind": "score",
+          "dice": [
+            2,
+            1,
+            3,
+            1,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "category": "four-kind",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 342,
+          "turnNumber": 48,
+          "playerID": "ai_003",
+          "kind": "roll",
+          "dice": [
+            2,
+            4,
+            1,
+            3,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 343,
+          "turnNumber": 48,
+          "playerID": "ai_003",
+          "kind": "hold",
+          "dice": [
+            2,
+            4,
+            1,
+            3,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 344,
+          "turnNumber": 48,
+          "playerID": "ai_003",
+          "kind": "roll",
+          "dice": [
+            4,
+            5,
+            3,
+            1,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 345,
+          "turnNumber": 48,
+          "playerID": "ai_003",
+          "kind": "roll",
+          "dice": [
+            1,
+            4,
+            1,
+            3,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 346,
+          "turnNumber": 48,
+          "playerID": "ai_003",
+          "kind": "score",
+          "dice": [
+            1,
+            4,
+            1,
+            3,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 3,
+          "category": "fours",
+          "score": 4,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 347,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            5,
+            6,
+            6,
+            1,
+            2
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 348,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            5,
+            6,
+            6,
+            1,
+            2
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 349,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            5,
+            6,
+            6,
+            1,
+            2
+          ],
+          "held": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 350,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            1,
+            6,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 351,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            1,
+            6,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 352,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            1,
+            6,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 353,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            1,
+            6,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 354,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            1,
+            6,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 355,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "hold",
+          "dice": [
+            1,
+            6,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 356,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            1,
+            4,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 357,
+          "turnNumber": 49,
+          "playerID": "preview-player",
+          "kind": "score",
+          "dice": [
+            1,
+            4,
+            6,
+            1,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "category": "four-kind",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 358,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "roll",
+          "dice": [
+            6,
+            5,
+            3,
+            2,
+            1
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 359,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "hold",
+          "dice": [
+            6,
+            5,
+            3,
+            2,
+            1
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 360,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "roll",
+          "dice": [
+            6,
+            4,
+            1,
+            6,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 361,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "hold",
+          "dice": [
+            6,
+            4,
+            1,
+            6,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 362,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "hold",
+          "dice": [
+            6,
+            4,
+            1,
+            6,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 363,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "roll",
+          "dice": [
+            6,
+            4,
+            5,
+            6,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 364,
+          "turnNumber": 50,
+          "playerID": "ai_001",
+          "kind": "score",
+          "dice": [
+            6,
+            4,
+            5,
+            6,
+            6
+          ],
+          "held": [
+            true,
+            false,
+            false,
+            true,
+            true
+          ],
+          "rollCount": 3,
+          "category": "four-kind",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 365,
+          "turnNumber": 51,
+          "playerID": "ai_002",
+          "kind": "roll",
+          "dice": [
+            6,
+            4,
+            3,
+            5,
+            4
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 366,
+          "turnNumber": 51,
+          "playerID": "ai_002",
+          "kind": "hold",
+          "dice": [
+            6,
+            4,
+            3,
+            5,
+            4
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 367,
+          "turnNumber": 51,
+          "playerID": "ai_002",
+          "kind": "hold",
+          "dice": [
+            6,
+            4,
+            3,
+            5,
+            4
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 368,
+          "turnNumber": 51,
+          "playerID": "ai_002",
+          "kind": "roll",
+          "dice": [
+            6,
+            4,
+            1,
+            2,
+            4
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 369,
+          "turnNumber": 51,
+          "playerID": "ai_002",
+          "kind": "roll",
+          "dice": [
+            2,
+            4,
+            5,
+            3,
+            4
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 370,
+          "turnNumber": 51,
+          "playerID": "ai_002",
+          "kind": "score",
+          "dice": [
+            2,
+            4,
+            5,
+            3,
+            4
+          ],
+          "held": [
+            false,
+            true,
+            false,
+            false,
+            true
+          ],
+          "rollCount": 3,
+          "category": "full-house",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 371,
+          "turnNumber": 52,
+          "playerID": "ai_003",
+          "kind": "roll",
+          "dice": [
+            4,
+            1,
+            5,
+            5,
+            2
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 372,
+          "turnNumber": 52,
+          "playerID": "ai_003",
+          "kind": "hold",
+          "dice": [
+            4,
+            1,
+            5,
+            5,
+            2
+          ],
+          "held": [
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 373,
+          "turnNumber": 52,
+          "playerID": "ai_003",
+          "kind": "hold",
+          "dice": [
+            4,
+            1,
+            5,
+            5,
+            2
+          ],
+          "held": [
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        },
+        {
+          "id": 374,
+          "turnNumber": 52,
+          "playerID": "ai_003",
+          "kind": "roll",
+          "dice": [
+            1,
+            3,
+            5,
+            5,
+            6
+          ],
+          "held": [
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "rollCount": 2,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 375,
+          "turnNumber": 52,
+          "playerID": "ai_003",
+          "kind": "roll",
+          "dice": [
+            5,
+            1,
+            5,
+            5,
+            4
+          ],
+          "held": [
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "rollCount": 3,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        },
+        {
+          "id": 376,
+          "turnNumber": 52,
+          "playerID": "ai_003",
+          "kind": "score",
+          "dice": [
+            5,
+            1,
+            5,
+            5,
+            4
+          ],
+          "held": [
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "rollCount": 3,
+          "category": "twos",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": true
+        }
+      ],
+      "currentPlayer": "ai_003",
+      "dice": [
+        5,
+        1,
+        5,
+        5,
+        4
+      ],
+      "gameStatus": "end",
+      "held": [
+        false,
+        false,
+        true,
+        true,
+        false
+      ],
+      "phaseVersion": 378,
+      "playerOrder": [
+        "preview-player",
+        "ai_001",
+        "ai_002",
+        "ai_003"
+      ],
+      "players": {
+        "ai_001": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "小满",
+          "online": true,
+          "playerID": "ai_001",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": ""
+        },
+        "ai_002": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "松子",
+          "online": true,
+          "playerID": "ai_002",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": ""
+        },
+        "ai_003": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "米拉",
+          "online": true,
+          "playerID": "ai_003",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": ""
+        },
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "预览玩家",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        }
+      },
+      "rollCount": 3,
+      "scoreOptions": [],
+      "turnDeadline": null,
+      "turnNumber": 52,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "PREVIEW-YAHTZEE",
+    "seq": 2,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  },
+  "roll": {
+    "matchID": "preview-yahtzee-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "ai_001": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      },
+      "ai_002": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      },
+      "ai_003": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      },
+      "preview-player": {
+        "scores": {},
+        "summary": {
+          "upper": 0,
+          "upperBonus": 0,
+          "lower": 0,
+          "yahtzeeBonus": 0,
+          "total": 0,
+          "filled": 0
+        }
+      }
+    },
+    "playerId": "preview-player",
+    "result": null,
+    "roomData": {
+      "activityLog": [
+        {
+          "id": 1,
+          "turnNumber": 1,
+          "playerID": "preview-player",
+          "kind": "roll",
+          "dice": [
+            2,
+            2,
+            1,
+            1,
+            5
+          ],
+          "held": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "rollCount": 1,
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0,
+          "automatic": false
+        }
+      ],
+      "currentPlayer": "preview-player",
+      "dice": [
+        2,
+        2,
+        1,
+        1,
+        5
+      ],
+      "gameStatus": "play",
+      "held": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "phaseVersion": 3,
+      "playerOrder": [
+        "preview-player",
+        "ai_001",
+        "ai_002",
+        "ai_003"
+      ],
+      "players": {
+        "ai_001": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "小满",
+          "online": true,
+          "playerID": "ai_001",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": ""
+        },
+        "ai_002": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "松子",
+          "online": true,
+          "playerID": "ai_002",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": ""
+        },
+        "ai_003": {
+          "ai": true,
+          "avatar": "",
+          "displayName": "米拉",
+          "online": true,
+          "playerID": "ai_003",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": ""
+        },
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "预览玩家",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        }
+      },
+      "rollCount": 1,
+      "scoreOptions": [
+        {
+          "category": "ones",
+          "score": 2,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "twos",
+          "score": 4,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "threes",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "fours",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "fives",
+          "score": 5,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "sixes",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "three-kind",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "four-kind",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "full-house",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "small-straight",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "large-straight",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "yahtzee",
+          "score": 0,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        },
+        {
+          "category": "chance",
+          "score": 11,
+          "yahtzeeBonus": 0,
+          "upperBonus": 0
+        }
+      ],
+      "turnDeadline": "2026-12-24T11:41:02.582305954Z",
+      "turnNumber": 1,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "PREVIEW-YAHTZEE",
+    "seq": 2,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  }
+}

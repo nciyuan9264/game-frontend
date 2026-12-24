@@ -1,3 +1,4 @@
+import yahtzeeHero from '@/features/yahtzee/assets/hero.webp';
 import sevenWondersHero from '@/features/sevenwonders/assets/coast.webp';
 import ticketToRideHero from '@/features/tickettoride/assets/hero.webp';
 import catanHero from '@/features/catan/assets/hero.webp';
@@ -689,6 +690,7 @@ const gameVisuals: Record<GameKey, () => JSX.Element> = {
   sevenwonders: () => <img src={sevenWondersHero} alt="原创地中海文明海岸" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   acquire: AcquireVisual,
   tickettoride: () => <img src={ticketToRideHero} alt="原创蒸汽铁路之旅" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
+  yahtzee: () => <img src={yahtzeeHero} alt="原创好运骰杯" style={{ width: '100%', maxWidth: 520 }} />,
   catan: () => <img src={catanHero} alt="原创卡坦岛远征" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   azul: () => <img src={azulHero} alt="原创花砖工坊" style={{ width: "100%", maxWidth: 520, borderRadius: 20 }} />,
   davinci: DaVinciVisual,
