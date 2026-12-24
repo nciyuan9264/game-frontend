@@ -147,7 +147,8 @@
 .az-replay { padding: 24px 32px; }
 .az-replay-grid { display: grid; grid-template-columns: minmax(250px, .7fr) minmax(420px, 1fr); gap: 22px; max-width: 1050px; margin: 0 auto; }
 .az-replay-info, .az-replay-controls { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 0; }
-.az-replay-info label { display: flex; gap: 12px; align-items: center; }
+.az-replay-player-picker { display: flex; min-width: 0; max-width: 100%; align-items: center; gap: 8px; margin-left: auto; }
+.az-replay-player-picker > span { flex: none; }
 .az-replay-controls input { flex: 1; }
 @media (min-width: 768px) and (max-width: 1199px) { .az-play-grid { grid-template-columns: minmax(0, 1fr) 250px; } .az-workspace { grid-template-columns: minmax(0, 1fr); } .az-player-board { max-width: 570px; } }
 @media (min-width: 768px) and (max-width: 1180px) { .az-result-content { grid-template-columns: minmax(0, 1fr); gap: 20px; } }

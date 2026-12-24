@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, Layers3, Trophy, Users } from 'lucide-react';
 import { GameMobileGuide, GameMobileProfile, GameMobileRankings } from '@/components/GameUI/GamePublicMobile';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -31,11 +31,12 @@ export function Rankings() {
     : <div className="az-community"><header><small>AZULEJO LEADERBOARD</small><h1>每一手，都有巧思。</h1><p>平均名次越低越好；只统计完整线上对局。</p></header><GameTabs items={modes} value={mode} onChange={setMode} ariaLabel="排行榜模式" />{state}<section className="az-ranking-list"><header><span>名次</span><span>工匠</span><span>完成场次</span><span>平均名次</span></header>{leaderboard.entries.map((entry, index) => <article key={entry.userID}><b>{index + 1}</b><span><PlayerAvatar name={entry.displayName} avatar={entry.avatar} />{entry.displayName}</span><span>{entry.totalGames}</span><strong>{entry.avgRank.toFixed(2)}</strong></article>)}{!leaderboard.loading && !leaderboard.error && !leaderboard.entries.length && <div className="az-empty"><Trophy size={32} /><h3>榜单等待第一份作品。</h3><p>完成有效对局后，真实成绩会出现在这里。</p></div>}<div ref={sentinel} /></section></div>}</AppShell>;
 }
 export function Guide() {
-  const { isMobile } = useMobileViewport(); const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
+  const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
+  const advance = () => guide.isLast ? guide.select(0) : guide.next();
+  const nextLabel = guide.isLast ? '重新学习' : '下一步';
   const detail = <div className="az-guide-tiles">{[0, 1, 2, 3, 4].map(color => <Tile color={color} key={color} label />)}</div>;
-  const official = <a href="https://cdn.svc.asmodee.net/production-unboxnowcom/uploads/sites/6/2022/06/en-azul-rules.pdf" target="_blank" rel="noreferrer">官方规则</a>;
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={bird} alt="原创瓷燕向导" />} facts={[{ icon: <Users />, label: '人数', value: '2–4' }, { icon: <Layers3 />, label: '工坊', value: '5 / 7 / 9' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint="合法操作与最终计分由服务端处理。" primaryLabel="去工坊试一手" onPrimary={() => navigate('/game/azul')} secondaryAction={official} />
-    : <div className="az-community az-guide"><aside><img src={bird} alt="原创瓷燕向导" /><h2>瓷燕的花砖课堂</h2><p>五色花砖，一手巧思。</p></aside><section><GameTabs items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>{detail}<nav><ActionButton variant="primary" onClick={() => navigate('/game/azul')}>去工坊试一手<ArrowRight size={17} /></ActionButton>{official}</nav></section></div>}</AppShell>;
+  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={bird} alt="原创瓷燕向导" />} facts={[{ icon: <Users />, label: '人数', value: '2–4' }, { icon: <Layers3 />, label: '工坊', value: '5 / 7 / 9' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} primaryLabel={nextLabel} onPrimary={advance} />
+    : <div className="az-community az-guide"><aside><img src={bird} alt="原创瓷燕向导" /><h2>瓷燕的花砖课堂</h2><p>五色花砖，一手巧思。</p></aside><section><GameTabs items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>{detail}<nav><ActionButton variant="primary" onClick={advance}>{nextLabel}<ArrowRight size={17} /></ActionButton></nav></section></div>}</AppShell>;
 }
 export function My() {
   const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const stats = useGameStats('azul'); const history = useGameHistory({ gameType: 'azul', pageSize: 20 }); const logout = useGameLogout();
