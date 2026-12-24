@@ -346,15 +346,16 @@ function azulSnapshot(scene: PreviewScene) {
   const players = Object.fromEntries(current.players.map(value => [value.playerID, value]));
   const board = () => ({ score: scene === 'result' ? 63 : scene === 'round' ? 4 : 0, lines: Array.from({ length: 5 }, () => ({ color: -1, count: 0 })), wall: Array.from({ length: 5 }, (_, row) => Array.from({ length: 5 }, (_, col) => scene === 'result' && row === 0 || scene === 'round' && row < 4 && col === row)), floor: [] as number[] });
   const factories = [[0, 0, 1, 2], [0, 2, 3, 4], [1, 1, 3, 4], [0, 1, 4, 4], [2, 2, 3, 3], ...(scene === 'play-four' ? [[0, 1, 2, 3], [1, 2, 4, 4], [0, 0, 3, 4], [1, 1, 2, 3]] : [])];
-  const legalMoves = factories.flatMap((tiles, source) => [...new Set(tiles)].flatMap(color => [-1, 0, 1, 2, 3, 4].map(row => {
+  const center = new URLSearchParams(window.location.search).get('azulSource') === 'center' ? [1, 1, 2] : [];
+  const legalMoves = [{ tiles: center, source: -1 }, ...factories.map((tiles, source) => ({ tiles, source }))].flatMap(({ tiles, source }) => [...new Set(tiles)].flatMap(color => [-1, 0, 1, 2, 3, 4].map(row => {
     const count = tiles.filter(value => value === color).length;
     const placed = row < 0 ? 0 : Math.min(count, row + 1);
     const overflow = count - placed;
-    const penalty = [1, 1, 2, 2, 2, 3, 3].slice(0, overflow).reduce((sum, value) => sum + value, 0);
-    return { source, color, row, count, placed, overflow, first: false, penalty, points: placed === row + 1 && row >= 0 ? 1 : 0, complete: placed === row + 1 && row >= 0, horizontal: 1, vertical: 1 };
+    const penalty = [1, 1, 2, 2, 2, 3, 3].slice(0, overflow + (source < 0 ? 1 : 0)).reduce((sum, value) => sum + value, 0);
+    return { source, color, row, count, placed, overflow, first: source < 0, penalty, points: placed === row + 1 && row >= 0 ? 1 : 0, complete: placed === row + 1 && row >= 0, horizontal: 1, vertical: 1 };
   })));
   const roundResult = () => scene === 'round' ? { before: 0, gain: 4, penalty: 0, after: 4, moves: Array.from({ length: 4 }, (_, row) => ({ row, col: row, color: 0, points: 1, horizontal: 1, vertical: 1 })), bonus: { rows: 0, columns: 0, colors: 0, total: 0 } } : { before: 44, gain: 0, penalty: 0, after: 63, moves: [], bonus: { rows: 1, columns: 1, colors: 1, total: 19 } };
-  return { schemaVersion: 2, type: 'ROOM_SYNC', roomID: current.roomID, matchID: current.currentMatchID, seq: 2, view: { azul: { playerId: profile.user_id, ownerID: profile.user_id, visibility: 'public', playerData: Object.fromEntries(current.players.map(value => [value.playerID, board()])), roomData: { gameStatus: scene === 'result' ? 'end' : scene === 'round' ? 'round_result' : 'drafting', currentPlayer: scene === 'round' ? '' : profile.user_id, nextStarter: profile.user_id, round: 1, turnNumber: 1, factories: scene === 'round' ? factories.map(() => []) : factories, center: [] as number[], firstAvailable: true, bagCount: 100 - factories.length * 4, legalMoves: scene === 'result' || scene === 'round' ? [] : legalMoves, roundResults: scene === 'result' || scene === 'round' ? Object.fromEntries(current.players.map(value => [value.playerID, roundResult()])) : {}, activityLog: [] as AzulAction[], lastAction: undefined as AzulAction | undefined, players, playerOrder: current.players.map(value => value.playerID) }, result: scene === 'result' ? { winnerIDs: [profile.user_id], scores: { [profile.user_id]: 63, 'preview-rival': 52 }, ranks: { [profile.user_id]: 1, 'preview-rival': 2 }, rounds: 5, reason: 'completed_row' } : undefined } } };
+  return { schemaVersion: 2, type: 'ROOM_SYNC', roomID: current.roomID, matchID: current.currentMatchID, seq: 2, view: { azul: { playerId: profile.user_id, ownerID: profile.user_id, visibility: 'public', playerData: Object.fromEntries(current.players.map(value => [value.playerID, board()])), roomData: { gameStatus: scene === 'result' ? 'end' : scene === 'round' ? 'round_result' : 'drafting', currentPlayer: scene === 'round' ? '' : profile.user_id, nextStarter: profile.user_id, round: 1, turnNumber: 1, turnDeadline: scene === 'round' || scene === 'result' ? undefined : new Date(Date.now() + 60000).toISOString(), factories: scene === 'round' ? factories.map(() => []) : factories, center, firstAvailable: true, bagCount: 100 - factories.length * 4 - center.length, legalMoves: scene === 'result' || scene === 'round' ? [] : legalMoves, roundResults: scene === 'result' || scene === 'round' ? Object.fromEntries(current.players.map(value => [value.playerID, roundResult()])) : {}, activityLog: [] as AzulAction[], lastAction: undefined as AzulAction | undefined, players, playerOrder: current.players.map(value => value.playerID) }, result: scene === 'result' ? { winnerIDs: [profile.user_id], scores: { [profile.user_id]: 63, 'preview-rival': 52 }, ranks: { [profile.user_id]: 1, 'preview-rival': 2 }, rounds: 5, reason: 'completed_row' } : undefined } } };
 }
 
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
@@ -400,15 +401,23 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
       const option = state.view.azul.roomData.legalMoves.find(value => value.source === move.source && value.color === move.color && value.row === move.row);
       if (!option) return;
       state.seq += 1;
-      state.view.azul.roomData.lastAction = { id: 1, round: 1, playerID: profile.user_id, kind: 'take', source: move.source, color: move.color, row: move.row, count: option.count, placed: option.placed, overflow: option.overflow, first: false, automatic: false };
+      state.view.azul.roomData.lastAction = { id: 1, round: 1, playerID: profile.user_id, kind: 'take', source: move.source, color: move.color, row: move.row, count: option.count, placed: option.placed, overflow: option.overflow, first: option.first, automatic: false };
       state.view.azul.roomData.activityLog.push(state.view.azul.roomData.lastAction);
       state.view.azul.roomData.currentPlayer = 'preview-rival';
       state.view.azul.roomData.legalMoves = [];
       if (move.row >= 0) state.view.azul.playerData[profile.user_id].lines[move.row] = { color: move.color, count: option.placed };
       state.view.azul.playerData[profile.user_id].floor = Array<number>(option.overflow).fill(move.color);
-      const rest = state.view.azul.roomData.factories[move.source].filter(value => value !== move.color);
-      state.view.azul.roomData.center.push(...rest);
-      state.view.azul.roomData.factories[move.source] = [];
+      if (move.source < 0) {
+        state.view.azul.roomData.center = state.view.azul.roomData.center.filter(value => value !== move.color);
+      } else {
+        const rest = state.view.azul.roomData.factories[move.source].filter(value => value !== move.color);
+        state.view.azul.roomData.center.push(...rest);
+        state.view.azul.roomData.factories[move.source] = [];
+      }
+      if (option.first) {
+        state.view.azul.roomData.firstAvailable = false;
+        state.view.azul.playerData[profile.user_id].floor.unshift(5);
+      }
       window.setTimeout(() => this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(state) })));
     }
 

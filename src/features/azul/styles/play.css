@@ -78,6 +78,19 @@
 .az-action-panel header h2 { margin: 5px 0; font-size: 17px; }
 .az-action-panel header small { font-size: 9px; color: #b7c9df; }
 .az-action-panel header button, .az-activity button { margin-left: auto; border: 0; background: transparent; color: #edc585; }
+.az-action-panel header .az-reselect { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 5px; min-height: 36px; padding: 0 9px; border: 1px solid var(--az-line); border-radius: 6px; font-size: 11px; line-height: 1.4; white-space: nowrap; }
+.az-turn-countdown [data-game-turn-countdown] { display: inline-flex; align-items: center; gap: 5px; color: var(--az-gold); font-size: 12px; line-height: 1.4; white-space: nowrap; }
+.az-play-help [role='tablist'] { display: grid; width: 100%; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.az-play-help [role='tab'] { min-width: 0; min-height: 36px; padding: 0 7px; border: 1px solid var(--az-line); border-radius: 6px; background: transparent; color: var(--az-muted); font-size: 12px; }
+.az-play-help [role='tab'][aria-selected='true'] { border-color: var(--az-gold); background: var(--az-gold); color: #102e5b; }
+.az-play-help .az-help-chapter { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+.az-help-chapter > small { color: var(--az-gold); font-size: 10px; line-height: 1.5; }
+.az-help-chapter > h3 { margin: 0; font-size: 16px; line-height: 1.5; }
+.az-help-chapter > p { margin: 0; color: var(--az-muted); font-size: 12px; line-height: 1.75; }
+.az-help-chapter > ul { display: grid; gap: 12px; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--az-line); list-style: none; }
+.az-help-chapter li { display: grid; grid-template-columns: 5px minmax(0, 1fr); gap: 9px; font-size: 12px; line-height: 1.75; }
+.az-help-chapter li::before { content: ''; width: 4px; height: 4px; margin-top: 8px; border-radius: 50%; background: var(--az-gold); }
+.az-play-help .az-help-shortcuts { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--az-line); color: var(--az-muted); font-size: 11px; line-height: 1.6; }
 .az-action-panel > button { width: 100%; margin-top: 16px; }
 .az-impact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .az-impact span { display: flex; flex-direction: column; gap: 6px; }

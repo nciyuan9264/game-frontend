@@ -46,7 +46,8 @@
   .az-mobile-action { display: block; flex: none; padding: 8px var(--az-play-gutter) calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--az-line); background: #112f5a; }
   .az-mobile-action .az-action-panel { margin: 0; padding: 0; border: 0; background: transparent; }
   .az-mobile-action .az-action-panel > small, .az-mobile-action .az-action-panel > p, .az-mobile-action .az-action-panel > h3 { display: none; }
-  .az-mobile-action .az-action-panel h2 { margin: 0; font-size: 14px; line-height: 1.4; }
+  .az-mobile-action .az-action-panel h2 { margin: 0; font-size: 12px; line-height: 1.5; font-weight: 500; }
+  .az-play-help .az-help-shortcuts { display: none; }
   .az-mobile-action .az-action-panel > header { margin: 0 0 6px; gap: 8px; }
   .az-mobile-action .az-action-panel > header > .az-tile { width: 24px; height: 24px; }
   .az-mobile-action .az-action-panel > header > div { display: flex; align-items: baseline; gap: 8px; }
@@ -70,6 +71,10 @@
 }
 
 @media (max-width: 767px) and (max-height: 640px) {
+  .az-mobile-action .az-action-panel > header { margin-bottom: 4px; }
+  .az-mobile-action .az-action-panel > button { margin-top: 6px; }
+  .az-mobile-action .az-impact b { line-height: 1.25; }
+  .az-mobile-action .az-action-selected > .az-placement-risk { margin: 0; line-height: 12px; }
   .az-play-selecting .az-player-strip small { display: none; }
   .az-play-selecting .az-player-strip > button { min-height: var(--game-mobile-compact-control-min-height); padding-block: 4px; }
   .az-play-selecting .az-player-strip .az-avatar { width: 24px !important; height: 24px !important; }
