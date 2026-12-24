@@ -2034,6 +2034,129 @@ export type CantStopCommandPayload =
   | { rollDice?: never; advance?: never; bank: EmptyPayload; nextTurn?: never }
   | { rollDice?: never; advance?: never; bank?: never; nextTurn: EmptyPayload };
 
+export interface AzulPatternLine {
+  color: number;
+  count: number;
+}
+
+export interface AzulPlayerState {
+  score: number;
+  lines: AzulPatternLine[];
+  wall: boolean[][];
+  floor: number[];
+}
+
+export interface AzulTakeTilesPayload {
+  source: number;
+  color: number;
+  row: number;
+}
+
+export interface AzulMoveOption {
+  source: number;
+  color: number;
+  row: number;
+  count: number;
+  placed: number;
+  overflow: number;
+  first: boolean;
+  penalty: number;
+  points: number;
+  complete: boolean;
+  horizontal: number;
+  vertical: number;
+}
+
+export interface AzulWallMove {
+  row: number;
+  col: number;
+  color: number;
+  points: number;
+  horizontal: number;
+  vertical: number;
+}
+
+export interface AzulBonus {
+  rows: number;
+  columns: number;
+  colors: number;
+  total: number;
+}
+
+export interface AzulRoundResult {
+  before: number;
+  gain: number;
+  penalty: number;
+  after: number;
+  moves: AzulWallMove[];
+  bonus: AzulBonus;
+}
+
+export interface AzulAction {
+  id: number;
+  round: number;
+  playerID: string;
+  kind: string;
+  source: number;
+  color: number;
+  row: number;
+  count: number;
+  placed: number;
+  overflow: number;
+  first: boolean;
+  automatic: boolean;
+}
+
+export interface AzulResult {
+  winnerIDs: string[];
+  scores: Record<string, number>;
+  ranks: Record<string, number>;
+  rounds: number;
+  reason: string;
+}
+
+export interface AzulRoomData {
+  gameStatus: string;
+  currentPlayer: string;
+  nextStarter: string;
+  round: number;
+  turnNumber: number;
+  factories: number[][];
+  center: number[];
+  firstAvailable: boolean;
+  bagCount: number;
+  legalMoves: AzulMoveOption[];
+  roundResults: Record<string, AzulRoundResult>;
+  activityLog: AzulAction[];
+  lastAction?: AzulAction;
+  turnDeadline?: string;
+  turnTimeoutMs?: string;
+  transitionDeadline?: string;
+  players: Record<string, RoomPlayer>;
+  playerOrder: string[];
+}
+
+export interface AzulRoomView {
+  playerId: string;
+  ownerID: string;
+  visibility: string;
+  playerData: Record<string, AzulPlayerState>;
+  roomData: AzulRoomData;
+  result?: AzulResult;
+}
+
+export interface AzulReplaySnapshot {
+  seq: number;
+  totalEvents: number;
+  currentEvent?: ReplayEvent;
+  roomData: AzulRoomData;
+  playersData: Record<string, AzulPlayerState>;
+  result?: AzulResult;
+}
+
+export type AzulCommandPayload =
+  { takeTiles: AzulTakeTilesPayload; nextRound?: never } | { takeTiles?: never; nextRound: EmptyPayload };
+
 export interface HistoryGamePlayer {
   id: string;
   gameID: string;
@@ -2434,6 +2557,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2449,6 +2573,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2464,6 +2589,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2479,6 +2605,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2494,6 +2621,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2509,6 +2637,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2524,6 +2653,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2539,6 +2669,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2554,6 +2685,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2569,6 +2701,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2584,6 +2717,7 @@ export type ReplaySnapshot =
       hive: HiveReplaySnapshot;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2599,6 +2733,7 @@ export type ReplaySnapshot =
       hive?: never;
       onitama: OnitamaReplaySnapshot;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -2614,6 +2749,23 @@ export type ReplaySnapshot =
       hive?: never;
       onitama?: never;
       cantstop: CantStopReplaySnapshot;
+      azul?: never;
+    }
+  | {
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul: AzulReplaySnapshot;
     };
 
 export interface DavinciCard {
@@ -2953,6 +3105,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -2971,6 +3124,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -2989,6 +3143,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3007,6 +3162,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3025,6 +3181,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3043,6 +3200,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3061,6 +3219,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3079,6 +3238,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3097,6 +3257,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3115,6 +3276,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3133,6 +3295,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3151,6 +3314,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3169,6 +3333,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3187,6 +3352,7 @@ export type ClientCommandPayload =
       hive: HiveCommandPayload;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3205,6 +3371,7 @@ export type ClientCommandPayload =
       hive?: never;
       onitama: OnitamaCommandPayload;
       cantstop?: never;
+      azul?: never;
     }
   | {
       common?: never;
@@ -3223,6 +3390,26 @@ export type ClientCommandPayload =
       hive?: never;
       onitama?: never;
       cantstop: CantStopCommandPayload;
+      azul?: never;
+    }
+  | {
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul: AzulCommandPayload;
     };
 
 export type MatchSetupView = { warchest: WarChestMatchSetup };
@@ -3244,6 +3431,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3261,6 +3449,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3278,6 +3467,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3295,6 +3485,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3312,6 +3503,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3329,6 +3521,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3346,6 +3539,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3363,6 +3557,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3380,6 +3575,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3397,6 +3593,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3414,6 +3611,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3431,6 +3629,7 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3448,6 +3647,7 @@ export type RoomView =
       hive: HiveRoomView;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3465,6 +3665,7 @@ export type RoomView =
       hive?: never;
       onitama: OnitamaRoomView;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -3482,6 +3683,25 @@ export type RoomView =
       hive?: never;
       onitama?: never;
       cantstop: CantStopRoomView;
+      azul?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul: AzulRoomView;
     };
 
 export type ServerMessage =

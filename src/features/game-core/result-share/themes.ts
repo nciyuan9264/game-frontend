@@ -79,6 +79,7 @@ const festivalCopy = {
 } as const;
 
 export const resultCardThemes = {
+  azul: { title: "花砖物语", englishTitle: "AZUL", scoreLabel: "作品总分", family: "festival", emblem: "azul", motif: "azulejo", metricStyle: "score", primary: "#102e5b", secondary: "#244e80", paper: "#fcf3df", ink: "#102e5b", accent: "#edc585", surface: "#fff3dc", muted: "#64758b", winner: "#edc585", self: "#2854a0", headlineCopy: festivalCopy },
   acquire: {
     title: '并购风云',
     englishTitle: 'ACQUIRE',

@@ -1,3 +1,4 @@
+import azulHero from '@/features/azul/assets/hero.webp';
 import type { CSSProperties } from 'react';
 import { useCallback, useMemo, useState } from 'react';
 import { Popover } from 'antd';
@@ -683,6 +684,7 @@ const ForSaleVisual = () => (
 
 const gameVisuals: Record<GameKey, () => JSX.Element> = {
   acquire: AcquireVisual,
+  azul: () => <img src={azulHero} alt="原创花砖工坊" style={{ width: "100%", maxWidth: 520, borderRadius: 20 }} />,
   davinci: DaVinciVisual,
   splendor: SplendorVisual,
   yinsh: YinshVisual,

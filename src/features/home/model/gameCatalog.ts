@@ -67,6 +67,7 @@ export const gameCategories = [
 ] as const satisfies readonly { key: GameCategoryFilter; label: string }[];
 
 export const gameCatalog = [
+  { key: "azul", title: "花砖物语", englishTitle: "AZUL", status: "花砖策略", badge: "经典彩色墙面", description: "拿整组，放一行。用五色花砖铺成自己的作品，在葡萄牙工坊里下出刚刚好的一手。", route: "/game/azul", guideRoute: "/game/azul/guide", rankingsRoute: "/game/azul/rankings", cta: "进入花砖工坊", footer: "Azulejo Atelier", players: "2–4 人", duration: "30–45 分钟", difficulty: "轻量", categories: ["strategy", "multiplayer"], tags: ["花砖策略", "多人联机", "AI 陪练"], theme: { primary: "#edc585", secondary: "#2854a0", soft: "#244e8055", border: "#edc58566" }, features: [{ icon: Users, title: "多人创作", desc: "2–4 位工匠同桌" }, { icon: Cpu, title: "AI 工匠", desc: "随时开始一份作品" }, { icon: Smartphone, title: "双端适配", desc: "手机、PC 随时开局" }, { icon: Trophy, title: "作品档案", desc: "真实战绩与逐手回放" }] },
   {
     key: 'acquire',
     title: '并购风云',

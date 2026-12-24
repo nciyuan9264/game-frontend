@@ -1,3 +1,5 @@
+import AzulLobby from '@/features/azul/pages/Lobby';
+import { Rankings as AzulRankings, Guide as AzulGuide, My as AzulMy } from '@/features/azul/pages/Community';
 import AcquireLobby from "@/features/acquire/pages/Lobby";
 import {
   Guide as AcquireGuide,
@@ -112,6 +114,8 @@ const LoveLetterSession = lazy(() => import("@/features/loveletter/pages/Session
 const LoveLetterReplay = lazy(() => import("@/features/loveletter/pages/Replay"));
 const SixNimmtSession = lazy(() => import("@/features/sixnimmt/pages/Session"));
 const SixNimmtReplay = lazy(() => import("@/features/sixnimmt/pages/Replay"));
+const AzulSession = lazy(() => import("@/features/azul/pages/Session"));
+const AzulReplay = lazy(() => import("@/features/azul/pages/Replay"));
 const CantStopSession = lazy(() => import("@/features/cantstop/pages/Session"));
 const CantStopReplay = lazy(() => import("@/features/cantstop/pages/Replay"));
 const ForSaleSession = lazy(() => import("@/features/forsale/pages/Session"));
@@ -260,6 +264,12 @@ export const routes: AppRoute[] = [
   { path: "/game/sixnimmt/me", element: <SixNimmtMy /> },
   { path: "/game/sixnimmt/match", element: <SixNimmtSession /> },
   { path: "/game/sixnimmt/replay/:gameId", element: <SixNimmtReplay /> },
+  { path: "/game/azul", element: <AzulLobby /> },
+  { path: "/game/azul/rankings", element: <AzulRankings /> },
+  { path: "/game/azul/guide", element: <AzulGuide /> },
+  { path: "/game/azul/me", element: <AzulMy /> },
+  { path: "/game/azul/match", element: <AzulSession /> },
+  { path: "/game/azul/replay/:gameId", element: <AzulReplay /> },
   { path: "/game/cantstop", element: <CantStopLobby /> },
   { path: "/game/cantstop/rankings", element: <CantStopRankings /> },
   { path: "/game/cantstop/guide", element: <CantStopGuide /> },
