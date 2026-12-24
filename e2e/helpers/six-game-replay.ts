@@ -15,10 +15,13 @@ function azulViews(): View[] {
   }));
 }
 
-export async function installSixGameReplay(page: Page, gameType: string) {
+export async function installSixGameReplay(page: Page, gameType: string, scene = 'play') {
   const views = gameType === 'azul' ? azulViews() : (() => {
     const fixtures = JSON.parse(readFileSync(new URL(`../../src/features/dev-preview/${gameType}-fixtures.json`, import.meta.url), 'utf8')) as Record<string, View>;
-    return [fixtures.play, fixtures.result];
+    const first = structuredClone(fixtures[scene] ?? fixtures.play);
+    if (scene === 'waiting') first.roomData.gameStatus = 'waiting';
+    if (scene === 'resolve_wonder') { first.roomData.gameStatus = 'resolve_wonder'; first.roomData.pendingOptions = (first.roomData.board as Array<{ cardID: string }>).filter(slot => slot.cardID).slice(0, 2).map(slot => slot.cardID); }
+    return [first, fixtures.result];
   })();
   const players = ['preview-player', 'preview-rival'].map((id, seatIndex) => ({ id: String(seatIndex + 1), gameID: '1', userID: id, playerID: id, displayName: seatIndex ? '同桌玩家' : '回归玩家', seatIndex, isAI: false, finalStocks: 0, isWinner: !seatIndex, createdAt: '2026-12-24T12:00:00Z' }));
   const game = { id: '1', gameType, roomID: `REPLAY-${gameType.toUpperCase()}`, maxPlayers: 5, startedAt: '2026-12-24T12:00:00Z', endedAt: '2026-12-24T12:05:00Z', durationSeconds: 300, endReason: 'aborted', createdAt: '2026-12-24T12:00:00Z', updatedAt: '2026-12-24T12:05:00Z', players };
