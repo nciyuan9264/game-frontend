@@ -175,6 +175,7 @@ export function toLobbyRoom(room: RoomInfo): LobbyRoomLike {
       case 'loveletter': return room.metrics.loveletter;
       case 'sixnimmt': return room.metrics.sixnimmt;
       case 'cantstop': return room.metrics.cantstop;
+      case 'azul': return room.metrics.azul;
       case 'forsale': return room.metrics.forSale;
       case 'hive': return room.metrics.hive;
       default: return undefined;

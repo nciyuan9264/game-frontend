@@ -61,7 +61,7 @@ function player(
 
 function roomMetrics(game: PreviewGame) {
   const metrics = {
-    azul: {},
+    azul: { progressCurrent: 0, progressTotal: 0 },
     acquire: { emptyTileCount: 108, progressCurrent: 0, progressTotal: 108 },
     davinci: { boardCardCount: 26, progressCurrent: 0, progressTotal: 0 },
     splendor: { maxScore: 0, progressCurrent: 0, progressTotal: 15 },
