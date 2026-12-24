@@ -1,3 +1,5 @@
+import CarcassonneLobby from '@/features/carcassonne/pages/Lobby';
+import { Rankings as CarcassonneRankings, Guide as CarcassonneGuide, My as CarcassonneMy } from '@/features/carcassonne/pages/Community';
 import YahtzeeLobby from '@/features/yahtzee/pages/Lobby';
 import { Guide as YahtzeeGuide, My as YahtzeeMy, Rankings as YahtzeeRankings } from '@/features/yahtzee/pages/Community';
 import SevenWondersLobby from '@/features/sevenwonders/pages/Lobby';
@@ -100,6 +102,8 @@ import {
 } from "@/features/forsale/pages/Community";
 import React, { lazy } from "react";
 import { Navigate } from "react-router-dom";
+const CarcassonneSession = lazy(() => import('@/features/carcassonne/pages/Session'));
+const CarcassonneReplay = lazy(() => import('@/features/carcassonne/pages/Replay'));
 const Home = lazy(() => import("@/features/home/pages/Home"));
 const AdminApp = lazy(() => import("@/features/admin/AdminApp"));
 const AcquireSession = lazy(() => import("@/features/acquire/pages/Session"));
@@ -165,6 +169,12 @@ const SevenWondersReplay = lazy(() => import('@/features/sevenwonders/pages/Repl
 const YahtzeeSession = lazy(() => import('@/features/yahtzee/pages/Session'));
 const YahtzeeReplay = lazy(() => import('@/features/yahtzee/pages/Replay'));
 export const routes: AppRoute[] = [
+ {path:'/game/carcassonne',element:<CarcassonneLobby/>},
+ {path:'/game/carcassonne/rankings',element:<CarcassonneRankings/>},
+ {path:'/game/carcassonne/guide',element:<CarcassonneGuide/>},
+ {path:'/game/carcassonne/me',element:<CarcassonneMy/>},
+ {path:'/game/carcassonne/match',element:<CarcassonneSession/>},
+ {path:'/game/carcassonne/replay/:gameId',element:<CarcassonneReplay/>},
  {path:'/game/yahtzee',element:<YahtzeeLobby/>},
  {path:'/game/yahtzee/rankings',element:<YahtzeeRankings/>},
  {path:'/game/yahtzee/guide',element:<YahtzeeGuide/>},

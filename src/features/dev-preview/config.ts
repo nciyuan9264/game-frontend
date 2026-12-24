@@ -6,6 +6,7 @@ export const previewGames = [
   ['yahtzee', 'Yahtzee 好运骰桌'],
   ['azul', 'Azul 花砖物语'],
   ['catan', 'Catan 卡坦岛'],
+  ['carcassonne', 'Carcassonne 卡卡颂'],
   ['tickettoride', 'Ticket to Ride 铁路之旅'],
   ['davinci', '达芬奇密码'],
   ['splendor', '璀璨宝石'],
@@ -39,7 +40,8 @@ export const previewScenes = [
   ['progress', '7 Wonders Duel · 进步标记'],
   ['starter', '7 Wonders Duel · 时代先手'],
   ['play-four', 'Azul · 四人九工坊'],
-  ['round', 'Azul · 轮末上墙'],
+  ['round', '回合 · 计分结果'],
+  ['meeple', 'Carcassonne · 随从选择'],
   ['initial', 'Ticket to Ride · 初始选票'],
   ['draw', 'Ticket to Ride · 抽第二张'],
   ['tickets', 'Ticket to Ride · 保留新票'],
@@ -67,7 +69,9 @@ export function supportsPreviewScene(
   game: PreviewGame,
   scene: PreviewScene,
 ) {
+  if (game === 'carcassonne' && ['play','meeple','round','result'].includes(scene)) return true;
   if (game === 'yahtzee' && ['play','roll','result'].includes(scene)) return true;
+  if (scene === 'meeple') return false;
   if (['draft','progress','starter'].includes(scene)) return game === 'sevenwonders';
   if (scene === 'opening' && game === 'sevenwonders') return true;
   if ((scene === 'play' || scene === 'result') && game === 'sevenwonders') return true;
@@ -100,7 +104,7 @@ export function previewPath(
       ? '/guide'
       : safeScene === 'profile'
         ? '/me'
-        : (safeScene.startsWith('room-') || game === 'yahtzee' && ['play','roll','result'].includes(safeScene) || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
+        : (safeScene.startsWith('room-') || game === 'carcassonne' && isCarcassonnePlayScene(safeScene) || game === 'yahtzee' && ['play','roll','result'].includes(safeScene) || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
           ? '/match'
           : '';
   const params = new URLSearchParams({
@@ -108,7 +112,7 @@ export function previewPath(
     game,
     scene: safeScene,
   });
-  if ((safeScene.startsWith('room-') || game === 'yahtzee' && ['play','roll','result'].includes(safeScene) || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
+  if ((safeScene.startsWith('room-') || game === 'carcassonne' && isCarcassonnePlayScene(safeScene) || game === 'yahtzee' && ['play','roll','result'].includes(safeScene) || game === 'sevenwonders' && isSevenWondersPlayScene(safeScene) || game === 'tickettoride' && isTicketToRidePlayScene(safeScene) || game === 'catan' && isCatanPlayScene(safeScene) || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
     params.set('roomID', previewRoomID(game));
   }
   if (!controls) params.set('controls', '0');
@@ -123,3 +127,5 @@ export function isCatanPlayScene(scene: PreviewScene) { return ['play', 'opening
 export function isTicketToRidePlayScene(scene: PreviewScene) { return ['play','initial','draw','tickets','result'].includes(scene); }
 
 export function isSevenWondersPlayScene(scene: PreviewScene) {return ['draft','progress','starter','opening','play','result'].includes(scene)}
+
+export function isCarcassonnePlayScene(scene: PreviewScene) { return ['play', 'meeple', 'round', 'result'].includes(scene); }

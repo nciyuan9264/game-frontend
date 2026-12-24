@@ -1,0 +1,4 @@
+import catalog from './catalog.json';
+import type { Feature, Tile } from './types';
+export const TILES: Record<string, { id: string; name: string; count: number; edges: string[]; cities: number[][]; roads: number[][]; fields: number[][]; adjacent: number[][]; monastery: boolean; shield: number[] }> = catalog;
+export function tileFeatures(tile: Tile): Feature[] { const definition = TILES[tile.type]; if (!definition) return []; const out: Feature[] = []; const kinds = ['city', 'road', 'field']; [definition.cities, definition.roads, definition.fields].forEach((group, k) => group.forEach((ports, i) => out.push({ id: `${kinds[k]}:${i}`, kind: kinds[k], ports: ports.map(port => (port + tile.rot * (k === 2 ? 2 : 1)) % (k === 2 ? 8 : 4)), adjacent: k === 2 ? definition.adjacent[i] : [] }))); if (definition.monastery) out.push({ id: 'monastery:0', kind: 'monastery', ports: [], adjacent: [] }); return out; }

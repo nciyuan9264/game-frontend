@@ -5,6 +5,10 @@ function GameEmblem({ design }: { design: ResultCardTheme }) {
   switch (design.emblem) {
     case 'tickettoride':
       return <svg viewBox="0 0 120 120"><rect x="29" y="14" width="62" height="77" rx="15"/><path d="M29 48h62M45 27h30M39 104l10-13M81 104 71 91M20 108h80"/><circle cx="43" cy="72" r="6"/><circle cx="77" cy="72" r="6"/></svg>;
+    case 'carcassonne':
+      return <svg viewBox="0 0 120 120"><g transform="translate(26 13) scale(1.55)"><path d="M22 2C16 2 12 6 12 12c0 3 1 5 3 7L3 25c-4 2-3 7 1 8l9-3-4 13c-1 4 2 5 5 5l8-10 8 10c3 0 6-1 5-5l-4-13 9 3c4-1 5-6 1-8l-12-6c2-2 3-4 3-7 0-6-4-10-10-10Z" /></g><path d="M17 106h86" /></svg>;
+    case 'tickettoride':
+      return <svg viewBox="0 0 120 120"><rect x="29" y="14" width="62" height="77" rx="15"/><path d="M29 48h62M45 27h30M39 104l10-13M81 104 71 91M20 108h80"/><circle cx="43" cy="72" r="6"/><circle cx="77" cy="72" r="6"/></svg>;
     case 'catan':
       return <svg viewBox="0 0 120 120"><path d="m60 12 39 23v47l-39 23-39-23V35ZM21 35l39 23 39-23M60 58v47" /><path d="M37 76h46l-9 13H46ZM59 33v40M59 33 39 64h20ZM64 40l17 24H64" /></svg>;
     case 'yahtzee':

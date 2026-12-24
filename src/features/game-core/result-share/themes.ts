@@ -1,3 +1,4 @@
+import carcassonneArtwork from '@/features/carcassonne/assets/hero.webp';
 import yahtzeeArtwork from '@/features/yahtzee/assets/hero.webp';
 import sevenWondersArtwork from '@/features/sevenwonders/assets/coast.webp';
 import ticketToRideArtwork from '@/features/tickettoride/assets/hero.webp';
@@ -83,6 +84,7 @@ const festivalCopy = {
 } as const;
 
 export const resultCardThemes = {
+ carcassonne: { title: '卡卡颂', englishTitle: 'CARCASSONNE', scoreLabel: '拼城总分', family: 'festival', emblem: 'carcassonne', motif: 'landscape', metricStyle: 'score', primary: '#365442', secondary: '#547767', paper: '#f7f5ee', ink: '#2f4238', accent: '#b75c3d', surface: '#fffef8', muted: '#66735f', winner: '#b75c3d', self: '#547767', headlineCopy: { win: ['拼出好风景', '每一块，都为胜利铺路'], draw: ['共享风景', '这次拼城，留下共同的高光'], loss: ['风景落成', '下一局，再建一片风景'] }, artwork: { src: carcassonneArtwork, position: 'center', treatment: 'light' } },
  yahtzee: { title: 'Yahtzee!', englishTitle: 'YAHTZEE!', scoreLabel: '骰桌总分', family: 'festival', emblem: 'yahtzee', motif: 'dice-table', metricStyle: 'score', primary: '#143b30', secondary: '#234b3d', paper: '#f6ecd2', ink: '#344934', accent: '#b56642', surface: '#fff3d8', muted: '#56664f', winner: '#b56642', self: '#547660', headlineCopy: { win: ['好分入账', '十三个决定，把好运留下'], draw: ['共享好运', '这一局，你们并列高光'], loss: ['好运落定', '带着经验，下一掷见'] }, artwork: { src: yahtzeeArtwork, position: 'center', treatment: 'dark' } },
  sevenwonders: { title: '七大奇迹：对决', englishTitle: '7 WONDERS DUEL', scoreLabel: '文明总分', family: 'commerce', emblem: 'sevenwonders', motif: 'civilization', metricStyle: 'score', primary: '#101f26', secondary: '#20343b', paper: '#e8d9b7', ink: '#101f26', accent: '#dfc184', surface: '#f0e7d2', muted: '#67736c', winner: '#dfc184', self: '#acd0af', headlineCopy: { win: ['文明兴起', '每个选择，都为胜利铺路'], draw: ['共享时代', '两座文明，留下共同的高光'], loss: ['时代落幕', '带上经验，下一局再启程'] }, artwork: { src: sevenWondersArtwork, position: 'center', treatment: 'dark' } },
   tickettoride: { title: '铁路之旅', englishTitle: 'TICKET TO RIDE', scoreLabel: '旅程总分', family: 'commerce', emblem: 'tickettoride', motif: 'city', metricStyle: 'score', primary: '#102d30', secondary: '#173c3d', paper: '#ecdab3', ink: '#30473e', accent: '#b4944c', surface: '#f3e8cd', muted: '#788273', winner: '#b4944c', self: '#246b65', headlineCopy: { win: ['抵达远方', '每一段铁路，都为胜利铺路'], draw: ['共享旅程', '留下共同的高光'], loss: ['旅程落幕', '带上经验，下一程再见'] }, artwork: { src: ticketToRideArtwork, position: 'center', treatment: 'dark' } },

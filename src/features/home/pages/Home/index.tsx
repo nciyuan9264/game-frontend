@@ -1,3 +1,4 @@
+import carcassonneHero from '@/features/carcassonne/assets/hero.webp';
 import yahtzeeHero from '@/features/yahtzee/assets/hero.webp';
 import sevenWondersHero from '@/features/sevenwonders/assets/coast.webp';
 import ticketToRideHero from '@/features/tickettoride/assets/hero.webp';
@@ -687,6 +688,7 @@ const ForSaleVisual = () => (
 );
 
 const gameVisuals: Record<GameKey, () => JSX.Element> = {
+  carcassonne: () => <img src={carcassonneHero} alt="原创法式微缩城镇" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   sevenwonders: () => <img src={sevenWondersHero} alt="原创地中海文明海岸" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
   acquire: AcquireVisual,
   tickettoride: () => <img src={ticketToRideHero} alt="原创蒸汽铁路之旅" style={{ width: '100%', maxWidth: 520, borderRadius: 20 }} />,
