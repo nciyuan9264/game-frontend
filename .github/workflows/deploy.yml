@@ -1,9 +1,20 @@
 name: Deploy to Aliyun OSS
 
 on:
+  workflow_dispatch:
+    inputs:
+      notify:
+        description: Send deployment notification
+        type: boolean
+        required: false
+        default: false
   push:
     branches:
       - main # 推送到 master 分支时自动部署
+
+concurrency:
+  group: game-frontend-production-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -49,10 +60,19 @@ jobs:
             -i ${{ secrets.OSS_ACCESS_KEY_ID }} \
             -k ${{ secrets.OSS_ACCESS_KEY_SECRET }}
 
-      - name: Upload to OSS (mirror deploy)
+      - name: Save previous entry files for rollback
+        run: |
+          for entry in index.html sw.js registerSW.js manifest.webmanifest; do
+            source="oss://${{ secrets.OSS_BUCKET }}/${entry}"
+            target="oss://${{ secrets.OSS_BUCKET }}/_releases/${GITHUB_SHA}/previous/${entry}"
+            if ossutil stat "${source}" >/dev/null 2>&1; then
+              ossutil cp "${source}" "${target}" --force
+            fi
+          done
+
+      - name: Upload to OSS and retain immutable assets
         run: |
           ossutil sync game/game-frontend/dist/ oss://${{ secrets.OSS_BUCKET }}/ \
-            --delete \
             --force
 
       - name: Setup Aliyun CLI
@@ -73,7 +93,7 @@ jobs:
           aliyun cdn RefreshObjectCaches --profile default --ObjectPath "https://board.gamebus.online/" --ObjectType "Directory"
 
       - name: Send notification to Feishu
-        if: success()
+        if: success() && (github.event_name == 'push' || inputs.notify)
         run: |
           curl -X POST \
             ${{ secrets.FEISHU_WEBHOOK_URL }} \
