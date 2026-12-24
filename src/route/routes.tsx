@@ -1,3 +1,5 @@
+import YahtzeeLobby from '@/features/yahtzee/pages/Lobby';
+import { Guide as YahtzeeGuide, My as YahtzeeMy, Rankings as YahtzeeRankings } from '@/features/yahtzee/pages/Community';
 import SevenWondersLobby from '@/features/sevenwonders/pages/Lobby';
 import { Guide as SevenWondersGuide, My as SevenWondersMy, Rankings as SevenWondersRankings } from '@/features/sevenwonders/pages/Community';
 import TicketToRideLobby from '@/features/tickettoride/pages/Lobby';
@@ -160,7 +162,15 @@ const developmentRoutes: AppRoute[] = import.meta.env.DEV
 
 const SevenWondersSession = lazy(() => import('@/features/sevenwonders/pages/Session'));
 const SevenWondersReplay = lazy(() => import('@/features/sevenwonders/pages/Replay'));
+const YahtzeeSession = lazy(() => import('@/features/yahtzee/pages/Session'));
+const YahtzeeReplay = lazy(() => import('@/features/yahtzee/pages/Replay'));
 export const routes: AppRoute[] = [
+ {path:'/game/yahtzee',element:<YahtzeeLobby/>},
+ {path:'/game/yahtzee/rankings',element:<YahtzeeRankings/>},
+ {path:'/game/yahtzee/guide',element:<YahtzeeGuide/>},
+ {path:'/game/yahtzee/me',element:<YahtzeeMy/>},
+ {path:'/game/yahtzee/match',element:<YahtzeeSession/>},
+ {path:'/game/yahtzee/replay/:gameId',element:<YahtzeeReplay/>},
  { path:'/game/sevenwonders',element:<SevenWondersLobby/> },
  { path:'/game/sevenwonders/rankings',element:<SevenWondersRankings/> },
  { path:'/game/sevenwonders/guide',element:<SevenWondersGuide/> },

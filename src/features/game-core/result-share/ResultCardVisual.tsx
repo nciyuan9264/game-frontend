@@ -7,6 +7,8 @@ function GameEmblem({ design }: { design: ResultCardTheme }) {
       return <svg viewBox="0 0 120 120"><rect x="29" y="14" width="62" height="77" rx="15"/><path d="M29 48h62M45 27h30M39 104l10-13M81 104 71 91M20 108h80"/><circle cx="43" cy="72" r="6"/><circle cx="77" cy="72" r="6"/></svg>;
     case 'catan':
       return <svg viewBox="0 0 120 120"><path d="m60 12 39 23v47l-39 23-39-23V35ZM21 35l39 23 39-23M60 58v47" /><path d="M37 76h46l-9 13H46ZM59 33v40M59 33 39 64h20ZM64 40l17 24H64" /></svg>;
+    case 'yahtzee':
+      return <svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="16" /><circle cx="43" cy="43" r="5" /><circle cx="77" cy="43" r="5" /><circle cx="60" cy="60" r="5" /><circle cx="43" cy="77" r="5" /><circle cx="77" cy="77" r="5" /></svg>;
     case 'acquire':
       return <svg viewBox="0 0 120 120">
         <path d="M18 98V55h22v43M48 98V27h25v71M81 98V43h21v55M12 98h96" />

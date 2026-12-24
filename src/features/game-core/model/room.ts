@@ -176,7 +176,8 @@ export function toLobbyRoom(room: RoomInfo): LobbyRoomLike {
       case 'sixnimmt': return room.metrics.sixnimmt;
       case 'cantstop': return room.metrics.cantstop;
       case 'sevenwonders': return room.metrics.sevenwonders;
-      case 'azul': return room.metrics.azul;
+      case 'yahtzee': return room.metrics.yahtzee;
+ case 'azul': return room.metrics.azul;
       case 'tickettoride': return room.metrics.tickettoride;
       case 'catan': return room.metrics.catan;
       case 'forsale': return room.metrics.forSale;
