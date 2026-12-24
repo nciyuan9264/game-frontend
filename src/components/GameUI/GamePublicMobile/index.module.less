@@ -229,7 +229,7 @@
     scrollbar-width: none; &::-webkit-scrollbar { display: none; }
     button { flex: 0 0 auto; padding: 9px 0; border: 0; border-bottom: 2px solid transparent;
       background: transparent; color: var(--game-muted, #829cab); font-size: 11px; } }
-  .guideHint, .dialogHint { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px;
+  .guideHint { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px;
     border: 1px solid var(--game-public-line, var(--game-line, #29414e7a));
     border-radius: 6px; background: var(--game-public-hint-bg, var(--game-bg, #0e1f2a));
     color: var(--game-muted, #8ea6b4); font-size: 10px; line-height: 1.8;
@@ -361,40 +361,6 @@
     > span:nth-child(2) { min-width: 0; } > svg { margin-left: auto; }
     b, small { display: block; } b { font-size: 11px; }
     small { margin-top: 3px; font-size: 8px; } }
-  :global(dialog) .createForm { display: flex; flex-direction: column; gap: 19px;
-    > p { color: var(--game-muted, #98adb7); font-size: 11px; line-height: 1.9; } }
-  :global(dialog) .createForm .visibilityLabel {
-    color: var(--game-text, #b7c9cd); font-size: 12px; }
-  :global(dialog) .createForm .visibilityChoices {
-    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px;
-    button { position: relative; display: flex; min-height: 118px; align-items: flex-start;
-      flex-direction: column; gap: 8px; padding: 15px 12px;
-      border: 1px solid var(--game-public-line, var(--game-line, #3f56625e));
-      border-radius: 8px; background: var(--game-raised, #17303a); text-align: left; }
-    button[aria-pressed='true'] { border-color: var(--game-accent, #bc9d62); }
-    button > svg:last-child { position: absolute; top: 13px; right: 12px; color: var(--game-accent, #e0c084); }
-    strong { font-size: 12px; } small { color: var(--game-muted, #7e9fae); font-size: 8px; line-height: 1.7; } }
-  :global(dialog) .createForm .createFacts {
-    padding: 13px 0; border-block: 1px solid var(--game-line, #3b515c);
-    dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 0; }
-    dl > div { min-width: 0; padding: 0 12px; text-align: center; }
-    dl > div + div { border-left: 1px solid var(--game-line, #3b515c); }
-    dt { color: var(--game-muted, #7e9fae); font-size: 8px; }
-    dd { margin: 5px 0 0; color: var(--game-text, #d8e1dd);
-      font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
-    > :not(dl) { width: 100%; margin: 0; } }
-  .shareDialog { width: 100vw; max-width: none; margin-right: 0; margin-left: 0; }
-  .shareContent { display: flex; align-items: stretch; flex-direction: column; gap: 16px; }
-  .shareQr { align-self: center; padding: 10px; border-radius: 8px;
-    background: var(--game-public-qr-bg, #f0e7cf); line-height: 0; }
-  .shareAddress { min-width: 0; padding: 11px 12px;
-    border: 1px solid var(--game-public-line, var(--game-line, #3b566366));
-    border-radius: 6px; background: var(--game-public-input-bg, var(--game-bg, #0e232e));
-    span { display: block; margin-bottom: 5px; color: var(--game-muted, #7896a2); font-size: 9px; }
-    strong { display: block; color: var(--game-text, #d8e1dd); font-size: 10px; overflow-wrap: anywhere; } }
-  .shareHint { display: flex; align-items: flex-start; gap: 8px;
-    color: var(--game-muted, #809ca7); font-size: 9px; line-height: 1.8;
-    svg { flex: 0 0 auto; color: var(--game-accent, #bba779); } }
   :global(dialog) .aboutIntro { display: flex; align-items: center; gap: 13px; padding-bottom: 20px;
     border-bottom: 1px solid var(--game-public-line, var(--game-line, #3a525b70));
     > span:first-child { width: 52px !important; height: 52px !important; }
@@ -472,7 +438,7 @@
   .guideMedia { height:auto; min-height:0; }
   .guidePanel { height:100%; min-height:0; padding:var(--game-mobile-surface-padding);
     border-radius:var(--game-mobile-surface-radius); overflow:hidden; }
-  .guideHint,.dialogHint { border-radius:var(--game-mobile-control-radius); }
+  .guideHint { border-radius:var(--game-mobile-control-radius); }
 
   .profile { display:flex; height:100%; min-height:0; flex-direction:column;
     gap:var(--game-mobile-section-gap); overflow-x:hidden; overflow-y:auto;

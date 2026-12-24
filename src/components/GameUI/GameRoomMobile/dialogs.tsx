@@ -3,7 +3,7 @@ import { ArrowRight, Check, Copy, Globe, Lock, Plus, ShieldCheck } from 'lucide-
 import { ActionButton } from '../ActionButton';
 import { ResponsiveDialog } from '../ResponsiveDialog';
 import type { GameMobileRoomFact, GameMobileRoomPlayer } from './types';
-import styles from './index.module.less';
+import styles from './dialogs.module.less';
 
 interface BaseDialogProps {
   onClose: () => void;
@@ -154,11 +154,11 @@ export function GameMobileRoomStartDialog({
     footer={<><ActionButton onClick={onClose}>再等一下</ActionButton>
       <ActionButton variant="primary" disabled={!enabled} onClick={onConfirm}>
         确认开局<ArrowRight size={15} /></ActionButton></>}>
-    <div className={styles.startPlayers}>{players.map(player =>
+    <div className={styles.startPlayers} data-game-room-start-players>{players.map(player =>
       <span key={player.id}>{renderAvatar(player, 50)}<b>{player.name}</b>
         <small><Check size={12} />{player.ready ? '准备就绪' : '尚未准备'}</small>
       </span>)}</div>
-    <div className={styles.startFacts}>{facts.map((fact, index) =>
+    <div className={styles.startFacts} data-game-room-start-facts>{facts.map((fact, index) =>
       <span key={index}>{fact.icon}<small>{fact.label}</small>
         <b>{fact.value}</b></span>)}</div>
     <div className={styles.dialogHint}><ShieldCheck size={15} />

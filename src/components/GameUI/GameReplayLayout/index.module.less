@@ -1,0 +1,53 @@
+.root.root[data-game-replay] {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  max-width: 1700px;
+  height: 100dvh;
+  min-height: 0;
+  flex-direction: column;
+  gap: 14px;
+  margin-inline: auto;
+  padding: 20px 32px;
+  overflow: hidden;
+  font-size: 12px;
+
+  .content { display: flex; min-width: 0; min-height: 0; flex: 1; flex-direction: column; gap: 14px; overflow: hidden; }
+  .content > :not([data-game-replay-stage]) { flex: 0 0 auto; min-width: 0; }
+  .content > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; }
+  .content > header h1 { min-width: 0; font-size: 24px; overflow-wrap: anywhere; }
+  .content > header a { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+  .content > p { margin: 0; line-height: 1.6; }
+  [data-game-replay-stage] { min-width: 0; min-height: 0; max-height: min(65dvh, 700px); height: auto; flex: 1; overflow: auto; }
+  [data-game-replay-stage] > :global(.ct-board), [data-game-replay-stage] > :global(.tr-map), [data-game-replay-stage] > :global(.cc-map) { height: 100%; min-height: 0; }
+  .content > section:not([data-game-replay-stage]) { max-height: 25dvh; flex: 0 1 auto; overflow: auto; }
+  .navigation { flex: none; min-width: 0; }
+  .navigation > * { display: flex; align-items: center; gap: 12px; margin: 0; padding: 0; }
+  .navigation input { min-width: 40px; flex: 1; accent-color: var(--game-accent, #e6bc7d); }
+  .navigation button { flex: none; }
+  .navigation span { flex: none; font-size: 12px; white-space: nowrap; }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .root.root[data-game-replay] { padding-inline: 22px; }
+}
+
+@media (max-width: 767px) {
+  .root.root[data-game-replay] {
+    height: 100dvh;
+    gap: 10px;
+    padding: var(--game-mobile-page-gutter);
+    .content { gap: 10px; }
+    .content > [data-game-desktop-topbar] { display: none; }
+    .content > header:not([data-game-desktop-topbar]):not([data-game-mobile-topbar]) {
+      display: block;
+      h1 { margin: 0; font-size: 18px; line-height: 1.4; }
+      p { margin-top: 6px; font-size: 11px; line-height: 1.6; color: var(--game-muted, #8ea6b4); }
+    }
+    [data-game-replay-stage] { max-height: none; }
+    .navigation > * { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+    .navigation input { width: 100%; grid-column: 1 / -1; grid-row: 2; }
+    .navigation span { text-align: center; }
+    .navigation button { min-width: 0; min-height: 40px; padding-inline: 8px; font-size: 11px; }
+  }
+}

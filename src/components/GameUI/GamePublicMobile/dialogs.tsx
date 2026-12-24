@@ -4,7 +4,7 @@ import { useClipboardCopy } from '@/features/game-core/hooks/useClipboardCopy';
 import { ActionButton } from '../ActionButton';
 import { GameShareContent } from '../GameShareContent';
 import { ResponsiveDialog } from '../ResponsiveDialog';
-import styles from './index.module.less';
+import styles from './dialogs.module.less';
 
 export type GameVisibility = 'public' | 'private';
 
@@ -54,7 +54,7 @@ export function GameMobileCreateRoomDialog({
       onSubmit={submit}>
       <p>{description}</p>{fields}
       <div className={styles.visibilityLabel}>房间公开范围</div>
-      <div className={styles.visibilityChoices} role="group"
+      <div className={styles.visibilityChoices} role="group" data-game-room-visibility
         aria-label="房间公开范围">
         {(['public', 'private'] as const).map(value => <button type="button"
           key={value} aria-pressed={visibility === value}

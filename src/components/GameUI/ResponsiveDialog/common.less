@@ -33,7 +33,11 @@
     &:active { transform: translateY(1px) scale(.9); filter: brightness(1.12); }
   }
 }
-.dialog .body { padding: 24px 28px; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+.dialog .body {
+  padding: 24px 28px; min-height: 0; overflow: auto; overscroll-behavior: contain;
+  > p { line-height: 1.8; }
+  > p + p, > h3 + p, > p + h3 { margin-top: 12px; }
+}
 .dialog .footer {
   display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
   padding: 18px 28px 21px; border-top: 1px solid var(--game-dialog-line, #3b515c80);

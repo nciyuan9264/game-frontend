@@ -12,3 +12,9 @@
 .ct-player-strip>button>.ct-avatar{flex:0 0 auto;aspect-ratio:1}
 
 .ct-trade-quantity>label{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;color:var(--ct-muted);font-size:11px}
+
+.ct-public-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px; margin:0; }
+.ct-public-stats > div { display:flex; min-width:0; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--ct-line); }
+.ct-public-stats dt { color:var(--ct-muted); font-size:12px; }
+.ct-public-stats dd { margin:0; color:var(--ct-gold); font-size:18px; font-weight:600; }
+.ct-public-hint { margin-top:16px; color:var(--ct-muted); font-size:11px; }
