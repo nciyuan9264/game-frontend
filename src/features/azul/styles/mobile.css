@@ -24,8 +24,6 @@
   .az-center { padding: 12px; }
   .az-center h3 { font-size: 12px; }
   .az-center p { margin: 12px 0 0; font-size: 10px; line-height: 1.6; }
-  .az-center p small { margin-top: 5px; font-size: 9px; }
-  .az-source-note { margin-top: 12px; font-size: 9px; line-height: 1.6; }
   .az-player-board { --az-board-tile: clamp(20px, calc((100vw - 116px) / 10), 29px); padding: var(--game-mobile-surface-padding); }
   .az-player-board > header { min-height: 30px; margin-bottom: 14px; }
   .az-player-board > header small { font-size: 7px; line-height: 1.4; }
@@ -88,7 +86,6 @@
   .az-floor { padding-block: 3px; }
   .az-floor > span { gap: 2px; }
   .az-floor .az-tile { width: 22px; height: 22px; }
-  .az-source-note { display: none; }
   .az-play-selecting[data-player-count='3'] .az-player-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .az-play-selecting[data-player-count='4'] .az-player-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .az-play-selecting[data-player-count='3'] .az-player-strip > button,
