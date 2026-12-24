@@ -28,7 +28,7 @@
 .sevenwonders-root :focus-visible { outline: 2px solid var(--sw-gold); outline-offset: 3px; }
 .sw-shell { height: 100dvh; overflow-y: auto; }
 .sw-main { min-width: 0; min-height: 100dvh; margin-left: 82px; }
-.sw-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px; height: 76px; border-bottom: 1px solid var(--sw-line); background: #172c34f5; }
+.sw-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px; height: 72px; border-bottom: 1px solid var(--sw-line); background: #172c34f5; }
 .sw-brand, .sw-brand-link { display: flex; align-items: center; gap: 12px; text-decoration: none; }
 .sw-brand-link b, .sw-brand b { display: block; font-family: Georgia, serif; font-size: 30px; font-weight: 700; }
 .sw-brand-link b span, .sw-brand b span { color: var(--sw-gold); }
