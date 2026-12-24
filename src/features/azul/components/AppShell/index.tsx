@@ -7,6 +7,7 @@ import type { AuthProfile } from '@/features/game-core/api/auth';
 import { Tile } from '../Artwork';
 import '../../styles/root.css';
 import '../../styles/play.css';
+import '../../styles/mobile.css';
 
 export function AzulMark({ size = 32 }: { size?: number }) { return <span className="az-mark" style={{ width: size, height: size }}><Tile color={4} /></span>; }
 export function PlayerAvatar({ name, avatar, ai, size = 36 }: { name: string; avatar?: string; ai?: boolean; size?: number }) {

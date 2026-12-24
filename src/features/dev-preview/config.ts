@@ -31,6 +31,8 @@ export const previewScenes = [
   ['room-ai', '房间 · AI 对手'],
   ['result', '结算 · 最终结果'],
   ['play', 'Azul · 取砖与落位'],
+  ['play-four', 'Azul · 四人九工坊'],
+  ['round', 'Azul · 轮末上墙'],
 ] as const;
 
 export type PreviewScene = typeof previewScenes[number][0];
@@ -50,7 +52,7 @@ export function supportsPreviewScene(
   game: PreviewGame,
   scene: PreviewScene,
 ) {
-  if (scene === 'play') return game === 'azul';
+  if (scene === 'play' || scene === 'play-four' || scene === 'round') return game === 'azul';
   return scene !== 'result' || game === 'acquire' || game === 'azul';
 }
 
@@ -75,7 +77,7 @@ export function previewPath(
       ? '/guide'
       : safeScene === 'profile'
         ? '/me'
-        : (safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'result'))
+        : (safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))
           ? '/match'
           : '';
   const params = new URLSearchParams({
@@ -83,7 +85,7 @@ export function previewPath(
     game,
     scene: safeScene,
   });
-  if ((safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'result'))) {
+  if ((safeScene.startsWith('room-') || game === 'azul' && (safeScene === 'play' || safeScene === 'play-four' || safeScene === 'round' || safeScene === 'result'))) {
     params.set('roomID', previewRoomID(game));
   }
   if (!controls) params.set('controls', '0');

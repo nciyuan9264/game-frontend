@@ -11,14 +11,18 @@
   --game-public-hero-secondary-text: #fff3dc; --game-public-hero-secondary-bg: #102e5ba0; --game-public-hero-secondary-border: #ffffff50; --game-public-hero-media-opacity: .9;
   --game-public-input-bg: #112f5a; --game-public-input-border: #ffffff30; --game-public-line: #ffffff24; --game-public-sticky-bg: #102e5b;
   --game-room-panel: #183b69; --game-room-line: #ffffff24; --game-room-header: #112f5a; --game-room-footer: #112f5a; --game-room-seat: #244e80; --game-room-seat-border: #ffffff25;
-  min-width: 0; min-height: 100%; background: var(--az-blue); color: var(--az-text); font-family: "Noto Sans SC Variable", "PingFang SC", sans-serif; color-scheme: dark;
+  min-width: 0; min-height: 100%; background: var(--az-blue); color: var(--az-text); font: 13px/1.5 "Noto Sans SC Variable", "PingFang SC", sans-serif; font-variant-numeric: tabular-nums; color-scheme: dark;
 }
 .azul-root * { box-sizing: border-box; }
-.azul-root button, .azul-root input, .azul-root select { font: inherit; }
-.azul-root button { cursor: pointer; }
+.azul-root button, .azul-root input, .azul-root select { font-family: inherit; }
+.azul-root button { cursor: pointer; line-height: 1.4; }
 .azul-root button:disabled { cursor: default; }
 .azul-root a { color: inherit; }
-.azul-root h1, .azul-root h2, .azul-root h3, .azul-root p { margin-top: 0; }
+.azul-root h1, .azul-root h2, .azul-root h3, .azul-root p { margin: 0; }
+.azul-root h1, .azul-root h2, .azul-root h3 { font-weight: 600; line-height: 1.4; }
+.azul-root h1 { font-size: 26px; }
+.azul-root h2 { font-size: 20px; }
+.azul-root h3 { font-size: 15px; }
 .azul-root input, .azul-root select { min-width: 0; border: 1px solid var(--az-line); border-radius: 6px; background: #112f5a; color: #fff3dc; padding: 10px 12px; }
 .azul-root input::placeholder { color: #b7c9df; }
 .azul-root :focus-visible { outline: 2px solid var(--az-gold); outline-offset: 3px; }
@@ -119,12 +123,16 @@
 @media (max-width: 767px) {
   .az-main { margin-left: 0; }
   .az-rail { display: none; }
-  .az-header { padding-inline: 14px; height: 57px; }
-  .az-brand-link b, .az-brand b { font-size: 24px; }
+  .az-header { padding-inline: 15px; height: 57px; gap: 16px; }
+  .az-brand, .az-brand-link { gap: 8px; }
+  .az-header .az-mark { width: 25px !important; height: 29px !important; }
+  .az-header .az-mark .az-tile { width: 25px; height: 25px; }
+  .az-brand-link b, .az-brand b { min-height: 24px; font-size: 20px; line-height: 22px; }
   .az-brand small, .az-brand-link small { display: none; }
-  .az-mobile-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--az-line); background: #112f5a; }
-  .az-mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 48px; color: var(--az-muted); font-size: 10px; text-decoration: none; }
+  .az-mobile-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 7px 8px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--az-line); background: #112f5a; }
+  .az-mobile-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 46px; color: var(--az-muted); font-size: 10px; text-decoration: none; }
   .az-mobile-nav .az-active { color: var(--az-gold); }
   .az-room-page { padding: 0; height: 100%; min-height: 0; }
   .az-guide-tiles { justify-content: center; gap: 9px; margin: 14px 0; }
+  .azul-root [data-game-mobile-lobby-facts] { min-height: 63px; }
 }
