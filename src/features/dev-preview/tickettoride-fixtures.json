@@ -1,0 +1,3071 @@
+{
+  "draw": {
+    "matchID": "preview-tickettoride-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "preview-player": {
+        "handCount": 5,
+        "score": 7,
+        "ticketCount": 2,
+        "trains": 38
+      },
+      "preview-peer-1": {
+        "handCount": 0,
+        "score": 10,
+        "ticketCount": 2,
+        "trains": 35
+      },
+      "preview-peer-2": {
+        "handCount": 2,
+        "score": 11,
+        "ticketCount": 2,
+        "trains": 35
+      },
+      "preview-peer-3": {
+        "handCount": 7,
+        "score": 7,
+        "ticketCount": 2,
+        "trains": 38
+      },
+      "preview-peer-4": {
+        "handCount": 1,
+        "score": 8,
+        "ticketCount": 2,
+        "trains": 37
+      }
+    },
+    "playerId": "preview-player",
+    "result": null,
+    "roomData": {
+      "activityLog": [
+        {
+          "id": 8,
+          "kind": "game_claim_route",
+          "message": "连接 洛杉矶 — 凤凰城，+4 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "LAX-PHX-0",
+          "turnNumber": 3
+        },
+        {
+          "id": 9,
+          "kind": "game_claim_route",
+          "message": "连接 德卢斯 — 奥马哈，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DUL-OMA-1",
+          "turnNumber": 4
+        },
+        {
+          "id": 10,
+          "kind": "game_claim_route",
+          "message": "连接 多伦多 — 匹兹堡，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "TOR-PIT-0",
+          "turnNumber": 5
+        },
+        {
+          "id": 11,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 堪萨斯城，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "OMA-KAN-0",
+          "turnNumber": 6
+        },
+        {
+          "id": 12,
+          "kind": "game_claim_route",
+          "message": "连接 温哥华 — 西雅图，+1 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "VAN-SEA-0",
+          "turnNumber": 7
+        },
+        {
+          "id": 13,
+          "kind": "game_claim_route",
+          "message": "连接 温哥华 — 西雅图，+1 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "VAN-SEA-1",
+          "turnNumber": 8
+        },
+        {
+          "id": 14,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 俄克拉荷马城，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "KAN-OKC-0",
+          "turnNumber": 9
+        },
+        {
+          "id": 15,
+          "kind": "game_claim_route",
+          "message": "连接 西雅图 — 波特兰，+1 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "SEA-POR-0",
+          "turnNumber": 10
+        },
+        {
+          "id": 16,
+          "kind": "game_claim_route",
+          "message": "连接 西雅图 — 波特兰，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "SEA-POR-1",
+          "turnNumber": 11
+        },
+        {
+          "id": 17,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 堪萨斯城，+1 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "OMA-KAN-1",
+          "turnNumber": 12
+        },
+        {
+          "id": 18,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 13
+        },
+        {
+          "id": 19,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 13
+        },
+        {
+          "id": 20,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 14
+        },
+        {
+          "id": 21,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 14
+        },
+        {
+          "id": 22,
+          "kind": "game_claim_route",
+          "message": "连接 达拉斯 — 休斯顿，+1 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "DAL-HOU-0",
+          "turnNumber": 15
+        },
+        {
+          "id": 23,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 16
+        },
+        {
+          "id": 24,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 17
+        },
+        {
+          "id": 25,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 17
+        },
+        {
+          "id": 26,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 俄克拉荷马城，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "KAN-OKC-1",
+          "turnNumber": 18
+        },
+        {
+          "id": 27,
+          "kind": "game_claim_route",
+          "message": "连接 达拉斯 — 休斯顿，+1 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DAL-HOU-1",
+          "turnNumber": 19
+        },
+        {
+          "id": 28,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 20
+        },
+        {
+          "id": 29,
+          "kind": "game_claim_route",
+          "message": "连接 亚特兰大 — 纳什维尔，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "ATL-NAS-0",
+          "turnNumber": 21
+        },
+        {
+          "id": 30,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 22
+        },
+        {
+          "id": 31,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 22
+        },
+        {
+          "id": 32,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 23
+        },
+        {
+          "id": 33,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 23
+        },
+        {
+          "id": 34,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 24
+        },
+        {
+          "id": 35,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 24
+        },
+        {
+          "id": 36,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 25
+        },
+        {
+          "id": 37,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 26
+        },
+        {
+          "id": 38,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 26
+        },
+        {
+          "id": 39,
+          "kind": "game_claim_route",
+          "message": "连接 丹佛 — 圣菲，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "DEN-SFE-0",
+          "turnNumber": 27
+        },
+        {
+          "id": 40,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 28
+        },
+        {
+          "id": 41,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 28
+        },
+        {
+          "id": 42,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 29
+        },
+        {
+          "id": 43,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 29
+        },
+        {
+          "id": 44,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 纽约，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "PIT-NYC-0",
+          "turnNumber": 30
+        },
+        {
+          "id": 45,
+          "kind": "game_claim_route",
+          "message": "连接 小石城 — 圣路易斯，+2 线路分",
+          "playerID": "preview-player",
+          "routeID": "LIT-STL-0",
+          "turnNumber": 31
+        },
+        {
+          "id": 46,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 32
+        },
+        {
+          "id": 47,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 32
+        },
+        {
+          "id": 48,
+          "kind": "game_claim_route",
+          "message": "连接 苏圣玛丽 — 多伦多，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "SSM-TOR-0",
+          "turnNumber": 33
+        },
+        {
+          "id": 49,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 34
+        },
+        {
+          "id": 50,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 34
+        },
+        {
+          "id": 51,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 35
+        },
+        {
+          "id": 52,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 35
+        },
+        {
+          "id": 53,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 36
+        },
+        {
+          "id": 54,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 36
+        },
+        {
+          "id": 55,
+          "kind": "game_claim_route",
+          "message": "连接 圣菲 — 埃尔帕索，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "SFE-ELP-0",
+          "turnNumber": 37
+        },
+        {
+          "id": 56,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 38
+        },
+        {
+          "id": 57,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 38
+        },
+        {
+          "id": 58,
+          "kind": "game_claim_route",
+          "message": "连接 俄克拉荷马城 — 达拉斯，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "OKC-DAL-0",
+          "turnNumber": 39
+        },
+        {
+          "id": 59,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 40
+        },
+        {
+          "id": 60,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 41
+        },
+        {
+          "id": 61,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 41
+        },
+        {
+          "id": 62,
+          "kind": "game_claim_route",
+          "message": "连接 俄克拉荷马城 — 小石城，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "OKC-LIT-0",
+          "turnNumber": 42
+        },
+        {
+          "id": 63,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 圣路易斯，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "KAN-STL-0",
+          "turnNumber": 43
+        },
+        {
+          "id": 64,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 44
+        },
+        {
+          "id": 65,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 44
+        },
+        {
+          "id": 66,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 罗利，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "PIT-RAL-0",
+          "turnNumber": 45
+        },
+        {
+          "id": 67,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 46
+        }
+      ],
+      "claims": {
+        "ATL-NAS-0": "preview-player",
+        "DAL-HOU-0": "preview-peer-4",
+        "DAL-HOU-1": "preview-peer-3",
+        "DEN-SFE-0": "preview-peer-1",
+        "DUL-OMA-0": "preview-player",
+        "DUL-OMA-1": "preview-peer-3",
+        "KAN-OKC-0": "preview-peer-3",
+        "KAN-OKC-1": "preview-peer-2",
+        "KAN-STL-0": "preview-peer-2",
+        "LAX-LVE-0": "preview-peer-1",
+        "LAX-PHX-0": "preview-peer-2",
+        "LIT-STL-0": "preview-player",
+        "OKC-DAL-0": "preview-peer-3",
+        "OKC-LIT-0": "preview-peer-1",
+        "OMA-KAN-0": "preview-player",
+        "OMA-KAN-1": "preview-peer-1",
+        "PIT-NYC-0": "preview-peer-4",
+        "PIT-RAL-0": "preview-peer-4",
+        "SEA-POR-0": "preview-peer-4",
+        "SEA-POR-1": "preview-player",
+        "SFE-ELP-0": "preview-peer-1",
+        "SSM-TOR-0": "preview-peer-2",
+        "TOR-PIT-0": "preview-peer-4",
+        "VAN-SEA-0": "preview-peer-1",
+        "VAN-SEA-1": "preview-peer-2"
+      },
+      "currentPlayer": "preview-player",
+      "deckCount": 48,
+      "discardCount": 42,
+      "draws": 1,
+      "finalPlayer": "",
+      "finalRemaining": 0,
+      "gameStatus": "draw",
+      "market": [
+        7,
+        2,
+        0,
+        0,
+        2
+      ],
+      "phaseVersion": 82,
+      "playerOrder": [
+        "preview-player",
+        "preview-peer-1",
+        "preview-peer-2",
+        "preview-peer-3",
+        "preview-peer-4"
+      ],
+      "players": {
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "铁路旅人",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        },
+        "preview-peer-1": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿麦",
+          "online": true,
+          "playerID": "preview-peer-1",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": "preview-peer-1"
+        },
+        "preview-peer-2": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "栗子",
+          "online": true,
+          "playerID": "preview-peer-2",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": "preview-peer-2"
+        },
+        "preview-peer-3": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "小野",
+          "online": true,
+          "playerID": "preview-peer-3",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": "preview-peer-3"
+        },
+        "preview-peer-4": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿岚",
+          "online": true,
+          "playerID": "preview-peer-4",
+          "ready": true,
+          "seatIndex": 4,
+          "userID": "preview-peer-4"
+        }
+      },
+      "ticketDeckCount": 20,
+      "turnDeadline": "2026-12-24T01:03:20Z",
+      "turnNumber": 46,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "ttr",
+    "self": {
+      "canPass": false,
+      "hand": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      "legalRoutes": [],
+      "minKeep": 0,
+      "pendingTickets": [],
+      "tickets": [
+        {
+          "a": "CAL",
+          "b": "PHX",
+          "complete": false,
+          "id": "CAL-PHX",
+          "points": 13
+        },
+        {
+          "a": "WIN",
+          "b": "LIT",
+          "complete": false,
+          "id": "WIN-LIT",
+          "points": 11
+        }
+      ]
+    },
+    "seq": 82,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  },
+  "initial": {
+    "matchID": "preview-tickettoride-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "preview-player": {
+        "handCount": 4,
+        "score": 0,
+        "ticketCount": 0,
+        "trains": 45
+      },
+      "preview-peer-1": {
+        "handCount": 4,
+        "score": 0,
+        "ticketCount": 0,
+        "trains": 45
+      },
+      "preview-peer-2": {
+        "handCount": 4,
+        "score": 0,
+        "ticketCount": 0,
+        "trains": 45
+      },
+      "preview-peer-3": {
+        "handCount": 4,
+        "score": 0,
+        "ticketCount": 0,
+        "trains": 45
+      },
+      "preview-peer-4": {
+        "handCount": 4,
+        "score": 0,
+        "ticketCount": 0,
+        "trains": 45
+      }
+    },
+    "playerId": "preview-player",
+    "result": null,
+    "roomData": {
+      "activityLog": [],
+      "claims": {},
+      "currentPlayer": "preview-player",
+      "deckCount": 85,
+      "discardCount": 0,
+      "draws": 0,
+      "finalPlayer": "",
+      "finalRemaining": 0,
+      "gameStatus": "initial_tickets",
+      "market": [
+        2,
+        3,
+        1,
+        4,
+        5
+      ],
+      "phaseVersion": 15,
+      "playerOrder": [
+        "preview-player",
+        "preview-peer-1",
+        "preview-peer-2",
+        "preview-peer-3",
+        "preview-peer-4"
+      ],
+      "players": {
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "铁路旅人",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        },
+        "preview-peer-1": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿麦",
+          "online": true,
+          "playerID": "preview-peer-1",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": "preview-peer-1"
+        },
+        "preview-peer-2": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "栗子",
+          "online": true,
+          "playerID": "preview-peer-2",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": "preview-peer-2"
+        },
+        "preview-peer-3": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "小野",
+          "online": true,
+          "playerID": "preview-peer-3",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": "preview-peer-3"
+        },
+        "preview-peer-4": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿岚",
+          "online": true,
+          "playerID": "preview-peer-4",
+          "ready": true,
+          "seatIndex": 4,
+          "userID": "preview-peer-4"
+        }
+      },
+      "ticketDeckCount": 15,
+      "turnDeadline": "2026-12-24T01:02:14Z",
+      "turnNumber": 1,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "ttr",
+    "self": {
+      "canPass": false,
+      "hand": [
+        0,
+        0,
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "legalRoutes": [],
+      "minKeep": 2,
+      "pendingTickets": [
+        {
+          "a": "CAL",
+          "b": "PHX",
+          "id": "CAL-PHX",
+          "points": 13
+        },
+        {
+          "a": "VAN",
+          "b": "SFE",
+          "id": "VAN-SFE",
+          "points": 13
+        },
+        {
+          "a": "WIN",
+          "b": "LIT",
+          "id": "WIN-LIT",
+          "points": 11
+        }
+      ],
+      "tickets": []
+    },
+    "seq": 15,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  },
+  "play": {
+    "matchID": "preview-tickettoride-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "preview-player": {
+        "handCount": 4,
+        "score": 7,
+        "ticketCount": 2,
+        "trains": 38
+      },
+      "preview-peer-1": {
+        "handCount": 0,
+        "score": 10,
+        "ticketCount": 2,
+        "trains": 35
+      },
+      "preview-peer-2": {
+        "handCount": 2,
+        "score": 11,
+        "ticketCount": 2,
+        "trains": 35
+      },
+      "preview-peer-3": {
+        "handCount": 7,
+        "score": 7,
+        "ticketCount": 2,
+        "trains": 38
+      },
+      "preview-peer-4": {
+        "handCount": 1,
+        "score": 8,
+        "ticketCount": 2,
+        "trains": 37
+      }
+    },
+    "playerId": "preview-player",
+    "result": null,
+    "roomData": {
+      "activityLog": [
+        {
+          "id": 7,
+          "kind": "game_claim_route",
+          "message": "连接 洛杉矶 — 拉斯维加斯，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "LAX-LVE-0",
+          "turnNumber": 2
+        },
+        {
+          "id": 8,
+          "kind": "game_claim_route",
+          "message": "连接 洛杉矶 — 凤凰城，+4 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "LAX-PHX-0",
+          "turnNumber": 3
+        },
+        {
+          "id": 9,
+          "kind": "game_claim_route",
+          "message": "连接 德卢斯 — 奥马哈，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DUL-OMA-1",
+          "turnNumber": 4
+        },
+        {
+          "id": 10,
+          "kind": "game_claim_route",
+          "message": "连接 多伦多 — 匹兹堡，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "TOR-PIT-0",
+          "turnNumber": 5
+        },
+        {
+          "id": 11,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 堪萨斯城，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "OMA-KAN-0",
+          "turnNumber": 6
+        },
+        {
+          "id": 12,
+          "kind": "game_claim_route",
+          "message": "连接 温哥华 — 西雅图，+1 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "VAN-SEA-0",
+          "turnNumber": 7
+        },
+        {
+          "id": 13,
+          "kind": "game_claim_route",
+          "message": "连接 温哥华 — 西雅图，+1 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "VAN-SEA-1",
+          "turnNumber": 8
+        },
+        {
+          "id": 14,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 俄克拉荷马城，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "KAN-OKC-0",
+          "turnNumber": 9
+        },
+        {
+          "id": 15,
+          "kind": "game_claim_route",
+          "message": "连接 西雅图 — 波特兰，+1 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "SEA-POR-0",
+          "turnNumber": 10
+        },
+        {
+          "id": 16,
+          "kind": "game_claim_route",
+          "message": "连接 西雅图 — 波特兰，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "SEA-POR-1",
+          "turnNumber": 11
+        },
+        {
+          "id": 17,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 堪萨斯城，+1 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "OMA-KAN-1",
+          "turnNumber": 12
+        },
+        {
+          "id": 18,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 13
+        },
+        {
+          "id": 19,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 13
+        },
+        {
+          "id": 20,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 14
+        },
+        {
+          "id": 21,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 14
+        },
+        {
+          "id": 22,
+          "kind": "game_claim_route",
+          "message": "连接 达拉斯 — 休斯顿，+1 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "DAL-HOU-0",
+          "turnNumber": 15
+        },
+        {
+          "id": 23,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 16
+        },
+        {
+          "id": 24,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 17
+        },
+        {
+          "id": 25,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 17
+        },
+        {
+          "id": 26,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 俄克拉荷马城，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "KAN-OKC-1",
+          "turnNumber": 18
+        },
+        {
+          "id": 27,
+          "kind": "game_claim_route",
+          "message": "连接 达拉斯 — 休斯顿，+1 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DAL-HOU-1",
+          "turnNumber": 19
+        },
+        {
+          "id": 28,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 20
+        },
+        {
+          "id": 29,
+          "kind": "game_claim_route",
+          "message": "连接 亚特兰大 — 纳什维尔，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "ATL-NAS-0",
+          "turnNumber": 21
+        },
+        {
+          "id": 30,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 22
+        },
+        {
+          "id": 31,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 22
+        },
+        {
+          "id": 32,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 23
+        },
+        {
+          "id": 33,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 23
+        },
+        {
+          "id": 34,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 24
+        },
+        {
+          "id": 35,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 24
+        },
+        {
+          "id": 36,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 25
+        },
+        {
+          "id": 37,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 26
+        },
+        {
+          "id": 38,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 26
+        },
+        {
+          "id": 39,
+          "kind": "game_claim_route",
+          "message": "连接 丹佛 — 圣菲，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "DEN-SFE-0",
+          "turnNumber": 27
+        },
+        {
+          "id": 40,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 28
+        },
+        {
+          "id": 41,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 28
+        },
+        {
+          "id": 42,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 29
+        },
+        {
+          "id": 43,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 29
+        },
+        {
+          "id": 44,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 纽约，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "PIT-NYC-0",
+          "turnNumber": 30
+        },
+        {
+          "id": 45,
+          "kind": "game_claim_route",
+          "message": "连接 小石城 — 圣路易斯，+2 线路分",
+          "playerID": "preview-player",
+          "routeID": "LIT-STL-0",
+          "turnNumber": 31
+        },
+        {
+          "id": 46,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 32
+        },
+        {
+          "id": 47,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 32
+        },
+        {
+          "id": 48,
+          "kind": "game_claim_route",
+          "message": "连接 苏圣玛丽 — 多伦多，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "SSM-TOR-0",
+          "turnNumber": 33
+        },
+        {
+          "id": 49,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 34
+        },
+        {
+          "id": 50,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 34
+        },
+        {
+          "id": 51,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 35
+        },
+        {
+          "id": 52,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 35
+        },
+        {
+          "id": 53,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 36
+        },
+        {
+          "id": 54,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 36
+        },
+        {
+          "id": 55,
+          "kind": "game_claim_route",
+          "message": "连接 圣菲 — 埃尔帕索，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "SFE-ELP-0",
+          "turnNumber": 37
+        },
+        {
+          "id": 56,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 38
+        },
+        {
+          "id": 57,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 38
+        },
+        {
+          "id": 58,
+          "kind": "game_claim_route",
+          "message": "连接 俄克拉荷马城 — 达拉斯，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "OKC-DAL-0",
+          "turnNumber": 39
+        },
+        {
+          "id": 59,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 40
+        },
+        {
+          "id": 60,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 41
+        },
+        {
+          "id": 61,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 41
+        },
+        {
+          "id": 62,
+          "kind": "game_claim_route",
+          "message": "连接 俄克拉荷马城 — 小石城，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "OKC-LIT-0",
+          "turnNumber": 42
+        },
+        {
+          "id": 63,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 圣路易斯，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "KAN-STL-0",
+          "turnNumber": 43
+        },
+        {
+          "id": 64,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 44
+        },
+        {
+          "id": 65,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 44
+        },
+        {
+          "id": 66,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 罗利，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "PIT-RAL-0",
+          "turnNumber": 45
+        }
+      ],
+      "claims": {
+        "ATL-NAS-0": "preview-player",
+        "DAL-HOU-0": "preview-peer-4",
+        "DAL-HOU-1": "preview-peer-3",
+        "DEN-SFE-0": "preview-peer-1",
+        "DUL-OMA-0": "preview-player",
+        "DUL-OMA-1": "preview-peer-3",
+        "KAN-OKC-0": "preview-peer-3",
+        "KAN-OKC-1": "preview-peer-2",
+        "KAN-STL-0": "preview-peer-2",
+        "LAX-LVE-0": "preview-peer-1",
+        "LAX-PHX-0": "preview-peer-2",
+        "LIT-STL-0": "preview-player",
+        "OKC-DAL-0": "preview-peer-3",
+        "OKC-LIT-0": "preview-peer-1",
+        "OMA-KAN-0": "preview-player",
+        "OMA-KAN-1": "preview-peer-1",
+        "PIT-NYC-0": "preview-peer-4",
+        "PIT-RAL-0": "preview-peer-4",
+        "SEA-POR-0": "preview-peer-4",
+        "SEA-POR-1": "preview-player",
+        "SFE-ELP-0": "preview-peer-1",
+        "SSM-TOR-0": "preview-peer-2",
+        "TOR-PIT-0": "preview-peer-4",
+        "VAN-SEA-0": "preview-peer-1",
+        "VAN-SEA-1": "preview-peer-2"
+      },
+      "currentPlayer": "preview-player",
+      "deckCount": 49,
+      "discardCount": 42,
+      "draws": 0,
+      "finalPlayer": "",
+      "finalRemaining": 0,
+      "gameStatus": "turn",
+      "market": [
+        1,
+        7,
+        2,
+        0,
+        0
+      ],
+      "phaseVersion": 81,
+      "playerOrder": [
+        "preview-player",
+        "preview-peer-1",
+        "preview-peer-2",
+        "preview-peer-3",
+        "preview-peer-4"
+      ],
+      "players": {
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "铁路旅人",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        },
+        "preview-peer-1": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿麦",
+          "online": true,
+          "playerID": "preview-peer-1",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": "preview-peer-1"
+        },
+        "preview-peer-2": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "栗子",
+          "online": true,
+          "playerID": "preview-peer-2",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": "preview-peer-2"
+        },
+        "preview-peer-3": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "小野",
+          "online": true,
+          "playerID": "preview-peer-3",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": "preview-peer-3"
+        },
+        "preview-peer-4": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿岚",
+          "online": true,
+          "playerID": "preview-peer-4",
+          "ready": true,
+          "seatIndex": 4,
+          "userID": "preview-peer-4"
+        }
+      },
+      "ticketDeckCount": 20,
+      "turnDeadline": "2026-12-24T01:03:20Z",
+      "turnNumber": 46,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "ttr",
+    "self": {
+      "canPass": false,
+      "hand": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      "legalRoutes": [
+        "OKC-DAL-1",
+        "DAL-LIT-0",
+        "HOU-NOR-0",
+        "STL-NAS-0",
+        "MON-BOS-0",
+        "MON-BOS-1",
+        "PIT-WAS-0",
+        "NYC-WAS-1",
+        "WAS-RAL-0",
+        "WAS-RAL-1",
+        "RAL-ATL-0",
+        "RAL-ATL-1",
+        "RAL-CHA-0",
+        "ATL-CHA-0"
+      ],
+      "minKeep": 0,
+      "pendingTickets": [],
+      "tickets": [
+        {
+          "a": "CAL",
+          "b": "PHX",
+          "complete": false,
+          "id": "CAL-PHX",
+          "points": 13
+        },
+        {
+          "a": "WIN",
+          "b": "LIT",
+          "complete": false,
+          "id": "WIN-LIT",
+          "points": 11
+        }
+      ]
+    },
+    "seq": 81,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  },
+  "result": {
+    "matchID": "preview-tickettoride-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "preview-player": {
+        "handCount": 2,
+        "score": 61,
+        "ticketCount": 3,
+        "trains": 0
+      },
+      "preview-peer-1": {
+        "handCount": 10,
+        "score": 51,
+        "ticketCount": 2,
+        "trains": 6
+      },
+      "preview-peer-2": {
+        "handCount": 10,
+        "score": 59,
+        "ticketCount": 2,
+        "trains": 2
+      },
+      "preview-peer-3": {
+        "handCount": 5,
+        "score": 60,
+        "ticketCount": 2,
+        "trains": 2
+      },
+      "preview-peer-4": {
+        "handCount": 9,
+        "score": 48,
+        "ticketCount": 2,
+        "trains": 8
+      }
+    },
+    "playerId": "preview-player",
+    "result": {
+      "breakdown": {
+        "preview-player": {
+          "bonus": 0,
+          "completed": 7,
+          "completedCount": 1,
+          "failed": 24,
+          "longest": 18,
+          "routes": 61,
+          "total": 44
+        },
+        "preview-peer-1": {
+          "bonus": 0,
+          "completed": 0,
+          "completedCount": 0,
+          "failed": 19,
+          "longest": 15,
+          "routes": 51,
+          "total": 32
+        },
+        "preview-peer-2": {
+          "bonus": 0,
+          "completed": 9,
+          "completedCount": 1,
+          "failed": 11,
+          "longest": 12,
+          "routes": 59,
+          "total": 57
+        },
+        "preview-peer-3": {
+          "bonus": 10,
+          "completed": 8,
+          "completedCount": 1,
+          "failed": 12,
+          "longest": 22,
+          "routes": 60,
+          "total": 66
+        },
+        "preview-peer-4": {
+          "bonus": 0,
+          "completed": 15,
+          "completedCount": 2,
+          "failed": 0,
+          "longest": 9,
+          "routes": 48,
+          "total": 63
+        }
+      },
+      "ranks": {
+        "preview-player": 4,
+        "preview-peer-1": 5,
+        "preview-peer-2": 3,
+        "preview-peer-3": 1,
+        "preview-peer-4": 2
+      },
+      "reason": "最后一轮结束",
+      "scores": {
+        "preview-player": 44,
+        "preview-peer-1": 32,
+        "preview-peer-2": 57,
+        "preview-peer-3": 66,
+        "preview-peer-4": 63
+      },
+      "tickets": {
+        "preview-player": [
+          {
+            "a": "CAL",
+            "b": "PHX",
+            "complete": false,
+            "id": "CAL-PHX",
+            "points": 13
+          },
+          {
+            "a": "WIN",
+            "b": "LIT",
+            "complete": false,
+            "id": "WIN-LIT",
+            "points": 11
+          },
+          {
+            "a": "CHI",
+            "b": "NOR",
+            "complete": true,
+            "id": "CHI-NOR",
+            "points": 7
+          }
+        ],
+        "preview-peer-1": [
+          {
+            "a": "DEN",
+            "b": "PIT",
+            "complete": false,
+            "id": "DEN-PIT",
+            "points": 11
+          },
+          {
+            "a": "HEL",
+            "b": "LAX",
+            "complete": false,
+            "id": "HEL-LAX",
+            "points": 8
+          }
+        ],
+        "preview-peer-2": [
+          {
+            "a": "SSM",
+            "b": "OKC",
+            "complete": true,
+            "id": "SSM-OKC",
+            "points": 9
+          },
+          {
+            "a": "POR",
+            "b": "PHX",
+            "complete": false,
+            "id": "POR-PHX",
+            "points": 11
+          }
+        ],
+        "preview-peer-3": [
+          {
+            "a": "BOS",
+            "b": "MIA",
+            "complete": false,
+            "id": "BOS-MIA",
+            "points": 12
+          },
+          {
+            "a": "DUL",
+            "b": "HOU",
+            "complete": true,
+            "id": "DUL-HOU",
+            "points": 8
+          }
+        ],
+        "preview-peer-4": [
+          {
+            "a": "MON",
+            "b": "ATL",
+            "complete": true,
+            "id": "MON-ATL",
+            "points": 9
+          },
+          {
+            "a": "NYC",
+            "b": "ATL",
+            "complete": true,
+            "id": "NYC-ATL",
+            "points": 6
+          }
+        ]
+      },
+      "winnerIDs": [
+        "preview-peer-3"
+      ]
+    },
+    "roomData": {
+      "activityLog": [
+        {
+          "id": 253,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 170
+        },
+        {
+          "id": 254,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 171
+        },
+        {
+          "id": 255,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 171
+        },
+        {
+          "id": 256,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 172
+        },
+        {
+          "id": 257,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 172
+        },
+        {
+          "id": 258,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 173
+        },
+        {
+          "id": 259,
+          "kind": "game_claim_route",
+          "message": "连接 温尼伯 — 海伦娜，+7 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "WIN-HEL-0",
+          "turnNumber": 174
+        },
+        {
+          "id": 260,
+          "kind": "game_claim_route",
+          "message": "连接 温尼伯 — 德卢斯，+7 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "WIN-DUL-0",
+          "turnNumber": 175
+        },
+        {
+          "id": 261,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 176
+        },
+        {
+          "id": 262,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 177
+        },
+        {
+          "id": 263,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 177
+        },
+        {
+          "id": 264,
+          "kind": "game_claim_route",
+          "message": "连接 新奥尔良 — 亚特兰大，+7 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "NOR-ATL-0",
+          "turnNumber": 178
+        },
+        {
+          "id": 265,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 179
+        },
+        {
+          "id": 266,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 180
+        },
+        {
+          "id": 267,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 纳什维尔，+7 线路分",
+          "playerID": "preview-player",
+          "routeID": "PIT-NAS-0",
+          "turnNumber": 181
+        },
+        {
+          "id": 268,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 182
+        },
+        {
+          "id": 269,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 183
+        },
+        {
+          "id": 270,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 183
+        },
+        {
+          "id": 271,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 184
+        },
+        {
+          "id": 272,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 184
+        },
+        {
+          "id": 273,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 185
+        },
+        {
+          "id": 274,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 186
+        },
+        {
+          "id": 275,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 186
+        },
+        {
+          "id": 276,
+          "kind": "game_claim_route",
+          "message": "连接 丹佛 — 俄克拉荷马城，+7 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "DEN-OKC-0",
+          "turnNumber": 187
+        },
+        {
+          "id": 277,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 188
+        },
+        {
+          "id": 278,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 188
+        },
+        {
+          "id": 279,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 189
+        },
+        {
+          "id": 280,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 189
+        },
+        {
+          "id": 281,
+          "kind": "game_claim_route",
+          "message": "连接 海伦娜 — 丹佛，+7 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "HEL-DEN-0",
+          "turnNumber": 190
+        },
+        {
+          "id": 282,
+          "kind": "game_claim_route",
+          "message": "连接 圣路易斯 — 匹兹堡，+10 线路分",
+          "playerID": "preview-player",
+          "routeID": "STL-PIT-0",
+          "turnNumber": 191
+        },
+        {
+          "id": 283,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 192
+        },
+        {
+          "id": 284,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 192
+        },
+        {
+          "id": 285,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 193
+        },
+        {
+          "id": 286,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 193
+        },
+        {
+          "id": 287,
+          "kind": "game_claim_route",
+          "message": "连接 旧金山 — 盐湖城，+10 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "SFO-SLC-1",
+          "turnNumber": 194
+        },
+        {
+          "id": 288,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 195
+        },
+        {
+          "id": 289,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 195
+        },
+        {
+          "id": 290,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 196
+        },
+        {
+          "id": 291,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 196
+        },
+        {
+          "id": 292,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 197
+        },
+        {
+          "id": 293,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 197
+        },
+        {
+          "id": 294,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 198
+        },
+        {
+          "id": 295,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 198
+        },
+        {
+          "id": 296,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 199
+        },
+        {
+          "id": 297,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 200
+        },
+        {
+          "id": 298,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 201
+        },
+        {
+          "id": 299,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 201
+        },
+        {
+          "id": 300,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 202
+        },
+        {
+          "id": 301,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 202
+        },
+        {
+          "id": 302,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 203
+        },
+        {
+          "id": 303,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 203
+        },
+        {
+          "id": 304,
+          "kind": "game_claim_route",
+          "message": "连接 丹佛 — 堪萨斯城，+7 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DEN-KAN-1",
+          "turnNumber": 204
+        },
+        {
+          "id": 305,
+          "kind": "final_round",
+          "message": "每位玩家（含触发者）再行动一次",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 204
+        },
+        {
+          "id": 306,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 205
+        },
+        {
+          "id": 307,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 205
+        },
+        {
+          "id": 308,
+          "kind": "game_claim_route",
+          "message": "连接 新奥尔良 — 亚特兰大，+7 线路分",
+          "playerID": "preview-player",
+          "routeID": "NOR-ATL-1",
+          "turnNumber": 206
+        },
+        {
+          "id": 309,
+          "kind": "game_claim_route",
+          "message": "连接 查尔斯顿 — 迈阿密，+7 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "CHA-MIA-0",
+          "turnNumber": 207
+        },
+        {
+          "id": 310,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 芝加哥，+7 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "OMA-CHI-0",
+          "turnNumber": 208
+        },
+        {
+          "id": 311,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 209
+        },
+        {
+          "id": 312,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 209
+        }
+      ],
+      "claims": {
+        "ATL-CHA-0": "preview-peer-3",
+        "ATL-NAS-0": "preview-player",
+        "BOS-NYC-0": "preview-peer-3",
+        "BOS-NYC-1": "preview-peer-2",
+        "CAL-HEL-0": "preview-peer-2",
+        "CHA-MIA-0": "preview-peer-1",
+        "CHI-PIT-0": "preview-player",
+        "CHI-PIT-1": "preview-peer-4",
+        "CHI-TOR-0": "preview-peer-2",
+        "DAL-HOU-0": "preview-peer-4",
+        "DAL-HOU-1": "preview-peer-3",
+        "DAL-LIT-0": "preview-peer-1",
+        "DEN-KAN-1": "preview-peer-3",
+        "DEN-OKC-0": "preview-peer-1",
+        "DEN-OMA-0": "preview-peer-1",
+        "DEN-SFE-0": "preview-peer-1",
+        "DUL-CHI-0": "preview-peer-3",
+        "DUL-OMA-0": "preview-player",
+        "DUL-OMA-1": "preview-peer-3",
+        "DUL-SSM-0": "preview-peer-3",
+        "HEL-DEN-0": "preview-peer-4",
+        "HOU-NOR-0": "preview-player",
+        "KAN-OKC-0": "preview-peer-3",
+        "KAN-OKC-1": "preview-peer-2",
+        "KAN-STL-0": "preview-peer-2",
+        "KAN-STL-1": "preview-peer-3",
+        "LAX-LVE-0": "preview-peer-1",
+        "LAX-PHX-0": "preview-peer-2",
+        "LIT-NAS-0": "preview-peer-1",
+        "LIT-STL-0": "preview-player",
+        "LVE-SLC-0": "preview-peer-4",
+        "MON-BOS-0": "preview-peer-1",
+        "MON-BOS-1": "preview-peer-2",
+        "MON-NYC-0": "preview-player",
+        "NOR-ATL-0": "preview-peer-2",
+        "NOR-ATL-1": "preview-player",
+        "NOR-LIT-0": "preview-peer-2",
+        "NYC-WAS-0": "preview-peer-3",
+        "NYC-WAS-1": "preview-player",
+        "OKC-DAL-0": "preview-peer-3",
+        "OKC-DAL-1": "preview-player",
+        "OKC-LIT-0": "preview-peer-1",
+        "OMA-CHI-0": "preview-peer-2",
+        "OMA-KAN-0": "preview-player",
+        "OMA-KAN-1": "preview-peer-1",
+        "PHX-ELP-0": "preview-player",
+        "PHX-SFE-0": "preview-peer-2",
+        "PIT-NAS-0": "preview-player",
+        "PIT-NYC-0": "preview-peer-4",
+        "PIT-NYC-1": "preview-peer-2",
+        "PIT-RAL-0": "preview-peer-4",
+        "PIT-WAS-0": "preview-player",
+        "RAL-ATL-0": "preview-peer-4",
+        "RAL-ATL-1": "preview-peer-1",
+        "RAL-CHA-0": "preview-player",
+        "RAL-NAS-0": "preview-player",
+        "SEA-CAL-0": "preview-peer-3",
+        "SEA-POR-0": "preview-peer-4",
+        "SEA-POR-1": "preview-player",
+        "SFE-ELP-0": "preview-peer-1",
+        "SFE-OKC-0": "preview-peer-4",
+        "SFO-LAX-0": "preview-peer-2",
+        "SFO-LAX-1": "preview-peer-4",
+        "SFO-SLC-1": "preview-peer-3",
+        "SLC-DEN-0": "preview-peer-1",
+        "SLC-DEN-1": "preview-peer-3",
+        "SLC-HEL-0": "preview-peer-1",
+        "SSM-TOR-0": "preview-peer-2",
+        "STL-CHI-0": "preview-peer-2",
+        "STL-CHI-1": "preview-peer-3",
+        "STL-NAS-0": "preview-peer-4",
+        "STL-PIT-0": "preview-player",
+        "TOR-MON-0": "preview-peer-4",
+        "TOR-PIT-0": "preview-peer-4",
+        "VAN-CAL-0": "preview-player",
+        "VAN-SEA-0": "preview-peer-1",
+        "VAN-SEA-1": "preview-peer-2",
+        "WAS-RAL-0": "preview-peer-1",
+        "WAS-RAL-1": "preview-peer-4",
+        "WIN-DUL-0": "preview-peer-4",
+        "WIN-HEL-0": "preview-peer-3"
+      },
+      "currentPlayer": "preview-peer-3",
+      "deckCount": 9,
+      "discardCount": 60,
+      "draws": 0,
+      "finalPlayer": "preview-peer-3",
+      "finalRemaining": 0,
+      "gameStatus": "end",
+      "market": [
+        5,
+        6,
+        2,
+        0,
+        4
+      ],
+      "phaseVersion": 326,
+      "playerOrder": [
+        "preview-player",
+        "preview-peer-1",
+        "preview-peer-2",
+        "preview-peer-3",
+        "preview-peer-4"
+      ],
+      "players": {
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "铁路旅人",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        },
+        "preview-peer-1": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿麦",
+          "online": true,
+          "playerID": "preview-peer-1",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": "preview-peer-1"
+        },
+        "preview-peer-2": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "栗子",
+          "online": true,
+          "playerID": "preview-peer-2",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": "preview-peer-2"
+        },
+        "preview-peer-3": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "小野",
+          "online": true,
+          "playerID": "preview-peer-3",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": "preview-peer-3"
+        },
+        "preview-peer-4": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿岚",
+          "online": true,
+          "playerID": "preview-peer-4",
+          "ready": true,
+          "seatIndex": 4,
+          "userID": "preview-peer-4"
+        }
+      },
+      "ticketDeckCount": 19,
+      "turnDeadline": null,
+      "turnNumber": 209,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "ttr",
+    "self": {
+      "canPass": false,
+      "hand": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "legalRoutes": [],
+      "minKeep": 0,
+      "pendingTickets": [],
+      "tickets": [
+        {
+          "a": "CAL",
+          "b": "PHX",
+          "complete": false,
+          "id": "CAL-PHX",
+          "points": 13
+        },
+        {
+          "a": "WIN",
+          "b": "LIT",
+          "complete": false,
+          "id": "WIN-LIT",
+          "points": 11
+        },
+        {
+          "a": "CHI",
+          "b": "NOR",
+          "complete": true,
+          "id": "CHI-NOR",
+          "points": 7
+        }
+      ]
+    },
+    "seq": 326,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  },
+  "tickets": {
+    "matchID": "preview-tickettoride-r1",
+    "ownerID": "preview-player",
+    "playerData": {
+      "preview-player": {
+        "handCount": 4,
+        "score": 7,
+        "ticketCount": 2,
+        "trains": 38
+      },
+      "preview-peer-1": {
+        "handCount": 0,
+        "score": 10,
+        "ticketCount": 2,
+        "trains": 35
+      },
+      "preview-peer-2": {
+        "handCount": 2,
+        "score": 11,
+        "ticketCount": 2,
+        "trains": 35
+      },
+      "preview-peer-3": {
+        "handCount": 7,
+        "score": 7,
+        "ticketCount": 2,
+        "trains": 38
+      },
+      "preview-peer-4": {
+        "handCount": 1,
+        "score": 8,
+        "ticketCount": 2,
+        "trains": 37
+      }
+    },
+    "playerId": "preview-player",
+    "result": null,
+    "roomData": {
+      "activityLog": [
+        {
+          "id": 8,
+          "kind": "game_claim_route",
+          "message": "连接 洛杉矶 — 凤凰城，+4 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "LAX-PHX-0",
+          "turnNumber": 3
+        },
+        {
+          "id": 9,
+          "kind": "game_claim_route",
+          "message": "连接 德卢斯 — 奥马哈，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DUL-OMA-1",
+          "turnNumber": 4
+        },
+        {
+          "id": 10,
+          "kind": "game_claim_route",
+          "message": "连接 多伦多 — 匹兹堡，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "TOR-PIT-0",
+          "turnNumber": 5
+        },
+        {
+          "id": 11,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 堪萨斯城，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "OMA-KAN-0",
+          "turnNumber": 6
+        },
+        {
+          "id": 12,
+          "kind": "game_claim_route",
+          "message": "连接 温哥华 — 西雅图，+1 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "VAN-SEA-0",
+          "turnNumber": 7
+        },
+        {
+          "id": 13,
+          "kind": "game_claim_route",
+          "message": "连接 温哥华 — 西雅图，+1 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "VAN-SEA-1",
+          "turnNumber": 8
+        },
+        {
+          "id": 14,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 俄克拉荷马城，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "KAN-OKC-0",
+          "turnNumber": 9
+        },
+        {
+          "id": 15,
+          "kind": "game_claim_route",
+          "message": "连接 西雅图 — 波特兰，+1 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "SEA-POR-0",
+          "turnNumber": 10
+        },
+        {
+          "id": 16,
+          "kind": "game_claim_route",
+          "message": "连接 西雅图 — 波特兰，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "SEA-POR-1",
+          "turnNumber": 11
+        },
+        {
+          "id": 17,
+          "kind": "game_claim_route",
+          "message": "连接 奥马哈 — 堪萨斯城，+1 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "OMA-KAN-1",
+          "turnNumber": 12
+        },
+        {
+          "id": 18,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 13
+        },
+        {
+          "id": 19,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 13
+        },
+        {
+          "id": 20,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 14
+        },
+        {
+          "id": 21,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 14
+        },
+        {
+          "id": 22,
+          "kind": "game_claim_route",
+          "message": "连接 达拉斯 — 休斯顿，+1 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "DAL-HOU-0",
+          "turnNumber": 15
+        },
+        {
+          "id": 23,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 16
+        },
+        {
+          "id": 24,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 17
+        },
+        {
+          "id": 25,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 17
+        },
+        {
+          "id": 26,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 俄克拉荷马城，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "KAN-OKC-1",
+          "turnNumber": 18
+        },
+        {
+          "id": 27,
+          "kind": "game_claim_route",
+          "message": "连接 达拉斯 — 休斯顿，+1 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "DAL-HOU-1",
+          "turnNumber": 19
+        },
+        {
+          "id": 28,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 20
+        },
+        {
+          "id": 29,
+          "kind": "game_claim_route",
+          "message": "连接 亚特兰大 — 纳什维尔，+1 线路分",
+          "playerID": "preview-player",
+          "routeID": "ATL-NAS-0",
+          "turnNumber": 21
+        },
+        {
+          "id": 30,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 22
+        },
+        {
+          "id": 31,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 22
+        },
+        {
+          "id": 32,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 23
+        },
+        {
+          "id": 33,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 23
+        },
+        {
+          "id": 34,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 24
+        },
+        {
+          "id": 35,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 24
+        },
+        {
+          "id": 36,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 25
+        },
+        {
+          "id": 37,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 26
+        },
+        {
+          "id": 38,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 26
+        },
+        {
+          "id": 39,
+          "kind": "game_claim_route",
+          "message": "连接 丹佛 — 圣菲，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "DEN-SFE-0",
+          "turnNumber": 27
+        },
+        {
+          "id": 40,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 28
+        },
+        {
+          "id": 41,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 28
+        },
+        {
+          "id": 42,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 29
+        },
+        {
+          "id": 43,
+          "kind": "game_draw_train",
+          "message": "拿取一张red火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 29
+        },
+        {
+          "id": 44,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 纽约，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "PIT-NYC-0",
+          "turnNumber": 30
+        },
+        {
+          "id": 45,
+          "kind": "game_claim_route",
+          "message": "连接 小石城 — 圣路易斯，+2 线路分",
+          "playerID": "preview-player",
+          "routeID": "LIT-STL-0",
+          "turnNumber": 31
+        },
+        {
+          "id": 46,
+          "kind": "game_draw_train",
+          "message": "拿取一张orange火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 32
+        },
+        {
+          "id": 47,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-1",
+          "routeID": "",
+          "turnNumber": 32
+        },
+        {
+          "id": 48,
+          "kind": "game_claim_route",
+          "message": "连接 苏圣玛丽 — 多伦多，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "SSM-TOR-0",
+          "turnNumber": 33
+        },
+        {
+          "id": 49,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 34
+        },
+        {
+          "id": 50,
+          "kind": "game_draw_train",
+          "message": "拿取一张green火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 34
+        },
+        {
+          "id": 51,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 35
+        },
+        {
+          "id": 52,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 35
+        },
+        {
+          "id": 53,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 36
+        },
+        {
+          "id": 54,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 36
+        },
+        {
+          "id": 55,
+          "kind": "game_claim_route",
+          "message": "连接 圣菲 — 埃尔帕索，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "SFE-ELP-0",
+          "turnNumber": 37
+        },
+        {
+          "id": 56,
+          "kind": "game_draw_train",
+          "message": "拿取一张yellow火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 38
+        },
+        {
+          "id": 57,
+          "kind": "game_draw_train",
+          "message": "拿取一张blue火车牌",
+          "playerID": "preview-peer-2",
+          "routeID": "",
+          "turnNumber": 38
+        },
+        {
+          "id": 58,
+          "kind": "game_claim_route",
+          "message": "连接 俄克拉荷马城 — 达拉斯，+2 线路分",
+          "playerID": "preview-peer-3",
+          "routeID": "OKC-DAL-0",
+          "turnNumber": 39
+        },
+        {
+          "id": 59,
+          "kind": "game_draw_train",
+          "message": "拿取一张wild火车牌",
+          "playerID": "preview-peer-4",
+          "routeID": "",
+          "turnNumber": 40
+        },
+        {
+          "id": 60,
+          "kind": "game_draw_train",
+          "message": "拿取一张black火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 41
+        },
+        {
+          "id": 61,
+          "kind": "game_draw_train",
+          "message": "拿取一张white火车牌",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 41
+        },
+        {
+          "id": 62,
+          "kind": "game_claim_route",
+          "message": "连接 俄克拉荷马城 — 小石城，+2 线路分",
+          "playerID": "preview-peer-1",
+          "routeID": "OKC-LIT-0",
+          "turnNumber": 42
+        },
+        {
+          "id": 63,
+          "kind": "game_claim_route",
+          "message": "连接 堪萨斯城 — 圣路易斯，+2 线路分",
+          "playerID": "preview-peer-2",
+          "routeID": "KAN-STL-0",
+          "turnNumber": 43
+        },
+        {
+          "id": 64,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 44
+        },
+        {
+          "id": 65,
+          "kind": "game_draw_train",
+          "message": "拿取一张purple火车牌",
+          "playerID": "preview-peer-3",
+          "routeID": "",
+          "turnNumber": 44
+        },
+        {
+          "id": 66,
+          "kind": "game_claim_route",
+          "message": "连接 匹兹堡 — 罗利，+2 线路分",
+          "playerID": "preview-peer-4",
+          "routeID": "PIT-RAL-0",
+          "turnNumber": 45
+        },
+        {
+          "id": 67,
+          "kind": "game_draw_tickets",
+          "message": "领取目的地票，等待保留",
+          "playerID": "preview-player",
+          "routeID": "",
+          "turnNumber": 46
+        }
+      ],
+      "claims": {
+        "ATL-NAS-0": "preview-player",
+        "DAL-HOU-0": "preview-peer-4",
+        "DAL-HOU-1": "preview-peer-3",
+        "DEN-SFE-0": "preview-peer-1",
+        "DUL-OMA-0": "preview-player",
+        "DUL-OMA-1": "preview-peer-3",
+        "KAN-OKC-0": "preview-peer-3",
+        "KAN-OKC-1": "preview-peer-2",
+        "KAN-STL-0": "preview-peer-2",
+        "LAX-LVE-0": "preview-peer-1",
+        "LAX-PHX-0": "preview-peer-2",
+        "LIT-STL-0": "preview-player",
+        "OKC-DAL-0": "preview-peer-3",
+        "OKC-LIT-0": "preview-peer-1",
+        "OMA-KAN-0": "preview-player",
+        "OMA-KAN-1": "preview-peer-1",
+        "PIT-NYC-0": "preview-peer-4",
+        "PIT-RAL-0": "preview-peer-4",
+        "SEA-POR-0": "preview-peer-4",
+        "SEA-POR-1": "preview-player",
+        "SFE-ELP-0": "preview-peer-1",
+        "SSM-TOR-0": "preview-peer-2",
+        "TOR-PIT-0": "preview-peer-4",
+        "VAN-SEA-0": "preview-peer-1",
+        "VAN-SEA-1": "preview-peer-2"
+      },
+      "currentPlayer": "preview-player",
+      "deckCount": 49,
+      "discardCount": 42,
+      "draws": 0,
+      "finalPlayer": "",
+      "finalRemaining": 0,
+      "gameStatus": "tickets",
+      "market": [
+        1,
+        7,
+        2,
+        0,
+        0
+      ],
+      "phaseVersion": 82,
+      "playerOrder": [
+        "preview-player",
+        "preview-peer-1",
+        "preview-peer-2",
+        "preview-peer-3",
+        "preview-peer-4"
+      ],
+      "players": {
+        "preview-player": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "铁路旅人",
+          "online": true,
+          "playerID": "preview-player",
+          "ready": true,
+          "seatIndex": 0,
+          "userID": "preview-player"
+        },
+        "preview-peer-1": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿麦",
+          "online": true,
+          "playerID": "preview-peer-1",
+          "ready": true,
+          "seatIndex": 1,
+          "userID": "preview-peer-1"
+        },
+        "preview-peer-2": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "栗子",
+          "online": true,
+          "playerID": "preview-peer-2",
+          "ready": true,
+          "seatIndex": 2,
+          "userID": "preview-peer-2"
+        },
+        "preview-peer-3": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "小野",
+          "online": true,
+          "playerID": "preview-peer-3",
+          "ready": true,
+          "seatIndex": 3,
+          "userID": "preview-peer-3"
+        },
+        "preview-peer-4": {
+          "ai": false,
+          "avatar": "",
+          "displayName": "阿岚",
+          "online": true,
+          "playerID": "preview-peer-4",
+          "ready": true,
+          "seatIndex": 4,
+          "userID": "preview-peer-4"
+        }
+      },
+      "ticketDeckCount": 17,
+      "turnDeadline": "2026-12-24T01:03:20Z",
+      "turnNumber": 46,
+      "turnTimeoutMs": 120000
+    },
+    "roomID": "ttr",
+    "self": {
+      "canPass": false,
+      "hand": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        2,
+        1,
+        0
+      ],
+      "legalRoutes": [],
+      "minKeep": 1,
+      "pendingTickets": [
+        {
+          "a": "CHI",
+          "b": "NOR",
+          "id": "CHI-NOR",
+          "points": 7
+        },
+        {
+          "a": "CAL",
+          "b": "SLC",
+          "id": "CAL-SLC",
+          "points": 7
+        },
+        {
+          "a": "SSM",
+          "b": "NAS",
+          "id": "SSM-NAS",
+          "points": 8
+        }
+      ],
+      "tickets": [
+        {
+          "a": "CAL",
+          "b": "PHX",
+          "complete": false,
+          "id": "CAL-PHX",
+          "points": 13
+        },
+        {
+          "a": "WIN",
+          "b": "LIT",
+          "complete": false,
+          "id": "WIN-LIT",
+          "points": 11
+        }
+      ]
+    },
+    "seq": 82,
+    "type": "ROOM_SYNC",
+    "visibility": "public"
+  }
+}
