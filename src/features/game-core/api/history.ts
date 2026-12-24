@@ -68,7 +68,7 @@ function unwrapReplaySnapshot<TSnapshot>(
   value: ReplaySnapshot,
   gameType: HistoryGameType,
 ): TSnapshot {
-  const snapshot = gameType === 'azul' ? value.azul : gameType === 'acquire'
+  const snapshot = gameType === 'catan' ? value.catan : gameType === 'azul' ? value.azul : gameType === 'acquire'
     ? value.acquire
     : gameType === 'splendor'
       ? value.splendor

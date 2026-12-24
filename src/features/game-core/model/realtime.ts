@@ -158,6 +158,24 @@ function gamePayload(
   payload: unknown,
 ): ClientCommandPayload {
   const objectPayload = record(payload) ?? {};
+  if (gameType === 'catan') {
+    const action = objectPayload as unknown as import('@/api/generated/game-platform').CatanActionPayload;
+    switch (commandType) {
+      case 'game_roll_dice': return { catan: { rollDice: action } };
+      case 'game_build': return { catan: { build: action } };
+      case 'game_buy_development': return { catan: { buyDevelopment: action } };
+      case 'game_bank_trade': return { catan: { bankTrade: action } };
+      case 'game_offer_trade': return { catan: { offerTrade: action } };
+      case 'game_respond_trade': return { catan: { respondTrade: action } };
+      case 'game_confirm_trade': return { catan: { confirmTrade: action } };
+      case 'game_cancel_trade': return { catan: { cancelTrade: action } };
+      case 'game_discard': return { catan: { discard: action } };
+      case 'game_move_robber': return { catan: { moveRobber: action } };
+      case 'game_steal': return { catan: { steal: action } };
+      case 'game_play_development': return { catan: { playDevelopment: action } };
+      case 'game_end_turn': return { catan: { endTurn: action } };
+    }
+  }
   if (gameType === 'azul') {
     if (commandType === 'game_take_tiles') return { azul: { takeTiles: objectPayload as { source: number; color: number; row: number } } };
     if (commandType === 'game_next_round') return { azul: { nextRound: {} } };
