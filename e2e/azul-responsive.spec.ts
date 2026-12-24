@@ -1,5 +1,58 @@
 import { expect, test } from '@playwright/test';
 
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 360, height: 800 }, { width: 320, height: 568 }]) {
+  test(`Azul instructions, timer, teaching and central reselect at ${viewport.width}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/game/azul/match?__preview=1&game=azul&scene=play&roomID=PREVIEW-AZUL&controls=0&azulSource=center');
+    const heading = page.locator(viewport.width < 768 ? '[data-game-mobile-topbar]' : '[data-game-desktop-topbar]');
+    const countdown = heading.getByRole('timer');
+    await expect(countdown).toHaveText(/\d+s/);
+    await page.evaluate(() => document.fonts.ready);
+    const first = await countdown.textContent();
+    await expect.poll(async () => countdown.textContent()).not.toBe(first);
+    await expect(heading).not.toContainText('轮到你');
+    const action = page.locator(viewport.width < 768 ? '.az-mobile-action' : '.az-play-grid > aside');
+    const instruction = action.getByRole('heading', { name: '从工坊或中央区选择一种颜色' });
+    await expect(instruction.locator('br')).toHaveCount(0);
+    if (viewport.width < 768) expect((await instruction.boundingBox())?.height).toBeLessThanOrEqual(20);
+    await page.screenshot({ path: test.info().outputPath(`source-${viewport.width}.png`) });
+    await heading.getByRole('button', { name: viewport.width < 768 ? '玩法说明' : '规则', exact: true }).click();
+    const help = page.getByRole('dialog', { name: '对局玩法' });
+    await expect(help.getByRole('tab', { name: '拿砖' })).toHaveAttribute('aria-selected', 'true');
+    await expect(help.getByRole('heading', { name: '拿走全部同色花砖' })).toBeVisible();
+    await expect(help.getByRole('listitem')).toHaveCount(3);
+    expect(await help.locator('.az-help-chapter').evaluate(element => getComputedStyle(element).gap)).toBe('12px');
+    expect(await help.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: test.info().outputPath(`help-${viewport.width}.png`) });
+    await help.getByRole('button', { name: '下一步', exact: true }).click();
+    await expect(help.getByRole('heading', { name: '只放进一条花纹行' })).toBeVisible();
+    await help.getByRole('tab', { name: '铺墙', exact: true }).click();
+    await page.screenshot({ path: test.info().outputPath(`help-scoring-${viewport.width}.png`) });
+    await help.getByRole('tab', { name: '终局', exact: true }).click();
+    await help.getByRole('button', { name: '回到对局', exact: true }).click();
+    await expect(help).toHaveCount(0);
+    await page.getByRole('button', { name: '中央区 拿黄砖', exact: true }).click();
+    await page.getByRole('button', { name: '放入第 3 行', exact: true }).click();
+    await expect(action.getByRole('button', { name: '确认拿砖 · 第 3 行' })).toBeEnabled();
+    const reselect = action.getByRole('button', { name: '重选花砖', exact: true });
+    expect((await reselect.boundingBox())?.height).toBeGreaterThanOrEqual(36);
+    await page.screenshot({ path: test.info().outputPath(`central-selection-${viewport.width}.png`) });
+    await reselect.click();
+    await expect(page.getByRole('region', { name: '公共花砖来源' })).toBeVisible();
+    await expect(action.getByRole('button', { name: '先选择一组花砖', exact: true })).toBeDisabled();
+    await expect(action.getByRole('button', { name: '重选花砖', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: '中央区 拿黄砖', exact: true }).click();
+    await page.getByRole('button', { name: '放入第 3 行', exact: true }).click();
+    await action.getByRole('button', { name: '确认拿砖 · 第 3 行', exact: true }).click();
+    await expect(action.getByRole('button', { name: '等待下一手', exact: true })).toBeVisible();
+    await expect(heading.getByRole('timer')).toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
 for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 568 }]) {
   test(`Azul pages and authoritative draft at ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport);

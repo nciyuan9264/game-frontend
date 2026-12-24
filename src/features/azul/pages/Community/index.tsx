@@ -17,6 +17,7 @@ import type { RankLeaderboardEntry } from '@/features/game-core/model/history';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { AppShell, PlayerAvatar } from '../../components/AppShell';
 import { bird, Tile } from '../../components/Artwork';
+import { guideSteps } from '../../model/guide';
 import { AzulLoading } from '../../components/LoadingState';
 
 const isRankEntry = (entry: RankLeaderboardEntry | { totalGames: number }): entry is RankLeaderboardEntry => 'avgRank' in entry;
@@ -29,12 +30,6 @@ export function Rankings() {
   return <AppShell title="工坊排行" profile={profile.data}>{isMobile ? <GameMobileRankings eyebrow="AZULEJO LEADERBOARD" title="每一手，都有巧思。" description="以平均名次衡量稳定发挥，越低越好。" modes={modes} mode={mode} onModeChange={setMode} entries={leaderboard.entries.map(entry => ({ id: String(entry.userID), displayName: entry.displayName, avatar: entry.avatar, totalGames: entry.totalGames, metric: entry.avgRank.toFixed(2), metricLabel: '平均名次' }))} currentUserID={String(profile.data?.id ?? '')} renderAvatar={entry => <PlayerAvatar name={entry.displayName} avatar={entry.avatar} size={29} />} state={state} footer={<div ref={sentinel} />} />
     : <div className="az-community"><header><small>AZULEJO LEADERBOARD</small><h1>每一手，都有巧思。</h1><p>平均名次越低越好；只统计完整线上对局。</p></header><GameTabs items={modes} value={mode} onChange={setMode} ariaLabel="排行榜模式" />{state}<section className="az-ranking-list"><header><span>名次</span><span>工匠</span><span>完成场次</span><span>平均名次</span></header>{leaderboard.entries.map((entry, index) => <article key={entry.userID}><b>{index + 1}</b><span><PlayerAvatar name={entry.displayName} avatar={entry.avatar} />{entry.displayName}</span><span>{entry.totalGames}</span><strong>{entry.avgRank.toFixed(2)}</strong></article>)}{!leaderboard.loading && !leaderboard.error && !leaderboard.entries.length && <div className="az-empty"><Trophy size={32} /><h3>榜单等待第一份作品。</h3><p>完成有效对局后，真实成绩会出现在这里。</p></div>}<div ref={sentinel} /></section></div>}</AppShell>;
 }
-const guideSteps = [
-  { tab: '拿砖', eyebrow: '01 / PICK A COLOUR', title: '拿整组，放一行。', text: '从一间工坊或中央区，拿走全部同色花砖。工坊剩余的颜色移到中央，不能跨来源或只拿其中几块。', points: ['2、3、4 人分别使用 5、7、9 间工坊。', '首次从中央拿砖，同时领取先手标记。', '选砖与选行只是预览，明确确认后才完成这一手。'] },
-  { tab: '花纹行', eyebrow: '02 / FIND THE RIGHT LINE', title: '刚好填满，才是真的巧。', text: '花纹行容量依次为 1–5，只容纳同色。对应墙面横行已经有这个颜色，就不能再放。', points: ['整组花砖只能进入同一行。', '溢出进入地板，也可以整组放入地板。', '未完成的花纹行会保留到下一轮。'] },
-  { tab: '铺墙', eyebrow: '03 / TILE YOUR WALL', title: '相邻的花砖，会连成分数。', text: '公共砖源拿空后，满行从上到下移一砖上墙。同一行其余砖进入弃砖区。', points: ['独立一砖得 1 分。', '横竖都有相邻砖时，两个连续方向分别计分后相加。', '地板依次扣 1、1、2、2、2、3、3，最多 14 分，分数不低于 0。'] },
-  { tab: '终局', eyebrow: '04 / FINISH YOUR WORK', title: '一整行，开启最后的计分。', text: '任何玩家完成整条墙面横行后，先完成本轮所有玩家的铺墙和扣分，再算终局奖励。', points: ['每条完整横行 +2，竖列 +7，同色五砖 +10。', '总分最高者获胜；同分比较完整横行数。', '仍相同则共享胜利。每手 60 秒，超时自动执行合法操作。'] },
-] as const;
 export function Guide() {
   const { isMobile } = useMobileViewport(); const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
   const detail = <div className="az-guide-tiles">{[0, 1, 2, 3, 4].map(color => <Tile color={color} key={color} label />)}</div>;
