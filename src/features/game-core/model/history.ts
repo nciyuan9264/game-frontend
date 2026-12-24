@@ -35,7 +35,8 @@ export type HistoryGameType =
   | 'sevenwonders'
   | 'azul'
   | 'catan'
-  | 'tickettoride';
+  | 'tickettoride'
+  | 'carcassonne';
 export type HistoryGameStatus = string;
 export type CmdType = string;
 export type Stats = HistoryStats;

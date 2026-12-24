@@ -21,7 +21,8 @@ export type GameType =
   | 'sevenwonders'
   | 'azul'
   | 'catan'
-  | 'tickettoride';
+  | 'tickettoride'
+  | 'carcassonne';
 export enum GameTypeEnum {
  Yahtzee = 'yahtzee',
   Acquire = 'acquire',
@@ -42,6 +43,7 @@ export enum GameTypeEnum {
   SevenWonders = 'sevenwonders',
   Azul = 'azul',
   Catan = 'catan',
+ Carcassonne = 'carcassonne',
   TicketToRide = 'tickettoride',
 }
 
@@ -65,6 +67,7 @@ const gameTypes: GameType[] = [
   GameTypeEnum.SevenWonders,
   GameTypeEnum.Azul,
   GameTypeEnum.Catan,
+ GameTypeEnum.Carcassonne,
   GameTypeEnum.TicketToRide,
 ];
 

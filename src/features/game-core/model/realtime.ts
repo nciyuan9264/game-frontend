@@ -168,6 +168,11 @@ function gamePayload(
       case 'game_pass': return { tickettoride: { pass: action } };
     }
   }
+  if (gameType === 'carcassonne') {
+    if (commandType === 'game_place_tile') return { carcassonne: { placeTile: objectPayload as { x: number; y: number; rot: number; turnNumber: number } } };
+    if (commandType === 'game_place_meeple') return { carcassonne: { placeMeeple: objectPayload as { feature: string; turnNumber: number } } };
+    if (commandType === 'game_next_turn') return { carcassonne: { nextTurn: objectPayload as { turnNumber: number } } };
+  }
   if (gameType === 'catan') {
     const action = objectPayload as unknown as import('@/api/generated/game-platform').CatanActionPayload;
     switch (commandType) {

@@ -9,6 +9,7 @@ const gameTypes: GameType[] = [
   'acquire',
   'sevenwonders', 'azul',
   'catan',
+  'carcassonne',
   'tickettoride',
   'splendor',
   'davinci',
