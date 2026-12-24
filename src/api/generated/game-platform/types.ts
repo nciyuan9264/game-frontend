@@ -230,6 +230,11 @@ export interface StartNextMatchResp {
   data: StartNextMatchData;
 }
 
+export interface SevenWondersRoomMetrics {
+  progressCurrent: number;
+  progressTotal: number;
+}
+
 export type RoomMetrics =
   | {
       acquire: AcquireRoomMetrics;
@@ -250,6 +255,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -270,6 +276,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -290,6 +297,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -310,6 +318,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -330,6 +339,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -350,6 +360,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -370,6 +381,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -390,6 +402,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -410,6 +423,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -430,6 +444,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -450,6 +465,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -470,6 +486,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -490,6 +507,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -510,6 +528,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -530,6 +549,7 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -550,6 +570,7 @@ export type RoomMetrics =
       azul: AzulRoomMetrics;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -570,6 +591,7 @@ export type RoomMetrics =
       azul?: never;
       catan: CatanRoomMetrics;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -590,6 +612,190 @@ export type RoomMetrics =
       azul?: never;
       catan?: never;
       tickettoride: TicketToRideRoomMetrics;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders: SevenWondersRoomMetrics;
+    };
+
+export interface SevenWondersBreakdown {
+  buildings: number;
+  blue: number;
+  wonders: number;
+  guilds: number;
+  progress: number;
+  military: number;
+  coins: number;
+  total: number;
+}
+
+export interface SevenWondersPlayerState {
+  coins: number;
+  cards: string[];
+  wonders: string[];
+  built: string[];
+  tokens: string[];
+  production: number[];
+  science: string[];
+  score: number;
+  breakdown: SevenWondersBreakdown;
+}
+
+export interface SevenWondersSlot {
+  index: number;
+  row: number;
+  x: number;
+  cardID: string;
+  faceUp: boolean;
+  removed: boolean;
+  covers: number[];
+}
+
+export interface SevenWondersQuote {
+  total: number;
+  fixed: number;
+  trade: number;
+  chain: boolean;
+  missing: number[];
+  prices: number[];
+}
+
+export interface SevenWondersDecision {
+  turnNumber: number;
+  cardID?: string;
+  wonderID?: string;
+  tokenID?: string;
+  playerID?: string;
+  mode?: string;
+}
+
+export interface SevenWondersMove {
+  turnNumber: number;
+  cardID: string;
+  wonderID?: string;
+  mode: string;
+  quote: SevenWondersQuote;
+  affordable: boolean;
+  gain: number;
+}
+
+export interface SevenWondersAction {
+  id: number;
+  age: number;
+  playerID: string;
+  kind: string;
+  cardID: string;
+  wonderID: string;
+  tokenID: string;
+  paid: number;
+  gain: number;
+}
+
+export interface SevenWondersResult {
+  winnerIDs: string[];
+  scores: Record<string, number>;
+  ranks: Record<string, number>;
+  reason: string;
+  age: number;
+}
+
+export interface SevenWondersRoomData {
+  gameStatus: string;
+  age: number;
+  turnNumber: number;
+  currentPlayer: string;
+  military: number;
+  militaryPenalties: number[];
+  board: SevenWondersSlot[];
+  draftPool: string[];
+  draftStep: number;
+  progressTokens: string[];
+  pendingOptions: string[];
+  legalMoves: SevenWondersMove[];
+  discard: string[];
+  builtWonderCount: number;
+  activityLog: SevenWondersAction[];
+  lastAction?: SevenWondersAction;
+  turnDeadline?: ISODateTime;
+  turnTimeoutMs: number;
+  players: Record<string, RoomPlayer>;
+  playerOrder: string[];
+  starterChooser: string;
+}
+
+export interface SevenWondersRoomView {
+  roomID: string;
+  matchID: string;
+  playerId: string;
+  ownerID: string;
+  visibility: Visibility;
+  roomData: SevenWondersRoomData;
+  playerData: Record<string, SevenWondersPlayerState>;
+  result?: SevenWondersResult;
+}
+
+export interface SevenWondersReplaySnapshot {
+  seq: number;
+  totalEvents: number;
+  roomData: SevenWondersRoomData;
+  playersData: Record<string, SevenWondersPlayerState>;
+  result?: SevenWondersResult;
+  currentEvent?: ReplayEvent;
+}
+
+export type SevenWondersCommandPayload =
+  | {
+      draftWonder: SevenWondersDecision;
+      playBuilding?: never;
+      chooseProgress?: never;
+      chooseStarter?: never;
+      resolveWonder?: never;
+    }
+  | {
+      draftWonder?: never;
+      playBuilding: SevenWondersDecision;
+      chooseProgress?: never;
+      chooseStarter?: never;
+      resolveWonder?: never;
+    }
+  | {
+      draftWonder?: never;
+      playBuilding?: never;
+      chooseProgress: SevenWondersDecision;
+      chooseStarter?: never;
+      resolveWonder?: never;
+    }
+  | {
+      draftWonder?: never;
+      playBuilding?: never;
+      chooseProgress?: never;
+      chooseStarter: SevenWondersDecision;
+      resolveWonder?: never;
+    }
+  | {
+      draftWonder?: never;
+      playBuilding?: never;
+      chooseProgress?: never;
+      chooseStarter?: never;
+      resolveWonder: SevenWondersDecision;
     };
 
 export interface AcquireTile {
@@ -3148,6 +3354,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3166,6 +3373,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3184,6 +3392,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3202,6 +3411,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3220,6 +3430,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3238,6 +3449,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3256,6 +3468,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3274,6 +3487,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3292,6 +3506,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3310,6 +3525,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3328,6 +3544,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3346,6 +3563,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3364,6 +3582,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3382,6 +3601,7 @@ export type ReplaySnapshot =
       azul: AzulReplaySnapshot;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3400,6 +3620,7 @@ export type ReplaySnapshot =
       azul?: never;
       catan: CatanReplaySnapshot;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -3418,6 +3639,26 @@ export type ReplaySnapshot =
       azul?: never;
       catan?: never;
       tickettoride: TicketToRideReplaySnapshot;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders: SevenWondersReplaySnapshot;
     };
 
 export interface DavinciCard {
@@ -3760,6 +4001,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3781,6 +4023,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3802,6 +4045,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3823,6 +4067,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3844,6 +4089,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3865,6 +4111,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3886,6 +4133,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3907,6 +4155,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3928,6 +4177,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3949,6 +4199,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3970,6 +4221,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -3991,6 +4243,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4012,6 +4265,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4033,6 +4287,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4054,6 +4309,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4075,6 +4331,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4096,6 +4353,7 @@ export type ClientCommandPayload =
       azul: AzulCommandPayload;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4117,6 +4375,7 @@ export type ClientCommandPayload =
       azul?: never;
       catan: CatanCommandPayload;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       common?: never;
@@ -4138,6 +4397,29 @@ export type ClientCommandPayload =
       azul?: never;
       catan?: never;
       tickettoride: TicketToRideCommandPayload;
+      sevenwonders?: never;
+    }
+  | {
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders: SevenWondersCommandPayload;
     };
 
 export type MatchSetupView = { warchest: WarChestMatchSetup };
@@ -4162,6 +4444,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4182,6 +4465,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4202,6 +4486,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4222,6 +4507,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4242,6 +4528,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4262,6 +4549,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4282,6 +4570,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4302,6 +4591,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4322,6 +4612,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4342,6 +4633,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4362,6 +4654,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4382,6 +4675,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4402,6 +4696,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4422,6 +4717,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4442,6 +4738,7 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4462,6 +4759,7 @@ export type RoomView =
       azul: AzulRoomView;
       catan?: never;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4482,6 +4780,7 @@ export type RoomView =
       azul?: never;
       catan: CatanRoomView;
       tickettoride?: never;
+      sevenwonders?: never;
     }
   | {
       acquire?: never;
@@ -4502,6 +4801,28 @@ export type RoomView =
       azul?: never;
       catan?: never;
       tickettoride: TicketToRideRoomView;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders: SevenWondersRoomView;
     };
 
 export type ServerMessage =

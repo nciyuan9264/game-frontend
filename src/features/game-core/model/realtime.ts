@@ -186,6 +186,14 @@ function gamePayload(
       case 'game_end_turn': return { catan: { endTurn: action } };
     }
   }
+  if (gameType === 'sevenwonders') {
+    const decision = objectPayload as unknown as import('@/api/generated/game-platform').SevenWondersDecision;
+    if (commandType === 'game_draft_wonder') return { sevenwonders: { draftWonder: decision } };
+    if (commandType === 'game_play_building') return { sevenwonders: { playBuilding: decision } };
+    if (commandType === 'game_choose_progress') return { sevenwonders: { chooseProgress: decision } };
+    if (commandType === 'game_choose_starter') return { sevenwonders: { chooseStarter: decision } };
+    if (commandType === 'game_resolve_wonder') return { sevenwonders: { resolveWonder: decision } };
+  }
   if (gameType === 'azul') {
     if (commandType === 'game_take_tiles') return { azul: { takeTiles: objectPayload as { source: number; color: number; row: number } } };
     if (commandType === 'game_next_round') return { azul: { nextRound: {} } };

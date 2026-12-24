@@ -1,0 +1,5 @@
+@media(max-width:767px){
+ .sevenwonders-root [data-game-public-mobile='lobby'] h1,.sevenwonders-root [data-game-public-mobile='rankings'] h1,.sevenwonders-root [data-game-public-mobile='guide'] h1{margin:0;font-size:26px;line-height:1.4}
+ .sw-profile-empty-link{padding:6px 0;border-bottom:1px solid var(--sw-gold);color:var(--sw-gold)}
+ .sw-in-match.sw-hide-header{overflow:hidden}.sw-in-match.sw-hide-header .sw-main{min-height:0;height:100dvh}.sw-in-match.sw-hide-header .sw-content{min-height:0;height:100%;overflow:hidden}
+}
