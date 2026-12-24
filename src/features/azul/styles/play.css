@@ -28,6 +28,9 @@
 .az-source-panel > header, .az-center > header { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
 .az-source-panel h2 { display: flex; gap: 8px; font-size: 15px; margin: 0; }
 .az-source-panel header small { font-size: 9px; color: var(--az-muted); }
+.az-source-heading { display: flex; min-width: 0; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.az-source-heading h2, .az-factory-hint { white-space: nowrap; }
+.az-source-panel > header > small { flex: none; }
 .az-factories { display: grid; width: 100%; max-width: 360px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-inline: auto; padding-block: 14px; }
 .az-factory { display: flex; min-width: 0; aspect-ratio: 1; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
 .az-factory > small { font-size: 9px; line-height: 12px; color: var(--az-muted); }
@@ -44,8 +47,6 @@
 .az-center-groups { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .az-center-groups button { display: flex; align-items: center; gap: 5px; padding: 0; border: 0; background: transparent; color: #fff3dc; }
 .az-center p { margin: 22px 0 3px; font-size: 11px; color: var(--az-muted); }
-.az-center p small { display: block; margin-top: 8px; font-size: 9px; }
-.az-source-note { margin: 15px 0 0; font-size: 9px; line-height: 1.8; color: var(--az-muted); }
 .az-personal-board { min-width: 0; }
 .az-player-board { --az-board-tile: 37px; min-width: 0; padding: 22px 18px; border: 1px solid #d1bc8f; border-radius: 8px; background: #fcf3df; color: #102e5b; color-scheme: light; }
 .az-player-board > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
