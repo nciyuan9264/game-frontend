@@ -157,3 +157,30 @@
 
 .az-room-card footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--az-line); }
 .az-room-card footer > span { color: var(--az-muted); font-size: 11px; }
+
+.az-guide aside img { margin-inline:auto; object-fit:contain; }
+
+@media (min-width:768px) {
+  .az-main { margin-left:76px; }
+  .az-header { height:72px; }
+  .az-rail { width:76px; padding-top:23px; }
+  .az-monogram { height:42px; margin-bottom:35px; }
+  .az-rail nav { gap:13px; }
+  .az-rail nav a { min-height:62px; gap:7px; }
+  .az-brand b,.az-brand-link b { font-size:22px; line-height:1.1; }
+  .az-brand small,.az-brand-link small { font-size:6px; line-height:1.3; margin-top:4px; }
+  .az-content { padding-top:24px; padding-bottom:20px; }
+  .az-in-match .az-main { margin-left:0; }
+}
+
+@media(min-width:768px) {
+ .az-room-page { padding:0 32px; }
+ .az-seats { display:grid; grid-template-columns:repeat(auto-fit,165px); justify-content:center; align-content:center; gap:18px; min-height:270px; padding:20px; border:1px solid var(--game-line); border-radius:8px; background:var(--game-panel); }
+ .az-seats.az-seats > * { position:relative; width:165px; min-height:126px; height:126px; gap:7px; padding:11px 12px; border-radius:8px; }
+ .az-seats .az-avatar { width:36px !important; height:36px !important; flex:none; }
+ .az-seats h3 { font-size:12px; line-height:1.4; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ .az-seats small { font-size:6px; }
+ .az-seats span { font-size:10px; line-height:1.4; }
+ .az-seats > button > span { font-size:9px; }
+ .az-seat-remove { position:absolute; top:3px; right:4px; display:grid; place-items:center; width:24px; height:24px; padding:0; border:0; border-radius:4px; background:transparent; color:var(--game-muted); }
+}

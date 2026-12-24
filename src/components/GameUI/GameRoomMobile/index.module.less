@@ -20,7 +20,7 @@
   .heading h1 { display: flex; min-width: 0; align-items: center; gap: 10px;
     margin: 4px 0 0; font-size: 21px; line-height: 1.35;
     overflow: hidden; white-space: nowrap; }
-  .heading h1 span { flex: 0 0 auto; padding: 3px 6px;
+  .heading h1 [data-game-room-status] { flex: 0 0 auto; padding: 3px 6px;
     border: 1px solid var(--game-room-line, var(--game-line, #3b515c));
     border-radius: 4px; color: var(--game-success, #9fc1a7); font-size: 8px; }
   .headingActions { display: flex; width: 100%; gap: 8px;
@@ -201,6 +201,7 @@
     height: 100%;
     min-width: 0;
     min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     gap: var(--game-mobile-section-gap);
     padding-bottom: 0;
@@ -241,4 +242,11 @@
   .startBar>button { min-height: var(--game-mobile-control-min-height); }
   .dialogHint,.roomCode { border-radius: var(--game-mobile-control-radius); }
   .inviteCode,.settingsChoices button { border-radius: var(--game-mobile-surface-radius); }
+}
+
+@media(max-width:767px) {
+ .heading { min-width:0; }
+ .heading [data-game-room-heading-copy] { flex:1; min-width:0; overflow:hidden; }
+ .heading .roomTitle { min-width:0; flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+ .roomContent { min-width:0; }
 }

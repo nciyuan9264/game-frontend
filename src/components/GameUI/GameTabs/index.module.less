@@ -35,3 +35,39 @@
     transition: none;
   }
 }
+
+.underlineList {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 20px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--game-line, #29414e);
+}
+.underlineList .underlineItem {
+  display: inline-flex;
+  min-height: 34px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 0;
+  border: 0;
+  background: transparent;
+  color: var(--game-muted, #8ea6b4);
+  font-size: 11px;
+  line-height: 1.4;
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: -9px;
+    left: 0;
+    height: 2px;
+    background: var(--game-accent, #e6bc7d);
+    content: '';
+    opacity: 0;
+  }
+  &[aria-selected='true'] { color: var(--game-accent, #e6bc7d); }
+  &[aria-selected='true']::after { opacity: 1; }
+  &:hover:not(:disabled) { color: var(--game-text, #e9e8df); }
+}
