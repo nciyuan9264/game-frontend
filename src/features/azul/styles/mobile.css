@@ -24,16 +24,15 @@
   .az-center { padding: 12px; }
   .az-center h3 { font-size: 12px; }
   .az-center p { margin: 12px 0 0; font-size: 10px; line-height: 1.6; }
-  .az-player-board { --az-board-tile: clamp(20px, calc((100vw - 116px) / 10), 29px); padding: var(--game-mobile-surface-padding); }
+  .az-player-board { --az-board-tile: 29px; --az-board-gap: 3px; --az-board-row-gap: 4px; --az-board-columns: minmax(0, calc((100% - 20px) / 2 + 12px)) 12px minmax(0, 1fr); padding: var(--game-mobile-surface-padding); }
   .az-player-board > header { min-height: 30px; margin-bottom: 14px; }
   .az-player-board > header small { font-size: 7px; line-height: 1.4; }
   .az-player-board > header > strong { font-size: 22px; line-height: 1.2; }
   .az-player-board h2 { margin-top: 3px; font-size: 14px; line-height: 1.4; }
-  .az-board-labels { font-size: 9px; line-height: 1.4; gap: 20px; margin-bottom: 10px; }
-  .az-board-row { grid-template-columns: minmax(0, 1.04fr) 12px minmax(0, 1fr); gap: 4px; padding-block: 2px; }
-  .az-pattern-row { min-height: 40px; padding: 2px 0; gap: 4px; }
+  .az-board-labels { font-size: 9px; line-height: 1.4; margin-bottom: 10px; }
+  .az-board-row { padding-block: 2px; }
+  .az-pattern-row { min-height: 40px; padding: 3px 6px; }
   .az-pattern-row > b { font-size: 8px; }
-  .az-pattern-row > span, .az-wall-row { gap: 3px; }
   .az-board-row > svg { width: 12px; }
   .az-floor-heading { margin: 14px 0 8px; font-size: 10px; line-height: 1.4; }
   .az-floor-heading span { font-size: 8px; }
@@ -59,7 +58,9 @@
   .az-mobile-action .az-action-panel > .az-round-hint { display: block; margin-top: 4px; font-size: 10px; line-height: 1.4; }
   .az-round-results { padding: var(--game-mobile-surface-padding); }
   .az-result-hero { padding: 18px; }
-  .az-result-standings, .az-result-summary { padding: 18px; }
+  .az-result-standings, .az-result-summary { padding: var(--game-mobile-surface-padding); }
+  .az-result-standings > h2, .az-result-summary-heading h2 { font-size: 16px; }
+  .az-bonus-row { min-height: 40px; padding-block: 7px; }
   .az-result-standings article { gap: 9px; font-size: 12px; }
   .az-replay { height: 100%; min-height: 0; overflow-y: auto; padding: 14px; }
   .az-replay-grid { grid-template-columns: minmax(0, 1fr); gap: var(--game-mobile-section-gap); }
