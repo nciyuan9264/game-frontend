@@ -139,6 +139,11 @@ export interface CantStopRoomMetrics {
   progressTotal: number;
 }
 
+export interface AzulRoomMetrics {
+  progressCurrent: number;
+  progressTotal: number;
+}
+
 export interface RoomInfo {
   roomID: string;
   gameType: GameType;
@@ -232,6 +237,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -249,6 +255,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -266,6 +273,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -283,6 +291,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -300,6 +309,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -317,6 +327,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -334,6 +345,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -351,6 +363,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -368,6 +381,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -385,6 +399,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -402,6 +417,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -419,6 +435,7 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -436,6 +453,7 @@ export type RoomMetrics =
       hive: HiveRoomMetrics;
       onitama?: never;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -453,6 +471,7 @@ export type RoomMetrics =
       hive?: never;
       onitama: OnitamaRoomMetrics;
       cantstop?: never;
+      azul?: never;
     }
   | {
       acquire?: never;
@@ -470,6 +489,25 @@ export type RoomMetrics =
       hive?: never;
       onitama?: never;
       cantstop: CantStopRoomMetrics;
+      azul?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul: AzulRoomMetrics;
     };
 
 export interface AcquireTile {
