@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { ActionButton } from '../ActionButton';
 import { GameTabs } from '../GameTabs';
@@ -17,7 +17,7 @@ export interface GameMobileGuideProps {
   description: ReactNode;
   points?: readonly ReactNode[];
   detail?: ReactNode;
-  hint: ReactNode;
+  hint?: ReactNode;
   primaryLabel: ReactNode;
   onPrimary: () => void;
   secondaryAction?: ReactNode;
@@ -40,6 +40,8 @@ export function GameMobileGuide({
   onPrimary,
   secondaryAction,
 }: GameMobileGuideProps) {
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (bodyRef.current) bodyRef.current.scrollTop = 0; }, [index]);
   return <div className={`${styles.mobileOnly} ${styles.guide}`}
     data-game-public-mobile="guide" data-game-mobile-no-scroll>
     <aside className={styles.guideVisual} data-game-mobile-guide-visual>
@@ -51,7 +53,7 @@ export function GameMobileGuide({
       </div>
     </aside>
     <section className={styles.guidePanel} data-game-mobile-guide-panel>
-      <div className={styles.guideBody}
+      <div className={styles.guideBody} ref={bodyRef}
         data-game-mobile-scroll-owner="guide">
         <GameTabs items={tabs} value={index} onChange={onSelect}
           ariaLabel="玩法章节" className={styles.guideTabs}
@@ -61,8 +63,8 @@ export function GameMobileGuide({
           <li key={pointIndex}>{point}</li>)}</ol>}
         {detail}
       </div>
-      <div className={styles.guideHint}><ShieldCheck size={16} />
-        <span>{hint}</span></div>
+      {hint != null && hint !== false && <div className={styles.guideHint}><ShieldCheck size={16} />
+        <span>{hint}</span></div>}
       <div className={styles.guideActions}>
         <ActionButton variant="primary" onClick={onPrimary}>
           {primaryLabel}<ArrowRight size={16} />

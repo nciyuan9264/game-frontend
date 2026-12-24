@@ -52,8 +52,9 @@
 .az-mobile-nav { display: none; }
 .az-in-match .az-main { margin-left: 0; }
 .az-hide-header .az-content { padding: 0; }
-.az-loading { display: flex; min-height: 320px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: var(--az-muted); text-align: center; }
-.az-loading h2 { margin: 0; color: var(--az-text); }
+.az-loading { display: flex; min-height: 320px; flex-direction: column; align-items: center; justify-content: center; gap: 16px; color: #fff; font: 13px/1.5 "Noto Sans SC Variable", "PingFang SC", sans-serif; text-align: center; }
+.az-loading h2 { margin: 0; color: #fff; }
+.az-loading p, .azul-root .az-loading p { margin: 0; color: #fff; }
 .az-loading-full { min-height: 100dvh; background: #102e5b; }
 .az-lobby { display: flex; flex-direction: column; gap: 0; }
 .az-lobby-hero { position: relative; height: 252px; overflow: hidden; border: 1px solid var(--az-line); border-radius: 12px; }

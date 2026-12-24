@@ -67,7 +67,7 @@ function Session({ roomID }: { roomID: string }) {
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
   if (initialLoading) return <AzulLoading fullScreen
-    title="正在进入花砖工坊。" description="正在确认身份并同步权威牌局" />;
+    title="正在进入花砖工坊。" description="正在连接牌桌并同步牌局" />;
   if (!target.data) return <AppShell inMatch title="对局验证失败" profile={profile}>
     <ExitState title={targetFailure.title}
       message={targetFailure.message}
