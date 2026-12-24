@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import {Plus,Minus,Maximize2,MousePointer2,Map as MapIcon} from 'lucide-react';
 import {CITIES,CITY,ROUTES,Route,COLOR_INFO,PLAYER_COLORS,Ticket} from '../../model/catalog';
 import { planTicket } from '../../model/planning';
-export type MapGame = { claims: Record<string, number>; players: { name: string; colorIndex: number }[]; legal: string[] }; 
+export type MapGame = { claims: Record<string, number>; players: { name: string; colorIndex: number }[]; legal: string[] };
 import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
 function geometry(r:Route){const a=CITY[r.a],b=CITY[r.b],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),nx=-dy/dist,ny=dx/dist;return {a:{x:a.x+nx*r.offset,y:a.y+ny*r.offset},b:{x:b.x+nx*r.offset,y:b.y+ny*r.offset},cx:(a.x+b.x)/2+nx*(r.bend*2+r.offset),cy:(a.y+b.y)/2+ny*(r.bend*2+r.offset),dist};}
 function routePoint(r:Route,t:number){const g=geometry(r);return {x:(1-t)**2*g.a.x+2*(1-t)*t*g.cx+t*t*g.b.x,y:(1-t)**2*g.a.y+2*(1-t)*t*g.cy+t*t*g.b.y,angle:Math.atan2(2*(1-t)*(g.cy-g.a.y)+2*t*(g.b.y-g.cy),2*(1-t)*(g.cx-g.a.x)+2*t*(g.b.x-g.cx))*180/Math.PI};}
