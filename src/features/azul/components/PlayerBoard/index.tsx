@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { ChevronRight } from 'lucide-react';
 import type { AzulWallMove } from '@/api/generated/game-platform';
 import { Tile } from '../Artwork';
@@ -11,7 +12,7 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
     {board.lines.map((line, row) => {
       const picked = selection?.row === row;
       return <div className={`az-board-row ${picked ? 'az-board-row-selected' : ''}`} key={row}>
-        <button type="button" className={`az-pattern-row ${onRow && legalRows?.includes(row) ? "az-pattern-eligible" : ""}`} aria-label={`放入第 ${row + 1} 行`} aria-pressed={picked} disabled={!onRow || !legalRows?.includes(row)} onClick={() => onRow?.(row)}>
+        <button type="button" className={`az-pattern-row ${onRow && legalRows?.includes(row) ? "az-pattern-eligible" : ""}`} style={{ '--az-pattern-count': row + 1 } as CSSProperties} aria-label={`放入第 ${row + 1} 行`} aria-pressed={picked} disabled={!onRow || !legalRows?.includes(row)} onClick={() => onRow?.(row)}>
           <b>{row + 1}</b><span>{Array.from({ length: row + 1 }, (_, index) => {
             const full = index >= row + 1 - line.count;
             const ghost = picked && !full && index >= row + 1 - line.count - selection.placed;
