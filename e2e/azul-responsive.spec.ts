@@ -160,6 +160,19 @@ test('Azul mobile round ledger and final review omit empty supplies', async ({ p
   await expect(page.getByRole('heading', { name: '这一局，你铺得刚刚好。' })).toBeVisible();
 });
 
+test('Azul short-screen overflow preview keeps the floor visible', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/__dev/game?game=azul&scene=play-four&controls=0');
+  await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
+  await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).click();
+  await page.getByRole('button', { name: '放入第 1 行', exact: true }).click();
+  await expect(page.locator('.az-mobile-action .az-placement-risk')).toHaveText('溢出 1 块');
+  const floor = await page.getByRole('button', { name: '全部放入地板行' }).boundingBox();
+  const dock = await page.locator('.az-mobile-action').boundingBox();
+  expect((floor?.y ?? 0) + (floor?.height ?? 0)).toBeLessThanOrEqual((dock?.y ?? 0) + .5);
+  await page.screenshot({ path: '../.artifacts/azul/mobile-audit/overflow-board-320.png' });
+});
+
 test('Azul mobile empty history stays compact and unframed', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/pam-api/platform/auth/profile', route => route.fulfill({ json: { status_code: 0, message: 'ok', data: { user_id: '1', display_name: '移动端玩家', email: 'player@gamebus.online', avatar: '', roles: ['player'] } } }));

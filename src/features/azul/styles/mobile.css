@@ -56,7 +56,7 @@
   .az-mobile-action .az-impact small { font-size: 9px; line-height: 1.4; }
   .az-mobile-action .az-impact b { font-size: 14px; line-height: 1.4; }
   .az-mobile-action .az-action-panel > button { min-height: 42px; margin-top: 8px; font-size: 12px; }
-  .az-mobile-action .az-action-selected > p { display: block; margin: 5px 0; font-size: 10px; line-height: 1.5; }
+  .az-mobile-action .az-action-selected > p { display: block; margin: 2px 0; font-size: 10px; line-height: 14px; }
   .az-mobile-action .az-action-panel > .az-round-hint { display: block; margin-top: 4px; font-size: 10px; line-height: 1.4; }
   .az-round-results { padding: var(--game-mobile-surface-padding); }
   .az-result-hero { padding: 18px; }
