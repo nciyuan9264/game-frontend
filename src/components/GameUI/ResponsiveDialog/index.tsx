@@ -49,13 +49,13 @@ export function ResponsiveDialog({
       event.preventDefault();
       if (dismissible) closeRef.current();
     }}>
-    <header className={styles.header}>
+    <header className={styles.header} data-game-dialog-header>
       <div>{eyebrow && <small>{eyebrow}</small>}<h2 id={titleId}>{title}</h2></div>
       {dismissible && <button type="button" aria-label="关闭面板"
         onClick={onClose}><X size={21} /></button>}
     </header>
-    <div className={styles.body}>{children}</div>
-    {footer && <footer className={styles.footer}>{footer}</footer>}
+    <div className={styles.body} data-game-dialog-body>{children}</div>
+    {footer && <footer className={styles.footer} data-game-dialog-footer>{footer}</footer>}
     <ClickFeedback scopeRef={dialogRef} playSound={false} className={styles.feedbackLayer} />
   </dialog>;
 }
