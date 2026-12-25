@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { CircleAlert, Trophy } from 'lucide-react';
+import { Trophy } from 'lucide-react';
+import { GameResourceState } from '../GameResourceState';
 import { GameTabs } from '../GameTabs';
 import type { GameMobileRankingEntry } from '../GamePublicMobile/types';
 import styles from '../GamePublicMobile/index.module.less';
@@ -61,26 +62,12 @@ export function GameRankingsPage<TMode extends string>({
         </div>
       </header>
       <div className={styles.rankList} data-game-mobile-rank-list>
-        <div className={`${styles.rankState} ${
-          !entries.length ? styles.rankStateStandalone : ''}`}
-        data-game-mobile-rank-state>
-          <span className={styles.rankErrorIcon}
-            data-game-mobile-error-icon aria-hidden="true">
-            <CircleAlert size={20} />
-          </span>
-          <span className={styles.rankErrorMessage}>排行榜暂时无法加载</span>
-          <div className={styles.rankStateContent}>{state}</div>
-        </div>
-        {!entries.length && <div className={`${styles.mobileEmpty} ${
-          styles.rankEmpty}`} data-game-mobile-empty="rankings">
-          <span className={styles.mobileEmptyIcon}><Trophy size={20} /></span>
-          <span className={styles.mobileEmptyCopy}><b>榜单等待第一局</b>
-            <small>完成有效对局后，真实成绩会出现在这里。</small></span>
-        </div>}
+        {state && <div className={pageStyles.rankState} data-game-mobile-rank-state>{state}</div>}
+        {!entries.length && !state && <div data-game-mobile-empty="rankings"><GameResourceState kind="empty" title="榜单等待第一局" description="完成有效对局后，真实成绩会出现在这里。" /></div>}
         {entries.map((entry, index) => {
           const mine = String(entry.id) === String(currentUserID);
           return <div className={`${styles.rankRow} ${mine ? styles.rankSelf : ''}`}
-            key={entry.id}>
+            key={entry.id} data-game-ranking-row>
             <span className={styles.rankNumber}>
               {index === 0 ? <Trophy size={18} /> : index + 1}
             </span>

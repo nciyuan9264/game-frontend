@@ -1,10 +1,10 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { BookOpen, Home, LayoutGrid, Trophy, UserRound } from 'lucide-react';
 import { GameUIProvider } from '@/features/game-core/ui/context';
 import { getGameUIConfig, gameThemeStyle } from '@/features/game-core/ui/registry';
 import { Link, NavLink } from 'react-router-dom';
 import layoutStyles from './index.module.less';
-import { useGameViewport, viewportStyle } from '../GameViewport';
+import { GameSurfaceViewportContext, useGameElementSize, useGameViewport, viewportStyle } from '../GameViewport';
 
 export interface GameShellNavigationItem {
   path: string;
@@ -124,6 +124,7 @@ export function GameAppShell({
   ] : navigation;
   const canonicalBrand = () => renderBrand();
   const effectiveHideHeader = hideHeader || !!config && inMatch;
+  const surface = useGameElementSize<HTMLElement>();
   const shellClassName = [
     rootClassName,
     classes.shell,
@@ -221,8 +222,16 @@ export function GameAppShell({
       <main className={[
         classes.content,
         layoutStyles.shellContent,
+        inMatch && config ? layoutStyles.focusedContent : '',
         compactMobileFooter ? layoutStyles.compactMobileFooter : '',
-      ].filter(Boolean).join(' ')} data-game-shell-content data-game-shell-frame>{children}</main>
+      ].filter(Boolean).join(' ')} ref={surface.ref} style={surface.size ? {
+        '--game-surface-height': `${surface.size.height}px`, '--game-surface-width': `${surface.size.width}px`,
+      } as CSSProperties : undefined} data-game-shell-content data-game-shell-frame>
+        <GameSurfaceViewportContext.Provider value={surface.size ?? (inMatch && config
+          ? { width: Math.min(viewport.width, 1700), height: Math.min(viewport.height, 1000) } : undefined)}>
+          {children}
+        </GameSurfaceViewportContext.Provider>
+      </main>
     </div>
     {!inMatch && <nav className={[
       classes.mobileNav,

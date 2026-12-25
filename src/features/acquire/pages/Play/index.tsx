@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BarChart3, Maximize2, Trophy, Wallet } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
+import { MarketTable } from '../../components/MarketTable';
 import { AnimatedValue } from '../../components/AnimatedValue';
 import { Board } from '../../components/Board';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
@@ -31,7 +32,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
   startNextMatchPending?: boolean;
 }) {
   const { isMobile } = useAcquireViewport();
-  const [panel, setPanel] = useState<'zoom' | 'activity' | 'finish' | 'results' | 'restart'>();
+  const [panel, setPanel] = useState<'zoom' | 'activity' | 'market' | 'finish' | 'results' | 'restart'>();
   const [priceTier, setPriceTier] = useState<number>();
   const [toast, setToast] = useState<{ id: number; text: string }>();
   const toastSequence = useRef(0);
@@ -84,7 +85,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
   const board = <Board {...boardProps} />;
   const props = { data, interaction, board, pending: !!session.pending, activity: session.activity,
     onCompany: (company: Company) => setPriceTier(companyPriceTiers[company]),
-    onActivity: () => setPanel('activity'),
+    onActivity: () => setPanel('activity'), onMarket: () => setPanel('market'), compactMarket: mobileFit.fitLevel >= 3,
     resultsAction: end ? <ActionButton variant="primary" aria-label="查看本局结算" onClick={() => setPanel('results')}><Trophy size={16} />查看结算</ActionButton> : undefined,
     boardTools: <div className={styles.boardTools}><button className={styles.zoomButton} onClick={() => setPanel('zoom')}><Maximize2 size={13} />放大棋盘</button></div> };
   if (end && (panel === 'results' || panel === 'restart')) return <><Results data={data} enabled={interaction.enabled} onClose={() => setPanel(undefined)}
@@ -121,7 +122,10 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
     {panel === 'zoom' && <ResponsiveDialog title="城市棋盘 · 放大查看" wide onClose={() => setPanel(undefined)} footer={<ActionButton onClick={() => setPanel(undefined)}>返回操作区确认</ActionButton>}>
       <Board {...boardProps} zoom />
     </ResponsiveDialog>}
-    {panel === 'activity' && <ResponsiveDialog title="城市动态" onClose={() => setPanel(undefined)}><Activity items={session.activity} /></ResponsiveDialog>}
+    {panel === 'market' && <ResponsiveDialog title="公司行情" onClose={() => setPanel(undefined)}>
+      <MarketTable data={data} onCompany={company => { setPanel(undefined); setPriceTier(companyPriceTiers[company]); }} />
+    </ResponsiveDialog>}
+    {panel === 'activity'  && <ResponsiveDialog title="城市动态" onClose={() => setPanel(undefined)}><Activity items={session.activity} /></ResponsiveDialog>}
     {panel === 'finish' && showEndVote && <EndGameDialog data={data} enabled={interaction.enabled}
       pending={endVotePending} onClose={() => setPanel(undefined)} onVote={submitEndVote} />}
     {priceTier != null && <StockPrices data={data} initialTier={priceTier} onClose={() => setPriceTier(undefined)} />}

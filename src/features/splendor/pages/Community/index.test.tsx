@@ -77,7 +77,8 @@ describe('Splendor community', () => {
   it('does not render the project contact entry', async () => {
     render(<MemoryRouter><My /></MemoryRouter>);
 
-    await screen.findByText('PLAYER ID · 1');
+    await screen.findByRole('link', { name: '编辑资料' });
+    expect(screen.queryByText('PLAYER ID · 1')).toBeNull();
     expect(screen.queryByRole('button', { name: /关于与联系/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /查看项目源码/ })).toBeNull();
   });

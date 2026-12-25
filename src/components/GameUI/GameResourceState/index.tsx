@@ -12,7 +12,7 @@ export interface GameResourceStateProps {
 }
 export function GameResourceState({ kind, gameType, title, description, actionLabel, onAction, detail }: GameResourceStateProps) {
   const context = useGameUI(); const config = gameType ? getGameUIConfig(gameType) : context;
-  if (kind === 'loading') return <GameLoadingState gameType={gameType} title={title} description={description} />;
+  if (kind === 'loading') return <GameLoadingState compact gameType={gameType} title={title} description={description ?? ''} />;
   const Icon = kind === 'error' ? CircleAlert : kind === 'disconnected' ? WifiOff : config?.Mark;
   return <div className={styles.state} style={config ? gameThemeStyle(config) : undefined} role={kind === 'error' ? 'alert' : 'status'} data-game-resource-state={kind}>
     <span className={styles.icon} aria-hidden="true">{Icon && <Icon size={24} />}</span><h3>{title}</h3>{description && <p>{description}</p>}

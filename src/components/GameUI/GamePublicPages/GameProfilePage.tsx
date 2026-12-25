@@ -1,6 +1,6 @@
 import { useGameUI } from '@/features/game-core/ui/context';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { History, LogOut, Pencil } from 'lucide-react';
+import { History, LogOut, Mail, Pencil } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ActionButton } from '../ActionButton';
 import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
@@ -16,6 +16,7 @@ export interface GameProfilePageProps {
   avatar: ReactNode;
   eyebrow?: ReactNode;
   name: ReactNode;
+  /** Compatibility input; nonessential IDs are shown on the account profile. */
   playerID: ReactNode;
   email?: ReactNode;
   stats: readonly GameMobileProfileStat[];
@@ -38,7 +39,6 @@ export function GameProfilePage({
   avatar,
   eyebrow,
   name,
-  playerID,
   email,
   stats,
   historyTitle,
@@ -93,9 +93,8 @@ export function GameProfilePage({
       <div className={styles.profileIdentity}><div>
           <small className={styles.profileEyebrow}>{eyebrow}</small>
           <h1>{name}</h1>
-          <span className={styles.profilePlayerID}>PLAYER ID · {playerID}</span>
-          <span className={styles.profileIdentityEmail}
-            data-game-profile-email>{email || '邮箱未绑定'}</span>
+          <span className={`${styles.profileIdentityEmail} ${pageStyles.profileEmail}`}
+            data-game-profile-email><Mail size={15} aria-hidden="true" /><span>{email || '邮箱未绑定'}</span></span>
         </div><a className={styles.profileAvatarLink}
           href="https://auth.gamebus.online/profile" aria-label="编辑资料">
           {avatar}<span className={styles.profileAvatarEdit}>

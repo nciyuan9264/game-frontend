@@ -81,8 +81,8 @@ test('every game has readable loading text, circle padding and a nonstretching a
         left: icon.left - rect.left, right: rect.right - icon.right };
     });
     expect(circle.width).toBe(circle.height);
-    expect(circle.padding).toBe('12px');
-    expect(Math.min(circle.left, circle.right)).toBeGreaterThanOrEqual(12);
+    expect(circle.padding).toBe('0px');
+    expect(Math.min(circle.left, circle.right)).toBeGreaterThanOrEqual(8);
   }
   const avatar = await page.getByTestId('avatar-row').locator('[data-game-avatar]').evaluate(node => {
     const bounds = node.getBoundingClientRect(); return { width: bounds.width, height: bounds.height, flex: getComputedStyle(node).flex };

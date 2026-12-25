@@ -1,3 +1,6 @@
+import { Shell } from '../../components/Shell';
+import { useContext } from 'react';
+import { GameSurfaceViewportContext } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
@@ -94,7 +97,7 @@ const actionPath = (plan: Plan, candidates: Plan[]) => {
 const startsWith = (values: string[], prefix: string[]) =>
   prefix.every((value, index) => values[index] === value);
 
-export function Battle({
+function BattleContent({
   game,
   matchID,
   roomID,
@@ -438,4 +441,9 @@ export function Battle({
           onClick={() => { if (onResign()) setPanel(undefined); }}>认输本局</button>}
       </Modal>}</div></GameMatchViewport>
   </MotionConfig>;
+}
+
+export function Battle(props: Parameters<typeof BattleContent>[0]) {
+  const surface = useContext(GameSurfaceViewportContext);
+  return surface ? <BattleContent {...props} /> : <Shell inMatch title="战争之匣"><BattleContent {...props} /></Shell>;
 }

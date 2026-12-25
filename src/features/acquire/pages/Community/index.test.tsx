@@ -92,7 +92,8 @@ describe('Acquire profile', () => {
       <My />
     </MemoryRouter>);
 
-    await screen.findByText('PLAYER ID · 2');
+    await screen.findByRole('link', { name: '编辑资料' });
+    expect(screen.queryByText('PLAYER ID · 2')).toBeNull();
     expect(screen.queryByRole('button', { name: /关于与联系/ })).toBeNull();
     expect(screen.queryByRole('link', { name: /查看项目源码/ })).toBeNull();
   });

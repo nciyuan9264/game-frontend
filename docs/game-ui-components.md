@@ -167,3 +167,14 @@ import {
 回放分页失败统一交给 `GameReplayControls` 的重试入口，保留已经加载的棋盘和前后选择状态。领域阶段使用原有阶段展示器，例如七大奇迹的 `ReplayStage`；公共回放框架不能把选秀、进步标记或奇迹效果简化成空棋盘。最终结算继续使用已发布的 `GameResultBreakdown` 和 `GameAvatar`。
 
 地图型回放显式使用 `GameReplayFrame variant="map"`，棋盘放入 `data-game-replay-stage`：共享框架分配有上限的剩余高度，地图保留自己的平移与缩放，控制条固定在外部。其他回放使用默认正文滚动变体。壳层内容必须保持 `width:100%`，避免居中 margin 与棋盘自然宽度将移动对局撑开；不能用外层裁切代替此约束。
+
+
+## 共享排版与完整视口补充
+
+公共页几何必须同时拥有 PC 和 Mobile 的实现，不能仅保留 Mobile 样式后依赖默认块布局。`GameLobbyPage` 的空态填满浏览区；`GameJoinRoomCard` 通过父级 gap 分隔标题与表单。排行和个人页的完整内容采用同一个阅读宽度，不能只居中表格。PC 玩法组合按内容高度排列，图片和 facts 连续显示，正文、提示与行动相邻，长正文由模块滚动。
+
+`GameAppShell` 拥有完整聚焦外框；大屏准备房、对局、结算及回放双轴居中并显示轮廓。领域页面使用 `GameSurfaceViewportContext / useGameSurfaceViewport / useGameElementSize` 获取实际分配空间。Fugitive、Warchest 的独立对局及结算入口也必须进入公共壳层；已经位于壳层的只读回放不再重复包壳。不能分别限高 topbar、正文、底栏。
+
+`GameLoadingState` 区分 page、screen、compact：页面填满父级可用空间，独立页面填满可见窗口，局部请求使用 compact。显示本游戏原有标识、一条标题与一条说明；status 可作为可访问名称，不重复占一行。个人页隐藏非必要 PLAYER ID，邮箱独立成行并允许长地址换行。
+
+回归必须检查实际完整棋盘（Acquire 的 108 块地、末行及图例）、各区域裁切边界、外框的双轴中心和顶栏/正文一致宽度。`e2e/shared-page-composition.spec.ts` 使用真实生产构建与拦截的引擎协议 fixture 覆盖本次问题；窗口或 document 无溢出不能替代这些检查。

@@ -55,7 +55,8 @@ describe('YINSH profile', () => {
   it('shows identity actions without project contact', async () => {
     render(<MemoryRouter><My /></MemoryRouter>);
 
-    expect(await screen.findByText('PLAYER ID · player-1')).toBeTruthy();
+    expect(await screen.findByRole('link', { name: '编辑资料' })).toBeTruthy();
+    expect(screen.queryByText('PLAYER ID · player-1')).toBeNull();
     expect(screen.getByText('player@example.com')).toBeTruthy();
     expect(screen.getByRole('link', { name: /编辑资料/ }).getAttribute('href'))
       .toBe('https://auth.gamebus.online/profile');

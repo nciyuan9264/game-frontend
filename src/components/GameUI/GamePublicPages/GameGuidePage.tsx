@@ -50,7 +50,7 @@ export function GameGuidePage({
     <aside className={styles.guideVisual} data-game-mobile-guide-visual>
       <div className={`${styles.guideMedia} ${
         visualFill ? styles.guideMediaFill : ''}`}
-      data-game-mobile-guide-media>{visual}</div><div className={styles.guideFacts}>
+      data-game-mobile-guide-media>{visual}</div><div className={styles.guideFacts} data-game-guide-facts>
         {facts.map((fact, factIndex) => <span key={factIndex}>{fact.icon}
           <b>{fact.value}</b><small>{fact.label}</small></span>)}
       </div>

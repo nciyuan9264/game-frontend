@@ -3,9 +3,9 @@ import { GameLobbyPage } from '@/components/GameUI/GamePublicPages';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
 import { CompanyGlyph } from '../../components/CompanyGlyph';
+import { companyColors, companyKeys } from '../../model/types';
 import { RoomCard } from '../../components/RoomCard';
 import cityArt from '../../assets/city-art.webp';
-import { companyColors, companyKeys } from '../../model/types';
 import { PlayerSummary, GuideCard, type LobbyViewProps } from './parts';
 import styles from './index.module.less';
 
@@ -28,15 +28,10 @@ export function LobbyMobile(props: LobbyViewProps) {
       { icon: <Clock3 />, value: '45–90', label: '分钟' },
       { icon: <Building2 />, value: '7', label: '家公司' },
     ]}
-    factsContent={<div className={styles.companies}
-      data-game-mobile-lobby-facts><span>七家公司
-        <small>THE HOTEL COLLECTION</small></span>
-      <div>{companyKeys.map(company => <button type="button" key={company}
-        style={{ color: companyColors[company] }}
-        aria-label={`查看 ${company} 股价`}
-        onClick={() => props.onCompany(company)}>
-        <CompanyGlyph company={company} size={25} />
-        <b>{company.toUpperCase()}</b>
+    factsContent={<div className={styles.companies} data-game-mobile-lobby-facts aria-label="公司股价">
+      <div>{companyKeys.map(company => <button type="button" key={company} style={{ color: companyColors[company] }}
+        aria-label={`查看 ${company} 股价`} onClick={() => props.onCompany(company)}>
+        <CompanyGlyph company={company} size={25} /><b>{company.toUpperCase()}</b>
       </button>)}</div>
     </div>}
     browserEyebrow="FIND YOUR TABLE"

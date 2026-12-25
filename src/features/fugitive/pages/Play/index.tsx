@@ -1,3 +1,6 @@
+import { AppShell } from '../../components/AppShell';
+import { useContext } from 'react';
+import { GameSurfaceViewportContext } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
@@ -105,7 +108,7 @@ function routeSprintSummary(routeCard: RouteCard) {
   return ` · 冲刺 +${value}`;
 }
 
-export function Play({
+function PlayContent({
   session,
   data,
   roomName,
@@ -704,4 +707,9 @@ export function Play({
       </div><SourceLinks />
     </Modal>}
   </div>;
+}
+
+export function Play(props: Parameters<typeof PlayContent>[0]) {
+  const surface = useContext(GameSurfaceViewportContext);
+  return surface ? <PlayContent {...props} /> : <AppShell room title="追捕对局"><PlayContent {...props} /></AppShell>;
 }

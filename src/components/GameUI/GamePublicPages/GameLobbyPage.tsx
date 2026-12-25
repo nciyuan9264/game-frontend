@@ -108,7 +108,7 @@ export function GameLobbyPage<TRoom, TFilter extends string>({
         ? <div className={`${styles.lobbyCards} ${pageStyles.lobbyCards}`} data-game-room-list>{rooms.map(renderRoom)}</div>
         : query.trim() || filter !== filters[0]?.value
         ? <GameLobbyNoResults onReset={() => { onQueryChange(''); if (filters[0]) onFilterChange(filters[0].value); }} />
-        : <div className={styles.lobbyEmpty}><Building2 size={34} />
+        : <div className={`${styles.lobbyEmpty} ${pageStyles.lobbyEmpty}`} data-game-lobby-empty><Building2 size={34} />
           <h3>{emptyTitle}</h3><p>{emptyDescription}</p></div>}
     </section>
     <aside className={pageStyles.lobbyAside}>{desktopAside}<GameJoinRoomCard pending={joinPending} code={joinCode} onCodeChange={onJoinCodeChange} onLookup={onJoin} title={joinTitle} detail={typeof joinDescription === 'string' && /^输入完整房间号/.test(joinDescription) ? undefined : joinDescription} /></aside></div>

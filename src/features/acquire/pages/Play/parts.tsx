@@ -139,17 +139,17 @@ export function Activity({ items }: { items: string[] }) {
       : <p>新变化将在这里记录。</p>}</section>;
 }
 
-export function MobileMarket({ data, onCompany, onActivity }: { data: DisplaySnapshot; onCompany: (company: Company) => void; onActivity: () => void }) {
+export function MobileMarket({ data, onCompany, onActivity, collapsed = false, onDetails }: { data: DisplaySnapshot; onCompany: (company: Company) => void; onActivity: () => void; collapsed?: boolean; onDetails?: () => void }) {
   const activeCount = companyKeys.filter(key => data.roomData.companyInfo[key].tiles > 0).length;
-  return <section className={styles.mobileMarket} aria-label="常驻公司行情">
-    <header className={styles.mobileMarketHeader}><h2><BarChart3 size={14} />公司行情<small>{activeCount} / 7</small></h2>
+  return <section className={styles.mobileMarket} data-market-collapsed={collapsed || undefined} aria-label="常驻公司行情">
+    <header className={styles.mobileMarketHeader}><h2><BarChart3 size={14} />{collapsed && onDetails ? <button type="button" onClick={onDetails} aria-label="查看完整公司行情">公司行情</button> : '公司行情'}<small>{activeCount} / 7</small></h2>
       <div>{data.roomData.gameStatus !== 'end' && <span className={styles.mobileMarketCash}
         aria-label={`可用现金 ${money(data.playerData.money)}`}><Wallet size={13} />
         <AnimatedValue value={data.playerData.money} formatter={money} /></span>}
         <button type="button" onClick={() => onCompany('Tower')}>股价速查</button>
         <button type="button" aria-label="查看对局动态" title="查看对局动态" onClick={onActivity}><History size={14} /></button></div>
     </header>
-    <table className={styles.mobileMarketTable} aria-label="公司行情与我的持股">
+    {!collapsed && <table className={styles.mobileMarketTable} aria-label="公司行情与我的持股">
       <colgroup><col className={styles.marketNameColumn} /><col className={styles.marketSizeColumn} />
         <col className={styles.marketPriceColumn} /><col /><col /></colgroup>
       <thead><tr><th scope="col">公司</th><th scope="col">规模</th><th scope="col">股价</th><th scope="col">库存</th><th scope="col">我持股</th></tr></thead>
@@ -165,6 +165,6 @@ export function MobileMarket({ data, onCompany, onActivity }: { data: DisplaySna
       <td><AnimatedValue value={company.stockTotal} /></td>
       <td className={styles.compactHolding}><b><AnimatedValue value={held} /></b></td>
     </tr>;
-  })}</tbody></table>
+  })}</tbody></table>}
   </section>;
 }

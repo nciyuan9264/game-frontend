@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ActionButton } from '../ActionButton';
-import { useGameViewport, viewportStyle } from '../GameViewport';
+import { useGameSurfaceViewport, viewportStyle } from '../GameViewport';
 import { GameUIProvider } from '@/features/game-core/ui/context';
 import { getGameUIConfig, gameThemeStyle } from '@/features/game-core/ui/registry';
 import type { GameUIID } from '@/features/game-core/ui/types';
@@ -44,7 +44,7 @@ export function GameReplayControls({ index, total, pending = false, onSelect, la
 export function GameReplayFrame({ gameType, heading, controls, children, variant = 'scroll' }: {
   gameType: GameUIID; heading: ReactNode; controls: ReactNode; children: ReactNode; variant?: 'scroll' | 'map';
 }) {
-  const viewport = useGameViewport(), config = getGameUIConfig(gameType);
+  const viewport = useGameSurfaceViewport(), config = getGameUIConfig(gameType);
   return <GameUIProvider config={config}><main className={`${styles.frame} ${gameType === 'warchest' ? 'warchest-root' : ''}`}
     style={{...gameThemeStyle(config),...viewportStyle(viewport)}} data-game-replay-viewport data-game-replay-layout={variant}>
     {heading}<div className={styles.body} data-game-scroll-region="replay-content" aria-label="回放内容" tabIndex={0}>{children}</div>

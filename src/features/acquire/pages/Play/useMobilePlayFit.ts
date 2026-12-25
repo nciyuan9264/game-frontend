@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const FIT_TOLERANCE = 2;
-const ESTIMATED_LEVEL_SAVINGS = [0, 32, 92, 128];
+const ESTIMATED_LEVEL_SAVINGS = [0, 32, 92, 246];
 
 function safeRequestAnimationFrame(callback: FrameRequestCallback) {
   if (typeof window.requestAnimationFrame === 'function') return window.requestAnimationFrame(callback);
@@ -35,9 +35,14 @@ export function useMobilePlayFit(enabled: boolean) {
   const measure = useCallback(() => {
     const node = containerRef.current;
     if (!enabled || !node) return;
-    const { bottom } = node.getBoundingClientRect();
-    const baseBottom = bottom + ESTIMATED_LEVEL_SAVINGS[fitLevelRef.current];
-    const overflow = baseBottom - (window.innerHeight - FIT_TOLERANCE);
+    const bounds = node.getBoundingClientRect();
+    const visibleBottom = Math.min(window.innerHeight - FIT_TOLERANCE,
+      node.closest('[data-game-match-stage]')?.getBoundingClientRect().bottom ?? window.innerHeight - FIT_TOLERANCE);
+    const css = getComputedStyle(node);
+    const contentBottom = Math.max(node.children.length ? bounds.top : bounds.bottom, ...Array.from(node.children, child => child.getBoundingClientRect().bottom))
+      + (parseFloat(css.paddingBottom) || 0);
+    const baseBottom = contentBottom + ESTIMATED_LEVEL_SAVINGS[fitLevelRef.current];
+    const overflow = baseBottom - visibleBottom;
     const nextLevel = fitLevelForOverflow(overflow);
     if (nextLevel === fitLevelRef.current) return;
     fitLevelRef.current = nextLevel;
@@ -66,9 +71,13 @@ export function useMobilePlayFit(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return undefined;
     const handleViewportChange = () => scheduleMeasure();
+    const node = containerRef.current;
+    const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(handleViewportChange);
+    if (node) { observer?.observe(node); for (const child of node.children) observer?.observe(child); }
     window.addEventListener('resize', handleViewportChange);
     window.addEventListener('orientationchange', handleViewportChange);
     return () => {
+      observer?.disconnect();
       window.removeEventListener('resize', handleViewportChange);
       window.removeEventListener('orientationchange', handleViewportChange);
     };

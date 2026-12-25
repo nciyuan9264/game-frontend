@@ -2,14 +2,15 @@ import { useEffect, type ReactNode } from 'react';
 import type { GameLayoutVariant } from '@/features/game-core/ui/types';
 import { useGameUI } from '@/features/game-core/ui/context';
 import styles from './index.module.less';
-import { useGameViewport, viewportStyle } from '../GameViewport';
+import { useGameSurfaceViewport, viewportStyle } from '../GameViewport';
 export interface GameMatchViewportProps {
   children: ReactNode; topbar?: ReactNode; status?: ReactNode; actions?: ReactNode;
   variant?: GameLayoutVariant; className?: string;
 }
-export function GameMatchViewport({ children, topbar, status, actions, variant, className = '' }: GameMatchViewportProps) {
+export function GameMatchViewport(props: GameMatchViewportProps) {
+  const { children, topbar, status, actions, variant, className = '' } = props;
   const config = useGameUI();
-  const viewport = useGameViewport();
+  const viewport = useGameSurfaceViewport();
   useEffect(() => {
     const previous = document.body.style.overflow; document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = previous; };
