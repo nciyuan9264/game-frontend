@@ -1,3 +1,4 @@
+import { GameGuideActions, GameGuideHint } from '@/components/GameUI/GameGuideControls';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Layers3, Trophy, Users } from 'lucide-react';
@@ -39,10 +40,13 @@ const guideSteps = [
 ] as const;
 export function Guide() {
   const { isMobile } = useMobileViewport(); const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
+  const nextLabel = guide.isLast ? '创建房间' : '下一步';
+  const advance = () => guide.isLast ? navigate('/game/tickettoride?create=1') : guide.next();
+  const hint = '每手只选抽牌、修路或领新票之一；留票后不能丢弃。';
   const detail = <div className="tr-score-table">{[1,2,3,4,5,6].map((n,i) => <span key={n}><b>{n} 节</b><small>{[1,2,4,7,10,15][i]} 分</small></span>)}</div>;
   const official = <a href="https://cdn.svc.asmodee.net/staging-daysofwonder/uploads/2024/07/7201-T2R-Rules-EN-20240423_LOWRES.pdf" target="_blank" rel="noreferrer">官方规则</a>;
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={kit} alt="原创旅行票夹" />} facts={[{ icon: <Users />, label: '人数', value: '2–5' }, { icon: <Layers3 />, label: '铁路', value: '45 节' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint="合法操作与最终计分由服务端处理。" primaryLabel="去铁路开一局" onPrimary={() => navigate('/game/tickettoride')} secondaryAction={official} />
-    : <div className="tr-community tr-guide"><aside><img src={kit} alt="原创旅行票夹" /><h2>旅人的旅人手册</h2><p>同色套组，连接北美。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>{detail}<nav><ActionButton variant="primary" onClick={() => navigate('/game/tickettoride')}>去铁路开一局<ArrowRight size={17} /></ActionButton>{official}</nav></section></div>}</AppShell>;
+  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={kit} alt="原创旅行票夹" />} facts={[{ icon: <Users />, label: '人数', value: '2–5' }, { icon: <Layers3 />, label: '铁路', value: '45 节' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint={hint} primaryLabel={nextLabel} onPrimary={advance} secondaryAction={official} />
+    : <div className="tr-community tr-guide"><aside><img src={kit} alt="原创旅行票夹" /><h2>旅人的旅人手册</h2><p>同色套组，连接北美。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>{detail}<GameGuideHint>{hint}</GameGuideHint><GameGuideActions><ActionButton variant="primary" onClick={advance}>{nextLabel}<ArrowRight size={17} /></ActionButton>{official}</GameGuideActions></section></div>}</AppShell>;
 }
 export function My() {
   const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const stats = useGameStats('tickettoride'); const history = useGameHistory({ gameType: 'tickettoride', pageSize: 20 }); const logout = useGameLogout();

@@ -1,6 +1,7 @@
+import { GameGuideActions, GameGuideHint } from '@/components/GameUI/GameGuideControls';
 import { useCallback, useRef, useState, type RefObject } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Building2, Clock, LogOut, Mail, Pencil, ShieldCheck, Trophy, Users } from 'lucide-react';
+import { ArrowRight, Building2, Clock, LogOut, Mail, Pencil, Trophy, Users } from 'lucide-react';
 import { GameTabs } from '@/components/GameUI/GameTabs';
 import {
   GameMobileGuide,
@@ -252,7 +253,7 @@ export function Guide() {
   const step = guide.current;
   const handlePrimaryAction = () => {
     if (guide.isLast) {
-      navigate('/game/acquire');
+      navigate('/game/acquire?create=1');
       return;
     }
     guide.next();
@@ -299,9 +300,9 @@ export function Guide() {
           }))} />
         <small className={styles.guideEyebrow}>THE ESSENTIALS</small><h2>{step.title}</h2><p>{step.text}</p>
         <ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>
-        <div className={styles.guideHint}><ShieldCheck size={16} /><span>本页遵循当前在线版本。股价、并列分红与超时处理以实际游戏服务为准。</span></div>
-        <div className={styles.guideActions}><ActionButton variant="primary" onClick={handlePrimaryAction}>{guide.isLast ? '创建房间' : '下一步'}<ArrowRight size={16} /></ActionButton>
-          <ActionButton onClick={() => setPrices(true)}>股价速查</ActionButton></div>
+        <GameGuideHint>本页遵循当前在线版本。股价、并列分红与超时处理以实际游戏服务为准。</GameGuideHint>
+        <GameGuideActions><ActionButton variant="primary" onClick={handlePrimaryAction}>{guide.isLast ? '创建房间' : '下一步'}<ArrowRight size={16} /></ActionButton>
+          <ActionButton onClick={() => setPrices(true)}>股价速查</ActionButton></GameGuideActions>
       </section></div>
     </div>
     {prices && <StockPrices onClose={() => setPrices(false)} />}</div></AppShell>;

@@ -54,4 +54,35 @@ describe('useGameLobbyPage', () => {
     act(() => hook.result.current.setCode('room-3'));
     expect(hook.result.current.foundRoom).toBeUndefined();
   });
+
+  it('ignores a late lookup result after the room code changes', async () => {
+    let resolve!: (room: { roomID: string }) => void;
+    const response = new Promise<{ roomID: string }>(done => { resolve = done; });
+    const hook = renderHook(() => useGameLobbyPage({ initialDraft: {}, createRoom: vi.fn(), enterCreated: vi.fn(),
+      enterRoom: vi.fn(), lookupRoom: vi.fn(() => response) }));
+    act(() => hook.result.current.setCode('old-room'));
+    let lookup!: Promise<unknown>;
+    act(() => { lookup = hook.result.current.find(); });
+    act(() => hook.result.current.setCode('new-room'));
+    await act(async () => { resolve({ roomID: 'old-room' }); await lookup; });
+    expect(hook.result.current.code).toBe('new-room');
+    expect(hook.result.current.foundRoom).toBeUndefined();
+    expect(hook.result.current.action.pending).toBe(false);
+    expect(hook.result.current.enterFound()).toBe(false);
+  });
+
+  it('cancels a pending lookup and ignores a later response', async () => {
+    let resolve!: (room: { roomID: string }) => void;
+    const response = new Promise<{ roomID: string }>(done => { resolve = done; });
+    const hook = renderHook(() => useGameLobbyPage({ initialDraft: {}, createRoom: vi.fn(), enterCreated: vi.fn(),
+      enterRoom: vi.fn(), lookupRoom: vi.fn(() => response) }));
+    act(() => { hook.result.current.setCode('room'); hook.result.current.open('join'); });
+    let lookup!: Promise<unknown>;
+    act(() => { lookup = hook.result.current.find(); });
+    act(() => hook.result.current.closeLookup());
+    expect(hook.result.current.panel).toBeUndefined();
+    await act(async () => { resolve({ roomID: 'room' }); await lookup; });
+    expect(hook.result.current.foundRoom).toBeUndefined();
+    expect(hook.result.current.action.pending).toBe(false);
+  });
 });

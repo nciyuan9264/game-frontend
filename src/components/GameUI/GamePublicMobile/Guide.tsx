@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { GameGuideActions, GameGuideHint } from '../GameGuideControls';
 import { ActionButton } from '../ActionButton';
 import { GameTabs } from '../GameTabs';
 import type { GamePublicFact } from './types';
@@ -63,14 +64,13 @@ export function GameMobileGuide({
           <li key={pointIndex}>{point}</li>)}</ol>}
         {detail}
       </div>
-      {hint != null && hint !== false && <div className={styles.guideHint}><ShieldCheck size={16} />
-        <span>{hint}</span></div>}
-      <div className={styles.guideActions}>
+      {hint != null && hint !== false && <GameGuideHint>{hint}</GameGuideHint>}
+      <GameGuideActions>
         <ActionButton variant="primary" onClick={onPrimary}>
           {primaryLabel}<ArrowRight size={16} />
         </ActionButton>
         {secondaryAction}
-      </div>
+      </GameGuideActions>
     </section>
   </div>;
 }

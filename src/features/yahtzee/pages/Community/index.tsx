@@ -1,3 +1,4 @@
+import { GameGuideActions, GameGuideHint } from '@/components/GameUI/GameGuideControls';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Dices, Trophy, Users } from 'lucide-react';
@@ -38,9 +39,12 @@ const guideSteps = [
 ] as const;
 export function Guide() {
   const { isMobile } = useMobileViewport(); const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
-  const official = <a href="https://www.hasbro.com/common/instruct/yahtzee.pdf" target="_blank" rel="noreferrer">Hasbro 官方规则</a>;
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={bird} alt="原创小骰子向导" />} facts={[{ icon: <Users />, label: '人数', value: '1–4' }, { icon: <Dices />, label: '计分', value: '13 项' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} hint="确认才计分；每手都可以提前结束。" primaryLabel="去骰桌开一局" onPrimary={() => navigate('/game/yahtzee')} secondaryAction={official} />
-    : <div className="yz-community yz-guide"><aside><img src={bird} alt="原创小骰子向导" /><h2>好运要掷，好分要想。</h2><p>五颗骰子，十三个决定。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol><nav><ActionButton variant="primary" onClick={() => navigate('/game/yahtzee')}>去骰桌开一局<ArrowRight size={17} /></ActionButton>{official}</nav></section></div>}</AppShell>;
+  const nextLabel = guide.isLast ? '创建房间' : '下一步';
+  const advance = () => guide.isLast ? navigate('/game/yahtzee?create=1') : guide.next();
+  const hint = '确认才计分；每手都可以提前结束。';
+  const official = <a href="https://www.hasbro.com/common/instruct/yahtzee.pdf" target="_blank" rel="noreferrer" title="Hasbro 官方规则">官方规则</a>;
+  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={bird} alt="原创小骰子向导" />} facts={[{ icon: <Users />, label: '人数', value: '1–4' }, { icon: <Dices />, label: '计分', value: '13 项' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} hint={hint} primaryLabel={nextLabel} onPrimary={advance} secondaryAction={official} />
+    : <div className="yz-community yz-guide"><aside><img src={bird} alt="原创小骰子向导" /><h2>好运要掷，好分要想。</h2><p>五颗骰子，十三个决定。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol><GameGuideHint>{hint}</GameGuideHint><GameGuideActions><ActionButton variant="primary" onClick={advance}>{nextLabel}<ArrowRight size={17} /></ActionButton>{official}</GameGuideActions></section></div>}</AppShell>;
 }
 export function My() {
   const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const stats = useGameStats('yahtzee'); const history = useGameHistory({ gameType: 'yahtzee', pageSize: 20 }); const logout = useGameLogout();

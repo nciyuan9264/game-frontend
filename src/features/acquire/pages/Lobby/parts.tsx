@@ -1,6 +1,6 @@
-import { ArrowRight, BookOpen, Building2, KeyRound, Plus, RefreshCw, Search, Share2 } from 'lucide-react';
+import { GameLobbyJoin, GameLobbySearch, GameLobbyTabs } from '@/components/GameUI/GameLobbyControls';
+import { ArrowRight, BookOpen, Building2, Plus, RefreshCw, Search, Share2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { GameTabs } from '@/components/GameUI/GameTabs';
 import type { AuthProfile } from '@/features/game-core/api/auth';
 import type { Stats } from '@/features/game-core/model/history';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -55,10 +55,8 @@ export function RoomBrowser({ lobby, userID, onEnter }: Pick<LobbyViewProps, 'lo
   return <section className={styles.browser} aria-label="可见房间">
     <div className={styles.heading}><div><Eyebrow>FIND YOUR TABLE</Eyebrow><h2>找到房间，一起开场。</h2></div><span>可见房间</span></div>
     <div className={styles.filters}>
-      <GameTabs items={filters} value={lobby.filter} onChange={lobby.setFilter}
-        ariaLabel="房间状态" className={styles.tabs} activeClassName={styles.selected}
-        getItemProps={() => ({ 'data-click-sound': 'tab' })} />
-      <label className={styles.search}><Search size={16} /><input aria-label="搜索房间号或房主" placeholder="搜索房间号 / 房主" value={lobby.query} onChange={event => lobby.setQuery(event.target.value)} /></label>
+      <GameLobbyTabs items={filters} value={lobby.filter} onChange={lobby.setFilter} className={styles.tabs} />
+      <GameLobbySearch className={styles.search} value={lobby.query} onChange={lobby.setQuery} />
     </div>
     {lobby.error && !lobby.hasLoaded ? <div className={styles.empty}><RefreshCw size={36} />
       <h3>{lobby.errorCode === 'unauthorized' ? '需要登录后进入大厅' : '暂时没能连接到大厅'}</h3>
@@ -70,12 +68,7 @@ export function RoomBrowser({ lobby, userID, onEnter }: Pick<LobbyViewProps, 'lo
   </section>;
 }
 export function JoinCard({ code, setCode, onJoin }: Pick<LobbyViewProps, 'code' | 'setCode' | 'onJoin'>) {
-  return <Panel className={styles.join}><h3><KeyRound size={18} />朋友已经开好房间？</h3><p>输入完整房间号，找到朋友的桌。</p>
-    <form onSubmit={event => { event.preventDefault(); onJoin(); }}>
-      <input aria-label="查找房间号" placeholder="输入完整房间号" value={code} onChange={event => setCode(event.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-      <button disabled={!code.trim()} aria-label="查找房间" type="submit"><ArrowRight size={19} /></button>
-    </form>
-  </Panel>;
+  return <GameLobbyJoin className={styles.join} code={code} onCodeChange={setCode} onFind={onJoin} />;
 }
 export function PlayerSummary({ profile, stats, statsError }: Pick<LobbyViewProps, 'profile' | 'stats' | 'statsError'>) {
   return <Panel className={styles.summary}><Eyebrow>YOUR PLAYER CARD</Eyebrow>

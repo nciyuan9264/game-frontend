@@ -18,7 +18,7 @@ for (const game of games) {
     const before = await page.locator('h1').last().textContent();
     await page.getByRole('tab').nth(1).click();
     await expect(page.locator('h1').last()).not.toHaveText(before!);
-    await expect(layout.locator('section nav button').first()).toBeInViewport();
+    await expect(page.getByRole('button', { name: '下一步', exact: true })).toBeInViewport();
   });
 
   for (const width of [390, 320]) {

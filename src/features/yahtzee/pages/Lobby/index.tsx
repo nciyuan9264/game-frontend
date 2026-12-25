@@ -1,6 +1,7 @@
+import { GameLobbyJoin, GameLobbyNoResults, GameLobbySearch, GameLobbyTabs, GameRoomLookupDialog } from '@/components/GameUI/GameLobbyControls';
 import { Link, useNavigate } from 'react-router-dom';
 import { useState } from 'react';
-import { ArrowRight, BookOpen, Layers3, Plus, Search, Share2, Users } from 'lucide-react';
+import { ArrowRight, BookOpen, Layers3, Plus, Share2, Users } from 'lucide-react';
 import { GameMobileCreateRoomDialog, GameMobileLobby, GameMobileRoomCard, GameMobileShareDialog } from '@/components/GameUI/GamePublicMobile';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -12,19 +13,18 @@ import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { createYahtzeeRoom, lookupYahtzeeRoom } from '../../api/room';
 import { AppShell, PlayerAvatar } from '../../components/AppShell';
 import { bird, hero } from '../../components/Artwork';
-import { Dialog } from '../../components/Dialog';
 import { YahtzeeLoading } from '../../components/LoadingState';
 import { useYahtzeeLobby } from '../../hooks/useYahtzeeLobby';
 import type { YahtzeeRoom, Visibility } from '../../model/types';
 
-const filters = [{ value: 'all', label: '全部' }, { value: 'joinable', label: '可加入' }, { value: 'playing', label: '对局中' }] as const;
+const filters = [{ value: 'all', label: '全部房间' }, { value: 'joinable', label: '可加入' }, { value: 'playing', label: '对局中' }] as const;
 const facts = [{ icon: <Users />, value: '1–4', label: '位玩家' }, { icon: <Layers3 />, value: '13', label: '项计分' }, { icon: <BookOpen />, value: '经典', label: '经典版' }];
 export default function Lobby() {
   const { isMobile } = useMobileViewport(); const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const lobby = useYahtzeeLobby();
   const [maxPlayers, setMaxPlayers] = useState(4);
   const [visibility, setVisibility] = useState<Visibility>('public');
   const enter = (room: YahtzeeRoom) => navigate(`/game/yahtzee/match?roomID=${encodeURIComponent(room.roomID)}`);
-  const page = useGameLobbyPage({ initialDraft: 'public' as Visibility, createRoom: (_draft, signal) => createYahtzeeRoom(visibility, signal, maxPlayers), enterCreated: created => navigate(`/game/yahtzee/match?roomID=${encodeURIComponent(created.roomID)}`), lookupRoom: lookupYahtzeeRoom, enterRoom: enter, canEnter: room => roomEntry(room, { userID: profile.data?.id ?? '' }).allowed });
+  const page = useGameLobbyPage({ initialDraft: 'public' as Visibility, initialPanel: new URLSearchParams(window.location.search).get('create') === '1' ? 'create' : undefined, createRoom: (_draft, signal) => createYahtzeeRoom(visibility, signal, maxPlayers), enterCreated: created => navigate(`/game/yahtzee/match?roomID=${encodeURIComponent(created.roomID)}`), lookupRoom: lookupYahtzeeRoom, enterRoom: enter, canEnter: room => roomEntry(room, { userID: profile.data?.id ?? '' }).allowed });
   const state = lobby.error ? <Feedback error>骰桌暂时无法连接。<ActionButton onClick={lobby.refresh}>重新连接</ActionButton></Feedback> : undefined;
   const renderRoom = (room: YahtzeeRoom) => {
     const owner = roomOwnerProfile(room); const entry = roomEntry(room, { userID: profile.data?.id ?? '' });
@@ -38,18 +38,16 @@ export default function Lobby() {
       <div className="yz-facts">{facts.map(fact => <span key={fact.label}>{fact.icon}<b>{fact.value}</b><small>{fact.label}</small></span>)}</div>
       <div className="yz-lobby-body"><section className="yz-browser">
         <header><div><small>YOUR NEXT TABLE</small><h2>找到房间，一起上桌。</h2></div><span>{lobby.rooms.length} 个可见房间</span></header>
-        <nav>{filters.map(filter => <button type="button" key={filter.value} aria-pressed={lobby.filter === filter.value} onClick={() => lobby.setFilter(filter.value)}>{filter.label}</button>)}<label><Search size={16} /><input aria-label="搜索房间号或房主" value={lobby.query} onChange={event => lobby.setQuery(event.target.value)} placeholder="搜索房间号 / 房主" /></label></nav>
-        {state ?? (lobby.filteredRooms.length ? <div className="yz-room-list">{lobby.filteredRooms.map(renderRoom)}</div> : <div className="yz-empty"><Layers3 size={32} /><h3>骰桌正在等第一位玩家。</h3><p>创建房间，邀请朋友或添加 AI。</p></div>)}
+        <nav><GameLobbyTabs items={filters} value={lobby.filter} onChange={lobby.setFilter} /><GameLobbySearch value={lobby.query} onChange={lobby.setQuery} /></nav>
+        {state ?? (lobby.filteredRooms.length ? <div className="yz-room-list">{lobby.filteredRooms.map(renderRoom)}</div> : lobby.query.trim() || lobby.filter !== 'all' ? <GameLobbyNoResults className="yz-empty" onReset={() => { lobby.setQuery(''); lobby.setFilter('all'); }} /> : <div className="yz-empty"><Layers3 size={32} /><h3>骰桌正在等第一位玩家。</h3><p>创建房间，邀请朋友或添加 AI。</p></div>)}
       </section><aside className="yz-lobby-aside">
-        <section className="yz-join"><h3>朋友已经开好骰桌？</h3><p>输入完整房间号，找到朋友的桌。</p><form onSubmit={event => { event.preventDefault(); page.open('join'); void page.find(); }}><input aria-label="查找房间号" value={page.code} onChange={event => page.setCode(event.target.value)} placeholder="输入完整房间号" /><ActionButton type="submit" aria-label="查找房间" disabled={!page.code.trim()}><ArrowRight size={17} /></ActionButton></form></section>
+        <GameLobbyJoin className="yz-join" title="朋友已经开好骰桌？" code={page.code} onCodeChange={page.setCode} onFind={() => { page.open('join'); void page.find(); }} />
         <section className="yz-lobby-guide"><header><div><small>BEFORE YOUR FIRST ROLL</small><h2>三次机会，十三个决定。</h2></div><img src={bird} alt="原创小骰子向导" /></header><p>保留骰子，选择计分类别，确认才入账。十三项全部填完，总分最高的人获胜。</p><Link to="/game/yahtzee/guide">先看玩法<ArrowRight size={16} /></Link></section>
       </aside></div><footer className="yz-footer"><span>GAMEBUS · YAHTZEE DICE TABLE</span><span>好运要掷，好分要想。</span></footer>
     </div>}
-    {page.panel === 'create' && <GameMobileCreateRoomDialog themeClassName="yahtzee-root" title="创建骰桌房间" description="经典规则，1–4 人；单人挑战、好友或 AI 同桌。" visibility={visibility} onVisibilityChange={setVisibility} fields={<label className="yz-create-seats">房间席位<select aria-label="房间席位" value={maxPlayers} onChange={event => setMaxPlayers(Number(event.target.value))}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n === 1 ? '单人挑战' : `${n} 人骰桌`}</option>)}</select></label>} hint="每手 120 秒，最多掷三次；超时由 AI 代为完成合法计分。" pending={page.action.pending} error={page.action.error && <Feedback error>{page.action.error}</Feedback>} onClose={page.close} onSubmit={() => void page.create()} />}
+    {page.panel === 'create' && <GameMobileCreateRoomDialog themeClassName="yahtzee-root" title="创建骰桌房间" description="经典规则，1–4 人；单人挑战、好友或 AI 同桌。" visibility={visibility} onVisibilityChange={setVisibility} fields={<label className="yz-create-seats">房间席位<select aria-label="房间席位" value={maxPlayers} onChange={event => setMaxPlayers(Number(event.target.value))}>{[1, 2, 3, 4].map(n => <option key={n} value={n}>{n === 1 ? '单人挑战' : `${n} 人骰桌`}</option>)}</select></label>} hint="每手 120 秒，最多掷三次；超时由 AI 代为完成合法计分。" disabled={!profile.data} pending={page.action.pending} error={page.action.error && <Feedback error>{page.action.error}</Feedback>} onClose={page.close} onSubmit={() => void page.create()} />}
     {page.panel === 'share' && <GameMobileShareDialog themeClassName="yahtzee-root" gameName="Yahtzee! 好运骰桌" url={`${window.location.origin}/game/yahtzee`} color="#143b30" background="#f6ecd2" onClose={page.close} />}
-    {page.panel === 'join' && <Dialog title="找到朋友的骰桌" onClose={page.close} eyebrow="JOIN A TABLE" footer={page.foundRoom && <ActionButton variant="primary" disabled={!page.canEnterFound} onClick={page.enterFound}>进入骰桌</ActionButton>}>
-      {page.action.pending && <p>正在查找房间…</p>}{page.action.error && <Feedback error>{page.action.error}</Feedback>}{page.foundRoom && <p>#{page.foundRoom.roomID} · {roomOwnerProfile(page.foundRoom).name}的骰桌</p>}
-    </Dialog>}
+    {page.panel === 'join' && <GameRoomLookupDialog themeClassName="yahtzee-root" code={page.code} onCodeChange={page.setCode} room={page.foundRoom} userID={profile.data?.id ?? ''} pending={page.action.pending} error={page.action.error} onFind={() => void page.find()} onEnter={() => { page.enterFound(); }} onClose={page.closeLookup} renderAvatar={(name, avatar) => <PlayerAvatar name={name} avatar={avatar} size={36} />} />}
   </AppShell>;
 }
 
