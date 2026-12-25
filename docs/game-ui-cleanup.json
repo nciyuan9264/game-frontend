@@ -1,0 +1,20 @@
+{
+  "removed": [
+    "src/features/acquire/components/LoadingState/index.module.less",
+    "src/features/davinci/components/LoadingState/index.module.less",
+    "src/features/hex/components/LoadingState/index.module.less",
+    "src/features/hive/components/LoadingState/index.module.less",
+    "src/features/onitama/components/LoadingState/index.module.less",
+    "src/features/othello/components/LoadingState/index.module.less",
+    "src/features/quoridor/components/LoadingState/index.module.less",
+    "src/features/splendor/components/LoadingState/index.module.less",
+    "src/features/yinsh/components/LoadingState/index.module.less",
+    "src/features/hex/pages/Room/RoomDesktop.tsx",
+    "src/features/hive/pages/Room/RoomDesktop.tsx",
+    "src/features/onitama/pages/Room/RoomDesktop.tsx",
+    "src/features/othello/pages/Room/RoomDesktop.tsx",
+    "src/features/quoridor/pages/Room/RoomDesktop.tsx",
+    "src/features/yinsh/pages/Room/RoomDesktop.tsx"
+  ],
+  "retainedThemeAssets": true
+}

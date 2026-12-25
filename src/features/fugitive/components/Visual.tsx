@@ -1,16 +1,6 @@
-import {
-  useEffect,
-  useRef,
-  type ReactNode,
-} from 'react';
-import {
-  ArrowUpRight,
-  Flag,
-  Footprints,
-  Plane,
-  Route,
-  X,
-} from 'lucide-react';
+import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
+import { type ReactNode } from 'react';
+import { ArrowUpRight, Flag, Footprints, Plane, Route } from 'lucide-react';
 import hero from '../assets/hero.webp';
 import people from '../assets/people.webp';
 import scenes from '../assets/scenes.webp';
@@ -65,70 +55,7 @@ export function Portrait({
   </span>;
 }
 
-export function Modal({
-  title,
-  kicker = 'FUGITIVE / FIELD NOTES',
-  children,
-  footer,
-  onClose,
-  className = '',
-}: {
-  title: string;
-  kicker?: string;
-  children: ReactNode;
-  footer?: ReactNode;
-  onClose: () => void;
-  className?: string;
-}) {
-  const element = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const timer = window.setTimeout(() =>
-      element.current?.querySelector<HTMLElement>(
-        'button,input,select,[tabindex="0"]',
-      )?.focus(), 50);
-    const handler = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-      if (event.key !== 'Tab') return;
-      const items = Array.from(element.current?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]),input:not([disabled]),select,a[href],[tabindex="0"]',
-      ) ?? []);
-      const first = items[0];
-      const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last?.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first?.focus();
-      }
-    };
-    document.addEventListener('keydown', handler);
-    return () => {
-      window.clearTimeout(timer);
-      document.body.style.overflow = overflow;
-      document.removeEventListener('keydown', handler);
-      previous?.focus();
-    };
-  }, [onClose]);
-  return <div className="modal-backdrop"
-    onClick={event => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-    <div className={`modal ${className}`} role="dialog" aria-modal="true"
-      aria-label={title} ref={element}>
-      <div className="sheet-handle" />
-      <header className="modal-head"><div><Eyebrow>{kicker}</Eyebrow>
-        <h2>{title}</h2></div>
-        <button className="icon-button" aria-label="关闭弹窗"
-          onClick={onClose}><X size={21} /></button></header>
-      <div className="modal-body">{children}</div>
-      {footer && <footer className="modal-foot">{footer}</footer>}
-    </div>
-  </div>;
-}
+export function Modal({title,kicker='FUGITIVE / FIELD NOTES',children,footer,onClose,className='',placement='adaptive'}:{title:string;kicker?:string;children:ReactNode;footer?:ReactNode;onClose:()=>void;className?:string;placement?:'adaptive'|'bottom'|'center'}) {return <ResponsiveDialog gameType="fugitive" title={title} eyebrow={kicker} footer={footer} onClose={onClose} className={className} placement={placement}>{children}</ResponsiveDialog>;}
 
 const locations = [
   '消防后巷',

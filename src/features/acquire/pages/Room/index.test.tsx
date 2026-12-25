@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AcquireSession } from '../../hooks/useAcquireSession';
@@ -8,12 +7,6 @@ import { Room } from '.';
 
 vi.mock('../../hooks/useAcquireViewport', () => ({
   useAcquireViewport: () => ({ isMobile: false }),
-}));
-vi.mock('./RoomDesktop', () => ({ RoomDesktop: () => null }));
-vi.mock('./RoomMobile', () => ({ RoomMobile: () => null }));
-vi.mock('../../components/ResponsiveDialog', () => ({
-  ResponsiveDialog: ({ title, children, footer }: { title: string; children: ReactNode; footer?: ReactNode }) =>
-    <section role="dialog" aria-label={title}>{children}{footer}</section>,
 }));
 
 const data: MatchSnapshot = {

@@ -1,0 +1,5 @@
+.region { box-sizing: border-box; min-width: 0; min-height: 0; overscroll-behavior: contain; }
+.x { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+.y { overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+.both { overflow: auto; scrollbar-width: thin; }
+.region:focus-visible { outline: 2px solid var(--game-accent, currentColor); outline-offset: -2px; }

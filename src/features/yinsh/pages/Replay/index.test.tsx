@@ -151,8 +151,8 @@ describe('YINSH replay', () => {
     await screen.findByRole('group', {
       name: 'YINSH 棋盘，85 个交点',
     });
-    expect(screen.getByRole('button', { name: '初始' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '末步' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '初始局面' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '最终局面' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', {
       name: '收起回放面板',
@@ -171,6 +171,6 @@ describe('YINSH replay', () => {
     fireEvent.click(screen.getByRole('button', {
       name: '回到回放棋盘',
     }));
-    expect(screen.getByRole('button', { name: '末步' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '最终局面' })).toBeTruthy();
   });
 });

@@ -11,7 +11,7 @@ describe('SixNimmtLoading', () => {
     const status = screen.getByRole('status', { name: '正在整理牌列' });
     expect(status.getAttribute('data-game-loading')).toBe('sixnimmt');
     expect(status.querySelector('span > svg:first-child')).toBeTruthy();
-    expect(container.querySelector('.lucide-layers')).toBeTruthy();
+    expect(container.querySelector('.lucide-beef')).toBeTruthy();
     expect(container.querySelector('.lucide-loader-circle')).toBeNull();
   });
 });

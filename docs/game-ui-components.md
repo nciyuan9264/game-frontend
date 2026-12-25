@@ -1,0 +1,167 @@
+# 组件复用与游戏配置契约
+
+本文件回答“哪些必须复用、谁拥有布局、21 款游戏如何配置”。规则来自[UI 主规范](game-ui-contract.md)，完成证据见[验收清单](game-ui-checklist.md)。
+
+**状态说明**：“已接入”仅表示指定场景已使用公共实现，不表示整款游戏所有页面完成治理。第一阶段完成基础组件；第二阶段已接入双端公共页、房间卡、准备房和 typed actions。领域模块排列与全状态验证仍有迁移项。详见[第一阶段记录](game-ui-construction.md)和[第二阶段记录](game-ui-stage2.md)。
+
+当前第三阶段已完成上述范围内的布局区域、真实阶段/回放、键盘、文字放大和清理。最终入口与用户补充约束以 [完成记录](game-ui-complete.md) 为准。**原主题不重绘；房间卡以原 Acquire 为标准；Acquire 环形座位保留为领域 stage。**
+
+## 1. 公共组件登记表
+
+| 场景/能力 | 公共实现及位置 | 当前接入 | 后续迁移 |
+| --- | --- | --- | --- |
+| 身份/主题/配图/高度优先级 | `features/game-core/ui/{types,context,registry}` | 从首页目录派生 21 款配置；壳层提供 context，loading 支持独立指定 ID | 完整玩法/准备房/统计配置仍在 feature |
+| 壳层、品牌栏、四项导航 | `components/GameUI/GameAppShell` | 21 款共享默认几何；Fugitive / War Chest 自定义壳已改为适配器 | 部分 feature 仍保留历史 classes；公共页面内部间距继续收敛 |
+| 大厅创建/分享 Hero | `GameLobbyHero` | 21 款 PC Hero 和共享 Mobile Hero 已接入 | 游戏图案/插画保留，禁止调用方覆盖结构尺寸 |
+| 房间号加入卡 | `GameJoinRoomCard` | 21 款 PC 卡片和共享 Mobile 卡片已接入；无默认冗余段落 | 业务错误映射仍由 feature 负责 |
+| 大厅完整框架 | `GamePublicPages/GameLobbyPage`、`useGameLobbyPage` | 21 款双端已接入，统一 facts/浏览/侧栏/加入/滚动 | desktopAside 与领域 factsContent 保留内容和真实回调 |
+| 房间卡 | `GameRoomCard`、`game-core/model/room` | 21 款双端已接入，身份/状态/容量/进度/行动共享 | 新游戏不重写 PC 卡片；进度必须有实际有界依据 |
+| 排行/玩法/我的 | `GamePublicPages/GameRankingsPage/GameGuidePage/GameProfilePage` | 21 款双端已接入，滚动与公共行动共享 | 领域章节/详情继续通过数据、内容和回调提供 |
+| 准备房 | `GameRoomPage/StandardGameRoomPage/Dialogs`、`useGameRoomPage` | 21 款双端已接入，单身份顶栏、席位、中部滚动与固定准备行动 | 各游戏保留 minPlayers/角色/规则和设置字段 |
+| 局内顶部栏 | `GameMatchTopbar`；`GameMobileTopbar` 兼容适配器 | 21 款共用双端几何和 typed actions | Acquire 终局投票使用命名 businessActions 保留实时模型；legacyActions 仅兼容 |
+| 对局视口与滚动模块 | `GameMatchViewport`、`GameScrollRegion` | 21 款局内根接入；顶栏与舞台分离；大屏/窗口边界统一 | variant 目前标记布局类别，不重新排列领域模块；完整 slots、各状态短屏预算仍需继续治理 |
+| 游戏 loading | `GameLoadingState` | 21 款 loading wrapper 接入，支持独立主题/标识与骨架 | 可删除 wrapper 的历史无用 loading 样式 |
+| empty/error/disconnected | `GameResourceState` | 公共 API 已实现，支持真实重试回调 | 历史加载/错误/重试已在共享 Profile 接入；其余 opaque 状态继续迁移 |
+| 底部/中部弹窗 | `ResponsiveDialog` | placement、原生 modal、焦点返回、44px 关闭操作已实现；Fugitive / War Chest 自绘 modal 已适配 | 其余调用方采用默认 adaptive；明确中心/底部的使用场景继续逐项登记 |
+| 最终结算 | `GameFinalResult/Actions` | 已有共享底座 | 旧 margin/fixed Dock/主题尺寸覆盖需逐项治理 |
+| 回放 | `GameMobileReplayHeading`、`useProgressiveReplay` | 已有共享标题/领域 hook | PC 回放控制与只读框架尚未全量收敛 |
+| 头像/按钮/Tab/音效 | `GameAvatar`、`ActionButton`、`GameTabs`、`GameAudio`、`ClickFeedback` | 直接复用；头像宽高比与 flex 固定，图片 cover | 游戏专属币/徽章仍需检查圆形安全区；不复制公共头像 |
+| 战绩分享 | `game-core/result-share`、`GameShareContent` | 已有导出/缓存/二维码底座 | 只新增主题与合法结果模型 |
+
+## 2. 几何所有权
+
+| 所有者 | 负责 | 游戏不得覆盖 |
+| --- | --- | --- |
+| 壳层 | 可见视口、header/nav、内容 max-width、gutter、safe area | height、position、外框宽度、补偿 padding |
+| 页面模板 | 分区顺序、surface padding/radius、空错态、滚动归属 | Hero 尺寸、同级 gap、列表 frame、重复 header/footer |
+| 顶栏/行动区域 | 返回、身份、状态、能力顺序、点击区域、pending | 自绘按钮坐标、随机 min-height、额外菜单框架 |
+| 弹窗 | placement、焦点、遮罩、正文滚动与底部行动 | fixed/absolute 定位修补、独立 backdrop、重复 focus trap |
+| 游戏领域组件 | 棋盘、骰子、卡牌、资源及域内排版 | 不得推动整页滚动或改变外层模板 |
+| 主题配置 | 颜色、材质、字体家族、品牌、配图 | 不得改变公共几何和主要动作位置 |
+
+相同结构换图标、文案、背景图或颜色时必须走配置。允许的 slots 是明确的游戏专属模块，不能通过 `children` 塞入另一套壳层、Hero 或底部操作框架。
+
+## 3. 大厅 Hero 与加入卡
+
+### GameLobbyHero（已实现）
+
+组件拥有标题、描述、图片、遮罩、按钮、caption 的排列与响应式几何。
+
+可配置：最多两行的标题、简短描述、游戏图片、图片裁切/安全文字区、主题色、可选装饰文案。
+
+固定：`创建房间`、`分享游戏` 两个动作及其顺序、点击区域与位置；Hero 默认 PC 252px、Mobile 高度 token；标题 PC 34px/Mobile 26px。
+
+不允许自由 HTML 标题、任意 ReactNode 重写 Hero、第三个主要动作或每游戏一个固定高度。文案超出容量时缩短文案或按统一短屏规则隐藏装饰。
+
+### GameJoinRoomCard（已实现）
+
+固定结构：图标/标题 → 房间号输入及提交。默认不渲染描述。
+
+`输入完整房间号，找到朋友的桌` 不提供额外信息，不能作为默认文案。只在确有私密限制、输入验证或失败原因时显示补充内容。
+
+组件统一输入/按钮高度、placeholder、键盘提交、空值禁用和 pending。错误和限制由调用方作为真实 error/detail 传入。游戏仅提供主题、数据与 `onLookup`；不能重复实现表单行为。
+
+## 4. 双端局内顶栏（已实现，兼容迁移中）
+
+`GameMatchTopbar` 的默认几何：Mobile 内容基线 57px，PC 72px；safe area、文字放大和特殊高度由共享组件统一处理。
+
+固定结构：左侧返回 → 可伸缩的房间/阶段身份 → 可选倒计时 → 按固定顺序显示的能力动作。房间号可省略，但完整内容必须能查看/复制；不能挤压行动区域。
+
+倒计时是只读状态，不等于一个按钮。仅在存在有效 deadline 时显示；结束/未启用时不产生 `--` 或“已结束”占位。
+
+当前能力 ID：`rules`、`activity`、`history`、`hint`、`settings`、`invite`、`result`、`end-vote`、`resign`。各游戏声明支持哪些能力，并传入对应数据与回调。规则和对局记录等按钮的图标、尺寸、顺序由共享层负责。
+
+游戏不能把“历史/规则/返回”做成另一套任意 JSX action 栏。配置支持的动作必须真实可用；没有能力时不渲染，当前阶段不可用时才 disabled 并解释原因。
+
+顶栏保持紧凑且位置稳定。常用快捷动作一般不超过三个，倒计时是独立状态槽；认输等已有关键直接动作不能为腾空间被折叠。非关键设置可进入统一规则/资料面板，主要游戏行动属于行动区域。能力超过容量时明确映射和优先级，不缩小点击区域或挤出房间身份。
+
+共享顶栏的动作 cell 为 44px，图标为 22px，只读计时 chip 为 24px 高。旧 `GameMobileTopbar` 现在是双端兼容适配器，不能再用于实现独立移动几何。`legacyActions` 仅为兼容 API；当前 21 款通用动作均已 typed 化，Acquire 的实时投票使用显式 `businessActions`。新游戏不使用 legacyActions。
+
+## 5. 对局视口与滚动模块（基础边界已实现）
+
+`GameMatchViewport` 必须接收已经明确的布局变体、核心模块和高度优先级；不接受游戏设置根页面的任意 fixed 坐标。
+
+建议只保留少量变体：
+
+- `board-with-sidebar`：棋盘与一个操作/状态侧栏。
+- `board-with-two-rails`：棋盘与两侧域内模块，适用于 Acquire 等信息较多的游戏。
+- `table`：卡牌/骰子与行动/计分模块。
+
+变体共用同一顶栏、必要状态和主要行动框架。Mobile 顺序由共享变体确定，游戏负责提供领域内容和可折叠模块。
+
+`GameScrollRegion` 声明 `axis`、模块名称、可访问标题和浏览方式。横向 owner 隐藏滚动条；纵向 owner 只在分配的空间内滚动。不要全局隐藏 scrollbar 或创建多层 scroll chain。
+
+每个游戏提供：最小可辨识棋盘/目标尺寸、可用宽高约束、Tall/Regular/Compact 模块优先级、主要行动及可用性。核心模块不可被装饰、secondary 模块或全局 nav 挤出视口。
+
+## 6. 统一游戏 UI 配置（身份与基础呈现已实现）
+
+`features/home/model/gameCatalog.ts` 是唯一游戏身份目录。`features/game-core/ui/registry.tsx` 通过它派生全部游戏配置，使用 `Record<GameUIID, ...>` 校验标识和文案，避免遗漏新游戏。
+
+当前实际类型（`features/game-core/ui/types.ts`）包括游戏 ID、名称/品牌、`Mark`、语义主题、Hero 配置、局内布局类别、能力声明和高度优先级。准备房、玩法、统计、棋盘最小尺寸尚未纳入该类型，不能把它描述成完整页面配置。
+
+推荐 import：
+
+```tsx
+import {
+  GameLobbyHero, GameJoinRoomCard, GameMatchTopbar,
+  GameMatchViewport, GameScrollRegion, GameLoadingState,
+} from '@/components/GameUI/GameUI';
+
+<GameLobbyHero onCreate={createRoom} onShare={shareGame} />
+<GameJoinRoomCard code={code} onCodeChange={setCode}
+  onLookup={lookupRoom} pending={lookupPending} />
+<GameMatchViewport variant="table" topbar={
+  <GameMatchTopbar onBack={leaveGame} backLabel="离开牌桌"
+    title={roomID} deadline={turnDeadline}
+    actions={[{ id: 'rules', label: '玩法', onAction: openRules }]} />
+}>
+  <GameBoard />
+  <GameScrollRegion name="scorecard" aria-label="计分卡">
+    <Scorecard />
+  </GameScrollRegion>
+</GameMatchViewport>
+```
+
+`GameAppShell` 按 `basePath` 提供主题 context；壳层之外的 loading / 弹窗使用显式 `gameType`。独立组件展示可用 `GameUIProvider`。
+
+`GameMatchViewport` 已支持 `topbar/status/actions` 固定槽位与弹性 stage。`variant` 用于声明类别；现有领域布局仍由 feature 编排，不能误认为传入类别即可自动完成短屏适配。阶段二将收敛领域模块 slots 与移动顺序。
+
+静态配置负责主题、资源、文案和能力声明。运行时 props 负责玩家、房间、比分、deadline、连接状态、合法行动、数据加载和回调。不能把随机骰子、示例分数、固定“当前玩家”或后端状态写进静态配置。
+
+静态人数/能力限制必须与已确认规则及领域契约一致；实际席位数、准备状态和进度使用服务端数据。UI 配置不能覆盖后端规则。
+
+壳层从身份配置派生品牌/导航，Hero 从配置派生短文案；双端标准页面已经接入，领域静态章节/统计/准备房配置继续扩展。测试从同一注册表枚举所有游戏；新增游戏不应再修改十余份手写游戏名单。特定棋盘仍在各自 feature 中实现。
+
+## 7. 业务和表现复用
+
+- 大厅：`useGameLobbyPage`、`useLobbyRooms`、`game-core/api/room`。
+- 准备房：`useGameRoomPage`、`orderGameRoomSeats`、共享 dialogs。
+- 会话：`useAuthoritativeSession`、`useGameConnection`，游戏适配 parser/commands。
+- 下一局/退出：`useStartNextMatch`、`useGameLeave`。
+- 排行/统计/历史：`useGameLeaderboard`、`useGameStats`、`useGameHistory`。
+- 玩法：`useGuideSteps`。
+- 回放：`useProgressiveReplay`。
+- 资源：`useAsyncResource`，统一映射为主题 loading/error/empty。
+- 分享：`game-core/result-share` 和 `GameShareContent`。
+
+这些 hooks 不是页面模板。不能把复用 hook 当成已经复用了页面结构，也不能把领域规则塞进共享 UI hook。
+
+## 8. 迁移规则
+
+新增游戏及被修改的共享场景按新规范实施。现有游戏通过兼容 adapter 逐步迁移；任务范围外的游戏在迁移表登记。
+
+窄范围 bug fix 治理所触及的场景并登记其他欠账，不自动扩大为 21 款游戏或整款游戏重构。新增游戏、新增页面或重写公共场景必须使用目标公共模板；缺失的共享能力在该任务范围内先补齐。
+
+第一阶段已补齐：双端 Hero/加入卡、品牌 header 和导航、局内 topbar、主题 loading、placement 弹窗、对局视口基础边界及身份注册层。第二阶段已收敛双端完整公共页、准备房、房间卡和 typed actions；下一阶段是领域模块 slots 与全状态高度预算。
+
+每次抽取先验证 Acquire，再验证至少两款不同主题/布局游戏。不能为了减少重复代码抹掉游戏专属的棋盘、规则、计分语义和必要操作。
+
+没有完成源码接入、浏览器几何和状态验证的游戏，不能在清单中标为“已迁移”。
+
+## 最新生产控件的复用
+
+`GameSelect` 是游戏筛选和表单选择的统一控件；使用真实 value、options 与 onChange，不恢复原生 select。支持键盘选择、菜单定位和弹窗内 Escape，菜单关闭后不能同时关闭父弹窗。
+
+`GameLobbyControls` 提供公共搜索清空、状态 Tab、无匹配结果重置以及可编辑、可重试、可取消的 `GameRoomLookupDialog`。`GamePublicPages` 直接组合这些控件；房间号加入卡仍使用无冗余描述的 `GameJoinRoomCard`。`GameGuideControls` 统一提示与固定行动，最后一章通过 `?create=1` 打开大厅创建弹窗。
+
+回放分页失败统一交给 `GameReplayControls` 的重试入口，保留已经加载的棋盘和前后选择状态。领域阶段使用原有阶段展示器，例如七大奇迹的 `ReplayStage`；公共回放框架不能把选秀、进步标记或奇迹效果简化成空棋盘。最终结算继续使用已发布的 `GameResultBreakdown` 和 `GameAvatar`。

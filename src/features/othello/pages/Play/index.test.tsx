@@ -117,7 +117,7 @@ describe('OTHELLO play', () => {
     const { container, rerender } = render(
       <Play session={session} data={snapshot()} onLeave={vi.fn()} />
     );
-    expect(screen.getAllByText('30s')).toHaveLength(2);
+    expect(screen.getAllByText('30s')).toHaveLength(1);
     const mobileTopbar = container.querySelector('[data-game-mobile-topbar]');
     expect(mobileTopbar?.querySelector('[data-game-mobile-topbar-status]')).toBeNull();
     expect(mobileTopbar?.querySelector('[aria-label="查看棋谱"]')).toBeNull();
@@ -133,7 +133,7 @@ describe('OTHELLO play', () => {
     )).toBeTruthy();
 
     rerender(<Play session={session} data={snapshot('ai_2')} onLeave={vi.fn()} />);
-    expect(screen.getAllByText('30s')).toHaveLength(1);
+    expect(screen.queryByText('30s')).toBeNull();
     expect(container.querySelector('[data-game-mobile-topbar-status]')).toBeNull();
   });
 
@@ -165,7 +165,7 @@ describe('OTHELLO play', () => {
     fireEvent.click(screen.getByRole('button', { name: '回到棋盘' }));
     expect(screen.getAllByRole('button', {
       name: '返回终局结算',
-    })).toHaveLength(2);
+    })).toHaveLength(1);
 
     fireEvent.click(screen.getAllByRole('button', {
       name: '返回终局结算',

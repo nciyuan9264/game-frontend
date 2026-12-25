@@ -1,0 +1,10 @@
+.viewport { display: flex; box-sizing: border-box; width: 100%; height: var(--game-visible-height,100dvh); min-width: 0; min-height: 0;
+  flex-direction: column; overflow: hidden; color: var(--game-text, inherit); }
+.fixed { flex: none; min-width: 0; }
+.stage { flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
+@media (min-width: 768px) { .viewport { max-width: var(--game-shell-max-width, 1700px); height: min(var(--game-visible-height,100dvh), var(--game-stage-max-height, 1000px)); max-height: var(--game-visible-height,100dvh); margin: 0 auto; } }
+
+.stage> :global([data-game-play-content]) {box-sizing:border-box;height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden;}
+
+.viewport:has([data-game-match-topbar]) :global([data-game-desktop-topbar]) {display:none!important;}
+.stage :global(.battle-surface) {height:100%!important;max-height:100%!important;min-height:0!important;}

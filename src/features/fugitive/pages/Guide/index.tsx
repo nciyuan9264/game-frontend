@@ -1,21 +1,12 @@
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Clock,
-  Footprints,
-  Layers,
-  Plus,
-  Shield,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
-import { GameTabs } from '@/components/GameUI/GameTabs';
-import { GameMobileGuide } from '@/components/GameUI/GamePublicMobile';
+import { ArrowRight, Clock, Footprints, Layers, Plus, Shield, Users } from 'lucide-react';
+
+import { GameGuidePage } from '@/components/GameUI/GamePublicPages';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { getProfile } from '@/features/game-core/api/auth';
 import { useGuideSteps } from '@/features/game-core/hooks/useGuideSteps';
-import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { AppShell } from '../../components/AppShell';
 import { Scene } from '../../components/Visual';
@@ -104,7 +95,7 @@ function GuideVisual({ step }: { step: number }) {
 }
 
 export default function Guide() {
-  const { isMobile } = useMobileViewport();
+
   const navigate = useNavigate();
   const profile = useAsyncResource(getProfile);
   const guide = useGuideSteps(guideSteps);
@@ -117,9 +108,10 @@ export default function Guide() {
     guide.next();
   };
 
-  if (isMobile) {
+
+{
     return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-      <main className="page-content"><GameMobileGuide
+      <><GameGuidePage
         visualFill
         visual={<GuideVisual step={guide.index} />}
         facts={[
@@ -144,47 +136,7 @@ export default function Guide() {
           onClick={() => navigate('/game/fugitive/cards')}>
           <Layers size={15} />牌库速查
         </ActionButton>}
-      /></main>
+      /></>
     </AppShell>;
   }
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-    <main className={`page-content guide-page ${styles.page} ${styles.guidePage}`}>
-      <header className={styles.guideHeading}><small>LEARN THE ESCAPE ROUTE</small>
-        <h1>读懂规则，藏好下一步。</h1></header>
-      <div className={styles.guideLayout} data-testid="fugitive-guide-layout">
-        <aside className={styles.guideAside} data-testid="fugitive-guide-summary">
-          <GuideVisual step={guide.index} />
-          <div className={styles.guideFacts}>
-            <span><Users size={18} />2 人</span>
-            <span><Clock size={18} />15–30 分钟</span>
-            <span><Layers size={18} />43 张地点牌</span>
-          </div>
-        </aside>
-        <section className={styles.guidePanel} data-testid="fugitive-guide-panel">
-          <GameTabs className={styles.guideTabs} activeClassName={styles.activeTab}
-            ariaLabel="玩法章节" value={guide.index} onChange={guide.select}
-            items={guideSteps.map((item, index) => ({
-              value: index,
-              label: `${String(index + 1).padStart(2, '0')} ${item.tab}`,
-            }))} />
-          <small className={styles.guideEyebrow}>{step.eyebrow}</small>
-          <h2>{step.title}</h2>
-          <p>{step.text}</p>
-          <ol>{step.points.map((point, index) => <li key={index}>{point}</li>)}</ol>
-          <div className={styles.guideHint}><ShieldCheck size={16} />
-            <span><b>{step.hintTitle}</b>{step.hint}</span></div>
-          <div className={styles.guideActions}>
-            <button className="button primary" type="button"
-              onClick={handlePrimaryAction}>
-              {guide.isLast ? '进入大厅' : '下一步'}<ArrowRight size={16} />
-            </button>
-            <button className="button secondary" type="button"
-              onClick={() => navigate('/game/fugitive/cards')}>
-              <Layers size={15} />牌库速查
-            </button>
-          </div>
-        </section>
-      </div>
-    </main>
-  </AppShell>;
 }

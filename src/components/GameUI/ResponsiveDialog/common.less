@@ -1,12 +1,12 @@
 .dialog {
   padding: 0; border: 1px solid var(--game-dialog-border, #506369); color: var(--game-text, #e9e8df);
   background: var(--game-dialog-bg, radial-gradient(ellipse at 80% 0,#66624913,transparent 60%),#142731);
-  min-height: 0; max-height: calc(100dvh - 104px); overflow: hidden; position: relative;
+  min-height: 0; max-height: calc(var(--game-visible-height,100dvh) - 104px); overflow: hidden; position: relative;
   font-family: 'DM Sans Variable', 'DM Sans', 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', sans-serif; font-size: 13px; line-height: 1.5;
   box-shadow: var(--game-dialog-shadow, 0 25px 100px #0008, 0 0 0 1px #07121a);
   &.dialog {
-    height: fit-content; min-height: 0; color: var(--game-text, #e9e8df);
-    background: var(--game-dialog-bg, radial-gradient(ellipse at 80% 0,#66624913,transparent 60%),#142731);
+    height: fit-content; min-height: 0; color: var(--game-text, var(--game-ui-text, #e9e8df));
+    background: var(--game-dialog-bg, var(--game-bg, var(--game-ui-background, #142731)));
     font-family: 'DM Sans Variable', 'DM Sans', 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', sans-serif;
     font-size: 13px; line-height: 1.5;
   }
@@ -22,7 +22,7 @@
     color: var(--game-eyebrow, #aa9c7a); font-size: 8px; font-weight: 500; letter-spacing: .16em; line-height: 1.5;
     &::before { content: ''; width: 21px; height: 1px; background: currentColor; }
   }
-  h2 { padding-right: 36px; font-size: 22px; line-height: 1.45; letter-spacing: .005em; }
+  h2 { padding-right: 48px; font-size: 22px; line-height: 1.45; letter-spacing: .005em; }
   button {
     position: absolute; top: 26px; right: 21px; display: grid; place-items: center;
     width: 31px; height: 31px; padding: 0;
@@ -41,7 +41,7 @@
 .dialog .footer {
   display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
   padding: 18px 28px 21px; border-top: 1px solid var(--game-dialog-line, #3b515c80);
-  background: var(--game-dialog-footer-bg, #10222c); flex-shrink: 0;
+  background: var(--game-dialog-footer-bg, var(--game-bg, var(--game-ui-background, #10222c))); flex-shrink: 0;
   > button { min-height: 41px; padding: 0 17px; gap: 9px; font-size: 12px; font-weight: 600; line-height: 1.4; }
 }
 .feedbackLayer { position: absolute; inset: 0; z-index: 3; }
@@ -56,3 +56,19 @@
   }
   .header button:hover:active { transform: translateY(1px) scale(.9); }
 }
+
+.dialog[data-game-dialog-placement='center'] { width: min(590px, calc(100% - 28px)); margin: auto; border: 1px solid var(--game-dialog-border, #506369); border-radius: 8px; }
+.dialog[data-game-dialog-placement='bottom'] { width: min(820px, 100%); max-height: calc(var(--game-visible-height,100dvh) - 28px); margin: auto auto 0; border-radius: 8px 8px 0 0; }
+.dialog.dialog .header button { width: 44px; height: 44px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.dialog.dialog .header h2 {padding-right:48px;}
+.dialog.dialog .footer>button { min-height:44px; }
+.dialog[data-game-dialog-placement='center']::before {display:none;}
+@media(max-width:767px) { .dialog.dialog[data-game-dialog-placement='center'] { width: calc(100% - 28px); margin: auto; border: 1px solid var(--game-dialog-border, #506369); border-radius: 8px; }.dialog .header h2 { padding-right:44px; }.dialog .footer>button { min-height:44px; } }
+
+.dialog {color:var(--game-text,var(--game-ui-text,#fff3d8));background:var(--game-dialog-bg,var(--game-bg,var(--game-ui-background,#143b30)));}
+@media(prefers-reduced-motion:reduce) {.dialog[open] {animation:none;}}
+
+.dialog.dialog[data-game-dialog-placement='center'] {position:fixed;top:calc(var(--game-visible-top,0px) + var(--game-visible-height,100dvh)/2);bottom:auto;margin:0 auto;transform:translateY(-50%);}
+.dialog.dialog[data-game-dialog-placement='bottom'] {position:fixed;top:auto;bottom:calc(100dvh - var(--game-visible-top,0px) - var(--game-visible-height,100dvh));margin:0 auto;}
+@media(max-width:767px){.dialog.dialog[data-game-dialog-placement='adaptive']{position:fixed;top:auto;bottom:calc(100dvh - var(--game-visible-top,0px) - var(--game-visible-height,100dvh));margin:0 auto;}}
+@media(min-width:768px){.dialog.dialog[data-game-dialog-placement='adaptive']{position:fixed;top:calc(var(--game-visible-top,0px) + var(--game-visible-height,100dvh)/2);bottom:auto;margin:0 auto;transform:translateY(-50%);}}

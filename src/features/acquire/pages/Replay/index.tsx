@@ -1,6 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, ChevronUp, GripHorizontal, Maximize2 } from 'lucide-react';
+import { GripHorizontal, Maximize2 } from 'lucide-react';
 import { useReplayPanel } from '@/features/game-core/hooks/useReplayPanel';
 import { snapshotToWsRoomSyncData } from './snapshotAdapter';
 import EconomyChart from './EconomyChart';
@@ -27,7 +28,7 @@ const commandLabels: Record<string, string> = {
 };
 function ReplayContent({ gameID }: { gameID: number }) {
   const replay = useProgressiveReplay(gameID);
-  const [previewIndex, setPreviewIndex] = useState(0);
+  const [, setPreviewIndex] = useState(0);
   const [panel, setPanel] = useState<'score' | 'zoom'>();
   const [tab, setTab] = useState<'timeline' | 'economy'>('timeline');
   const [priceTier, setPriceTier] = useState<number>();
@@ -81,16 +82,15 @@ function ReplayContent({ gameID }: { gameID: number }) {
     <Results readOnly data={{ ...finalDisplay, roomID: replay.detail?.game.roomID }}
       enabled={false} onClose={() => setPanel(undefined)} />
   </AppShell>;
-  return <AppShell inMatch title="对局回放" profile={replay.profile} hideHeader hideRail><div
-    className={`${styles.page} ${tab === 'economy' ? styles.economyPage : ''}`}>
-    <GameMobileReplayHeading
+  return <AppShell inMatch title="对局回放" profile={replay.profile} hideHeader hideRail><GameReplayFrame gameType="acquire" heading={<GameMobileReplayHeading
       backTo="/game/acquire/me"
       backLabel="返回战绩"
       kicker="CLASSIC REPLAY · 房间号"
       title={replay.detail?.game.roomID ?? '对局回放'}
-    />
-    <header className={styles.heading} data-game-desktop-topbar><div className={styles.headingIdentity}><Link to="/game/acquire/me" className={styles.backButton} aria-label="返回战绩"><ArrowLeft size={19} /></Link><div><small>CLASSIC REPLAY · 房间号</small><h1>{replay.detail?.game.roomID ?? '对局回放'}</h1></div></div>
-      <div className={styles.headingTools}><span className={styles.replayBadge}>只读回放</span></div></header>
+    />} controls={<GameReplayControls collapsed={replayPanel.collapsed} onToggleCollapse={replayPanel.toggleCollapsed} index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={selectStep} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div
+    className={`${styles.page} ${tab === 'economy' ? styles.economyPage : ''}`}>
+
+
     {replay.initialError && <Feedback error>{replay.initialError}<ActionButton onClick={replay.retryInitial}>重试</ActionButton></Feedback>}
     {replay.initialLoading && <AcquireLoading title="正在重建这座城。" description="正在载入首批快照与时间轴" status="正在准备回放" />}
     {!replay.initialLoading && replay.detail && !total && <Feedback>此对局暂无可用快照。</Feedback>}
@@ -102,33 +102,17 @@ function ReplayContent({ gameID }: { gameID: number }) {
       <aside className={styles.portfolioColumn}><Portfolio data={display} /></aside></div>
       <section ref={replayPanel.panelRef}
         className={`${styles.timeline} ${replayPanel.collapsed ? styles.timelineCollapsed : ''}`}
-        style={replayPanel.positionStyle}>
-        <button type="button" className={styles.dragHandle} aria-label="移动回放面板" title="移动回放面板"
+        style={replayPanel.positionStyle} data-game-replay-auxiliary>
+        <button type="button" className={styles.dragHandle} aria-label={replayPanel.collapsed ? "移动折叠回放面板" : "移动回放面板"} title="移动回放面板"
           {...replayPanel.dragHandleProps}><GripHorizontal size={18} /></button>
-        <div className={styles.timelineContent}><header><div role="group" aria-label="回放内容"><ActionButton data-click-sound="tab" variant={tab === 'timeline' ? 'primary' : 'quiet'} onClick={() => setTab('timeline')}>时间轴</ActionButton><ActionButton data-click-sound="tab" variant={tab === 'economy' ? 'primary' : 'quiet'} onClick={() => setTab('economy')}>经济曲线</ActionButton></div>
+        <div className={styles.timelineContent} data-game-replay-auxiliary><header><div role="group" aria-label="回放内容"><ActionButton data-click-sound="tab" variant={tab === 'timeline' ? 'primary' : 'quiet'} onClick={() => setTab('timeline')}>时间轴</ActionButton><ActionButton data-click-sound="tab" variant={tab === 'economy' ? 'primary' : 'quiet'} onClick={() => setTab('economy')}>经济曲线</ActionButton></div>
           <div className={styles.loadMeta}><span className={styles.loadCount}><b>已加载 {replay.loadedCount} / {total}</b><i>{replay.loadedCount}/{total}</i></span>{replay.backgroundLoading && <span className={styles.loadSpinner} aria-label="正在载入回放" />}</div>
           {replay.detail?.game.endedAt && <ActionButton pending={scorePending} onClick={openResults}>最终结算</ActionButton>}</header>
           <div className={styles.loadTrack} role="progressbar" aria-label="回放载入进度" aria-valuemin={0} aria-valuemax={total} aria-valuenow={replay.loadedCount}><i style={{ width: `${total ? replay.loadedCount / total * 100 : 0}%` }} /></div>
           {(replay.progressError || scoreError) && <div className={styles.progressStatus} role="alert">{scoreError || '加载暂停'}{replay.progressError && <ActionButton variant="quiet" onClick={replay.retryProgress}>继续加载</ActionButton>}</div>}
-          <div className={styles.controls}><ActionButton disabled={!replay.selectedIndex} onClick={() => selectStep(0)}>初始</ActionButton><ActionButton disabled={!replay.selectedIndex} onClick={() => selectStep(replay.selectedIndex - 1)}>上一步</ActionButton>{replayPanel.collapsed
-            ? <button type="button" className={styles.stepCounter} aria-label="移动折叠回放面板" title="拖动移动回放面板"
-              {...replayPanel.dragHandleProps}>{replay.selectedIndex} / {Math.max(0, total - 1)}</button>
-            : <span className={styles.stepCounter}>{replay.selectedIndex} / {Math.max(0, total - 1)}</span>}<ActionButton disabled={replay.selectedIndex >= total - 1} onClick={() => selectStep(replay.selectedIndex + 1)}>下一步</ActionButton><ActionButton disabled={replay.selectedIndex >= total - 1} onClick={() => selectStep(total - 1)}>末步</ActionButton>
-            <button type="button" className={styles.collapseToggle}
-              aria-label={replayPanel.collapsed ? '展开回放面板' : '收起回放面板'}
-              aria-expanded={!replayPanel.collapsed}
-              title={replayPanel.collapsed ? '展开回放面板' : '收起回放面板'}
-              onClick={replayPanel.toggleCollapsed}>
-              {replayPanel.collapsed ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            </button></div>
-          <input className={styles.range} type="range" min={0} max={Math.max(0, total - 1)} value={previewIndex}
-            onChange={changeEvent => setPreviewIndex(Number(changeEvent.target.value))}
-            onPointerUp={() => replay.selectIndex(previewIndex)}
-            onTouchEnd={() => replay.selectIndex(previewIndex)}
-            onKeyUp={() => replay.selectIndex(previewIndex)}
-            onBlur={() => replay.selectIndex(previewIndex)}
-            aria-label="回放步骤" />
-          <div className={styles.timelineViewport}>{tab === 'timeline' ? <div className={styles.events}>{replay.snapshots.map((item, itemIndex) => {
+
+
+          <div className={styles.timelineViewport} data-game-replay-auxiliary>{tab === 'timeline' ? <div className={styles.events}>{replay.snapshots.map((item, itemIndex) => {
             const pageOffset = Math.floor(itemIndex / REPLAY_PAGE_SIZE) * REPLAY_PAGE_SIZE;
             const isLoading = replay.inFlightOffset === pageOffset;
             const isFailed = replay.failedOffsets.has(pageOffset);
@@ -145,7 +129,7 @@ function ReplayContent({ gameID }: { gameID: number }) {
       </section></>}
     {panel === 'zoom' && display && <ResponsiveDialog title="回放棋盘" wide onClose={() => setPanel(undefined)}><Board data={display} mode="replay" zoom /></ResponsiveDialog>}
     {priceTier != null && display && <StockPrices data={display} initialTier={priceTier} onClose={() => setPriceTier(undefined)} />}
-  </div></AppShell>;
+  </div></GameReplayFrame></AppShell>;
 }
 export default function Replay() {
   const { gameId } = useParams();

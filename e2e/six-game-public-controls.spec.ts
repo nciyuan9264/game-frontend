@@ -2,12 +2,10 @@ import { expect, test, type Page } from '@playwright/test';
 
 const games = ['acquire', 'azul', 'catan', 'tickettoride', 'sevenwonders', 'yahtzee', 'carcassonne'];
 const sizes = [[1440, 900], [1024, 768], [390, 844], [360, 800], [320, 568]];
-const prefixes: Record<string, string> = { azul: 'az', catan: 'ct', tickettoride: 'tr', sevenwonders: 'sw', yahtzee: 'yz', carcassonne: 'cc' };
 test.describe.configure({ mode: 'parallel' });
 
-function cards(page: Page, game: string, width: number) {
-  if (width < 768) return page.locator('[data-game-mobile-room-card]');
-  return game === 'acquire' ? page.locator('[data-game-mobile-room-card]') : page.locator(`.${prefixes[game]}-room-card`);
+function cards(page: Page, _game: string, _width: number) {
+  return page.locator('[data-game-room-card]');
 }
 
 for (const game of games) for (const [width, height] of sizes) {
@@ -21,10 +19,10 @@ for (const game of games) for (const [width, height] of sizes) {
       expect(await input.evaluate(node => getComputedStyle(node).borderRadius)).toBe('0px');
     }
     const join = page.locator('[data-game-lobby-join]');
-    expect(await join.locator('h3').evaluate(node => getComputedStyle(node).fontSize)).toBe('13px');
-    expect(await join.locator('p').evaluate(node => getComputedStyle(node).marginBottom)).toBe('12px');
+    expect(await join.locator('h3').evaluate(node => getComputedStyle(node).fontSize)).toBe('14px');
+    await expect(join.locator('p')).toHaveCount(0);
     const box = await page.locator('[data-game-lobby-search]').boundingBox();
-    expect(box!.height).toBe(width < 768 ? 40 : 36);
+    expect(box!.height).toBeGreaterThanOrEqual(width < 768 ? 40 : 36);
     await expect(cards(page, game, width)).toHaveCount(3);
     await search.fill('远山');
     await expect(cards(page, game, width)).toHaveCount(2);

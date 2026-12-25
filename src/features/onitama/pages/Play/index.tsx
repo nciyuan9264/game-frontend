@@ -1,27 +1,11 @@
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  ArrowUp,
-  BookOpen,
-  ChevronRight,
-  CircleHelp,
-  Flag,
-  History,
-  Maximize2,
-  Repeat2,
-  ShieldCheck,
-  Trophy,
-  X,
-} from 'lucide-react';
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { ArrowDown, ArrowRight, ArrowUp, BookOpen, ChevronRight, CircleHelp, Flag, History, Maximize2, Repeat2, ShieldCheck, Trophy, X } from 'lucide-react';
 import { useEffect } from 'react';
 import TurnCountdown from '@/components/TurnCountdown';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { Board } from '../../components/Board';
-import {
-  Brand,
-  Torii,
-} from '../../components/Artwork';
+import { Torii } from '../../components/Artwork';
 import {
   CardArtwork,
   MiniGrid,
@@ -352,71 +336,29 @@ export function Play({
                   ? '棋子已选，再选一张手中招式。'
                   : '先选招式或棋子，再选择服务端标出的落点。';
 
-  return <div
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="返回大厅"
+        kicker={`ONITAMA · 第 ${data.roomData.roundNo} 局`}
+        title={data.roomID}
+        status={!ended && myTurn && data.roomData.turnDeadline
+        ? <TurnCountdown deadline={data.roomData.turnDeadline} secondsOnly bare />
+        : undefined}
+        actions={[ ...[ { id: 'activity' as const, label: "查看行棋记录", onAction: () => ui.setPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "规则速查", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={18} /></> } ] : []), ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : []) ]} />}><div
     className="onitama-play"
     data-testid="game-page"
     data-turns={data.roomData.moveLog.length}
     data-blue-pieces={piecesForSide(data, 'blue').length}
     data-red-pieces={piecesForSide(data, 'red').length}
-  >
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="返回大厅"
-      kicker={`ONITAMA · 第 ${data.roomData.roundNo} 局`}
-      title={data.roomID}
-      status={!ended && myTurn && data.roomData.turnDeadline
-        ? <TurnCountdown deadline={data.roomData.turnDeadline} secondsOnly bare />
-        : undefined}
-      actions={<>
-        <button type="button" className="icon-button" aria-label="查看行棋记录"
-          title="查看行棋记录"
-          onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-        <button type="button" className="icon-button" aria-label="规则速查"
-          title="规则速查"
-          onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-        {ended && <button type="button" className="icon-button"
-          aria-label="返回终局结算" title="返回终局结算"
-          onClick={() => ui.setShowResults(true)}><Trophy size={18} /></button>}
-        {!ended && <button type="button" className="icon-button"
-          aria-label="认输" title="认输"
-          onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-      </>}
-    />
-    <header className="game-header" data-game-desktop-topbar>
-      <button type="button" className="icon-button" aria-label="返回大厅"
-        onClick={onLeave}><ArrowLeft size={19} /></button>
-      <Brand small />
-      <div className="game-header-title">
-        <strong>山门对弈</strong>
-        <span>房间 {data.roomID} · 第 {data.roomData.roundNo} 局</span>
-      </div>
-      <TurnCountdown
-        deadline={data.roomData.turnDeadline}
-        secondsOnly
-        bare
-      />
-      <button type="button" className="icon-button" aria-label="查看行棋记录"
-        onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-      <button type="button" className="icon-button" aria-label="规则速查"
-        onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-      {ended && <button type="button" className="icon-button" aria-label="返回终局结算"
-        onClick={() => ui.setShowResults(true)}><Trophy size={18} /></button>}
-      {!ended && <button type="button" className="icon-button"
-        aria-label="认输" title="认输"
-        onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-    </header>
-
-    <div className="game-titlebar">
+   data-game-play-content><div className="game-titlebar">
       <div><span className="eyebrow">THE ART OF THE NEXT MOVE</span>
         <h1>山门对弈 <span className="badge">权威在线局</span></h1></div>
       <div className="game-top-actions">
         <button type="button" className="icon-button" aria-label="放大棋盘"
           onClick={() => ui.setPanel('zoom')}><Maximize2 size={18} /></button>
       </div>
-    </div>
-
-    <div className="game-layout">
-      <aside className="opponent-column">
+    </div><GameMatchLayout variant="board-with-sidebar" preserve><div className="game-layout">
+      <aside className="opponent-column" data-game-layout-region="secondary" data-game-region-priority="secondary" data-game-region-label="玩家与局面信息">
         <div className="column-head"><h3>对手的招式</h3>
           <span><ArrowDown size={12} />朝向与你相反</span></div>
         <div className="opponent-hand">{hand(opponentHand, opponent, false)}</div>
@@ -429,7 +371,7 @@ export function Play({
           <p>擒获对方宗师，<br />或让宗师进入对方山门。</p></div>
       </aside>
 
-      <main className="board-column">
+      <main className="board-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
         <PlayerStrip data={data} side={opponent} view={view} />
         <div className={`board-meta ${myTurn ? 'is-your-turn' : ''}`}
           data-testid="onitama-turn-status-desktop" role="status" aria-live="polite">
@@ -449,7 +391,7 @@ export function Play({
           <span>{instruction}</span></div>
       </main>
 
-      <aside className="your-column">
+      <aside className="your-column" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="onitama-actions-2" aria-label="当前行动">
         <div className="column-head"><h3>你的招式</h3>
           <button type="button" className="text-button"
             onClick={() => ui.inspectCard(ui.selectedCard ?? ownHand[0])}>
@@ -490,9 +432,7 @@ export function Play({
           </button>
         </div>
       </aside>
-    </div>
-
-    <div className="mobile-game-table">
+    </div></GameMatchLayout><div className="mobile-game-table">
       <div className="mobile-opponent"><span><i className={`side-dot ${opponent}`} />
         <strong>{playerLabel(playerForSide(data, opponent), data.roomData.players)}</strong>
         <small>{sideName(opponent)} · {piecesForSide(data, opponent).length} 枚</small></span>
@@ -533,9 +473,7 @@ export function Play({
           {actionLabelText}<ArrowRight size={17} />
         </button>
       </div>
-    </div>
-
-    {ui.cardDetail && <CardDetailDialog
+    </div>{ui.cardDetail && <CardDetailDialog
       id={ui.cardDetail.id}
       flipped={ui.cardDetail.flipped}
       onFlip={() => ui.setCardDetail({
@@ -543,14 +481,12 @@ export function Play({
         flipped: !ui.cardDetail!.flipped,
       })}
       onClose={() => ui.setCardDetail(undefined)}
-    />}
-    {ui.panel === 'activity' && <Dialog title="行过的每一式。"
+    />}{ui.panel === 'activity' && <Dialog title="行过的每一式。"
       eyebrow="THE MOVE JOURNAL" onClose={() => ui.setPanel(undefined)}
       footer={<button type="button" className="button full"
         onClick={() => ui.setPanel(undefined)}>回到棋盘</button>}>
       <MoveJournal data={data} full />
-    </Dialog>}
-    {ui.panel === 'rules' && <Dialog title="每一步，先看招式。"
+    </Dialog>}{ui.panel === 'rules' && <Dialog title="每一步，先看招式。"
       eyebrow="A QUICK REMINDER" onClose={() => ui.setPanel(undefined)}
       footer={<button type="button" className="button primary full"
         onClick={() => ui.setPanel(undefined)}>明白了，继续落子</button>}>
@@ -565,8 +501,7 @@ export function Play({
       <p className="rule-small-note">
         可以越过棋子，不能出界或叠在己方棋子上。只有两张手牌都无路可走时，才可换牌并跳过。
       </p>
-    </Dialog>}
-    {ui.panel === 'resign' && <Dialog title="确定结束这一局？"
+    </Dialog>}{ui.panel === 'resign' && <Dialog title="确定结束这一局？"
       eyebrow="CONCEDE THE GAME" onClose={() => ui.setPanel(undefined)}
       footer={<><button type="button" className="button"
         onClick={() => ui.setPanel(undefined)}>再想一想</button>
@@ -578,10 +513,8 @@ export function Play({
       <p className="modal-copy">
         {sideName(view)}将认输，对方获胜。终局棋盘与完整棋谱仍可回看。
       </p>
-    </Dialog>}
-    {ui.panel === 'zoom' && <Dialog title="山门棋盘"
+    </Dialog>}{ui.panel === 'zoom' && <Dialog title="山门棋盘"
       eyebrow="FOCUS ON THE BOARD" wide onClose={() => ui.setPanel(undefined)}>
       <div className="zoom-board">{board()}</div>
-    </Dialog>}
-  </div>;
+    </Dialog>}</div></GameMatchViewport>;
 }

@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
   const devRefreshToken = env.DEV_REFRESH_TOKEN?.trim();
 
   return {
+    cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
     plugins: [react(), VitePWA({
       injectRegister: 'auto',
       registerType: 'autoUpdate',
@@ -55,6 +56,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
     })],
+    optimizeDeps: { entries: ['index.html'] },
     server: {
       open: true,
       host: true,

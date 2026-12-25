@@ -1,9 +1,11 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, CircleHelp, Eye, Hash, ShieldCheck } from 'lucide-react';
+import { CircleHelp, Eye, Hash, ShieldCheck } from 'lucide-react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { playGameSound } from '@/components/GameUI/GameAudio';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
 import { GameCanvas, type GameCanvasHandle } from '../../components/GameCanvas';
 import type { DavinciSession } from '../../hooks/useDavinciSession';
@@ -95,52 +97,22 @@ export function Play({
       ? `放置${initialHand.activeJoker.color === 0 ? '白色' : '黑色'} JOKER`
       : '确认当前初始牌序';
 
-  return <div className={`${styles.play} ${initializing ? styles.initializing : ''}`}
-    data-testid="davinci-play">
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker={`ROOM ${data.roomID}`}
-      title={phaseTitle}
-      status={data.roomData.gameStatus !== 'end'
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker={`ROOM ${data.roomID}`}
+        title={phaseTitle}
+        status={data.roomData.gameStatus !== 'end'
         && data.roomData.turnDeadline
         && (initializing ? !initialHandReady : playerTurn)
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-      actions={<>
-        {data.roomData.gameStatus === 'end' && <ActionButton
-          aria-label="打开终局结算" title="查看结算"
-          onClick={() => setShowResults(true)}><Eye size={16} />
-          <span data-game-mobile-action-label>查看结算</span></ActionButton>}
-        <button type="button" className={styles.ruleButton}
-          aria-label="查看游戏规则" title="查看游戏规则"
-          onClick={() => setRulesOpen(true)}><CircleHelp size={18} /></button>
-      </>}
-    />
-    <header className={`${styles.topbar} ${data.roomData.gameStatus === 'end' ? styles.endedTopbar : ''}`}
-      data-game-desktop-topbar>
-      <div className={styles.roomTools}><button type="button" aria-label="离开对局" onClick={onLeave}><ArrowLeft size={18} /></button>
-        <span><small>ROOM</small><b>{data.roomID}</b></span></div>
-      <div className={`${styles.phase} ${playerTurn ? styles.myTurn : ''}`} aria-live="polite">
-        <i /><span><strong>{phaseTitle}</strong><small>{phaseDescription}</small></span>
-      </div>
-      <div className={styles.topActions}>
-        {data.roomData.gameStatus === 'end' && <ActionButton className={styles.resultsButton}
-          aria-label="打开终局结算" title="查看结算" onClick={() => setShowResults(true)}>
-          <Eye size={15} /><span>查看结算</span></ActionButton>}
-        <button type="button" className={styles.ruleButton} aria-label="查看游戏规则" onClick={() => setRulesOpen(true)}><CircleHelp size={18} /></button>
-        <span className={styles.timer}><small>TIME</small>{data.roomData.turnDeadline
-          && (initializing || playerTurn) && data.roomData.gameStatus !== 'end'
-          ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
-          : <b>--</b>}</span>
-      </div>
-    </header>
-    <div className={`${styles.activity} ${guess ? guess.correct ? styles.correct : styles.wrong : ''}`} aria-live="polite">
+        actions={[ ...(data.roomData.gameStatus === 'end' ? [ { id: 'result' as const, label: "打开终局结算", onAction: () => setShowResults(true), icon: <><Eye size={16} /></> } ] : []), ...[ { id: 'rules' as const, label: "查看游戏规则", onAction: () => setRulesOpen(true), icon: <><CircleHelp size={18} /></> } ] ]} />}><div className={`${styles.play} ${initializing ? styles.initializing : ''}`}
+    data-testid="davinci-play" data-game-play-content><div className={`${styles.activity} ${guess ? guess.correct ? styles.correct : styles.wrong : ''}`} aria-live="polite">
       {initializing ? <><ShieldCheck size={14} /><span>{initializationCopy}</span></>
         : guess ? <><b>{guess.correct ? '猜对' : '猜错'}</b><span>{guess.actor === data.playerId ? '你' : '对手'}猜测 {guess.value}，{guess.correct ? '目标牌已公开' : '回合即将交换'}</span></>
         : <><Hash size={14} /><span>{phaseDescription}</span></>}
-    </div>
-    <main className={styles.board}>
+    </div><GameMatchLayout variant="table" preserve><main className={styles.board}>
       <div className={styles.boardLabel + ' ' + styles.opponentLabel}><span>对手密码</span><small>{data.cardData.opponents.filter(card => !card.isRevealed).length} 张暗牌</small></div>
       <GameCanvas ref={canvasRef} playerHand={initializing ? initialHand.cards : data.cardData.self}
         opponentHand={data.cardData.opponents}
@@ -154,8 +126,7 @@ export function Play({
           }
         }} />
       <div className={styles.boardLabel + ' ' + styles.selfLabel}><span>我的密码</span><small>{initialHand.cards.filter(card => !card.isRevealed).length} 张暗牌</small></div>
-    </main>
-    {initializing ? <footer className={`${styles.legend} ${styles.initializationBar}`}>
+    </main></GameMatchLayout>{initializing ? <footer className={`${styles.legend} ${styles.initializationBar}`}>
       <span><i className={styles.ivory} />白牌</span><span><i className={styles.graphite} />黑牌</span>
       <em>{session.pending ? '等待服务端确认…' : initializationCopy}</em>
       {!initialHandReady && <ActionButton variant="primary"
@@ -166,9 +137,7 @@ export function Play({
         <ShieldCheck size={14} />确认牌序
       </ActionButton>}
     </footer> : <footer className={styles.legend}><span><i className={styles.ivory} />白牌</span><span><i className={styles.graphite} />黑牌</span>
-      <span><i className={styles.green} />可操作</span><em>{session.pending ? '等待服务端确认…' : playerTurn ? '你的回合' : '对手回合'}</em></footer>}
-
-    {selectedGuess && <ResponsiveDialog title="猜测这张密码牌" eyebrow="MAKE YOUR DEDUCTION" themeClassName={rootStyles.root}
+      <span><i className={styles.green} />可操作</span><em>{session.pending ? '等待服务端确认…' : playerTurn ? '你的回合' : '对手回合'}</em></footer>}{selectedGuess && <ResponsiveDialog title="猜测这张密码牌" eyebrow="MAKE YOUR DEDUCTION" themeClassName={rootStyles.root}
       onClose={() => setSelectedGuess(undefined)} footer={<ActionButton onClick={() => setSelectedGuess(undefined)}>取消</ActionButton>}>
       <div className={styles.guessDialog}><p>选择你认为这张{selectedGuess.color === 0 ? '白牌' : '黑牌'}的数字。提交后不能撤回。</p>
         <div>{Array.from({ length: 12 }, (_, value) => <button type="button" key={value}
@@ -177,11 +146,9 @@ export function Play({
             session.submit('game_guess_card', { id: selectedGuess.id, num: -1 });
             setSelectedGuess(undefined);
           }}>JOKER</button></div></div>
-    </ResponsiveDialog>}
-    {rulesOpen && <ResponsiveDialog title="达芬奇密码规则" eyebrow="CIPHER PROTOCOL" wide themeClassName={rootStyles.root}
+    </ResponsiveDialog>}{rulesOpen && <ResponsiveDialog title="达芬奇密码规则" eyebrow="CIPHER PROTOCOL" wide themeClassName={rootStyles.root}
       onClose={() => setRulesOpen(false)} footer={<ActionButton variant="primary" onClick={() => setRulesOpen(false)}>知道了</ActionButton>}>
       <div className={styles.rules}><header><ShieldCheck size={25} /><div><strong>观察、排除、适时收手。</strong><p>所有合法操作与牌序由服务端校验。</p></div></header>
         <div>{ruleSections.map(([title, items], index) => <section key={title}><span>0{index + 1}</span><h3>{title}</h3><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></section>)}</div></div>
-    </ResponsiveDialog>}
-  </div>;
+    </ResponsiveDialog>}</div></GameMatchViewport>;
 }

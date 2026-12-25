@@ -1,14 +1,9 @@
-import { GameGuideActions, GameGuideHint } from '@/components/GameUI/GameGuideControls';
 import { useCallback, useRef, useState, type RefObject } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Building2, Clock, LogOut, Mail, Pencil, Trophy, Users } from 'lucide-react';
-import { GameTabs } from '@/components/GameUI/GameTabs';
-import {
-  GameMobileGuide,
-  GameMobileProfile,
-  GameMobileRankings,
-  type GameMobileHistoryItem,
-} from '@/components/GameUI/GamePublicMobile';
+import { Building2, Clock, Users } from 'lucide-react';
+
+import { type GameMobileHistoryItem } from '@/components/GameUI/GamePublicMobile';
+import { GameGuidePage, GameProfilePage, GameRankingsPage } from '@/components/GameUI/GamePublicPages';
 import { getProfile, hasAdminRole } from '@/features/game-core/api/auth';
 import { useGameHistory } from '@/features/game-core/hooks/useGameHistory';
 import { useGameLeaderboard } from '@/features/game-core/hooks/useGameLeaderboard';
@@ -16,7 +11,7 @@ import { useGameLogout } from '@/features/game-core/hooks/useGameLogout';
 import { useGameStats } from '@/features/game-core/hooks/useGameStats';
 import { useGuideSteps } from '@/features/game-core/hooks/useGuideSteps';
 import { useInfiniteLoad } from '@/features/game-core/hooks/useInfiniteLoad';
-import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+
 import { AppShell, PlayerAvatar } from '../../components/AppShell';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -91,7 +86,7 @@ function InfiniteFooter({ loading, error, hasMore, retry, anchorRef }: {
 }
 
 export function Rankings() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAcquireResource(getProfile);
   const [mode, setMode] = useState<'score' | 'games'>('score');
   const sentinelRef = useRef<HTMLDivElement>(null);
@@ -110,10 +105,11 @@ export function Rankings() {
   });
   useInfiniteLoad(sentinelRef, entries.length > 0 && hasMore && !loading && !error, loadMore);
   const sorted = entries;
-  const myIndex = sorted.findIndex(entry => String(entry.userID) === String(profile.data?.id));
-  if (isMobile) {
+
+
+{
     return <AppShell title="排行榜" profile={profile.data}>
-      <GameMobileRankings eyebrow="ACQUIRE LEADERBOARD"
+      <GameRankingsPage eyebrow="ACQUIRE LEADERBOARD"
         title="城市合伙人榜"
         description="用平均名次衡量稳定发挥，也记录每一张完成的桌。"
         modes={[{ value: 'score', label: '战绩榜' }, { value: 'games', label: '场次榜' }]}
@@ -139,38 +135,13 @@ export function Rankings() {
       />
     </AppShell>;
   }
-  return <AppShell title="排行榜" profile={profile.data}><div className={styles.page + ' ' + styles.rankPage}>
-    <header className={styles.communityHeading}><div><small>THE CITY'S FINEST</small><h1>每一局，都算数。</h1></div><span className={styles.outlineTag}>真实对局记录</span></header>
-    <section className={styles.rankHero}><Trophy size={39} /><div><small>ACQUIRE LEADERBOARD</small><h2>城市合伙人榜</h2><p>用平均名次衡量稳定发挥，也记录每一张完成的桌。</p></div>
-      <div className={styles.myRank}><span>我的排名</span><b>{myIndex >= 0 ? '#' + (myIndex + 1) : '—'}</b><small>{myIndex >= 0 && 'avgRank' in sorted[myIndex] ? '平均名次 ' + sorted[myIndex].avgRank.toFixed(2) : '完成对局后进入排行'}</small></div>
-    </section>
-    <section className={styles.rankPanel}><GameTabs className={styles.rankTabs} activeClassName={styles.activeTab}
-      ariaLabel="排行榜模式" value={mode} onChange={setMode}
-      items={[{ value: 'score', label: '战绩榜' }, { value: 'games', label: '场次榜' }]}
-      getItemProps={() => ({ 'data-click-sound': 'tab' })} />
-      <div className={styles.rankRow + ' ' + styles.rankHead}><span>名次</span><span>玩家</span><span>完成对局</span><span>平均名次</span></div>
-      <Status resource={{ loading: loading && !entries.length, error: error && !entries.length ? error : '', retry }} />{sorted.map((entry, index) => { const mine = String(entry.userID) === String(profile.data?.id); return <div className={styles.rankRow + (mine ? ' ' + styles.rankSelf : '')} key={entry.userID}>
-        <span className={styles.rankNumber}>{index === 0 ? <Trophy size={22} /> : String(index + 1).padStart(2, '0')}</span>
-        <span className={styles.rankPlayer}><PlayerAvatar name={entry.displayName} avatar={entry.avatar} size={36} /><b>{entry.displayName}</b>{mine && <em>你</em>}</span>
-        <span>{entry.totalGames}<small>场</small></span><span>{'avgRank' in entry ? entry.avgRank.toFixed(2) : '—'}</span>
-      </div>; })}
-      {!loading && !error && !sorted.length && <Feedback>暂时还没有排名记录，来完成一局吧。</Feedback>}
-      {!!entries.length && <InfiniteFooter loading={loading} error={error} hasMore={hasMore} retry={retry} anchorRef={sentinelRef} />}
-    </section>
-  </div></AppShell>;
 }
 export function My() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAcquireResource(getProfile);
   const stats = useGameStats('acquire');
-  const {
-    games,
-    loading: historyLoading,
-    error: historyError,
-    hasMore,
-    loadMore: loadNextHistoryPage,
-    retry: retryHistory,
-  } = useGameHistory({ gameType: 'acquire', pageSize: HISTORY_PAGE_SIZE });
+
+const { games, loading: historyLoading, error: historyError, hasMore, loadMore: loadNextHistoryPage , retry: retryProfileHistory} = useGameHistory({ gameType: 'acquire', pageSize: HISTORY_PAGE_SIZE });
   const logoutAction = useGameLogout();
   const sentinelRef = useRef<HTMLDivElement>(null);
   const handleLogout = useCallback(async () => {
@@ -179,7 +150,8 @@ export function My() {
   }, [logoutAction]);
   useInfiniteLoad(sentinelRef, games.length > 0 && hasMore && !historyLoading && !historyError, loadNextHistoryPage);
   const loading = profile.loading && !profile.data || stats.loading && !stats.data || historyLoading && !games.length;
-  if (isMobile) {
+
+{
     const historyItems: GameMobileHistoryItem[] = games.map(game => {
       const me = game.players?.find(player =>
         player.userID != null
@@ -197,7 +169,7 @@ export function My() {
     return <AppShell title="玩家档案" profile={profile.data} compactMobileFooter>
       {loading ? <AcquireLoading title="正在整理你的城市档案。"
         description="正在同步身份、战绩与对局记录" status="正在读取玩家资料" />
-        : <GameMobileProfile
+        : <GameProfilePage
           avatar={<PlayerAvatar name={profile.data?.name ?? '玩家'}
             avatar={profile.data?.avatar} size={60} />}
           eyebrow="THE CITY PARTNER"
@@ -221,31 +193,12 @@ export function My() {
           logoutPending={logoutAction.pending}
           logoutError={logoutAction.error}
           onLogout={() => void handleLogout()}
-        />}
+         historyError={historyError} onHistoryRetry={retryProfileHistory} />}
     </AppShell>;
   }
-  return <AppShell title="玩家档案" profile={profile.data} compactMobileFooter><div className={styles.page + ' ' + styles.profilePage}>
-    <header className={styles.communityHeading}><div><small>YOUR PLAYER IDENTITY</small><h1>让这张筹码，代表你。</h1></div></header>
-    {loading ? <AcquireLoading title="正在整理你的城市档案。" description="正在同步身份、战绩与对局记录" status="正在读取玩家资料" />
-      : <div className={styles.profileLayout}><section className={styles.profileDisplay}>
-      <Status resource={profile} showLoading={false} />{profile.data && <><div className={styles.profileIdentity}><PlayerAvatar name={profile.data.name} avatar={profile.data.avatar} size={72} />
-        <div><small className={styles.profileEyebrow}>THE CITY PARTNER</small><h2>{profile.data.name}</h2><span>PLAYER ID · {profile.data.id}</span></div></div>
-        <div className={styles.profileEmail}><Mail size={14} />{profile.data.email || '邮箱未绑定'}</div></>}
-      <Status resource={stats} showLoading={false} />{stats.data && <div className={styles.profileStats}><span><b>{stats.data.totalGames}</b><small>对局</small></span><span><b>{stats.data.wins}</b><small>胜场</small></span><span><b>{money(Math.round(stats.data.avgScore))}</b><small>平均资产</small></span></div>}
-      {profile.data && <><div className={styles.profileManage}><a className={styles.profileEdit} href="https://auth.gamebus.online/profile"><Pencil size={14} />编辑资料</a>
-          <ActionButton variant="quiet" className={styles.profileLogout} pending={logoutAction.pending} onClick={handleLogout}><LogOut size={14} />退出登录</ActionButton></div>
-        {logoutAction.error && <p role="alert" className={styles.profileLogoutError}>{logoutAction.error}</p>}</>}
-    </section><section className={styles.profileHistory}><h2>对局记录</h2><Status resource={{ loading: historyLoading && !games.length, error: historyError && !games.length ? historyError : '', retry: retryHistory }} showLoading={false} />
-      <ol className={styles.history}>{games.map(game => { const me = game.players?.find(player => player.userID != null && String(player.userID) === String(profile.data?.id)); return <li key={game.id}><div><strong>{game.roomID}</strong><small>{new Date(game.startedAt).toLocaleString('zh-CN')} · {game.endedAt ? '已结束' : '进行中'}</small>
-        <small>{me?.isWinner ? '本局获胜 · ' : ''}{me?.finalScore != null ? money(me.finalScore) + ' · ' : ''}时长 {Math.max(0, Math.round(game.durationSeconds / 60))} 分钟</small></div>
-        {game.endedAt ? <Link className={styles.link} to={'/game/acquire/replay/' + game.id}>回放 <ArrowRight size={14} /></Link> : <span className={styles.note}>等待结束</span>}</li>; })}</ol>
-      {!historyLoading && !historyError && !games.length && <Feedback>还没有对局记录。<Link className={styles.link} to="/game/acquire">去大厅开一桌</Link></Feedback>}
-      {!!games.length && <InfiniteFooter loading={historyLoading} error={historyError} hasMore={hasMore} retry={retryHistory} anchorRef={sentinelRef} />}
-    </section></div>}
-  </div></AppShell>;
 }
 export function Guide() {
-  const { isMobile } = useMobileViewport();
+
   const navigate = useNavigate();
   const profile = useAcquireResource(getProfile);
   const [prices, setPrices] = useState(false);
@@ -258,9 +211,10 @@ export function Guide() {
     }
     guide.next();
   };
-  if (isMobile) {
+
+{
     return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-      <GameMobileGuide
+      <GameGuidePage
         visual={<img src={tableArt} alt="Acquire 桌面材质示意" />}
         facts={[
           { icon: <Users />, value: '2–6', label: '人' },
@@ -286,24 +240,4 @@ export function Guide() {
       {prices && <StockPrices onClose={() => setPrices(false)} />}
     </AppShell>;
   }
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter><div className={`${styles.page} ${styles.guidePage}`}>
-    <div className={styles.guide}>
-      <header className={styles.guideHeading}><small>LEARN THE FIRST MOVE</small><h1>先懂一招，再赢一局。</h1></header>
-      <div className={styles.guideLayout}><aside><img src={tableArt} alt="Acquire 桌面材质示意" />
-        <div className={styles.guideFacts}><span><Users size={18} />2–6 人</span><span><Clock size={18} />45–90 分钟</span><span><Building2 size={18} />108 块地</span></div>
-      </aside><section className={styles.guidePanel}>
-        <GameTabs className={styles.guideTabs} activeClassName={styles.activeTab}
-          ariaLabel="玩法章节" value={guide.index} onChange={guide.select}
-          items={guideSteps.map((item, index) => ({
-            value: index,
-            label: `${String(index + 1).padStart(2, '0')} ${item.tab}`,
-          }))} />
-        <small className={styles.guideEyebrow}>THE ESSENTIALS</small><h2>{step.title}</h2><p>{step.text}</p>
-        <ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>
-        <GameGuideHint>本页遵循当前在线版本。股价、并列分红与超时处理以实际游戏服务为准。</GameGuideHint>
-        <GameGuideActions><ActionButton variant="primary" onClick={handlePrimaryAction}>{guide.isLast ? '创建房间' : '下一步'}<ArrowRight size={16} /></ActionButton>
-          <ActionButton onClick={() => setPrices(true)}>股价速查</ActionButton></GameGuideActions>
-      </section></div>
-    </div>
-    {prices && <StockPrices onClose={() => setPrices(false)} />}</div></AppShell>;
 }

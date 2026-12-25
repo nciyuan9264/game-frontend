@@ -1,6 +1,8 @@
-import { GameLobbyJoin, GameLobbySearch, GameLobbyTabs } from '@/components/GameUI/GameLobbyControls';
-import { ArrowRight, BookOpen, Building2, Plus, RefreshCw, Search, Share2 } from 'lucide-react';
+import { GameLobbyHero } from '@/components/GameUI/GameLobbyHero';
+import { GameJoinRoomCard } from '@/components/GameUI/GameJoinRoomCard';
+import { ArrowRight, BookOpen, Building2, RefreshCw, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { GameTabs } from '@/components/GameUI/GameTabs';
 import type { AuthProfile } from '@/features/game-core/api/auth';
 import type { Stats } from '@/features/game-core/model/history';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -11,7 +13,7 @@ import { RoomCard } from '../../components/RoomCard';
 import { useAcquireLobby } from '../../hooks/useAcquireLobby';
 import type { AcquireRoom, Company, LobbyFilter } from '../../model/types';
 import { companyKeys, companyColors } from '../../model/types';
-import cityArt from '../../assets/city-art.webp';
+
 import styles from './index.module.less';
 
 export interface LobbyViewProps {
@@ -31,17 +33,9 @@ export interface LobbyViewProps {
   onEnter: (room: AcquireRoom) => void;
 }
 export function LobbyHero({ onCreate, onShare, onCompany }: Pick<LobbyViewProps, 'onCreate' | 'onShare' | 'onCompany'>) {
-  return <><section className={styles.hero}>
-    <img src={cityArt} alt="暖光中的城市酒店模型" />
-    <div className={styles.heroCopy}><Eyebrow>YOUR NEXT CITY STARTS HERE</Eyebrow>
-      <h1>落下一块地，<br />下一座城属于你。</h1>
-      <p>开一张桌，邀请朋友。从第一块地开始，经营你们的城市。</p>
-      <div className={styles.heroActions}>
-        <ActionButton className={styles.heroCreateButton} variant="primary" onClick={onCreate}><Plus size={17} />创建房间<ArrowRight size={16} /></ActionButton>
-        <ActionButton className={styles.heroShareButton} onClick={onShare}><Share2 size={16} />分享游戏</ActionButton>
-      </div>
-    </div><span className={styles.caption}>BUILD. MERGE. ACQUIRE.</span>
-  </section><div className={styles.companies} aria-label="七家公司">
+  return <><GameLobbyHero
+        onCreate={onCreate}
+        onShare={onShare} /><div className={styles.companies} aria-label="七家公司">
     <span>七家公司<small>THE HOTEL COLLECTION</small></span>
     <div>{companyKeys.map(company => <button type="button" key={company} style={{ color: companyColors[company] }} aria-label={`查看 ${company} 股价`} onClick={() => onCompany(company)}><CompanyGlyph company={company} size={25} /><b>{company.toUpperCase()}</b></button>)}</div>
   </div></>;
@@ -55,8 +49,10 @@ export function RoomBrowser({ lobby, userID, onEnter }: Pick<LobbyViewProps, 'lo
   return <section className={styles.browser} aria-label="可见房间">
     <div className={styles.heading}><div><Eyebrow>FIND YOUR TABLE</Eyebrow><h2>找到房间，一起开场。</h2></div><span>可见房间</span></div>
     <div className={styles.filters}>
-      <GameLobbyTabs items={filters} value={lobby.filter} onChange={lobby.setFilter} className={styles.tabs} />
-      <GameLobbySearch className={styles.search} value={lobby.query} onChange={lobby.setQuery} />
+      <GameTabs items={filters} value={lobby.filter} onChange={lobby.setFilter}
+        ariaLabel="房间状态" className={styles.tabs} activeClassName={styles.selected}
+        getItemProps={() => ({ 'data-click-sound': 'tab' })} />
+      <label className={styles.search}><Search size={16} /><input aria-label="搜索房间号或房主" placeholder="搜索房间号 / 房主" value={lobby.query} onChange={event => lobby.setQuery(event.target.value)} /></label>
     </div>
     {lobby.error && !lobby.hasLoaded ? <div className={styles.empty}><RefreshCw size={36} />
       <h3>{lobby.errorCode === 'unauthorized' ? '需要登录后进入大厅' : '暂时没能连接到大厅'}</h3>
@@ -68,7 +64,7 @@ export function RoomBrowser({ lobby, userID, onEnter }: Pick<LobbyViewProps, 'lo
   </section>;
 }
 export function JoinCard({ code, setCode, onJoin }: Pick<LobbyViewProps, 'code' | 'setCode' | 'onJoin'>) {
-  return <GameLobbyJoin className={styles.join} code={code} onCodeChange={setCode} onFind={onJoin} />;
+  return <GameJoinRoomCard code={code} onChange={event => setCode(event.target.value)} onSubmit={event => { event.preventDefault(); onJoin(); }} title={<>朋友已经开好房间？</>} />;
 }
 export function PlayerSummary({ profile, stats, statsError }: Pick<LobbyViewProps, 'profile' | 'stats' | 'statsError'>) {
   return <Panel className={styles.summary}><Eyebrow>YOUR PLAYER CARD</Eyebrow>

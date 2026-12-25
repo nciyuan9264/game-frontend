@@ -1,12 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  History,
-} from 'lucide-react';
+import { Eye, History } from 'lucide-react';
 import type { WarChestReplaySnapshot } from '@/api/generated/game-platform';
 import { GameMobileReplayHeading } from '@/components/GameUI/GameMobileTopbar';
 import { useProgressiveReplay } from '@/hooks/useProgressiveReplay';
@@ -17,7 +12,7 @@ import { Battle } from '../Battle';
 
 function ReplayContent({ gameID }: { gameID: number }) {
   const replay = useProgressiveReplay<WarChestReplaySnapshot>(gameID, 'warchest');
-  const [preview, setPreview] = useState(0);
+  const [, setPreview] = useState(0);
   useEffect(() => {
     if (replay.pendingIndex == null) setPreview(replay.selectedIndex);
   }, [replay.pendingIndex, replay.selectedIndex]);
@@ -47,46 +42,28 @@ function ReplayContent({ gameID }: { gameID: number }) {
       ? playerDisplayLabel(eventPlayer, event.playerID)
       : event.displayName || `玩家 ${event.playerID}`
     : '';
-  return <div className="warchest-replay-root"><Battle game={game}
-    roomID={replay.detail?.game.roomID ?? ''}
-    roomName={replay.detail?.game.roomID ?? '对局回放'}
-    interactive={false} revealHands
-    mobileHeading={<GameMobileReplayHeading
+  return <GameReplayFrame gameType="warchest" heading={<GameMobileReplayHeading
       backTo="/game/warchest/me"
       backLabel="返回战绩"
       kicker="WAR CHEST REPLAY · 房间号"
       title={replay.detail?.game.roomID ?? '对局回放'}
-    />} />
-    <Link className="warchest-replay-back" to="/game/warchest/me"
-      data-game-desktop-topbar
-      aria-label="返回战绩"><ArrowLeft size={17} />返回战绩</Link>
-    <section className="warchest-root replay-dock" data-testid="warchest-replay-panel">
+    />} controls={<GameReplayControls index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={select} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div className="warchest-replay-root"><Battle game={game}
+    roomID={replay.detail?.game.roomID ?? ''}
+    roomName={replay.detail?.game.roomID ?? '对局回放'}
+    interactive={false} revealHands
+    mobileHeading={<></>} />
+
+    <section className="warchest-root replay-dock" data-testid="warchest-replay-panel" data-game-replay-auxiliary>
       <header><History size={15} /><strong>{event
         ? `${eventActor} · ${event.cmdType}` : '初始局面'}</strong>
         <span><Eye size={13} />全知视角</span></header>
-      <div className="replay-controls"><button className="icon-button" type="button"
-        aria-label="初始局面" disabled={!replay.selectedIndex} onClick={() => select(0)}>首</button>
-        <button className="icon-button" type="button" aria-label="上一步"
-          disabled={!replay.selectedIndex} onClick={() => select(replay.selectedIndex - 1)}>
-          <ChevronLeft size={17} /></button>
-        <input type="range" min={0} max={Math.max(0, total - 1)} value={preview}
-          onChange={event => setPreview(Number(event.target.value))}
-          onPointerUp={() => replay.selectIndex(preview)}
-          onTouchEnd={() => replay.selectIndex(preview)}
-          onKeyUp={() => replay.selectIndex(preview)}
-          aria-label="回放步骤" />
-        <span>{replay.selectedIndex} / {Math.max(0, total - 1)}</span>
-        <button className="icon-button" type="button" aria-label="下一步"
-          disabled={replay.selectedIndex >= total - 1}
-          onClick={() => select(replay.selectedIndex + 1)}><ChevronRight size={17} /></button>
-        <button className="icon-button" type="button" aria-label="最终局面"
-          disabled={replay.selectedIndex >= total - 1} onClick={() => select(total - 1)}>末</button></div>
+
       {(replay.progressError || replay.backgroundLoading) && <small>
         {replay.progressError ? <button type="button" className="text-button"
           onClick={replay.retryProgress}>回放加载暂停 · 继续加载</button>
           : `后台载入 ${replay.loadedCount} / ${total}`}</small>}
     </section>
-  </div>;
+  </div></GameReplayFrame>;
 }
 
 export default function Replay() {

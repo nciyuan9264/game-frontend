@@ -78,7 +78,7 @@ for (const game of games) for (const [width, height] of sizes) {
     await checkDialog(page, width, height);
     await expect(page.getByLabel('分享房间号')).toHaveValue(`PREVIEW-${game.toUpperCase()}`);
     await page.keyboard.press('Escape');
-    const remove = width < 768 ? page.getByRole('button', { name: '管理席位 2', exact: true }) : page.getByRole('button', { name: /^移除玩家/ }).first();
+    const remove = page.getByRole('button', { name: '管理席位 2', exact: true });
     await remove.click();
     await checkDialog(page, width, height);
     await page.getByRole('button', { name: '取消', exact: true }).click();
@@ -92,15 +92,15 @@ for (const game of games) for (const [width, height] of sizes) {
     const slider = page.getByLabel('回放进度');
     await expect(slider).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    const root = await page.locator('[data-game-replay]').boundingBox();
+    const root = await page.locator('[data-game-replay-viewport]').boundingBox();
     expect(root!.width).toBeLessThanOrEqual(Math.min(width, 1700));
     expect(root!.height).toBeLessThanOrEqual(height);
-    const stage = page.locator('[data-game-replay-stage]');
+    const stage = page.locator('[data-game-scroll-region=replay-content]');
     const stageBox = await stage.boundingBox();
     expect(stageBox!.height).toBeGreaterThan(100);
     expect(stageBox!.y + stageBox!.height).toBeLessThanOrEqual(height);
     if (game === 'catan' || game === 'tickettoride' || game === 'carcassonne') {
-      const board = await stage.locator(':scope > .ct-board, :scope > .tr-map, :scope > .cc-map').boundingBox();
+      const board = await stage.locator('.ct-board, .tr-map, .cc-map').boundingBox();
       expect(board!.height).toBeLessThanOrEqual(stageBox!.height + 1);
       if (game === 'catan') {
         const svg = await stage.locator('.ct-board > svg').boundingBox();

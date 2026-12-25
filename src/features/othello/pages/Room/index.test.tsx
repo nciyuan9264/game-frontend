@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OthelloSession } from '../../hooks/useOthelloSession';
@@ -8,19 +7,6 @@ import { Room } from '.';
 
 vi.mock('../../hooks/useOthelloViewport', () => ({
   useOthelloViewport: () => ({ isMobile: false }),
-}));
-vi.mock('./RoomDesktop', () => ({ RoomDesktop: () => null }));
-vi.mock('./RoomMobile', () => ({ RoomMobile: () => null }));
-vi.mock('../../components/Dialog', () => ({
-  Dialog: ({
-    title,
-    children,
-    footer,
-  }: {
-    title: string;
-    children: ReactNode;
-    footer?: ReactNode;
-  }) => <section role="dialog" aria-label={title}>{children}{footer}</section>,
 }));
 
 const data = {
@@ -70,7 +56,7 @@ afterEach(() => {
 describe('Othello room', () => {
   it('copies the room number and invitation URL', async () => {
     render(<Room session={session} data={data} onLeave={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: '邀请对手' }));
+    fireEvent.click(screen.getByRole('button', { name: '邀请好友' }));
 
     fireEvent.click(screen.getByRole('button', { name: '复制房间号' }));
     await waitFor(() => expect(navigator.clipboard.writeText)

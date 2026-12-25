@@ -14,10 +14,9 @@ describe('AcquireLoading', () => {
     />);
 
     expect(screen.getByRole('status', { name: '正在建立实时连接' })).toBeTruthy();
-    expect(screen.getByText('BUILDING THE NEXT CITY')).toBeTruthy();
+    expect(container.querySelector('[data-game-loading="acquire"] svg')).toBeTruthy();
     expect(screen.getByText('正在进入这张桌。')).toBeTruthy();
     expect(screen.getByText('正在同步玩家席位与最新对局状态')).toBeTruthy();
-    expect(container.querySelector('section > div:first-child')?.children).toHaveLength(1);
-    expect(container.querySelectorAll('div > i')).toHaveLength(4);
+    expect(container.querySelectorAll('div > i')).toHaveLength(3);
   });
 });

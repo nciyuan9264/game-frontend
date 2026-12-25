@@ -109,20 +109,17 @@ export function Results({
     />
   </div>;
 
-  return <div className="ll-results ll-round-results">
-    {topbar}
-    <section className="ll-result-hero">{hero}</section>
-    <div className="ll-result-layout">
-      <section className="ll-result-players">{players}</section>
-      <aside className="ll-result-letter" style={{ backgroundImage: `url(${stillLife})` }}>{letter}</aside>
-    </div>
-    <footer className="ll-result-actions">
+  return <div className="ll-results ll-round-results">{topbar}
+    <GameFinalResult mobileInset="self" heroClassName="ll-result-hero" contentClassName="ll-result-layout"
+      standingsClassName="ll-result-players" summaryClassName="ll-result-letter"
+      actionsClassName="ll-result-actions" hero={hero} standings={players} summary={letter}
+      actions={<>
       <ActionButton onClick={onExit}><History size={15} />回到大厅</ActionButton>
       <ActionButton className="ll-mobile-result-review"
         onClick={onReview}><Eye size={15} />查看终局牌桌</ActionButton>
       {owner && <ActionButton variant="primary" disabled={!enabled}
         onClick={onNextRound}>下一轮，继续传信<ArrowRight size={16} /></ActionButton>}
       {!owner && <span>等待房主继续{countdown && ` · ${countdown}`}</span>}
-    </footer>
+</>} />
   </div>;
 }

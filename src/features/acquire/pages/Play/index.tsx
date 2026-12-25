@@ -1,7 +1,8 @@
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Maximize2, Trophy, Wallet } from 'lucide-react';
+import { BarChart3, Maximize2, Trophy, Wallet } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { AnimatedValue } from '../../components/AnimatedValue';
 import { Board } from '../../components/Board';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
@@ -98,27 +99,24 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
       <p>本局已结束。确认后回到准备房间，由房主开始下一局。</p>
     </ResponsiveDialog>}</>;
   return <>
-    <div ref={mobileFit.containerRef} className={playFitClassName}>
-      <GameMobileTopbar
-        className={styles.mobileTopbar}
+    <GameMatchViewport variant="board-with-two-rails" topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开当前对局"
         kicker="CLASSIC TABLE · 房间号"
         title={data.roomID}
-        status={!end && turnDeadline ? <Deadline deadline={turnDeadline} /> : undefined}
-        actions={isMobile ? mobileEndVoteControl : undefined}
-      />
-      <div className={styles.heading} data-game-desktop-topbar><div className={styles.headingIdentity}><button type="button" className={styles.backButton} aria-label="离开当前对局" onClick={onLeave}><ArrowLeft size={19} /></button><div><small>CLASSIC TABLE · 房间号</small><h1>{data.roomID}</h1></div></div>
-      <div className={styles.headingTools}><Deadline deadline={turnDeadline} /><ActionButton onClick={() => setPriceTier(0)}>股价速查</ActionButton>
-      {end && !isMobile && <ActionButton onClick={() => setPanel('results')}>查看结算</ActionButton>}
-      {!isMobile && endVoteControl}
-      <div className={styles.cash}><Wallet size={18} /><span><small>可用现金</small><b><AnimatedValue value={data.playerData.money} formatter={money} /></b></span></div></div></div>
-      <PhaseBanner data={data} interaction={interaction}
+        status={isMobile ? (!end && turnDeadline ? <Deadline deadline={turnDeadline} /> : undefined) : <>
+          {!end && turnDeadline && <Deadline deadline={turnDeadline} />}
+          <span className={styles.cash} aria-label={`可用现金 ${money(data.playerData.money)}`}><Wallet size={18} /><b><AnimatedValue value={data.playerData.money} formatter={money} /></b></span>
+        </>}
+        actions={isMobile ? [] : [
+          { id: 'rules', label: '股价速查', icon: <BarChart3 size={22} />, onAction: () => setPriceTier(0) },
+          { id: 'activity', label: '城市动态', onAction: () => setPanel('activity') },
+          ...(end ? [{ id: 'result' as const, label: '查看结算', onAction: () => setPanel('results') }] : []),
+        ]}
+        businessActions={isMobile ? mobileEndVoteControl : endVoteControl}/>} actions={isMobile && !end ? <div className={styles.mobilePrimary}><PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly /></div> : undefined}><div ref={mobileFit.containerRef} className={playFitClassName} data-game-play-content><PhaseBanner data={data} interaction={interaction}
         action={!end && !isMobile
           ? <PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly />
-          : undefined} />
-      {isMobile ? <PlayMobile {...props} /> : <PlayDesktop {...props} />}
-    </div>
+          : undefined} />{isMobile ? <PlayMobile {...props} /> : <PlayDesktop {...props} />}</div></GameMatchViewport>
     <TradeDialog interaction={interaction} session={session} />
     {panel === 'zoom' && <ResponsiveDialog title="城市棋盘 · 放大查看" wide onClose={() => setPanel(undefined)} footer={<ActionButton onClick={() => setPanel(undefined)}>返回操作区确认</ActionButton>}>
       <Board {...boardProps} zoom />

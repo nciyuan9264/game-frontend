@@ -1,9 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Coins, Crown, Gem,
-  Layers, Trophy,
-} from 'lucide-react';
+import { Bookmark, Coins, Crown, Gem, Layers, Trophy } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMobileReplayHeading } from '@/components/GameUI/GameMobileTopbar';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -94,7 +92,7 @@ function adapt(snapshot: ReplaySnapshot, viewer: string, roomID: string, playerO
 
 function ReplayContent({ gameID }: { gameID: number }) {
   const replay = useProgressiveReplay<ReplaySnapshot>(gameID, 'splendor');
-  const [preview, setPreview] = useState(0);
+  const [, setPreview] = useState(0);
   const [showResults, setShowResults] = useState(false);
   useEffect(() => {
     if (replay.pendingIndex == null) setPreview(replay.selectedIndex);
@@ -130,16 +128,14 @@ function ReplayContent({ gameID }: { gameID: number }) {
 
   const viewerState = data?.playerData[data.playerId];
   const viewerDiscounts = discounts(viewerState);
-  return <AppShell inMatch hideHeader title="对局回放" profile={replay.profile}><div className={styles.page}>
-    <GameMobileReplayHeading
+  return <AppShell inMatch hideHeader title="对局回放" profile={replay.profile}><GameReplayFrame gameType="splendor" heading={<GameMobileReplayHeading
       backTo="/game/splendor/me"
       backLabel="返回战绩"
       kicker="JEWEL REPLAY · 房间号"
       title={replay.detail?.game.roomID ?? '对局回放'}
-    />
-    <header className={styles.heading} data-game-desktop-topbar><Link to="/game/splendor/me" aria-label="返回战绩"><ArrowLeft size={18} /></Link>
-      <div><small>JEWEL REPLAY · 房间号</small><h1>{replay.detail?.game.roomID ?? '对局回放'}</h1></div>
-      <span>只读回放</span></header>
+    />} controls={<GameReplayControls index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={select} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div className={styles.page}>
+
+
     {replay.initialLoading && <SplendorLoading title="正在重新陈列珠宝。" description="载入回放快照与时间轴" />}
     {replay.initialError && <Feedback error>{replay.initialError}<ActionButton onClick={replay.retryInitial}>重试</ActionButton></Feedback>}
     {data && <><section className={styles.players}>{data.roomData.playerOrder.map(id => {
@@ -170,17 +166,10 @@ function ReplayContent({ gameID }: { gameID: number }) {
             <span key={color}><GemIcon color={color} size={24} /><b>{viewerDiscounts[color]}</b></span>)}</div>
             <p>宝石 {tokenTotal(viewerState)} 枚 · 预留 {viewerState?.reserveCard.length ?? 0} 张</p></section></aside>
       </main>
-      <section className={styles.timeline}><header><span>已加载 {replay.loadedCount} / {replay.totalSnapshots}</span>
+      <section className={styles.timeline} data-game-replay-auxiliary><header><span>已加载 {replay.loadedCount} / {replay.totalSnapshots}</span>
         {replay.backgroundLoading && <i />}{replay.detail?.game.endedAt && <ActionButton onClick={() => void openResults()}>最终结算</ActionButton>}</header>
-        {replay.progressError && <Feedback error>回放加载暂停<ActionButton variant="quiet" onClick={replay.retryProgress}>继续加载</ActionButton></Feedback>}
-        <div className={styles.controls}><ActionButton disabled={!replay.selectedIndex} onClick={() => select(replay.selectedIndex - 1)}>
-          <ChevronLeft size={15} />上一步</ActionButton>
-          <input type="range" min={0} max={Math.max(0, replay.totalSnapshots - 1)} value={preview}
-            onChange={eventValue => setPreview(Number(eventValue.target.value))}
-            onPointerUp={() => replay.selectIndex(preview)} onTouchEnd={() => replay.selectIndex(preview)}
-            onKeyUp={() => replay.selectIndex(preview)} aria-label="回放步骤" />
-          <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1}
-            onClick={() => select(replay.selectedIndex + 1)}>下一步<ChevronRight size={15} /></ActionButton></div>
+
+
         <div className={styles.events}>{replay.snapshots.map((snapshot, index) => {
           const pageOffset = Math.floor(index / REPLAY_PAGE_SIZE) * REPLAY_PAGE_SIZE;
           return <button key={index} aria-pressed={index === replay.selectedIndex}
@@ -189,7 +178,7 @@ function ReplayContent({ gameID }: { gameID: number }) {
               : commandLabels[(snapshot?.currentEvent ?? replay.detail?.events[index - 1])?.cmdType ?? ''] ?? '待载入'}</small></button>;
         })}</div>
       </section></>}
-  </div></AppShell>;
+  </div></GameReplayFrame></AppShell>;
 }
 
 export default function Replay() {

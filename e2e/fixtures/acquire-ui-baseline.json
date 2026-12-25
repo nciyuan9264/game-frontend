@@ -1,0 +1,426 @@
+{
+  "rows": [
+    {
+      "version": "original",
+      "width": 390,
+      "scene": "lobby",
+      "root": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "color": "rgb(233, 232, 223)",
+        "bg": "radial-gradient(at 75% 0px, rgba(49, 66, 60, 0.133), rgba(0, 0, 0, 0) 70%) repeat scroll 0% 0% / auto padding-box border-box, rgb(12, 25, 35) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(233, 232, 223)",
+        "font": "",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      "card": {
+        "rect": {
+          "x": 14,
+          "y": 563.65625,
+          "width": 362,
+          "height": 187.84375,
+          "top": 563.65625,
+          "right": 376,
+          "bottom": 751.5,
+          "left": 14
+        },
+        "color": "rgb(233, 232, 223)",
+        "bg": "rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(27, 48, 58), rgb(23, 42, 52)) repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "1px solid rgb(53, 75, 85)",
+        "font": "",
+        "padding": "16px 16px 14px",
+        "gap": "normal"
+      },
+      "title": {
+        "rect": {
+          "x": 31,
+          "y": 597.25,
+          "width": 200.71875,
+          "height": 26.25,
+          "top": 597.25,
+          "right": 231.71875,
+          "bottom": 623.5,
+          "left": 31
+        },
+        "color": "rgb(240, 229, 205)",
+        "bg": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(240, 229, 205)",
+        "font": "",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      "action": {
+        "rect": {
+          "x": 259,
+          "y": 698.5,
+          "width": 100,
+          "height": 38,
+          "top": 698.5,
+          "right": 359,
+          "bottom": 736.5,
+          "left": 259
+        },
+        "color": "rgb(225, 219, 191)",
+        "bg": "rgba(113, 137, 97, 0.086) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "1px solid rgba(113, 134, 106, 0.44)",
+        "font": "",
+        "padding": "0px 11px",
+        "gap": "9px"
+      },
+      "seats": []
+    },
+    {
+      "version": "original",
+      "width": 390,
+      "scene": "room-ready",
+      "root": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 390,
+          "height": 844,
+          "top": 0,
+          "right": 390,
+          "bottom": 844,
+          "left": 0
+        },
+        "color": "rgb(233, 232, 223)",
+        "bg": "radial-gradient(at 75% 0px, rgba(49, 66, 60, 0.133), rgba(0, 0, 0, 0) 70%) repeat scroll 0% 0% / auto padding-box border-box, rgb(12, 25, 35) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(233, 232, 223)",
+        "font": "",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      "seats": [
+        {
+          "rect": {
+            "x": 35,
+            "y": 249.84375,
+            "width": 154,
+            "height": 128,
+            "top": 249.84375,
+            "right": 189,
+            "bottom": 377.84375,
+            "left": 35
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgb(33, 62, 62) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px solid rgb(179, 147, 87)",
+          "font": "",
+          "padding": "14px 9px 11px",
+          "gap": "6px"
+        },
+        {
+          "rect": {
+            "x": 201,
+            "y": 249.84375,
+            "width": 154,
+            "height": 128,
+            "top": 249.84375,
+            "right": 355,
+            "bottom": 377.84375,
+            "left": 201
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgb(33, 62, 62) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px solid rgba(120, 152, 132, 0.34)",
+          "font": "",
+          "padding": "14px 9px 11px",
+          "gap": "6px"
+        },
+        {
+          "rect": {
+            "x": 35,
+            "y": 389.84375,
+            "width": 154,
+            "height": 128,
+            "top": 389.84375,
+            "right": 189,
+            "bottom": 517.84375,
+            "left": 35
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(120, 152, 132, 0.34)",
+          "font": "",
+          "padding": "14px 9px 11px",
+          "gap": "6px"
+        },
+        {
+          "rect": {
+            "x": 201,
+            "y": 389.84375,
+            "width": 154,
+            "height": 128,
+            "top": 389.84375,
+            "right": 355,
+            "bottom": 517.84375,
+            "left": 201
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(120, 152, 132, 0.34)",
+          "font": "",
+          "padding": "14px 9px 11px",
+          "gap": "6px"
+        },
+        {
+          "rect": {
+            "x": 35,
+            "y": 529.84375,
+            "width": 154,
+            "height": 128,
+            "top": 529.84375,
+            "right": 189,
+            "bottom": 657.84375,
+            "left": 35
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(120, 152, 132, 0.34)",
+          "font": "",
+          "padding": "14px 9px 11px",
+          "gap": "6px"
+        },
+        {
+          "rect": {
+            "x": 201,
+            "y": 529.84375,
+            "width": 154,
+            "height": 128,
+            "top": 529.84375,
+            "right": 355,
+            "bottom": 657.84375,
+            "left": 201
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(120, 152, 132, 0.34)",
+          "font": "",
+          "padding": "14px 9px 11px",
+          "gap": "6px"
+        }
+      ]
+    },
+    {
+      "version": "original",
+      "width": 1440,
+      "scene": "lobby",
+      "root": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "left": 0
+        },
+        "color": "rgb(233, 232, 223)",
+        "bg": "radial-gradient(at 75% 0px, rgba(49, 66, 60, 0.133), rgba(0, 0, 0, 0) 70%) repeat scroll 0% 0% / auto padding-box border-box, rgb(12, 25, 35) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(233, 232, 223)",
+        "font": "",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      "card": {
+        "rect": {
+          "x": 108,
+          "y": 557,
+          "width": 479,
+          "height": 213.75,
+          "top": 557,
+          "right": 587,
+          "bottom": 770.75,
+          "left": 108
+        },
+        "color": "rgb(233, 232, 223)",
+        "bg": "rgba(0, 0, 0, 0) linear-gradient(115deg, rgb(27, 48, 58), rgb(23, 42, 52)) repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "1px solid rgb(53, 75, 85)",
+        "font": "",
+        "padding": "20px 22px 17px",
+        "gap": "normal"
+      },
+      "title": {
+        "rect": {
+          "x": 131,
+          "y": 597,
+          "width": 223.296875,
+          "height": 28.75,
+          "top": 597,
+          "right": 354.296875,
+          "bottom": 625.75,
+          "left": 131
+        },
+        "color": "rgb(240, 229, 205)",
+        "bg": "rgba(0, 0, 0, 0) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(240, 229, 205)",
+        "font": "",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      "action": {
+        "rect": {
+          "x": 453,
+          "y": 714.75,
+          "width": 111,
+          "height": 38,
+          "top": 714.75,
+          "right": 564,
+          "bottom": 752.75,
+          "left": 453
+        },
+        "color": "rgb(225, 219, 191)",
+        "bg": "rgba(113, 137, 97, 0.086) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "1px solid rgba(113, 134, 106, 0.44)",
+        "font": "",
+        "padding": "0px 14px",
+        "gap": "12px"
+      },
+      "seats": []
+    },
+    {
+      "version": "original",
+      "width": 1440,
+      "scene": "room-ready",
+      "root": {
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "width": 1440,
+          "height": 900,
+          "top": 0,
+          "right": 1440,
+          "bottom": 900,
+          "left": 0
+        },
+        "color": "rgb(233, 232, 223)",
+        "bg": "radial-gradient(at 75% 0px, rgba(49, 66, 60, 0.133), rgba(0, 0, 0, 0) 70%) repeat scroll 0% 0% / auto padding-box border-box, rgb(12, 25, 35) none repeat scroll 0% 0% / auto padding-box border-box",
+        "border": "0px none rgb(233, 232, 223)",
+        "font": "",
+        "padding": "0px",
+        "gap": "normal"
+      },
+      "seats": [
+        {
+          "rect": {
+            "x": 316.9375,
+            "y": 244.046875,
+            "width": 165,
+            "height": 126,
+            "top": 244.046875,
+            "right": 481.9375,
+            "bottom": 370.046875,
+            "left": 316.9375
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(0, 0, 0, 0) linear-gradient(140deg, rgba(33, 60, 61, 0.937), rgba(27, 52, 59, 0.92)) repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px solid rgba(179, 147, 87, 0.5)",
+          "font": "",
+          "padding": "11px 12px 10px",
+          "gap": "7px"
+        },
+        {
+          "rect": {
+            "x": 631.046875,
+            "y": 244.046875,
+            "width": 165,
+            "height": 126,
+            "top": 244.046875,
+            "right": 796.046875,
+            "bottom": 370.046875,
+            "left": 631.046875
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(0, 0, 0, 0) linear-gradient(140deg, rgba(33, 60, 61, 0.937), rgba(27, 52, 59, 0.92)) repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px solid rgba(120, 152, 132, 0.34)",
+          "font": "",
+          "padding": "11px 12px 10px",
+          "gap": "7px"
+        },
+        {
+          "rect": {
+            "x": 86.609375,
+            "y": 420.640625,
+            "width": 165,
+            "height": 123,
+            "top": 420.640625,
+            "right": 251.609375,
+            "bottom": 543.640625,
+            "left": 86.609375
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(18, 44, 50, 0.16) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(117, 149, 130, 0.376)",
+          "font": "",
+          "padding": "11px 12px 10px",
+          "gap": "7px"
+        },
+        {
+          "rect": {
+            "x": 861.375,
+            "y": 420.640625,
+            "width": 165,
+            "height": 123,
+            "top": 420.640625,
+            "right": 1026.375,
+            "bottom": 543.640625,
+            "left": 861.375
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(18, 44, 50, 0.16) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(117, 149, 130, 0.376)",
+          "font": "",
+          "padding": "11px 12px 10px",
+          "gap": "7px"
+        },
+        {
+          "rect": {
+            "x": 316.9375,
+            "y": 585.4375,
+            "width": 165,
+            "height": 123,
+            "top": 585.4375,
+            "right": 481.9375,
+            "bottom": 708.4375,
+            "left": 316.9375
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(18, 44, 50, 0.16) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(117, 149, 130, 0.376)",
+          "font": "",
+          "padding": "11px 12px 10px",
+          "gap": "7px"
+        },
+        {
+          "rect": {
+            "x": 631.046875,
+            "y": 585.4375,
+            "width": 165,
+            "height": 123,
+            "top": 585.4375,
+            "right": 796.046875,
+            "bottom": 708.4375,
+            "left": 631.046875
+          },
+          "color": "rgb(233, 232, 223)",
+          "bg": "rgba(18, 44, 50, 0.16) none repeat scroll 0% 0% / auto padding-box border-box",
+          "border": "1px dashed rgba(117, 149, 130, 0.376)",
+          "font": "",
+          "padding": "11px 12px 10px",
+          "gap": "7px"
+        }
+      ]
+    }
+  ]
+}

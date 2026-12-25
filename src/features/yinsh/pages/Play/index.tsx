@@ -1,14 +1,12 @@
-import {
-  ArrowLeft, ArrowRight, BookOpen, Check, CheckCircle2, Clock3, Flag,
-  History, Info, Maximize2, Minimize2, RotateCcw,
-  ShieldCheck, Trophy, Users, X,
-} from 'lucide-react';
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { ArrowRight, BookOpen, Check, CheckCircle2, Clock3, Flag, History, Info, Maximize2, Minimize2, RotateCcw, ShieldCheck, Trophy, Users, X } from 'lucide-react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { Board } from '../../components/Board';
 import { PlayerAvatar } from '../../components/AppShell';
-import { Brand, MarkerToken, RingIcon } from '../../components/Artwork';
+import { MarkerToken, RingIcon } from '../../components/Artwork';
 import { Dialog } from '../../components/Dialog';
 import type { YinshSession } from '../../hooks/useYinshSession';
 import { useYinshMotion } from '../../hooks/useYinshMotion';
@@ -238,54 +236,23 @@ export function Play({
       onRestart={onStartNextMatch} restarting={startNextMatchPending} />;
   }
 
-  return <div data-testid="yinsh-play" className={styles.play}>
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker={`YINSH · ${currentRound}`}
-      title={data.roomID}
-      status={!ended && data.roomData.turnDeadline && myTurn
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker={`YINSH · ${currentRound}`}
+        title={data.roomID}
+        status={!ended && data.roomData.turnDeadline && myTurn
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-      actions={<>
-        <button type="button" aria-label="查看棋谱" title="查看棋谱"
-          onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-        <button type="button" aria-label="玩法指南" title="玩法指南"
-          onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-        {!ended && <button type="button" aria-label="认输" title="认输"
-          onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-        {ended && <button type="button" aria-label="返回终局结算" title="返回终局结算"
-          onClick={() => ui.setShowResults(true)}><Trophy size={17} /></button>}
-      </>}
-    />
-    <header className={styles.topbar} data-game-desktop-topbar><button type="button" aria-label="离开对局" onClick={onLeave}><ArrowLeft size={20} /></button>
-      <Brand /><span className={styles.divider} />
-      <div className={styles.room}><strong>{data.roomID}</strong>
-        <small>{currentRound} · 经典规则 · 服务端权威</small></div>
-      <span className={styles.spacer} />
-      <button type="button" aria-label="查看棋谱" onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-      <button type="button" aria-label="玩法指南" onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-      {!ended && <button type="button" aria-label="认输" title="认输"
-        onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-      {ended
-        ? <button type="button" className={styles.resultReturn}
-          aria-label="返回终局结算" onClick={() => ui.setShowResults(true)}>
-          <Trophy size={15} /><span>结算</span></button>
-        : <span className={styles.timer}><small>TIME</small>
-          {data.roomData.turnDeadline && myTurn
-            ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
-            : <b>--</b>}</span>}
-    </header>
-    <div className={styles.live} role="status" aria-live="polite">
+        actions={[ ...[ { id: 'activity' as const, label: "查看棋谱", onAction: () => ui.setPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div data-testid="yinsh-play" className={styles.play} data-game-play-content><div className={styles.live} role="status" aria-live="polite">
       {motionState.busy ? '服务端已确认，正在展示这一步'
         : session.pending ? '等待服务端确认…' : session.connection.status !== 'connected'
         ? '连接中断，棋盘保持只读'
         : ui.feedback?.text ?? motionState.receipt ?? phaseDescription}
-    </div>
-    <main className={styles.content}><div className={styles.matchHeading}>
+    </div><main className={styles.content}><div className={styles.matchHeading}>
       <div><span className={styles.eyebrow}>THE QUIET STRATEGY</span><h1>进退之间，胜负无声。</h1></div>
       <div><span><Users size={14} />双人策略</span><span><Clock3 size={14} />分阶段计时</span></div></div>
-      <div className={styles.layout}><section className={styles.boardColumn}>
+      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}><section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
         <div className={styles.desktopPlayers}>
           {whiteID && <PlayerCard playerID={whiteID} data={boardData} active={boardData.roomData.currentPlayer === whiteID} />}
           <span className={styles.versus}>VS<small>先取三环</small></span>
@@ -331,7 +298,7 @@ export function Play({
         <p className={styles.footnote}><ShieldCheck size={13} />第 {boardData.roomData.roundNo} 局 ·
           {boardData.roomData.players[boardData.playerId]?.ai ? 'AI' : '在线'}对局 · 所有合法操作由服务端确认</p>
       </section>
-      <aside className={styles.sidebar}><section data-testid="turn-status"
+      <aside className={styles.sidebar} data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="yinsh-actions-1" aria-label="当前行动"><section data-testid="turn-status"
         className={`${styles.actionCard} ${motionState.busy ? styles.actionMoving : ''} ${ui.feedback?.error ? styles.actionError : ''}`}>
         <div className={styles.actionEyebrow}><span className={styles.eyebrow}>{ended ? 'THE FINAL CHAPTER' : myTurn ? 'YOUR TURN' : 'OPPONENT’S TURN'}</span><i /></div>
         <div className={styles.turnCopy}><span className={styles.turnRing}><RingIcon side={motionState.motion?.side ?? currentSide ?? 'white'} /></span><div>
@@ -372,23 +339,18 @@ export function Play({
         <p>每次五连，取走一枚己方圆环。<br />越接近胜利，越需要深思熟虑。</p></section>
       <section className={styles.journalCard}><header><h3>行棋记录</h3><button type="button" onClick={() => ui.setPanel('activity')}>全部 <ArrowRight size={13} /></button></header>
         <Journal data={boardData} /><footer><span>公共棋子池</span><strong>{boardData.roomData.markerPool}<small> / 51</small></strong></footer></section>
-      </aside></div>
-    </main>
-    {!ended && <div className={styles.mobileDock}
+      </aside></div></GameMatchLayout>
+    </main>{!ended && <div className={styles.mobileDock}
       data-testid="yinsh-mobile-dock"><button type="button" aria-label="取消选择"
       disabled={!ui.selectedRing} onClick={ui.clearSelection}><X size={18} /></button>
       <ActionButton variant="primary" disabled={!actionEnabled}
-        aria-busy={motionState.busy} onClick={mainAction}>{actionLabel}</ActionButton></div>}
-
-    {ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
-      onClose={() => ui.setPanel(undefined)}><Journal data={boardData} full /></Dialog>}
-    {ui.panel === 'rules' && <Dialog title="每一次翻转，都有章法。" eyebrow="THE YINSH HANDBOOK" wide
+        aria-busy={motionState.busy} onClick={mainAction}>{actionLabel}</ActionButton></div>}{ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
+      onClose={() => ui.setPanel(undefined)}><Journal data={boardData} full /></Dialog>}{ui.panel === 'rules' && <Dialog title="每一次翻转，都有章法。" eyebrow="THE YINSH HANDBOOK" wide
       onClose={() => ui.setPanel(undefined)} footer={<ActionButton variant="primary" onClick={() => ui.setPanel(undefined)}>知道了</ActionButton>}>
       <div className={styles.rules}>{guideSections.map(([title, copy], index) => <article key={title}>
         <span>0{index + 1}</span><div><h3>{title}</h3><p>{copy}</p></div></article>)}
         <p><ShieldCheck size={16} />经典三环规则，不包含 Blitz 变体。</p></div>
-    </Dialog>}
-    {ui.panel === 'points' && <Dialog
+    </Dialog>}{ui.panel === 'points' && <Dialog
       title={data.roomData.gameStatus === 'placement'
         ? '按坐标布环'
         : data.roomData.gameStatus === 'remove_ring'
@@ -417,12 +379,10 @@ export function Play({
                 ? '取走此环'
                 : `${data.roomData.legalMoves[pointID]?.length ?? 0} 个落点`}</small>
         </button>)}</div>
-    </Dialog>}
-    {ui.panel === 'resign' && <Dialog title="这一步，想好了吗？" eyebrow="END THIS GAME" onClose={() => ui.setPanel(undefined)}
+    </Dialog>}{ui.panel === 'resign' && <Dialog title="这一步，想好了吗？" eyebrow="END THIS GAME" onClose={() => ui.setPanel(undefined)}
       footer={<><ActionButton onClick={() => ui.setPanel(undefined)}>继续思考</ActionButton>
         <ActionButton variant="danger" disabled={!!session.pending}
           onClick={() => { if (session.submit('game_resign')) ui.setPanel(undefined); }}>确认认输<Flag size={15} /></ActionButton></>}>
       <p className={styles.resign}><Info size={17} />认输会立即结束当前对局，结果将进入正式战绩。</p>
-    </Dialog>}
-  </div>;
+    </Dialog>}</div></GameMatchViewport>;
 }

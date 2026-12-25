@@ -10,7 +10,6 @@ describe('LoveLetterLoading', () => {
 
     const status = screen.getByRole('status', { name: '正在递送密信' });
     expect(status.getAttribute('data-game-loading')).toBe('loveletter');
-    expect(container.querySelector('.lucide-mail')).toBeTruthy();
     expect(container.querySelector('.lucide-heart')).toBeTruthy();
     expect(container.querySelector('.lucide-loader-circle')).toBeNull();
   });

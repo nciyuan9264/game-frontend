@@ -1,25 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight, BookOpen, Clock, Fingerprint,
-  LogOut, Mail, Pencil, ShieldCheck, Trophy, Users,
-} from 'lucide-react';
-import {
-  GameMobileGuide,
-  GameMobileProfile,
-  GameMobileRankings,
-} from '@/components/GameUI/GamePublicMobile';
+import { Clock, Fingerprint, Users } from 'lucide-react';
+import { GameGuidePage, GameProfilePage, GameRankingsPage } from '@/components/GameUI/GamePublicPages';
 import { getProfile, hasAdminRole } from '@/features/game-core/api/auth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameTabs } from '@/components/GameUI/GameTabs';
+
 import { Feedback } from '@/components/GameUI/Panel';
 import { useGameHistory } from '@/features/game-core/hooks/useGameHistory';
 import { useGameLeaderboard } from '@/features/game-core/hooks/useGameLeaderboard';
 import { useGameLogout } from '@/features/game-core/hooks/useGameLogout';
 import { useGameStats } from '@/features/game-core/hooks/useGameStats';
 import { useGuideSteps } from '@/features/game-core/hooks/useGuideSteps';
-import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+
 import type {
   DavinciLeaderboardEntry,
   LeaderboardEntry,
@@ -60,7 +53,7 @@ const guideSteps = [
 ] as const;
 
 export function Rankings() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const [mode, setMode] = useState<'wins' | 'games'>('wins');
   const sort: LeaderboardSortDim = mode === 'games' ? 'totalGames' : 'metric';
@@ -70,11 +63,12 @@ export function Rankings() {
     sort,
     isEntry: isDavinciEntry,
   });
-  const myIndex = entries.findIndex(entry => String(entry.userID) === String(profile.data?.id));
 
-  if (isMobile) {
+
+
+{
     return <AppShell title="排行榜" profile={profile.data}>
-      <GameMobileRankings eyebrow="DAVINCI LEADERBOARD"
+      <GameRankingsPage eyebrow="DAVINCI LEADERBOARD"
         title="密码破译榜"
         description="胜率记录判断的准确度，场次记录持续对局的经验。"
         modes={[
@@ -100,37 +94,18 @@ export function Rankings() {
       />
     </AppShell>;
   }
-  return <AppShell title="排行榜" profile={profile.data}><div className={styles.page}>
-    <header className={styles.heading}><div><small>THE SHARPEST MINDS</small><h1>每一次破解，都留下记录。</h1></div><Trophy size={30} /></header>
-    <section className={styles.rankSummary}><div><small>DAVINCI LEADERBOARD</small><h2>密码破译榜</h2><p>胜率记录判断的准确度，场次记录持续对局的经验。</p></div>
-      <span><small>我的排名</small><b>{myIndex >= 0 ? `#${myIndex + 1}` : '—'}</b></span></section>
-    <GameTabs className={styles.rankTabs} activeClassName={styles.active}
-      ariaLabel="排行榜模式" value={mode} onChange={setMode}
-      items={[{ value: 'wins', label: '胜率榜' }, { value: 'games', label: '场次榜' }]} />
-    <section className={styles.rankList}>
-      <header><span>名次</span><span>玩家</span><span>胜场</span><span>胜率</span><span>对局</span></header>
-      {entries.map((entry, index) => <div key={entry.userID} className={String(entry.userID) === String(profile.data?.id) ? styles.mine : ''}>
-        <span>{index === 0 ? <Trophy size={18} /> : String(index + 1).padStart(2, '0')}</span>
-        <span><PlayerAvatar name={entry.displayName} avatar={entry.avatar} size={34} /><b>{entry.displayName}</b></span>
-        <span>{entry.wins}</span><span>{(entry.winRate * 100).toFixed(1)}%</span><span>{entry.totalGames}</span>
-      </div>)}
-      {loading && !entries.length && <DavinciLoading title="正在整理破译记录。" description="读取排行榜" />}
-      {error && <Feedback error>{error}</Feedback>}
-      {!loading && !error && !entries.length && <Feedback>暂时还没有排行记录。</Feedback>}
-    </section>
-    {hasMore && !!entries.length && <ActionButton className={styles.loadMore} pending={loading} onClick={loadMore}>加载更多</ActionButton>}
-  </div></AppShell>;
 }
 
 export function Guide() {
-  const { isMobile } = useMobileViewport();
+
   const navigate = useNavigate();
   const profile = useAsyncResource(getProfile);
   const guide = useGuideSteps(guideSteps);
   const step = guide.current;
-  if (isMobile) {
+
+{
     return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-      <GameMobileGuide
+      <GameGuidePage
         visualFill
         visual={<div className={styles.tileDemo}><div>
           <span className={styles.blackTile}>3</span>
@@ -157,31 +132,10 @@ export function Guide() {
       />
     </AppShell>;
   }
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter><div className={`${styles.page} ${styles.guidePage}`}>
-    <header className={styles.heading}><div><small>LEARN THE CIPHER</small><h1>四步，读懂一场密码对决。</h1></div><BookOpen size={30} /></header>
-    <div className={styles.guideLayout}><aside className={styles.tileDemo}>
-      <div><span className={styles.blackTile}>3</span><span className={styles.whiteTile}>3</span><span className={styles.blackTile}>7</span><span className={styles.whiteTile}>—</span></div>
-      <p>黑 3 排在白 3 之前；JOKER 可以隐藏在任意位置。</p>
-      <footer><span><Users size={16} />2 人</span><span><Clock size={16} />约 20 分钟</span><span><Fingerprint size={16} />26 张牌</span></footer>
-    </aside><section className={styles.guidePanel}>
-      <GameTabs className={styles.guideTabs} activeClassName={styles.active}
-        ariaLabel="玩法章节" value={guide.index} onChange={guide.select}
-        items={guideSteps.map((item, index) => ({
-          value: index,
-          label: `${String(index + 1).padStart(2, '0')} ${item.tab}`,
-        }))} />
-      <small>THE ESSENTIALS</small><h2>{step.title}</h2><p>{step.text}</p>
-      <ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>
-      <div className={styles.guideHint}><ShieldCheck size={16} />在线对局的合法操作与牌序由服务端校验。</div>
-      <ActionButton variant="primary" onClick={() => guide.isLast ? navigate('/game/davinci') : guide.next()}>
-        {guide.isLast ? '进入大厅' : '下一步'}<ArrowRight size={16} />
-      </ActionButton>
-    </section></div>
-  </div></AppShell>;
 }
 
 export function My() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const stats = useGameStats('davinci');
   const {
@@ -189,8 +143,7 @@ export function My() {
     error: historyError,
     loading: historyLoading,
     hasMore,
-    loadMore,
-  } = useGameHistory({ gameType: 'davinci', pageSize: 20 });
+    loadMore, retry: retryProfileHistory} = useGameHistory({ gameType: 'davinci', pageSize: 20 });
   const logoutAction = useGameLogout();
   const handleLogout = async () => {
     if (!window.confirm('确定要退出登录吗？')) return;
@@ -198,7 +151,8 @@ export function My() {
   };
   const loading = profile.loading && !profile.data || stats.loading && !stats.data || historyLoading && !games.length;
 
-  if (isMobile) {
+
+{
     const historyItems = games.map(game => {
       const me = game.players?.find(player => player.userID != null
         && String(player.userID) === String(profile.data?.id));
@@ -214,7 +168,7 @@ export function My() {
       {loading
         ? <DavinciLoading title="正在整理你的破译档案。"
           description="同步身份、战绩与历史对局" />
-        : <GameMobileProfile
+        : <GameProfilePage
           avatar={<PlayerAvatar name={profile.data?.name ?? '玩家'}
             avatar={profile.data?.avatar} size={60} />}
           eyebrow="THE CODE BREAKER"
@@ -238,41 +192,7 @@ export function My() {
           logoutPending={logoutAction.pending}
           logoutError={logoutAction.error}
           onLogout={() => void handleLogout()}
-        />}
+         historyError={historyError} onHistoryRetry={retryProfileHistory} />}
     </AppShell>;
   }
-  return <AppShell title="玩家档案" profile={profile.data} compactMobileFooter><div className={`${styles.page} ${styles.profilePage}`}>
-    <header className={styles.heading}><div><small>YOUR CIPHER RECORD</small><h1>身份、判断与每一场对决。</h1></div><UserRoundIcon /></header>
-    {loading ? <DavinciLoading title="正在整理你的破译档案。" description="同步身份、战绩与历史对局" /> : <div className={styles.profileLayout}>
-      <section className={styles.profileDisplay} data-testid="davinci-profile-card">
-        {profile.data && <><div className={styles.profileIdentity} data-testid="davinci-profile-identity">
-          <PlayerAvatar name={profile.data.name} avatar={profile.data.avatar} size={72} />
-          <div><small className={styles.profileEyebrow}>THE CODE BREAKER</small><h2>{profile.data.name}</h2>
-            <span>PLAYER ID · {profile.data.id}</span></div>
-        </div>
-        <div className={styles.profileEmail}><Mail size={14} />{profile.data.email || '邮箱未绑定'}</div></>}
-        <div className={styles.profileStats}><span><b>{stats.data?.totalGames ?? '—'}</b><small>对局</small></span>
-          <span><b>{stats.data?.wins ?? '—'}</b><small>胜场</small></span>
-          <span><b>{stats.data ? `${(stats.data.winRate * 100).toFixed(0)}%` : '—'}</b><small>胜率</small></span></div>
-        <div className={styles.profileManage}><a className={styles.profileEdit} href="https://auth.gamebus.online/profile"><Pencil size={14} />编辑资料</a>
-          <ActionButton variant="quiet" pending={logoutAction.pending} onClick={() => void handleLogout()}><LogOut size={14} />退出登录</ActionButton></div>
-        {logoutAction.error && <Feedback error>{logoutAction.error}</Feedback>}
-      </section>
-      <section className={styles.profileHistory} data-testid="davinci-profile-history"><h2>最近对局</h2>
-        {games.map(game => {
-          const me = game.players?.find(player => player.userID != null && String(player.userID) === String(profile.data?.id));
-          return <article key={game.id}><span className={me?.isWinner ? styles.win : styles.loss}>{me?.isWinner ? '胜' : '负'}</span>
-            <div><strong>{game.roomID}</strong>
-              <small>{new Date(game.startedAt).toLocaleString('zh-CN')}</small></div>
-            <span><b>{Math.max(0, Math.round(game.durationSeconds / 60))}</b><small>分钟</small></span></article>;
-        })}
-        {historyError && <Feedback error>{historyError}</Feedback>}
-        {!historyLoading && !historyError && !games.length && <Feedback>还没有对局记录。<Link to="/game/davinci">去大厅开始第一局</Link></Feedback>}
-      </section>
-    </div>}
-  </div></AppShell>;
-}
-
-function UserRoundIcon() {
-  return <span className={styles.headingIcon}><Fingerprint size={28} /></span>;
 }

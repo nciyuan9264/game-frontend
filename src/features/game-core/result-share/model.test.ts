@@ -5,12 +5,13 @@ import { toResultCardModel } from './model';
 import { resultCardThemes } from './themes';
 
 const gameTypes: GameType[] = [
- 'yahtzee',
+  'yahtzee',
+  'tickettoride',
+  'sevenwonders',
   'acquire',
-  'sevenwonders', 'azul',
+  'azul',
   'catan',
   'carcassonne',
-  'tickettoride',
   'splendor',
   'davinci',
   'yinsh',

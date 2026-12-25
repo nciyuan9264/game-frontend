@@ -1,16 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowLeft, ArrowRight, Check, Clock3, Layers3,
-  Lightbulb, LogOut, Mail, Pencil, Trophy, Users,
-} from 'lucide-react';
+import { ArrowRight, Check, Clock3, Layers3, Users } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import {
-  GameMobileGuide,
-  GameMobileProfile,
-  GameMobileRankings,
-} from '@/components/GameUI/GamePublicMobile';
-import { GameTabs } from '@/components/GameUI/GameTabs';
+import { GameGuidePage, GameProfilePage, GameRankingsPage } from '@/components/GameUI/GamePublicPages';
+
 import { Feedback } from '@/components/GameUI/Panel';
 import { getProfile, hasAdminRole } from '@/features/game-core/api/auth';
 import { useGameHistory } from '@/features/game-core/hooks/useGameHistory';
@@ -19,7 +12,7 @@ import { useGameLogout } from '@/features/game-core/hooks/useGameLogout';
 import { useGameStats } from '@/features/game-core/hooks/useGameStats';
 import { useGuideSteps } from '@/features/game-core/hooks/useGuideSteps';
 import { useInfiniteLoad } from '@/features/game-core/hooks/useInfiniteLoad';
-import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+
 import type { LeaderboardSortDim, SixNimmtLeaderboardEntry } from '@/features/game-core/model/history';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { AppShell, Bull, PlayerAvatar } from '../../components/AppShell';
@@ -32,17 +25,18 @@ import mascot from '../../assets/mascot.webp';
 const isRankEntry = (entry: SixNimmtLeaderboardEntry | { totalGames: number }): entry is SixNimmtLeaderboardEntry => 'avgRank' in entry;
 
 export function Rankings() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const [mode, setMode] = useState<'rank' | 'games'>('rank');
   const sentinel = useRef<HTMLDivElement>(null);
   const sort: LeaderboardSortDim = mode === 'games' ? 'totalGames' : 'metric';
   const leaderboard = useGameLeaderboard<SixNimmtLeaderboardEntry>({ gameType: 'sixnimmt', pageSize: 20, sort, isEntry: isRankEntry });
   useInfiniteLoad(sentinel, leaderboard.entries.length > 0 && leaderboard.hasMore && !leaderboard.loading && !leaderboard.error, leaderboard.loadMore);
-  const myIndex = leaderboard.entries.findIndex(entry => String(entry.userID) === String(profile.data?.id));
-  if (isMobile) {
+
+
+{
     return <AppShell title="牛头排行" profile={profile.data}>
-      <GameMobileRankings eyebrow="6 NIMMT! LEADERBOARD"
+      <GameRankingsPage eyebrow="6 NIMMT! LEADERBOARD"
         title="牧场稳手榜"
         description="用平均名次衡量稳定发挥，也记录每一场完整的经典 66 分赛。"
         modes={[
@@ -75,31 +69,6 @@ export function Rankings() {
       />
     </AppShell>;
   }
-  return <AppShell title="牛头排行" profile={profile.data}><div className="sn-community sn-rankings">
-    <header className="sn-community-heading"><div><span className="sn-eyebrow">LESS BULL. MORE GLORY.</span>
-      <h1>每一桌，都算数。</h1></div><span>真实完成对局</span></header>
-    <section className="sn-rank-hero"><Trophy size={35} /><div><small>6 NIMMT! LEADERBOARD</small>
-      <h2>牧场稳手榜</h2><p>用平均名次衡量稳定发挥，也记录每一场完整的经典 66 分赛。</p></div>
-      <aside><span>我的排名</span><b>{myIndex >= 0 ? `#${myIndex + 1}` : '—'}</b>
-        <small>{myIndex >= 0 ? `平均名次 ${leaderboard.entries[myIndex].avgRank.toFixed(2)}` : '完成一场后进入排行'}</small></aside></section>
-    <section className="sn-rank-panel">
-      <GameTabs ariaLabel="排行榜模式" value={mode} onChange={setMode} className="sn-tabs" activeClassName="active"
-        items={[{ value: 'rank', label: '平均名次' }, { value: 'games', label: '完成场次' }]} />
-      <div className="sn-rank-row head"><span>名次</span><span>玩家</span><span>完成对局</span><span>平均名次</span></div>
-      {leaderboard.loading && !leaderboard.entries.length && <SixNimmtLoading title="正在整理牧场榜单。" description="同步最新完成对局" />}
-      {leaderboard.error && !leaderboard.entries.length && <Feedback error>{leaderboard.error}<ActionButton onClick={leaderboard.retry}>重试</ActionButton></Feedback>}
-      {leaderboard.entries.map((entry, index) => {
-        const mine = String(entry.userID) === String(profile.data?.id);
-        return <div className={`sn-rank-row ${mine ? 'self' : ''}`} key={entry.userID}>
-          <span>{index === 0 ? <Trophy size={20} /> : String(index + 1).padStart(2, '0')}</span>
-          <span><PlayerAvatar name={entry.displayName} avatar={entry.avatar} size={36} /><b>{entry.displayName}</b>{mine && <em>你</em>}</span>
-          <span>{entry.totalGames}<small>场</small></span><strong>{entry.avgRank.toFixed(2)}</strong></div>;
-      })}
-      {!leaderboard.loading && !leaderboard.error && !leaderboard.entries.length && <div className="sn-empty"><Trophy size={30} />
-        <h3>榜单还在等待第一张记分表。</h3><p>完成一场线上对局后，真实成绩会出现在这里。</p></div>}
-      <div ref={sentinel} className="sn-infinite">{leaderboard.loading && !!leaderboard.entries.length && '继续加载中…'}
-        {!leaderboard.loading && !leaderboard.hasMore && !!leaderboard.entries.length && '已经到底了'}</div>
-    </section></div></AppShell>;
 }
 
 const guideSteps = [
@@ -111,7 +80,7 @@ const guideSteps = [
 ] as const;
 
 export function Guide() {
-  const { isMobile } = useMobileViewport();
+
   const navigate = useNavigate();
   const profile = useAsyncResource(getProfile);
   const guide = useGuideSteps(guideSteps);
@@ -136,9 +105,10 @@ export function Guide() {
         <NumberCard value={value} /><b>{bullheads(value)} 牛头</b>
       </span>)}</div>}
   </>;
-  if (isMobile) {
+
+{
     return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-      <GameMobileGuide
+      <GameGuidePage
         visual={<img src={mascot} alt="抱着数字牌的小牛" />}
         facts={[
           { icon: <Users />, value: '2–10', label: '人' },
@@ -160,32 +130,10 @@ export function Guide() {
       />
     </AppShell>;
   }
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter><div className="sn-community sn-guide">
-    <header className="sn-community-heading"><div><span className="sn-eyebrow">THE RULES, WITHOUT THE RULEBOOK</span>
-      <h1>三分钟，读懂这一桌。</h1></div></header>
-    <div className="sn-guide-layout"><aside><img src={mascot} alt="抱着数字牌的小牛" />
-      <div><span><Users size={17} />2–10 人</span><span><Clock3 size={17} />约 20 分钟</span><span><Layers3 size={17} />104 张牌</span></div>
-    </aside><section>
-      <GameTabs ariaLabel="玩法章节" value={guide.index} onChange={guide.select} className="sn-tabs" activeClassName="active"
-        items={guideSteps.map((item, index) => ({ value: index, label: `${String(index + 1).padStart(2, '0')} ${item.tab}` }))} />
-      <small className="sn-eyebrow">{step.eyebrow}</small><h2>{step.title}</h2><p>{step.text}</p>
-      <ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>
-      {guide.index === 1 && <div className="sn-guide-rows">{[23, 44, 64, 90].map((tail, index) => <span key={tail} className={tail === 64 ? 'right' : ''}>
-        <b>{String.fromCharCode(65 + index)} 行</b><NumberCard value={tail} compact />
-        <small>{tail < 68 ? `与 68 差 ${68 - tail}` : '不能进入'}</small>{tail === 64 && <Check size={14} />}</span>)}</div>}
-      {guide.index === 2 && <div className="sn-guide-sixth">{[30, 35, 39, 41, 44].map(value => <NumberCard key={value} value={value} compact />)}
-        <ArrowRight size={20} /><NumberCard value={46} compact /><span><Bull size={20} /><b>收走前五张</b></span></div>}
-      {guide.index === 3 && <div className="sn-point-guide">{[23, 25, 30, 44, 55].map(value => <span key={value}>
-        <NumberCard value={value} /><b>{bullheads(value)} 牛头</b></span>)}</div>}
-      <div className="sn-guide-hint"><Lightbulb size={15} /><span>随机、时限、合法操作与最终计分都以服务端权威状态为准。</span></div>
-      <div className="sn-guide-actions"><ActionButton disabled={guide.isFirst} onClick={guide.previous}><ArrowLeft size={14} />上一章</ActionButton>
-        <ActionButton variant="primary" onClick={() => guide.isLast ? navigate('/game/sixnimmt') : guide.next()}>
-          {guide.isLast ? '进入大厅' : '下一章'}<ArrowRight size={15} /></ActionButton></div>
-    </section></div></div></AppShell>;
 }
 
 export function My() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const stats = useGameStats('sixnimmt');
   const history = useGameHistory({ gameType: 'sixnimmt', pageSize: 20 });
@@ -193,7 +141,8 @@ export function My() {
   const [panel, setPanel] = useState<'logout'>();
   const handleLogout = useCallback(async () => { await logout.run(); }, [logout]);
   const loading = profile.loading && !profile.data || stats.loading && !stats.data || history.loading && !history.games.length;
-  if (isMobile) {
+
+{
     const historyItems = history.games.map(game => {
       const me = game.players?.find(player =>
         String(player.userID) === String(profile.data?.id));
@@ -211,7 +160,7 @@ export function My() {
       {loading
         ? <SixNimmtLoading title="正在整理你的牧场档案。"
           description="同步身份、战绩与历史对局" />
-        : <GameMobileProfile
+        : <GameProfilePage
           avatar={<PlayerAvatar name={profile.data?.name || '牧场玩家'}
             avatar={profile.data?.avatar} size={60} />}
           eyebrow="ONLINE HERD KEEPER"
@@ -234,7 +183,7 @@ export function My() {
           isAdmin={hasAdminRole(profile.data)}
           logoutPending={logout.pending} logoutError={logout.error}
           onLogout={() => setPanel('logout')}
-        />}
+         historyError={history.error} onHistoryRetry={history.retry} />}
       {panel === 'logout' && <Dialog title="离开当前账号？"
         eyebrow="SIGN OUT" onClose={() => setPanel(undefined)}
         footer={<><ActionButton onClick={() => setPanel(undefined)}>取消</ActionButton>
@@ -244,41 +193,4 @@ export function My() {
       </Dialog>}
     </AppShell>;
   }
-  return <AppShell title="我的牌局" profile={profile.data} compactMobileFooter><div className="sn-community sn-profile-page">
-    <header className="sn-community-heading"><div><span className="sn-eyebrow">YOUR TABLE STORIES</span>
-      <h1>每一桌，都有点小故事。</h1></div></header>
-    {loading ? <SixNimmtLoading title="正在整理你的牧场档案。" description="同步身份、战绩与历史对局" /> : <div className="sn-profile-layout">
-      <section className="sn-profile-display">
-        <div className="sn-profile-identity">
-          <PlayerAvatar name={profile.data?.name || '牧场玩家'} avatar={profile.data?.avatar} size={72} />
-          <div><small className="sn-profile-eyebrow">ONLINE HERD KEEPER</small>
-            <h2>{profile.data?.name || '牧场玩家'}</h2>
-            <span>PLAYER ID · {profile.data?.id ?? '—'}</span></div>
-        </div>
-        <div className="sn-profile-email"><Mail size={14} />{profile.data?.email || '邮箱未绑定'}</div>
-        <div className="sn-profile-stats"><span><b>{stats.data?.totalGames ?? 0}</b><small>完成对局</small></span>
-          <span><b>{stats.data?.wins ?? 0}</b><small>胜场</small></span>
-          <span><b>{(stats.data?.avgScore ?? 0).toFixed(1)}</b><small>平均牛头</small></span></div>
-        <div className="sn-profile-manage"><a href="https://auth.gamebus.online/profile"><Pencil size={14} />编辑资料</a>
-          <button type="button" onClick={() => setPanel('logout')}><LogOut size={14} />退出登录</button></div>
-        {logout.error && <p role="alert" className="sn-profile-logout-error">{logout.error}</p>}
-      </section>
-      <section className="sn-history"><header><h2>牌局档案</h2><span>{stats.data?.totalGames ?? 0} 场</span></header>
-        {history.error && <Feedback error>{history.error}<ActionButton onClick={history.retry}>重试</ActionButton></Feedback>}
-        {history.games.map(game => {
-          const me = game.players?.find(player => String(player.userID) === String(profile.data?.id));
-          return <article key={game.id}><span><Bull size={20} /></span><div><b>{game.roomID}</b>
-            <small>{new Date(game.startedAt).toLocaleString('zh-CN')} · {Math.max(0, Math.round(game.durationSeconds / 60))} 分钟</small>
-            <small>{me?.isWinner ? '本场获胜' : `最终第 ${me?.finalRank ?? '—'} 名`} · {me?.finalScore ?? 0} 牛头</small></div>
-            {game.endedAt ? <Link to={`/game/sixnimmt/replay/${game.id}`}>全知回放<ArrowRight size={14} /></Link> : <em>进行中</em>}</article>;
-        })}
-        {!history.loading && !history.error && !history.games.length && <div className="sn-empty"><Bull size={30} />
-          <h3>第一桌故事，还没开始。</h3><p>完成一场对局后，结果和回放会留在这里。</p>
-          <Link to="/game/sixnimmt">进入大厅<ArrowRight size={14} /></Link></div>}
-        {history.hasMore && <ActionButton disabled={history.loading} onClick={history.loadMore}>{history.loading ? '载入中…' : '加载更多对局'}</ActionButton>}
-      </section></div>}
-    {panel === 'logout' && <Dialog title="离开当前账号？" eyebrow="SIGN OUT" onClose={() => setPanel(undefined)}
-      footer={<><ActionButton onClick={() => setPanel(undefined)}>取消</ActionButton><ActionButton variant="danger" pending={logout.pending} onClick={handleLogout}>退出登录</ActionButton></>}>
-      <p>退出不会删除线上战绩与历史回放，下次登录后仍可查看。</p></Dialog>}
-  </div></AppShell>;
 }

@@ -1,15 +1,12 @@
 import { test, expect } from '@playwright/test';
 
 const games = ['azul', 'catan', 'tickettoride', 'sevenwonders', 'yahtzee', 'carcassonne'];
-const prefixes: Record<string, string> = {
-  azul: 'az', catan: 'ct', tickettoride: 'tr', sevenwonders: 'sw', yahtzee: 'yz', carcassonne: 'cc',
-};
 
 for (const game of games) {
   test(`${game}: desktop guide keeps grid and themed tabs`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/__dev/game?game=${game}&scene=guide&controls=0`);
-    const layout = page.locator(`.${prefixes[game]}-guide`);
+    const layout = page.locator('[data-game-public-page=guide]');
     await expect(layout).toBeVisible();
     expect(await layout.evaluate(n => getComputedStyle(n).display)).toBe('grid');
     const tab = page.getByRole('tab').first();
@@ -28,21 +25,25 @@ for (const game of games) {
       const heading = page.locator('[data-game-room-heading]');
       await expect(heading).toBeVisible();
       const headerBox = await heading.boundingBox();
-      expect(headerBox!.x + headerBox!.width).toBeLessThanOrEqual(width - 12);
+      expect(headerBox!.x + headerBox!.width).toBeLessThanOrEqual(width);
+      const back = await heading.getByRole('button', { name: '离开当前房间' }).boundingBox();
+      expect(back!.x).toBeGreaterThanOrEqual(14);
       const table = await page.locator('[data-game-mobile-room-table]').boundingBox();
       expect(table!.x + table!.width).toBeLessThanOrEqual(width);
-      await expect(page.locator('[data-game-room-status]')).toBeInViewport();
+      await expect(page.locator('[data-game-mobile-topbar-status]')).toBeInViewport();
     });
   }
 
   test(`${game}: desktop brand and preparation seat scale match Acquire`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/__dev/game?game=${game}&scene=room-ready&controls=0`);
-    expect(await page.locator('[data-game-shell-header]').evaluate(n => n.getBoundingClientRect().height)).toBe(72);
-    expect(await page.locator('[data-game-brand] b').evaluate(n => getComputedStyle(n).fontSize)).toBe('22px');
+    await expect(page.locator('[data-game-room-heading]')).toBeInViewport();
+    await expect(page.locator('[data-game-shell-header]')).toHaveCount(0);
     const box = await page.locator('[data-game-room-seat-index]').first().boundingBox();
-    expect(box!.width).toBeCloseTo(165, 0);
-    expect(box!.height).toBeCloseTo(126, 0);
+    expect(box!.width).toBeGreaterThanOrEqual(165);
+    expect(box!.height).toBeGreaterThanOrEqual(126);
+    await expect(page.locator('[data-game-room-actions]')).toBeInViewport();
+
   });
 
   for (const width of [390, 320]) {

@@ -1,3 +1,5 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
   useEffect,
   useMemo,
@@ -27,10 +29,8 @@ import {
   Target,
   TriangleAlert,
 } from 'lucide-react';
-import {
-  GameMobileTopbar,
-  GameMobileTopbarCountdown,
-} from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
+import { GameMobileTopbarCountdown } from '@/components/GameUI/GameMobileTopbar';
 import {
   Brand,
   CardBack,
@@ -296,8 +296,7 @@ export function Play({
 
   return <div className={`game-app ${isRunner ? 'runner-game' : 'marshal-game'}`}
     data-testid="fugitive-play">
-    <div className="game-underlay" aria-hidden={!!panel}>
-      <GameMobileTopbar
+    <GameMatchViewport topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker={`#${data.roomID} · 第 ${pad(data.roomData.roundNo)} 回合`}
@@ -305,16 +304,7 @@ export function Play({
         status={phase !== 'end' && myTurn && countdown
           ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
           : undefined}
-        actions={<>
-          <button className="icon-button" type="button" aria-label="追逐记录"
-            title="追逐记录"
-            onClick={() => setPanel('history')}><History size={19} /></button>
-          <button className="icon-button" type="button" aria-label="对局规则"
-            title="对局规则"
-            onClick={() => setPanel('rules')}><BookOpen size={19} /></button>
-        </>}
-      />
-      <div className="topbar" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'activity' as const, label: "追逐记录", onAction: () => setPanel('history'), icon: <><History size={19} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => setPanel('rules'), icon: <><BookOpen size={19} /></> } ] ]} />}><div className="game-underlay" aria-hidden={!!panel} data-game-play-content><div className="topbar" data-game-desktop-topbar>
         <header className="game-header">
           <button className="icon-button" type="button" aria-label="离开对局"
             onClick={onLeave}><ArrowLeft size={20} /></button>
@@ -328,10 +318,7 @@ export function Play({
           <button className="icon-button" type="button" aria-label="对局规则"
             onClick={() => setPanel('rules')}><BookOpen size={19} /></button>
         </header>
-      </div>
-      {connectionNotice && <div className="toast" role="status">{connectionNotice}</div>}
-      {session.feedback && <div className="toast" role="alert">{session.feedback}</div>}
-      <main className="game-main">
+      </div>{connectionNotice && <div className="toast" role="status">{connectionNotice}</div>}{session.feedback && <div className="toast" role="alert">{session.feedback}</div>}<main className="game-main">
         <section className="match-strip framework-player-strip" aria-label="玩家概览">
           {(['fugitive', 'marshal'] as const).map(item => {
             const playerID = Object.keys(data.playerData).find(id =>
@@ -360,7 +347,7 @@ export function Play({
           <small>{countdown || (phase === 'draw' ? '01 / 补充手牌' : '02 / 采取行动')}</small>
         </div>
 
-        <div className="game-layout"><div className="game-left">
+        <GameMatchLayout variant="board-with-sidebar" preserve><div className="game-layout"><div className="game-left" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <section className="route-board" data-testid="fugitive-route">
             <header className="board-heading"><div><Eyebrow>THE ESCAPE ROUTE</Eyebrow>
               <h2>逃亡路线</h2></div>
@@ -458,7 +445,7 @@ export function Play({
           </section>
         </div>
 
-        <aside className="action-sidebar">
+        <aside className="action-sidebar" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="fugitive-actions-1" aria-label="当前行动">
           <section className="mission-card">
             <div className="mission-heading"><span className={`role-symbol ${isRunner ? 'orange' : ''}`}>
               {isRunner ? <Footprints size={21} /> : <Shield size={21} />}</span>
@@ -505,12 +492,10 @@ export function Play({
               <b>{names[item.role]}</b>{formatActionLog(
                 item, data.roomData.players[item.playerID]?.ai === true,
               )}</p></div>)}</section>
-        </aside></div>
+        </aside></div></GameMatchLayout>
         <footer className="game-footnote"><span>FUGITIVE / MIDNIGHT RUN</span>
           <span>服务端权威牌局 · 私密信息按身份投影</span></footer>
-      </main>
-
-      <div className="mobile-game-dock framework-game-dock"
+      </main><div className="mobile-game-dock framework-game-dock"
         data-testid="fugitive-mobile-dock">
         <section className="dock-supply" aria-label="公共牌堆">
           <div className="dock-bank-heading"><h3>公共牌堆</h3>
@@ -535,8 +520,7 @@ export function Play({
                 disabled={!active} onClick={() => setPanel('pass')}>潜伏</button>}
               {primaryAction}</>}
         </div>
-      </div>
-    </div>
+      </div></div></GameMatchViewport>
 
     {panel === 'choose' && isRunner && <Modal title="下一站，你想去哪里？"
       kicker="PLAN YOUR NEXT MOVE" onClose={() => setPanel(undefined)}>

@@ -59,6 +59,14 @@ export function TablePanel(props: RoomProps) {
       <span><ShieldCheck size={16} /><small>已准备</small><b><AnimatedValue value={ready} /> / <AnimatedValue value={players.length} /></b></span></footer>
   </section>;
 }
+export function AcquireRoomStage(props: RoomProps) {
+  return <div className={styles.tableStage} data-acquire-classic-stage>
+    <div className={styles.orbit} /><div className={`${styles.orbit} ${styles.orbitSecond}`} />
+    <img className={styles.tableArt} src={tableArt} alt="为下一场对局准备的城市桌游" />
+    <Seats {...props} />
+    <div className={styles.coordinates}><span>ACQ / CLASSIC</span><span>EST. 1964</span></div>
+  </div>;
+}
 export function RoomFacts({ data, onAddAI, enabled }: RoomProps) {
   const { count, ready } = roomReadiness(data);
   const owner = data.playerID === data.ownerID;

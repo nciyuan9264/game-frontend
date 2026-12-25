@@ -1,0 +1,17 @@
+.loading { display: flex; box-sizing: border-box; width: 100%; min-width: 0; min-height: 240px; flex-direction: column;
+  align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center;
+  color: var(--game-text, var(--game-ui-text, #fff3d8)); background: var(--game-bg, var(--game-ui-background, #143b30));
+  > h2 { margin: 0; color: inherit; font-size: 20px; line-height: 1.4; }
+  > p { max-width: 360px; margin: 0; color: var(--game-text, var(--game-ui-text, #fff3d8)); font-size: 14px; line-height: 1.5; }
+  > small { color: var(--game-text, var(--game-ui-text, #c6d5c7)); font-size: 12px; }
+}
+.mark { display: grid; box-sizing: border-box; width: 64px; height: 64px; flex: none; place-items: center; padding: 12px;
+  border: 1px solid var(--game-line, currentColor); border-radius: 50%; color: var(--game-accent, var(--game-ui-accent, #eac578));
+  > svg { width: 32px; height: 32px; }
+}
+.fullScreen { height: var(--game-visible-height,100dvh); min-height: 0; }
+.compact { min-height: 160px; padding: 18px; }
+.skeletons { display: grid; width: min(100%, 440px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px;
+  > i { height: 44px; border: 1px solid currentColor; border-radius: 6px; opacity: .15; }
+}
+@media (max-width: 767px) { .loading > h2 { font-size: 18px; } }

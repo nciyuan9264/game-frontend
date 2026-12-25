@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, Check, Clock, Copy, Globe, Layers, Lock, Plus, Settings2, ShieldCheck, UserPlus, Wallet } from 'lucide-react';
+import { ArrowRight, Check, Clock, Copy, Globe, Layers, Lock, Plus, ShieldCheck, Wallet } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import {
   GameMobileRoomInviteDialog,
@@ -15,7 +15,7 @@ import { useAcquireViewport } from '../../hooks/useAcquireViewport';
 import type { AcquireSession } from '../../hooks/useAcquireSession';
 import { playerLabel, playerName, type MatchSnapshot } from '../../model/session';
 import { acquireRoomInviteURL } from '../../model/adapters';
-import { RoomDesktop } from './RoomDesktop';
+
 import { RoomMobile } from './RoomMobile';
 import styles from './index.module.less';
 
@@ -64,10 +64,7 @@ export function Room({ session, data, onLeave }: { session: AcquireSession; data
       ai={player.ai} size={size} />;
   const hint = (children: ReactNode) => <div className={styles.dialogHint}><ShieldCheck size={16} /><span>{children}</span></div>;
   return <>
-    {!isMobile && <div className={styles.heading} data-game-room-heading><div className={styles.headingIdentity} data-game-room-heading-identity><button type="button" className={styles.backButton} data-game-room-heading-back aria-label="离开当前房间" onClick={onLeave}><ArrowLeft size={19} /></button><div data-game-room-heading-copy><small data-game-room-heading-kicker>CLASSIC TABLE · 房间号</small><h1 data-game-room-heading-title>{data.roomID}<span>准备中</span></h1></div></div>
-      <div data-game-room-heading-actions>{owner && <ActionButton onClick={props.onSettings}><Settings2 size={16} />房间设置</ActionButton>}
-        <ActionButton variant="primary" onClick={props.onInvite}><UserPlus size={16} />邀请好友</ActionButton></div></div>}
-    {isMobile ? <RoomMobile {...props} /> : <RoomDesktop {...props} />}
+    <RoomMobile {...props} />
     {isMobile && panel === 'invite' && <GameMobileRoomInviteDialog
       roomID={data.roomID} playerCount={players.length}
       maxPlayers={data.maxPlayers} visibility={data.visibility}

@@ -1,11 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  LockKeyhole,
-} from 'lucide-react';
+
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMobileReplayHeading } from '@/components/GameUI/GameMobileTopbar';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -23,7 +19,7 @@ import { chequeMoney } from '../model/types';
 
 const ReplayContent = ({ gameID }: { gameID: number }) => {
   const replay = useProgressiveReplay<ForSaleReplaySnapshot>(gameID, 'forsale');
-  const [previewIndex, setPreviewIndex] = useState(0);
+  const [, setPreviewIndex] = useState(0);
   const snapshot = replay.currentSnapshot;
   useEffect(() => {
     if (replay.pendingIndex == null) setPreviewIndex(replay.selectedIndex);
@@ -39,18 +35,14 @@ const ReplayContent = ({ gameID }: { gameID: number }) => {
       : event.displayName || `玩家 ${event.playerID}`
     : '';
   return <AppShell inMatch hideHeader title="成交回放" profile={replay.profile}>
-    <div className="fs-replay">
-      <GameMobileReplayHeading
+    <GameReplayFrame gameType="forsale" heading={<GameMobileReplayHeading
         backTo="/game/forsale/me"
         backLabel="返回我的对局"
         kicker="DEAL REPLAY · 房间号"
         title={replay.detail?.game.roomID ?? '对局回放'}
-      />
-      <header data-game-desktop-topbar><Link to="/game/forsale/me"
-      aria-label="返回我的对局"><ArrowLeft size={19} /></Link>
-      <div><small>DEAL REPLAY · 房间号</small>
-        <h1>{replay.detail?.game.roomID ?? '对局回放'}</h1></div>
-      <span><LockKeyhole size={13} />参赛者只读回放</span></header>
+      />} controls={<GameReplayControls index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={select} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div className="fs-replay">
+
+
       {replay.initialLoading && <ForSaleLoading title="正在重建这张拍卖桌。"
         description="载入资产、成交与公开记录" />}
       {replay.initialError && <Feedback error>{replay.initialError}
@@ -82,31 +74,8 @@ const ReplayContent = ({ gameID }: { gameID: number }) => {
           <dl><dt>当前最高价</dt><dd>{snapshot.roomData.highestBid} 枚</dd>
             <dt>已完成买房</dt><dd>{snapshot.roomData.purchases.length} 轮</dd>
             <dt>已完成卖房</dt><dd>{snapshot.roomData.sales.length} 轮</dd></dl>
-        </aside></div><section className="fs-replay-controls"><header>
-          <span>已加载 {replay.loadedCount} / {replay.totalSnapshots}</span>
-          {replay.backgroundLoading && <small>继续载入中…</small>}</header>
-          <div><ActionButton disabled={!replay.selectedIndex}
-            onClick={() => select(0)}>初始</ActionButton>
-            <ActionButton disabled={!replay.selectedIndex}
-              onClick={() => select(replay.selectedIndex - 1)}>
-              <ChevronLeft size={14} />上一步</ActionButton>
-            <b>{replay.selectedIndex} / {Math.max(0, replay.totalSnapshots - 1)}</b>
-            <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1}
-              onClick={() => select(replay.selectedIndex + 1)}>
-              下一步<ChevronRight size={14} /></ActionButton>
-            <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1}
-              onClick={() => select(replay.totalSnapshots - 1)}>末步</ActionButton></div>
-          <input type="range" min={0} max={Math.max(0, replay.totalSnapshots - 1)}
-            value={previewIndex} aria-label="回放步骤"
-            onChange={event => setPreviewIndex(Number(event.target.value))}
-            onPointerUp={() => replay.selectIndex(previewIndex)}
-            onTouchEnd={() => replay.selectIndex(previewIndex)}
-            onKeyUp={() => replay.selectIndex(previewIndex)}
-            onBlur={() => replay.selectIndex(previewIndex)} />
-          {replay.progressError && <Feedback error>{replay.progressError.message}
-            <ActionButton onClick={replay.retryProgress}>继续加载</ActionButton>
-          </Feedback>}</section></>}
-    </div>
+        </aside></div></>}
+    </div></GameReplayFrame>
   </AppShell>;
 };
 
