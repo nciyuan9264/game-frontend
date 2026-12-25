@@ -41,12 +41,12 @@ export function GameReplayControls({ index, total, pending = false, onSelect, la
     {!error && loading && <div className={styles.progress} role="status">正在加载 {loaded ?? 0} / {total} 手</div>}</>;
 }
 
-export function GameReplayFrame({ gameType, heading, controls, children }: {
-  gameType: GameUIID; heading: ReactNode; controls: ReactNode; children: ReactNode;
+export function GameReplayFrame({ gameType, heading, controls, children, variant = 'scroll' }: {
+  gameType: GameUIID; heading: ReactNode; controls: ReactNode; children: ReactNode; variant?: 'scroll' | 'map';
 }) {
   const viewport = useGameViewport(), config = getGameUIConfig(gameType);
   return <GameUIProvider config={config}><main className={`${styles.frame} ${gameType === 'warchest' ? 'warchest-root' : ''}`}
-    style={{...gameThemeStyle(config),...viewportStyle(viewport)}} data-game-replay-viewport>
+    style={{...gameThemeStyle(config),...viewportStyle(viewport)}} data-game-replay-viewport data-game-replay-layout={variant}>
     {heading}<div className={styles.body} data-game-scroll-region="replay-content" aria-label="回放内容" tabIndex={0}>{children}</div>
     <footer className={styles.dock}>{controls}</footer>
   </main></GameUIProvider>;
