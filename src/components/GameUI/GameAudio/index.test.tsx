@@ -2,6 +2,13 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GameAudio, playGameSound } from '.';
 
+const bufferedPlayer = vi.hoisted(() => ({
+  preload: vi.fn().mockResolvedValue(undefined),
+  unlock: vi.fn(),
+  play: vi.fn().mockReturnValue(false),
+}));
+vi.mock('./uiClickAudio', () => ({ createUiClickPlayer: () => bufferedPlayer }));
+
 const click = (element: Element) => element.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, detail: 1 }));
 
 afterEach(() => {
@@ -46,6 +53,9 @@ describe('GameAudio', () => {
       src: string;
       volume: number;
       currentTime: number;
+      paused: boolean;
+      readyState: number;
+      pause: ReturnType<typeof vi.fn>;
       load: ReturnType<typeof vi.fn>;
       play: ReturnType<typeof vi.fn>;
     }> = [];
@@ -55,6 +65,9 @@ describe('GameAudio', () => {
         src: '',
         volume: 0,
         currentTime: 0,
+        paused: false,
+        readyState: 4,
+        pause: vi.fn(),
         load: vi.fn(),
         play: vi.fn().mockResolvedValue(undefined),
       };
@@ -69,7 +82,7 @@ describe('GameAudio', () => {
 
     expect(Audio).toHaveBeenCalledTimes(7);
     expect(audios.map((audio) => audio.src)).toEqual([
-      '/game-sounds/ui-click.mp3',
+      '/game-sounds/ui-click.wav',
       '/game-sounds/button-click.mp3',
       '/game-sounds/tab-click.mp3',
       '/game-sounds/tile-select.mp3',
@@ -80,8 +93,16 @@ describe('GameAudio', () => {
     expect(audios.every((audio) => audio.preload === 'auto')).toBe(true);
     expect(audios.every((audio) => audio.load.mock.calls.length === 1)).toBe(true);
 
-    const audio = audios.find(({ src }) => src === '/game-sounds/ui-click.mp3')!;
+    const audio = audios.find(({ src }) => src === '/game-sounds/ui-click.wav')!;
     expect(audio.volume).toBe(0.3);
+    expect(audio.play).toHaveBeenCalledOnce();
+
+    bufferedPlayer.play.mockReturnValueOnce(true);
+    playGameSound('ui-click');
+    expect(audio.pause).toHaveBeenCalledOnce();
+    expect(audio.play).toHaveBeenCalledOnce();
+    audio.readyState = 0;
+    playGameSound('ui-click');
     expect(audio.play).toHaveBeenCalledOnce();
   });
 });
