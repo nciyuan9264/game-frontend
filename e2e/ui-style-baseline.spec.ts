@@ -90,8 +90,8 @@ test('UI baseline rejects the three reported regressions', async ({ page }) => {
   await page.evaluate(() => {
     const root = document.querySelector('[data-game-shell]')!;
     const select = document.createElement('select'); select.innerHTML = '<option>原生选择</option>'; root.append(select);
-    const scroll = document.createElement('div'); scroll.style.cssText = 'width:100px;height:40px;overflow:auto;position:fixed;top:100px;left:0';
-    scroll.style.setProperty('scrollbar-width', 'thin', 'important'); scroll.innerHTML = '<div style="height:200px">长内容</div>'; root.append(scroll);
+    const scroll = document.createElement('div'); scroll.style.cssText = 'display:block;width:100px;height:40px;overflow:auto;position:fixed;top:100px;left:0';
+    scroll.style.setProperty('scrollbar-width', 'thin', 'important'); scroll.innerHTML = '<div style="height:200px;min-height:200px;flex:none">长内容</div>'; root.append(scroll);
     const label = document.createElement('span'); label.setAttribute('data-game-icon-label', ''); label.style.cssText = 'display:flex;align-items:center;gap:8px;position:fixed;top:200px;left:0';
     label.innerHTML = '<svg width="16" height="16" style="transform:translateY(8px)"></svg><span>图标错位</span>'; root.append(label);
     const avatar = document.createElement('span'); avatar.setAttribute('data-game-avatar', '');

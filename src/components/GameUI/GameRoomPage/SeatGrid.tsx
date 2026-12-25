@@ -49,7 +49,7 @@ export function GameRoomSeatGrid({
         <strong>{player.name}{player.owner && <Crown size={12} />}
           {player.self && <em>你</em>}</strong>
         {player.role && <small className={styles.seatRole}>{player.role}</small>}
-        <span className={player.ready ? styles.ready : styles.waiting}>
+        <span className={player.ready ? styles.ready : styles.waiting} data-game-room-seat-status>
           {player.ready ? <Check size={12} /> : <Clock3 size={12} />}
           {player.ready ? '准备就绪' : player.online ? '等待准备' : '暂时离线'}
           {player.ai && ' · 人机'}

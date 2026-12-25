@@ -165,3 +165,5 @@ import {
 `GameLobbyControls` 提供公共搜索清空、状态 Tab、无匹配结果重置以及可编辑、可重试、可取消的 `GameRoomLookupDialog`。`GamePublicPages` 直接组合这些控件；房间号加入卡仍使用无冗余描述的 `GameJoinRoomCard`。`GameGuideControls` 统一提示与固定行动，最后一章通过 `?create=1` 打开大厅创建弹窗。
 
 回放分页失败统一交给 `GameReplayControls` 的重试入口，保留已经加载的棋盘和前后选择状态。领域阶段使用原有阶段展示器，例如七大奇迹的 `ReplayStage`；公共回放框架不能把选秀、进步标记或奇迹效果简化成空棋盘。最终结算继续使用已发布的 `GameResultBreakdown` 和 `GameAvatar`。
+
+地图型回放显式使用 `GameReplayFrame variant="map"`，棋盘放入 `data-game-replay-stage`：共享框架分配有上限的剩余高度，地图保留自己的平移与缩放，控制条固定在外部。其他回放使用默认正文滚动变体。壳层内容必须保持 `width:100%`，避免居中 margin 与棋盘自然宽度将移动对局撑开；不能用外层裁切代替此约束。
