@@ -8,11 +8,13 @@ for (const game of uiBaseline.games) for (const [width, height] of uiBaseline.vi
   test(`UI baseline ${game} ${width}: geometry, scrollbars, inputs and icon rows`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-    for (const scene of ['lobby', 'guide', 'profile', 'room-ready', ...(game === 'acquire' ? [] : ['play'])]) {
+    for (const scene of ['lobby', 'guide', 'profile', 'room-ready', ...(game === 'acquire' ? [] : ['play']), 'result']) {
       await page.goto(`/__dev/game?game=${game}&scene=${scene}&controls=0`);
       await expect(page.locator('[data-game-shell]')).toBeVisible();
-      const suffix = scene === 'guide' ? '/guide' : scene === 'profile' ? '/me' : scene === 'room-ready' || scene === 'play' ? '/match' : '';
-      await expect.poll(() => new URL(page.url()).pathname).toBe(`/game/${game}${suffix}`);
+      const suffix = scene === 'guide' ? '/guide' : scene === 'profile' ? '/me' : scene === 'room-ready' || scene === 'play' || scene === 'result' ? '/match' : '';
+      const path = game === 'acquire' && scene === 'result' ? '/__dev/acquire-result' : `/game/${game}${suffix}`;
+      await expect.poll(() => new URL(page.url()).pathname).toBe(path);
+      if (scene === 'result') await expect(page.locator('[data-game-final-result]')).toBeVisible();
       if (scene === 'play') await expect(page.locator(uiBaseline.gameplaySelectors[game])).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect(await collectUiBaselineIssues(page), `${game} ${scene}`).toEqual([]);

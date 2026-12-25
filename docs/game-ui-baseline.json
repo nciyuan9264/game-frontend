@@ -62,7 +62,8 @@
     "mobileRadius": 8,
     "mobileControlRadius": 6,
     "mobileControlMinHeight": 40,
-    "iconCenterTolerance": 1.1
+    "iconCenterTolerance": 1.1,
+    "avatarProportionTolerance": 1
   },
   "iconExceptions": [
     ".tr-train-card",
@@ -81,7 +82,8 @@
     "e2e/six-game-public-controls.spec.ts",
     "e2e/replay-recovery.spec.ts",
     "e2e/sevenwonders-replay-phases.spec.ts",
-    "e2e/tickettoride-ticket-entry.spec.ts"
+    "e2e/tickettoride-ticket-entry.spec.ts",
+    "e2e/result-avatar-baseline.spec.ts"
   ],
   "nativeSelectExceptions": {
     "src/features/othello/dev/Preview.tsx": 1,

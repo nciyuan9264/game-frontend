@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 export const uiBaseline = JSON.parse(readFileSync(new URL('../../docs/game-ui-baseline.json', import.meta.url), 'utf8')) as {
   version: number; games: string[]; viewports: number[][]; iconExceptions: string[];
   gameplaySelectors: Record<string, string>;
-  metrics: { desktopHeader: number; desktopBrandFont: number; iconCenterTolerance: number };
+  metrics: { desktopHeader: number; desktopBrandFont: number; iconCenterTolerance: number; avatarProportionTolerance: number };
 };
 
 export async function collectUiBaselineIssues(page: Page) {
@@ -45,7 +45,7 @@ export async function collectUiBaselineIssues(page: Page) {
       for (const node of root.querySelectorAll<HTMLElement>('[data-game-avatar]')) {
         if (!visible(node)) continue;
         const box = node.getBoundingClientRect();
-        if (Math.abs(box.width - box.height) > 1) issues.push('avatar-proportion');
+        if (Math.abs(box.width - box.height) > metrics.avatarProportionTolerance) issues.push('avatar-proportion');
       }
       for (const node of root.querySelectorAll<HTMLElement>('[data-game-icon-align="start"]')) {
         const icon = node.querySelector(':scope > svg'), copy = node.querySelector(':scope > span');

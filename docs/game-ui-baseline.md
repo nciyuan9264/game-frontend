@@ -1,6 +1,6 @@
 # Gamebus UI 基线 v1
 
-本基线将已确认的 UI 规范落实为共享组件、可检查的配置和发布门禁。当前完整浏览器矩阵覆盖 Acquire、Azul、Catan、Ticket to Ride、7 Wonders Duel、Yahtzee 和 Carcassonne；所有游戏的新增原生 select 和未登记的新游戏都会受到静态检查约束。
+本基线将已确认的 UI 规范落实为共享组件、可检查的配置和发布门禁。当前完整页面浏览器矩阵覆盖 Acquire、Azul、Catan、Ticket to Ride、7 Wonders Duel、Yahtzee 和 Carcassonne，终局头像矩阵覆盖全部 21 款游戏；所有游戏的新增原生 select 和未登记的新游戏都会受到静态检查约束。
 
 规范配置在 [game-ui-baseline.json](game-ui-baseline.json)，移动端整体几何沿用 [mobile-layout-system.md](mobile-layout-system.md)。每款游戏保留自己的颜色、字体、图标、配图和文案。
 
@@ -41,6 +41,15 @@
 - 不依赖 SVG 默认 baseline 与匿名文字节点凑对齐，不使用负 margin 或 transform 补偿。
 - `GameIconLabel` 的图标与文本中心差不超过 1.1px。多行提示按第一行对齐，紧凑提示同步缩小图标。
 - 卡牌中的纵向图文、统计网格和纯数字标记属于不同布局，必须保留清晰的上下文，不能拿“同行标签”规则误判。
+
+## 头像与结算身份行
+
+- `GameAvatar` 固定宽高相等、`aspect-ratio:1` 和 `flex:none`，不参与父行的增长或收缩。只声明 `flex-shrink:0` 无法阻止父级规则把头像拉宽。
+- 结算身份行的昵称是独立的 `min-width:0` 伸缩项，分数保留完整；禁止用 `article > span { flex:1 }` 同时命中头像和昵称。长昵称可以省略显示。
+- 上传图片采用方形窗口内的 cover 裁切；AI 图标和无头像回退保持同样的外层几何。
+- 检查最终结算与单人结算，不能只测大厅、准备房和进行中对局。宽高差最大 1px。
+- `result-avatar-baseline.spec.ts` 从基线注册表枚举全部 21 款游戏，渲染各自实际的 Results/AppShell，覆盖 5 个 PC/mobile 视口、宽源图片、AI 与长昵称。另测 Yahtzee 单人结果和故意恢复旧伸缩规则的反例。
+- 有些游戏在桌面结算中展示终局棋盘，或使用角色立绘/军徽，没有玩家头像；For Sale 的移动结算只显示姓名以保留财富列。按实际组件验收，不把这些内容强行改成头像。
 
 ## 已有流程与布局回归
 
