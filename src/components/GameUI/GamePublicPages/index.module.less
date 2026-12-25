@@ -98,3 +98,6 @@
 }
 .lobby [data-game-mobile-lobby-facts] {margin:0!important;}
 @media(max-width:767px){.lobbyEmpty{min-height:220px;padding:24px 18px;}}
+
+/* Keyboard inset extends scrolling space, never compresses lobby surfaces. */
+.lobby.page > *, .lobbyAside > * {flex-shrink:0;}

@@ -4,7 +4,7 @@ import { GameUIProvider } from '@/features/game-core/ui/context';
 import { getGameUIConfig, gameThemeStyle } from '@/features/game-core/ui/registry';
 import { Link, NavLink } from 'react-router-dom';
 import layoutStyles from './index.module.less';
-import { GameSurfaceViewportContext, useGameElementSize, useGameViewport, viewportStyle } from '../GameViewport';
+import { GameSurfaceViewportContext, useGameElementSize, useGameLayoutViewport, viewportStyle } from '../GameViewport';
 
 export interface GameShellNavigationItem {
   path: string;
@@ -114,7 +114,7 @@ export function GameAppShell({
   railAvatarSize = 40,
   headerAvatarSize = 36,
 }: GameAppShellProps) {
-  const viewport = useGameViewport();
+  const viewport = useGameLayoutViewport();
   const config = getGameUIConfig(basePath.split('/')[2] ?? '');
   const fixedNavigation: readonly GameShellNavigationItem[] = config ? [
     { path: basePath, title: '大厅', desktopLabel: '大厅', mobileLabel: '大厅', icon: <LayoutGrid size={21} /> },

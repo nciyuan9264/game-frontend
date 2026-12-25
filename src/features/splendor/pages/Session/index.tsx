@@ -1,3 +1,4 @@
+import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import { ArrowLeft, CircleAlert, RefreshCw } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -22,10 +23,10 @@ import { Room } from '../Room';
 import styles from './index.module.less';
 
 function ExitState({ title, message, onLeave }: { title: string; message: string; onLeave: () => void }) {
-  return <div className={styles.exit}><section role="alert" aria-labelledby="splendor-exit-title">
+  return <GameSessionTerminal><div className={styles.exit}><section role="alert" aria-labelledby="splendor-exit-title">
     <CircleAlert size={25} /><small>SESSION CLOSED</small><h1 id="splendor-exit-title">{title}</h1><p>{message}</p>
     <ActionButton variant="primary" onClick={onLeave}><ArrowLeft size={16} />返回大厅</ActionButton>
-  </section></div>;
+  </section></div></GameSessionTerminal>;
 }
 
 function Session({ roomID }: { roomID: string }) {
@@ -51,6 +52,7 @@ function Session({ roomID }: { roomID: string }) {
   const initialLoading = target.loading && !target.data
     || !!roomID && !!matchID && !snapshot && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
+  if (connection.fatal) return <AppShell inMatch hideHeader profile={profile} title={connectionFailure.title}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) return <SplendorLoading fullScreen />;
   if (!target.data && targetFailure.terminal) return <AppShell inMatch title="对局已结束">
     <ExitState title={targetFailure.title} message={targetFailure.message}
@@ -63,8 +65,7 @@ function Session({ roomID }: { roomID: string }) {
   return <AppShell inMatch hideHeader={snapshot?.type === 'ROOM_SYNC'} profile={profile}
     title={snapshot?.type === 'MATCH_SYNC' ? '准备房间' : snapshot?.roomData.gameStatus === 'end' ? '本局结算' : '珠宝对局'}>
     {!roomID && <ExitState title="对局链接无效" message="链接缺少房间号，请返回大厅重新进入。" onLeave={leave.confirm} />}
-    {connection.fatal ? <ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} />
-      : roomID && connection.status !== 'connected' && snapshot && <div className={styles.connection}><Feedback>
+    {roomID && connection.status !== 'connected' && snapshot && <div className={styles.connection}><Feedback>
         {connection.status === 'reconnecting' ? `正在恢复连接（${connection.attempt} / 5）…` : '连接暂时中断'}
         <span>当前画面保持只读，恢复后请核对最新回合。</span>
         {connection.status === 'disconnected' && <ActionButton onClick={connection.retry}><RefreshCw size={14} />重新连接</ActionButton>}
@@ -74,7 +75,7 @@ function Session({ roomID }: { roomID: string }) {
     {snapshot?.type === 'MATCH_SYNC' && <Room session={session} data={snapshot} onLeave={leave.request} />}
     {snapshot?.type === 'ROOM_SYNC' && <Play session={session} data={snapshot} onLeave={leave.request}
       onStartNextMatch={nextMatch.start} startNextMatchPending={nextMatch.pending} />}
-    {leave.visible && <Dialog title={snapshot?.type === 'ROOM_SYNC' ? '退出当前对局？' : '离开当前房间？'} eyebrow="LEAVE THE JEWEL SALON" onClose={leave.cancel}
+    {!connection.fatal && leave.visible && <Dialog title={snapshot?.type === 'ROOM_SYNC' ? '退出当前对局？' : '离开当前房间？'} eyebrow="LEAVE THE JEWEL SALON" onClose={leave.cancel}
       footer={<><ActionButton onClick={leave.cancel}>继续留在这里</ActionButton><ActionButton variant="danger" onClick={leave.confirm}>确认离开</ActionButton></>}>
       <p>{snapshot?.type === 'ROOM_SYNC' && snapshot.roomData.gameStatus !== 'end'
         ? '离开后当前身份会标记为离线。你仍可使用原房间链接重新连接，以服务端最新状态为准。'

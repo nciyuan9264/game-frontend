@@ -1,3 +1,4 @@
+import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import { ArrowLeft, RefreshCw, Route } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -33,12 +34,12 @@ const ExitState = ({
   message: string;
   onLeave: () => void;
   onRetry?: () => void;
-}) => <div className="fs-session-exit" role="alert"><Route size={34} />
+}) => <GameSessionTerminal><div className="fs-session-exit" role="alert"><Route size={34} />
   <span className="fs-eyebrow">SESSION CLOSED</span><h1>{title}</h1>
   <p>{message}</p><div>{onRetry && <ActionButton onClick={onRetry}>
     <RefreshCw size={14} />重新验证</ActionButton>}
     <ActionButton variant="primary" onClick={onLeave}>
-      <ArrowLeft size={15} />返回大厅</ActionButton></div></div>;
+      <ArrowLeft size={15} />返回大厅</ActionButton></div></div></GameSessionTerminal>;
 
 const Session = ({ roomID }: { roomID: string }) => {
   const loadTarget = useCallback(async () => {
@@ -67,6 +68,7 @@ const Session = ({ roomID }: { roomID: string }) => {
     || !!roomID && !!matchID && !snapshot
       && (connection.status === 'connecting'
         || connection.status === 'reconnecting');
+  if (connection.fatal) return <AppShell inMatch hideHeader title={connectionFailure.title} profile={profile}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) return <ForSaleLoading fullScreen
     title="正在进入周末拍卖所。" description="确认身份并同步权威牌桌" />;
   if (!target.data) return <AppShell inMatch title="对局验证失败" profile={profile}>
@@ -79,8 +81,7 @@ const Session = ({ roomID }: { roomID: string }) => {
     profile={profile} title={snapshot?.type === 'MATCH_SYNC' ? '准备房间' : '拍卖现场'}>
     {!roomID && <ExitState title="对局链接无效"
       message="链接缺少房间号，请返回大厅重新进入。" onLeave={leave.confirm} />}
-    {roomID && connection.fatal && <ExitState title={connectionFailure.title}
-      message={connectionFailure.message} onLeave={leave.confirm} />}
+
     {roomID && !connection.fatal && connection.status !== 'connected'
       && <Feedback>{connection.status === 'connecting'
         ? '正在连接牌桌…'
@@ -98,7 +99,7 @@ const Session = ({ roomID }: { roomID: string }) => {
     {snapshot?.type === 'ROOM_SYNC' && <Play session={session} data={snapshot}
       onLeave={leave.request} onStartNextMatch={() => void nextMatch.start()}
       startNextMatchPending={nextMatch.pending} />}
-    {leave.visible && <ResponsiveDialog
+    {!connection.fatal && leave.visible && <ResponsiveDialog
       title={snapshot?.type === 'ROOM_SYNC' ? '暂时离开这张牌桌？' : '离开当前房间？'}
       eyebrow="LEAVE THE TABLE" onClose={leave.cancel}
       footer={<><ActionButton onClick={leave.cancel}>继续留下</ActionButton>

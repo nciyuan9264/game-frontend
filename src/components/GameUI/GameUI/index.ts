@@ -22,3 +22,4 @@ export * from '../GameLobbyControls';
 export * from '../GameGuideControls';
 export { GameIconLabel } from '../GameIconLabel';
 export { GameResultBreakdown } from '../GameResultBreakdown';
+export { GameSessionTerminal } from '../GameSessionTerminal';

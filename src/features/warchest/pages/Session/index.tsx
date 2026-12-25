@@ -1,3 +1,4 @@
+import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import { ArrowLeft, RefreshCw, Swords } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -28,13 +29,13 @@ function ExitState({
   onLeave: () => void;
   onRetry?: () => void;
 }) {
-  return <main className="page"><div className="empty-state" role="alert">
+  return <GameSessionTerminal><main className="page"><div className="empty-state" role="alert">
     <Swords size={36} /><span className="eyebrow">SESSION CLOSED</span>
     <h1>{title}</h1><p>{message}</p><div>
       {onRetry && <button className="button secondary" type="button" onClick={onRetry}>
         <RefreshCw size={14} />重新连接</button>}
       <button className="button primary" type="button" onClick={onLeave}>
-        <ArrowLeft size={15} />返回大厅</button></div></div></main>;
+        <ArrowLeft size={15} />返回大厅</button></div></div></main></GameSessionTerminal>;
 }
 
 function Session({ roomID }: { roomID: string }) {
@@ -58,6 +59,7 @@ function Session({ roomID }: { roomID: string }) {
     || !!roomID && !!matchID && !snapshot
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
+  if (connection.fatal) return <Shell inMatch title={connectionFailure.title} profile={profile}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></Shell>;
   if (initialLoading) return <div className="warchest-root">
     <Loading text="正在进入战争之匣。" />
   </div>;
@@ -71,9 +73,7 @@ function Session({ roomID }: { roomID: string }) {
     <ExitState title="对局链接无效" message="链接缺少房间号，请返回大厅重新进入。"
       onLeave={leave.confirm} />
   </Shell>;
-  if (connection.fatal) return <Shell title={connectionFailure.title} profile={profile}>
-    <ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} />
-  </Shell>;
+
 
   const connectionNotice = connection.status !== 'connected'
     ? connection.status === 'reconnecting'
@@ -100,7 +100,7 @@ function Session({ roomID }: { roomID: string }) {
       canRematch={snapshot.ownerID === snapshot.playerId}
       onRematch={() => { void nextMatch.start(); }}
       rematchPending={nextMatch.pending} />}
-    {leave.visible && <div className="warchest-root warchest-modal-root"><Modal
+    {!connection.fatal && leave.visible && <div className="warchest-root warchest-modal-root"><Modal
       title={snapshot?.type === 'ROOM_SYNC' ? '暂时收起战旗？' : '离开当前房间？'}
       eyebrow="LEAVE THE FIELD" onClose={leave.cancel}
       footer={<><button className="button secondary" type="button" onClick={leave.cancel}>继续留下</button>

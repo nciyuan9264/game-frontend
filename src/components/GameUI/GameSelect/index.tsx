@@ -60,7 +60,14 @@ export function GameSelect({ value, options, onChange, label, disabled = false, 
   }, [align, open, options.length, unavailable]);
 
   useEffect(() => { if (unavailable) setOpen(false); }, [unavailable]);
-  useEffect(() => { if (open) menuRef.current?.querySelector<HTMLElement>('[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' }); }, [active, layer, open]);
+  useEffect(() => {
+    if (!open) return;
+    const menu = menuRef.current, option = menu?.querySelector<HTMLElement>('[data-active="true"]');
+    if (!menu || !option) return;
+    const bounds = menu.getBoundingClientRect(), rect = option.getBoundingClientRect();
+    if (rect.top < bounds.top + 4) menu.scrollTop -= bounds.top + 4 - rect.top;
+    else if (rect.bottom > bounds.bottom - 4) menu.scrollTop += rect.bottom - bounds.bottom + 4;
+  }, [active, layer, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -70,7 +77,7 @@ export function GameSelect({ value, options, onChange, label, disabled = false, 
   }, [open]);
 
   const openMenu = () => { if (!unavailable) { setActiveIndex(Math.max(0, selectedIndex)); setOpen(true); } };
-  const choose = (nextValue: string) => { onChange(nextValue); setOpen(false); triggerRef.current?.focus(); };
+  const choose = (nextValue: string) => { onChange(nextValue); setOpen(false); triggerRef.current?.focus({ preventScroll: true }); };
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (unavailable) return;
     if (event.key === 'Escape' && open) { event.preventDefault(); event.stopPropagation(); setOpen(false); return; }

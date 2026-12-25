@@ -180,3 +180,13 @@ import {
 回归必须检查实际完整棋盘（Acquire 的 108 块地、末行及图例）、各区域裁切边界、外框的双轴中心和顶栏/正文一致宽度。`e2e/shared-page-composition.spec.ts` 使用真实生产构建与拦截的引擎协议 fixture 覆盖本次问题；窗口或 document 无溢出不能替代这些检查。
 
 移动原生表单控件通过 `game-form-controls.css` 保证聚焦前至少 16 CSS px，覆盖手机与粗指针触控平板；PC 普通鼠标视口保持原密度。组合输入框的焦点由外层负责，内部 input 的 outline 不得被裁切成竖线。局内倒计时固定 80px 宽和 24px 高，带图标时使用固定时钟轨道，位数及等待文案变化不移动时钟或相邻控件。
+
+## 准备栏、会话终止与输入视口
+
+- `GameRoomPage` 统一所有游戏的移动准备栏：摘要左对齐，12px 纵向 padding、16px 横向 padding、11px 内容间距；≤640px 高度使用摘要/按钮同排并隐藏次说明，主操作至少 44px。不能按游戏覆盖共享几何。
+- `GameSessionTerminal` 拥有独立的终止场景和具名内部滚动。所有 Session 必须在 loading 与缓存 snapshot 渲染前处理 `connection.fatal` 并提前返回，只保留现有主题退出内容；不可与旧房间、棋盘、准备栏或离开弹窗同时渲染。
+- `useGameLayoutViewport` 供页面壳层和游戏平台首页使用，触屏编辑时保持稳定布局高度；`useGameViewport` 供弹窗使用实际可见高度。键盘遮挡时只在声明的滚动 owner 内增加临时空间并显露焦点；关闭键盘后恢复，不能通过 window 滚动补救。
+- `GameSelect` 使用菜单自身 `scrollTop` 显露活动选项，不使用会滚动祖先的 `scrollIntoView`。
+- `GameMatchLayout.actionsSizing="fill"` 供主要计分/行动模块填满分配高度，移除默认移动 300px 上限；默认仍为 `bounded`。采用 fill 的游戏必须声明内部唯一滚动 owner，不能让外层行动区和选项列表同时滚动。
+
+回归入口为 `e2e/room-terminal-score.spec.ts` 和 `e2e/game-keyboard-layout.spec.ts`：从完整游戏目录枚举准备栏、接管状态和输入视口；Yahtzee 按实际计分列表高度分配 44–64px 行高，保留骰盘、掷骰与确认。

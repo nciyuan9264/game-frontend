@@ -1,3 +1,4 @@
+import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import {
   ArrowLeft,
@@ -36,14 +37,14 @@ function ExitState({
   onLeave: () => void;
   onRetry?: () => void;
 }) {
-  return <main className="page-content"><div className="empty-state" role="alert">
+  return <GameSessionTerminal><main className="page-content"><div className="empty-state" role="alert">
     <Route size={34} /><span className="eyebrow">SESSION CLOSED</span>
     <h1>{title}</h1><p>{message}</p>
     <div>{onRetry && <button className="button secondary" type="button" onClick={onRetry}>
       <RefreshCw size={14} />重新连接</button>}
       <button className="button primary" type="button" onClick={onLeave}>
         <ArrowLeft size={15} />返回大厅</button></div>
-  </div></main>;
+  </div></main></GameSessionTerminal>;
 }
 
 function Session({ roomID }: { roomID: string }) {
@@ -68,6 +69,7 @@ function Session({ roomID }: { roomID: string }) {
     || !!roomID && !!matchID && !snapshot
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
+  if (connection.fatal) return <AppShell room title={connectionFailure.title} profile={profile}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) {
     return <FugitiveLoading fullScreen />;
   }
@@ -91,10 +93,7 @@ function Session({ roomID }: { roomID: string }) {
       <ExitState title="对局链接无效" message="链接缺少房间号，请返回大厅重新进入。"
         onLeave={leave.confirm} />
     </AppShell>}
-    {roomID && connection.fatal && <AppShell room title={connectionFailure.title} profile={profile}>
-      <ExitState title={connectionFailure.title} message={connectionFailure.message}
-        onLeave={leave.confirm} />
-    </AppShell>}
+
     {roomID && !connection.fatal && snapshot?.type === 'MATCH_SYNC'
       && <AppShell room showRoomBack={false} title="准备房间" profile={profile}>
         {session.feedback && <div className="toast" role="alert">{session.feedback}</div>}
@@ -109,7 +108,7 @@ function Session({ roomID }: { roomID: string }) {
         onStartNextMatch={() => void nextMatch.start()}
         startNextMatchPending={nextMatch.pending}
         connectionNotice={connectionNotice} />}
-    {leave.visible && <Modal
+    {!connection.fatal && leave.visible && <Modal
       title={snapshot?.type === 'ROOM_SYNC' ? '暂时离开这场追逐？' : '离开当前房间？'}
       kicker="LEAVE THE TABLE" onClose={leave.cancel}
       footer={<><button className="button secondary" type="button"

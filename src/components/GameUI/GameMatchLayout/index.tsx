@@ -1,6 +1,6 @@
 import { Children, cloneElement, isValidElement, useState, type ReactElement, type ReactNode } from 'react';
 import type { GameLayoutVariant } from '@/features/game-core/ui/types';
-import { useGameViewport } from '../GameViewport';
+import { useGameSurfaceViewport } from '../GameViewport';
 import { ResponsiveDialog } from '../ResponsiveDialog';
 import styles from './index.module.less';
 
@@ -9,10 +9,11 @@ type RegionProps = { className?: string; children?: ReactNode; 'data-game-layout
 export interface GameMatchLayoutProps {
   children: ReactElement<RegionProps>; variant: GameLayoutVariant;
   preserve?: boolean;
+  actionsSizing?: 'bounded' | 'fill';
 }
 /** Domain children retain their exact DOM/classes; this component owns the region allocation. */
-export function GameMatchLayout({ children, variant, preserve = false }: GameMatchLayoutProps) {
-  const viewport = useGameViewport();
+export function GameMatchLayout({ children, variant, preserve = false, actionsSizing = 'bounded' }: GameMatchLayoutProps) {
+  const viewport = useGameSurfaceViewport();
   const [panel, setPanel] = useState<ReactElement<RegionProps>>();
   const compact = viewport.height <= 640 && viewport.width < 768;
   const secondary = Children.toArray(children.props.children).filter((child): child is ReactElement<RegionProps> =>
@@ -20,7 +21,7 @@ export function GameMatchLayout({ children, variant, preserve = false }: GameMat
   const root = cloneElement(children, {
     className: `${children.props.className ?? ''} ${styles.layout}`,
     ...{ 'data-game-layout-root': variant, 'data-game-layout-preserve': preserve || undefined,
-      'data-game-layout-compact': compact || undefined },
+      'data-game-layout-compact': compact || undefined, 'data-game-actions-sizing': actionsSizing },
   });
   return <>{compact && secondary.length > 0 && <div className={styles.folded} data-game-layout-folded>
     {secondary.map((item, index) => <button key={index} type="button" onClick={() => setPanel(item)}>

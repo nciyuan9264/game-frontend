@@ -125,14 +125,14 @@ describe('Acquire session authentication preflight', () => {
     expect(screen.queryByRole('button', { name: '重新验证' })).toBeNull();
   });
 
-  it('shows the shared terminal UI when another device takes over', async () => {
+  it.each(['MATCH_SYNC','ROOM_SYNC'])('shows only terminal UI after takeover with a cached %s snapshot', async type => {
     mocks.getProfile.mockResolvedValue({
       id: '42',
       name: 'Alice',
       email: 'alice@example.com',
     });
     mocks.useAcquireSession.mockReturnValue({
-      snapshot: undefined,
+      snapshot: type==='MATCH_SYNC' ? {type,playerID:'42',ownerID:'42',roomID:'room-1',matchID:'match-1',seq:1,maxPlayers:6,players:{'42':{displayName:'Alice'}}} : {type,playerId:'42',roomID:'room-1',matchID:'match-1',seq:2,roomData:{gameStatus:'setTile',players:{'42':{displayName:'Alice'}}}},
       pending: undefined,
       feedback: '',
       activity: [],
@@ -155,6 +155,8 @@ describe('Acquire session authentication preflight', () => {
     expect(await screen.findByRole('heading', { name: '已在其他设备接管' })).toBeTruthy();
     expect(screen.getByText('当前对局已在另一台设备接管，此设备已停止操作。')).toBeTruthy();
     expect(screen.queryByRole('button', { name: '重新连接' })).toBeNull();
+    expect(screen.queryByText('准备房间内容')).toBeNull();
+    expect(screen.queryByText('对局内容')).toBeNull();
   });
 
   it('resets the keyed bootstrap when the room id changes', async () => {

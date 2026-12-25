@@ -45,6 +45,7 @@ function Session({ roomID }: { roomID: string }) {
   const initialLoading = target.loading && !target.data
     || !!roomID && !!matchID && !snapshot && (connection.status === 'connecting' || connection.status === 'reconnecting');
   const profile = currentPlayer ? { name: playerName(playerID, players ?? {}), avatar: currentPlayer.avatar } : undefined;
+  if (connection.fatal) return <AppShell inMatch hideHeader profile={profile} title={connectionFailure.title}><SessionExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) return <AcquireSessionLoading />;
   if (!target.data && targetFailure.terminal) return <AppShell inMatch hideRail title="经典对局">
     <SessionExitState title={targetFailure.title} message={targetFailure.message}
@@ -60,8 +61,7 @@ function Session({ roomID }: { roomID: string }) {
   return <AppShell inMatch hideRail hideHeader={snapshot?.type === 'ROOM_SYNC'} profile={profile} title={snapshot?.type === 'MATCH_SYNC' ? '准备房间'
     : snapshot?.roomData.gameStatus === 'end' ? '本局结算' : '经典对局'}>
     {!roomID && <SessionExitState title="对局链接无效" message="链接缺少房间号，请返回大厅重新进入。" onLeave={leave.confirm} />}
-    {connection.fatal ? <SessionExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} />
-      : roomID && connection.status !== 'connected' && <Feedback>
+    {roomID && connection.status !== 'connected' && <Feedback>
         {connection.status === 'connecting' ? '正在连接房间…' : connection.status === 'reconnecting' ? `正在恢复连接（${connection.attempt} / 5）…` : '连接暂时中断'}
         <span>画面与草稿保留，恢复后请核对最新阶段。</span>
         {connection.status === 'disconnected' && <ActionButton onClick={connection.retry}><RefreshCw size={14} />重新连接</ActionButton>}
@@ -71,7 +71,7 @@ function Session({ roomID }: { roomID: string }) {
     {snapshot?.type === 'MATCH_SYNC' && <Room session={session} data={snapshot} onLeave={leave.request} />}
     {snapshot?.type === 'ROOM_SYNC' && <Play session={session} data={snapshot} interaction={interaction}
       onLeave={leave.request} onStartNextMatch={nextMatch.start} startNextMatchPending={nextMatch.pending} />}
-    {leave.visible && <ResponsiveDialog title={snapshot?.type === 'ROOM_SYNC' ? '退出当前对局？' : '离开当前房间？'} eyebrow="LEAVE THE TABLE" onClose={leave.cancel}
+    {!connection.fatal && leave.visible && <ResponsiveDialog title={snapshot?.type === 'ROOM_SYNC' ? '退出当前对局？' : '离开当前房间？'} eyebrow="LEAVE THE TABLE" onClose={leave.cancel}
       footer={<><ActionButton onClick={leave.cancel}>继续留在这里</ActionButton><ActionButton variant="danger" onClick={leave.confirm}>确认离开</ActionButton></>}>
       <p>{snapshot?.type === 'ROOM_SYNC' && snapshot.roomData.gameStatus !== 'end'
         ? '离开后将由系统离线托管。你可以使用原身份和房间链接重新进入，恢复时以最新对局状态为准。'

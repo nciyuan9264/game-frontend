@@ -1,5 +1,6 @@
+import { gameCatalog } from '../../src/features/home/model/gameCatalog';
 import { readFileSync } from 'node:fs';
-import type { Page } from '@playwright/test';
+import type { WebSocketRoute, Page } from '@playwright/test';
 const fixtures = JSON.parse(readFileSync(new URL('../../src/features/dev-preview/game-ui-fixtures.json', import.meta.url), 'utf8')) as Record<string, { roomID: string; matchID: string; seq: number; view: Record<string, { playerId: string; playerID?: string; roomData: { players: Record<string, Record<string, unknown>>; playerOrder: string[] } }> }>;
 export type CompositionSnapshot = (typeof fixtures)[string];
 const ranked = new Set(['acquire','azul','catan','yahtzee','sevenwonders','carcassonne','tickettoride','splendor','loveletter','sixnimmt','forsale']);
@@ -7,11 +8,12 @@ export async function installCompositionGame(page: Page, game: string, { empty =
   const play = structuredClone(playSnapshot ?? fixtures[game]);
   const view = Object.values(play.view)[0];
   const self = view.playerId || view.playerID || 'preview-player';
-  const maxPlayers = game === 'acquire' ? 6 : game === 'yahtzee' ? 4 : 5;
+  const maxPlayers = Number(gameCatalog.find(item=>item.key===game)?.players.match(/\d+/g)?.at(-1) ?? 5);
   const players = [self, 'qa-peer'].map((id, seatIndex) => ({ userID:id, playerID:id, displayName:seatIndex ? '同桌玩家' : '测试玩家', avatar:'', seatIndex, online:true, ready:true, ai:false }));
   let room = { roomID:play.roomID, gameType:game, status:'match',visibility:'public', ownerUserID:self,ownerPlayerID:self,maxPlayers,playerCount:players.length,
     currentMatchID:play.matchID,currentMatchStatus:'preparing',nextRoundNo:1,createdAt:'2026-12-25T00:00:00Z',updatedAt:'2026-12-25T00:00:00Z',players,metrics:{} };
-  let snapshot: unknown = {schemaVersion:2,type:'MATCH_SYNC',roomID:play.roomID,matchID:play.matchID,seq:1,phaseVersion:1,turnNumber:0,ownerID:self,playerID:self,visibility:'public',status:'match',maxPlayers,playerOrder:players.map(p=>p.playerID),players:Object.fromEntries(players.map(p=>[p.playerID,p]))};
+  const setup=game==='warchest'?{warchest:{mode:'recommended',sides:{[self]:'oak','qa-peer':'falcon'},rosters:{[self]:['sword','pike','crossbow','light'],'qa-peer':['archer','cavalry','lancer','scout']},complete:true,initialPlayerID:self,initialSide:'oak'}}:undefined;
+  let snapshot: unknown = {schemaVersion:2,type:'MATCH_SYNC',roomID:play.roomID,matchID:play.matchID,seq:1,phaseVersion:1,turnNumber:0,ownerID:self,playerID:self,visibility:'public',status:'match',maxPlayers,playerOrder:players.map(p=>p.playerID),players:Object.fromEntries(players.map(p=>[p.playerID,p])),setup};
   let releaseProfile: (() => void) | undefined;
   const profileReady = new Promise<void>(resolve => { releaseProfile = resolve; });
   if (!loading) releaseProfile?.();
@@ -26,8 +28,9 @@ export async function installCompositionGame(page: Page, game: string, { empty =
     else if(path.endsWith('/history/games'))data={games:[],page:{limit:20,offset:0,total:0,hasMore:false,nextOffset:0}};
     await route.fulfill({json:{status_code:0,message:'ok',data}}).catch(()=>undefined);
   });
-  await page.routeWebSocket('**', socket=>{ socket.send(JSON.stringify(snapshot)); socket.onMessage(()=>{}); });
-  return {roomID:play.roomID,releaseLoading:()=>releaseProfile?.(),startPlay:()=>{
+  const sockets=new Set<WebSocketRoute>();
+  await page.routeWebSocket('**', socket=>{ sockets.add(socket);socket.onClose(()=>sockets.delete(socket));socket.send(JSON.stringify(snapshot));socket.onMessage(()=>{}); });
+  return {roomID:play.roomID,takeOver:()=>{for(const socket of sockets)socket.send(JSON.stringify({schemaVersion:2,type:'ERROR',roomID:room.roomID,matchID:room.currentMatchID,seq:10000,code:'identity_conflict',message:'当前对局已在另一台设备接管，此设备已停止操作。'}));},releaseLoading:()=>releaseProfile?.(),startPlay:()=>{
     const actual = (view.roomData.playerOrder ?? Object.keys(view.roomData.players)).map((id,seatIndex)=>({...view.roomData.players[id],userID:id,playerID:id,seatIndex,online:true,ready:true,ai:false}));
     room={...room,status:'playing',currentMatchStatus:'playing',players:actual as typeof players,playerCount:actual.length};snapshot=play;
   }};
