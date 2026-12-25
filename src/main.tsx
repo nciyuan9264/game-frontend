@@ -9,6 +9,7 @@ import { initApi } from './api';
 import './styles/fonts.css';
 import './styles/game-mobile-layout.css';
 import './styles/game-ui-baseline.css';
+import './styles/game-form-controls.css';
 import './index.css';
 
 async function bootstrap() {

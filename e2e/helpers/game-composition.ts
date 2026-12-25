@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 const fixtures = JSON.parse(readFileSync(new URL('../../src/features/dev-preview/game-ui-fixtures.json', import.meta.url), 'utf8')) as Record<string, { roomID: string; matchID: string; seq: number; view: Record<string, { playerId: string; playerID?: string; roomData: { players: Record<string, Record<string, unknown>>; playerOrder: string[] } }> }>;
+export type CompositionSnapshot = (typeof fixtures)[string];
 const ranked = new Set(['acquire','azul','catan','yahtzee','sevenwonders','carcassonne','tickettoride','splendor','loveletter','sixnimmt','forsale']);
-export async function installCompositionGame(page: Page, game: string, { empty = false, loading = false } = {}) {
-  const play = structuredClone(fixtures[game]);
+export async function installCompositionGame(page: Page, game: string, { empty = false, loading = false, playSnapshot }: { empty?: boolean; loading?: boolean; playSnapshot?: CompositionSnapshot } = {}) {
+  const play = structuredClone(playSnapshot ?? fixtures[game]);
   const view = Object.values(play.view)[0];
   const self = view.playerId || view.playerID || 'preview-player';
   const maxPlayers = game === 'acquire' ? 6 : game === 'yahtzee' ? 4 : 5;

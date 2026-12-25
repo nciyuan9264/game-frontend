@@ -249,3 +249,12 @@ Tab 和公共按钮主体不移动/缩放，兄弟控件不跳动；按压可以
 - [Nielsen Norman Group Usability Heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
 
 历史依据包括移动公共页/准备房复用、Topbar、终局结算、大屏边界、分享卡和头像治理。旧计划中的 8px/18px 结算间距、整页禁止/允许滚动的旧表述以及倒计时视觉/控件混用，按本契约与组件迁移记录处理。
+
+
+## 原生表单聚焦与计时稳定性
+
+移动端及触控设备的原生可编辑 input、select、textarea 在聚焦前就使用至少 16 CSS px 的字号，包含大厅、弹窗和平台首页。`src/styles/game-form-controls.css` 必须被 px-to-rem 排除；不能仅在 :focus 时增大字号，也不能设置 user-scalable=no、maximum-scale=1 或缩放控件来规避 iOS 的聚焦放大。
+
+组合输入框的焦点提示由完整外层 :focus-within 负责，内部 input 不再单独绘制会被裁切的 outline；保留按钮键盘焦点及正常文本插入光标。
+
+局内计时槽使用 80px 固定宽度、24px 高度、6px 圆角和等宽数字，容纳三位秒数及“等待推进”；数字变化和紧急状态不得缩放计时框或推动相邻操作。

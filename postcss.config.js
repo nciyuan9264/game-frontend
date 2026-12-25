@@ -8,7 +8,7 @@ export default {
             replace: true,
             mediaQuery: false,
             minPixelValue: 0,
-            exclude: /(?:(?:^|[\\/])src[\\/]features[\\/](?:splendor|othello|yinsh|quoridor|hex|hive|fugitive|warchest|loveletter|sixnimmt|forsale|onitama|cantstop|sevenwonders|azul|catan|carcassonne|yahtzee|tickettoride|game-core)[\\/]|[\\/]src[\\/](?:features[\\/](?:acquire|davinci|home)|components[\\/]GameUI)[\\/]|[\\/]src[\\/]styles[\\/]game-mobile-layout\.css$)/,
+            exclude: /(?:(?:^|[\\/])src[\\/]features[\\/](?:splendor|othello|yinsh|quoridor|hex|hive|fugitive|warchest|loveletter|sixnimmt|forsale|onitama|cantstop|sevenwonders|azul|catan|carcassonne|yahtzee|tickettoride|game-core)[\\/]|[\\/]src[\\/](?:features[\\/](?:acquire|davinci|home)|components[\\/]GameUI)[\\/]|[\\/]src[\\/]styles[\\/]game-(?:mobile-layout|form-controls)\.css$)/,
         },
     },
 };

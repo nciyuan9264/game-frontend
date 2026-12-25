@@ -178,3 +178,5 @@ import {
 `GameLoadingState` 区分 page、screen、compact：页面填满父级可用空间，独立页面填满可见窗口，局部请求使用 compact。显示本游戏原有标识、一条标题与一条说明；status 可作为可访问名称，不重复占一行。个人页隐藏非必要 PLAYER ID，邮箱独立成行并允许长地址换行。
 
 回归必须检查实际完整棋盘（Acquire 的 108 块地、末行及图例）、各区域裁切边界、外框的双轴中心和顶栏/正文一致宽度。`e2e/shared-page-composition.spec.ts` 使用真实生产构建与拦截的引擎协议 fixture 覆盖本次问题；窗口或 document 无溢出不能替代这些检查。
+
+移动原生表单控件通过 `game-form-controls.css` 保证聚焦前至少 16 CSS px，覆盖手机与粗指针触控平板；PC 普通鼠标视口保持原密度。组合输入框的焦点由外层负责，内部 input 的 outline 不得被裁切成竖线。局内倒计时固定 80px 宽和 24px 高，带图标时使用固定时钟轨道，位数及等待文案变化不移动时钟或相邻控件。

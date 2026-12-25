@@ -101,7 +101,7 @@ export default function Home() {
     const featured = games.find(game => game.id === featuredGameKey)!;
     const azul = games.find(g => g.id === 'azul')!;
     const fugitive = games.find(g => g.id === 'fugitive')!;
-    return <div className={`${styles.page} app-shell`} ref={page}>
+    return <div className={`${styles.page} app-shell`} ref={page} data-game-gallery>
   <header className="site-header"><div className="header-inner">
    <button type="button" className="brand" onClick={() => returnToTop()} aria-label="GameBus 首页"><BrandMark /><span>gamebus<span className="brand-period">.</span></span><span className="brand-label">桌游俱乐部</span></button>
    <div className="header-actions">{isAdmin && <button type="button" className="community-button" aria-label="打开对局记录" onClick={() => navigate('/admin/matches')}><History size={16}/><span>对局记录</span></button>}<button type="button" className="community-button" aria-label="玩家社区" onClick={() => setCommunity(true)}><MessageCircle size={16}/><span>玩家社区</span><ArrowUpRight size={13}/></button></div>
