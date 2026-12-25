@@ -1,0 +1,30 @@
+{
+  "prototype": "https://inspire.bytedance.net/prototype/canvas/6b2e38b48ed19c01f1a83780",
+  "canvasVersion": 8,
+  "artifactId": "6b2e40afacaa9f0213dfee30",
+  "covers": {
+    "carcassonne": "https://board.gamebus.online/assets/hero-C3_t5y9U.webp",
+    "yahtzee": "https://board.gamebus.online/assets/hero-BPTiYuir.webp",
+    "sevenwonders": "https://board.gamebus.online/assets/coast-Uso25i19.webp",
+    "tickettoride": "https://board.gamebus.online/assets/hero-BRSOzw9T.webp",
+    "catan": "https://board.gamebus.online/assets/hero-Ddxf7B3N.webp",
+    "azul": "https://board.gamebus.online/assets/hero-UBS0oLYj.webp",
+    "acquire": "https://board.gamebus.online/assets/city-art-DikKuh3U.webp",
+    "splendor": "https://board.gamebus.online/assets/hero-Cs8-ZUBc.webp",
+    "warchest": "https://board.gamebus.online/assets/campaign-Cv31gtEL.webp",
+    "forsale": "https://board.gamebus.online/assets/neighborhood-yp4hmk5G.webp",
+    "loveletter": "https://board.gamebus.online/assets/hero-SudN8NSj.webp",
+    "sixnimmt": "https://board.gamebus.online/assets/hero-jNXyqRrF.webp",
+    "cantstop": "https://board.gamebus.online/assets/camp-DzbnJtWJ.webp",
+    "fugitive": "https://board.gamebus.online/assets/hero-C0WwSHN3.webp",
+    "yinsh": "本次改版制作的原创主题封面（非实际对局截图）",
+    "othello": "本次改版制作的原创主题封面（非实际对局截图）",
+    "hex": "本次改版制作的原创主题封面（非实际对局截图）",
+    "quoridor": "本次改版制作的原创主题封面（非实际对局截图）",
+    "onitama": "本次改版制作的原创主题封面（非实际对局截图）",
+    "hive": "本次改版制作的原创主题封面（非实际对局截图）",
+    "davinci": "本次改版制作的原创主题封面（非实际对局截图）"
+  },
+  "heroes": "原型归档中的 catan / azul / fugitive 推荐插画；并购使用对应游戏封面",
+  "community": "保留现有 wechat-group-qr.jpg"
+}
