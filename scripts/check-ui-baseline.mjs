@@ -3,8 +3,19 @@ import ts from 'typescript';
 
 const baseline = JSON.parse(readFileSync('docs/game-ui-baseline.json', 'utf8'));
 const issues = [];
-const catalogText = readFileSync('src/features/home/model/gameCatalog.ts', 'utf8').split('export const gameCatalog =')[1];
-const catalog = [...catalogText.matchAll(/key:\s*['"]([a-zA-Z]+)['"]/g)].map(match => match[1]);
+const catalogSource = ts.createSourceFile('gameCatalog.ts', readFileSync('src/features/home/model/gameCatalog.ts', 'utf8'), ts.ScriptTarget.Latest, true);
+const catalog = [];
+function collectCatalog(node) {
+  if (ts.isVariableDeclaration(node) && node.name.getText(catalogSource) === 'gameCatalog' && node.initializer) {
+    function visit(value) {
+      if (ts.isPropertyAssignment(value) && value.name.getText(catalogSource) === 'key' && ts.isStringLiteral(value.initializer)) catalog.push(value.initializer.text);
+      ts.forEachChild(value, visit);
+    }
+    visit(node.initializer);
+  }
+  ts.forEachChild(node, collectCatalog);
+}
+collectCatalog(catalogSource);
 for (const game of catalog) {
   if (![...baseline.games, ...baseline.legacyGames].includes(game)) issues.push(`新游戏 ${game} 必须登记 UI 基线与页面场景。`);
 }
