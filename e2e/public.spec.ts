@@ -1,3 +1,4 @@
+import { gameCatalog } from '../src/features/home/model/gameCatalog';
 import { expect, test, type Page } from '@playwright/test';
 import { installAccessToken, observePage } from './helpers';
 
@@ -28,22 +29,15 @@ test('home and static assets render without browser or server errors', async ({ 
   const assertClean = observePage(page);
   const response = await page.goto('/', { waitUntil: 'domcontentloaded' });
   expect(response?.ok()).toBeTruthy();
-  await expect(page.getByText('Acquire', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('达芬奇密码', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('璀璨宝石', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('圈套棋', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('黑白棋', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('连边棋', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('逃亡者', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('战争之匣', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('掌心密信', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('6 nimmt!', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('地产拍卖', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('御神乐棋', { exact: false }).first()).toBeVisible();
-  await expect(page.getByText('虫棋', { exact: false }).first()).toBeVisible();
-  await expect.poll(async () => page.locator('img').evaluateAll(images =>
-    images.every(image => (image as HTMLImageElement).complete
-      && (image as HTMLImageElement).naturalWidth > 0))).toBeTruthy();
+  const catalog = page.locator('[aria-label="选择游戏"]');
+  await expect(catalog.locator('article')).toHaveCount(gameCatalog.length);
+  for (const game of gameCatalog) {
+    const card = catalog.locator(`[data-game-id="${game.key}"]`);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.getByRole('heading', { name: game.title, exact: true })).toBeVisible();
+    await expect.poll(() => card.locator('img').evaluate(image =>
+      (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 0)).toBeTruthy();
+  }
   assertClean();
 });
 
@@ -57,7 +51,7 @@ test('home game switcher remains usable on a narrow mobile viewport', async ({ p
   const catalog = page.locator('[aria-label="选择游戏"]');
   await expect(categories).toBeVisible();
   await expect(catalog).toBeVisible();
-  await expect(catalog.locator('article')).toHaveCount(15);
+  await expect(catalog.locator('article')).toHaveCount(gameCatalog.length);
 
   const layout = await catalog.evaluate(element => {
     const firstCard = element.querySelector('article');
@@ -73,22 +67,26 @@ test('home game switcher remains usable on a narrow mobile viewport', async ({ p
   });
 
   expect(layout.catalogTop).toBeGreaterThanOrEqual(0);
-  expect(layout.gridColumnCount).toBe(2);
-  expect(layout.firstCardWidth).toBeGreaterThanOrEqual(130);
+  expect(layout.gridColumnCount).toBe(1);
+  expect(layout.firstCardWidth).toBeGreaterThanOrEqual(280);
   expect(layout.documentFits).toBe(true);
   expect(layout.pageScrollable).toBe(true);
 
-  const loveLetter = catalog.getByRole('button', { name: '预览掌心密信' });
+  const loveLetter = catalog.getByRole('button', { name: '查看掌心密信详情' });
   await loveLetter.scrollIntoViewIfNeeded();
   await expect(loveLetter).toBeVisible();
   await loveLetter.click();
-  await expect(page.getByRole('heading', { name: '掌心密信', level: 2 })).toBeVisible();
-  const hive = catalog.getByRole('button', { name: '预览虫棋' });
+  await expect(page.getByRole('dialog', { name: '掌心密信' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(loveLetter).toBeFocused();
+  const hive = catalog.getByRole('button', { name: '查看虫棋详情' });
   await hive.scrollIntoViewIfNeeded();
   await expect(hive).toBeVisible();
   await hive.click();
-  await expect(page.getByRole('heading', { name: '虫棋', level: 2 })).toBeVisible();
-  const hex = catalog.getByRole('button', { name: '预览连边棋' });
+  await expect(page.getByRole('dialog', { name: '虫棋' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(hive).toBeFocused();
+  const hex = catalog.getByRole('button', { name: '查看连边棋详情' });
   await hex.scrollIntoViewIfNeeded();
   await expect(hex).toBeVisible();
 });

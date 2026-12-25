@@ -1,0 +1,56 @@
+.select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+
+  &:global(.ant-select-single) { height: auto; }
+
+  :global(.ant-select-selector) {
+    min-height: 44px;
+    height: auto !important;
+    padding-block: 8px !important;
+  }
+
+  :global(.ant-select-selection-item) {
+    line-height: 1.5 !important;
+    white-space: normal;
+  }
+
+  :global(.ant-select-selector)::after,
+  :global(.ant-select-selection-wrap)::after { line-height: 1.5 !important; }
+  :global(.ant-select-selection-search-input) { height: 100% !important; }
+
+  :global(.ant-select-prefix) {
+    display: flex;
+    align-items: center;
+    margin-inline-end: 8px;
+    color: #adb5a2;
+  }
+
+  :global(.ant-select-arrow) { color: #bdc9ac; }
+}
+
+.filtered {
+  :global(.ant-select-selector) {
+    background: #2a3521 !important;
+    border-color: #8fa66b !important;
+  }
+
+  :global(.ant-select-selection-item), :global(.ant-select-prefix) { color: #d5e9a0; }
+}
+
+// 菜单使用 portal；主题和边界独立于首页滚动容器。
+.popup {
+  padding: 6px;
+  border: 1px solid #59634d;
+  border-radius: 8px;
+  box-shadow: 0 12px 36px #0007;
+
+  :global(.ant-select-item-option) { min-height: 44px; border-radius: 5px; }
+  :global(.ant-select-item-option-content) { white-space: normal; line-height: 1.5; }
+  :global(.rc-virtual-list-holder) { overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #71805b transparent; }
+
+  @media (prefers-reduced-motion: reduce) {
+    &, * { animation-duration: 0s !important; transition: none !important; }
+  }
+}

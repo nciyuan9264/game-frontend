@@ -337,7 +337,7 @@ test('public home silently hides the admin shortcut when signed out', async ({ p
   }));
 
   await page.goto('/', { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('heading', { name: '桌游广场' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '好玩，不止一面。' })).toBeVisible();
   await expect(page.getByRole('button', { name: '打开对局记录' })).toHaveCount(0);
   expect(new URL(page.url()).pathname).toBe('/');
 });
