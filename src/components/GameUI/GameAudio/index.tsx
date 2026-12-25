@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createUiClickPlayer } from './uiClickAudio';
 import {
   resolveClickEventSound,
   type ClickSound,
@@ -24,7 +25,7 @@ interface SoundDefinition {
 }
 
 const soundDefinitions: Record<GameSound, SoundDefinition> = {
-  'ui-click': { url: '/game-sounds/ui-click.mp3', volume: 0.3 },
+  'ui-click': { url: '/game-sounds/ui-click.wav', volume: 0.3 },
   'button-click': { url: '/game-sounds/button-click.mp3', volume: 0.5 },
   'tab-click': { url: '/game-sounds/tab-click.mp3', volume: 0.5 },
   'game-select': { url: '/game-sounds/tile-select.mp3', volume: 0.5 },
@@ -38,6 +39,7 @@ const soundDefinitions: Record<GameSound, SoundDefinition> = {
 };
 
 const audioCache = new Map<string, HTMLAudioElement>();
+const uiClickPlayer = createUiClickPlayer(soundDefinitions['ui-click']);
 
 const canUseAudio = () => (
   typeof Audio !== 'undefined'
@@ -59,6 +61,7 @@ const getOrCreateAudio = (definition: SoundDefinition) => {
 
 const preloadGameSounds = () => {
   if (!canUseAudio()) return;
+  void uiClickPlayer.preload();
 
   const definitionsByUrl = new Map(
     Object.values(soundDefinitions).map((definition) => [definition.url, definition]),
@@ -77,7 +80,17 @@ export const playGameSound: ClickSoundPlayer = (sound: ClickSound) => {
   const definition = soundDefinitions[sound as GameSound];
   if (!definition) return;
   try {
+    if (sound === 'ui-click') {
+      void uiClickPlayer.preload();
+      uiClickPlayer.unlock();
+      if (uiClickPlayer.play()) {
+        const fallback = audioCache.get(definition.url);
+        if (fallback && !fallback.paused) fallback.pause();
+        return;
+      }
+    }
     const audio = getOrCreateAudio(definition);
+    if (sound === 'ui-click' && audio.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
     audio.volume = definition.volume;
     audio.currentTime = 0;
     const result = audio.play();
@@ -100,7 +113,11 @@ export function GameAudio({
       if (sound) soundPlayer(sound);
     };
     document.addEventListener('click', handleClick, { capture: true, passive: true });
-    return () => document.removeEventListener('click', handleClick, { capture: true });
+    document.addEventListener('pointerdown', uiClickPlayer.unlock, { capture: true, passive: true });
+    return () => {
+      document.removeEventListener('click', handleClick, { capture: true });
+      document.removeEventListener('pointerdown', uiClickPlayer.unlock, { capture: true });
+    };
   }, [soundPlayer]);
 
   return null;
