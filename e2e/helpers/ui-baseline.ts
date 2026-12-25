@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 
 export const uiBaseline = JSON.parse(readFileSync(new URL('../../docs/game-ui-baseline.json', import.meta.url), 'utf8')) as {
   version: number; games: string[]; viewports: number[][]; iconExceptions: string[];
+  gameplaySelectors: Record<string, string>;
   metrics: { desktopHeader: number; desktopBrandFont: number; iconCenterTolerance: number };
 };
 

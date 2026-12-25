@@ -10,6 +10,7 @@ for (const game of catalog) {
 }
 for (const game of baseline.games) {
   if (!catalog.includes(game)) issues.push(`基线游戏 ${game} 不在游戏平台目录中。`);
+  if (game !== 'acquire' && !baseline.gameplaySelectors[game]) issues.push(`基线游戏 ${game} 缺少对局场景定位，必须绑定实际页面。`);
 }
 function scan(path) {
   for (const item of readdirSync(path, { withFileTypes: true })) {

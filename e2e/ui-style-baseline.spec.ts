@@ -11,6 +11,9 @@ for (const game of uiBaseline.games) for (const [width, height] of uiBaseline.vi
     for (const scene of ['lobby', 'guide', 'profile', 'room-ready', ...(game === 'acquire' ? [] : ['play'])]) {
       await page.goto(`/__dev/game?game=${game}&scene=${scene}&controls=0`);
       await expect(page.locator('[data-game-shell]')).toBeVisible();
+      const suffix = scene === 'guide' ? '/guide' : scene === 'profile' ? '/me' : scene === 'room-ready' || scene === 'play' ? '/match' : '';
+      await expect.poll(() => new URL(page.url()).pathname).toBe(`/game/${game}${suffix}`);
+      if (scene === 'play') await expect(page.locator(uiBaseline.gameplaySelectors[game])).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       expect(await collectUiBaselineIssues(page), `${game} ${scene}`).toEqual([]);
     }
