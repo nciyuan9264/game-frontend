@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
-import {Plus,Minus,Maximize2,MousePointer2,Map as MapIcon} from 'lucide-react';
+import {Plus,Minus,Maximize2,MousePointer2,Ticket as TicketIcon,X,Map as MapIcon} from 'lucide-react';
 import {CITIES,CITY,ROUTES,Route,COLOR_INFO,PLAYER_COLORS,Ticket} from '../../model/catalog';
 import { planTicket } from '../../model/planning';
 export type MapGame = { claims: Record<string, number>; players: { name: string; colorIndex: number }[]; legal: string[] };
@@ -21,15 +21,25 @@ function Track({route:r,game,selected,highlight,onSelect,interactive,filter}:{ro
     <path className="tr-route-hit-area" d={path} stroke="transparent" strokeWidth={24} fill="none"/>
   </g>;
 }
-export function Board({game,onSelect,selected,ticket,filter,preview=false}:{game?:MapGame,onSelect?:(r:Route)=>void,selected?:string|null,ticket?:Ticket|null,filter?:string|null,preview?:boolean}){
+export function Board({game,onSelect,selected,ticket,filter,preview=false,focusVersion=0,onClearTicket}:{game?:MapGame,onSelect?:(r:Route)=>void,selected?:string|null,ticket?:Ticket|null,filter?:string|null,preview?:boolean,focusVersion?:number,onClearTicket?:()=>void}){
   const { isMobile: mobile }=useMobileViewport(); const [zoom,setZoom]=useState(1),scroller=useRef<HTMLDivElement>(null),drag=useRef<{x:number,y:number,left:number,top:number}|null>(null);
   useEffect(()=>{setZoom(mobile&&!preview?2.2:1);},[mobile,preview]);
   useEffect(()=>{if(selected&&mobile){window.setTimeout(()=>{const box=scroller.current,el=box?.querySelector(`[data-testid="route-${selected}"]`);if(box&&el){const b=box.getBoundingClientRect(),e=el.getBoundingClientRect();box.scrollTo({left:box.scrollLeft+e.x+e.width/2-b.x-b.width/2,top:box.scrollTop+e.y+e.height/2-b.y-b.height/2,behavior:'smooth'});}},70);}},[selected,mobile]);
+  const [viewport,setViewport]=useState({width:0,height:0});
+  useEffect(()=>{const element=scroller.current;if(!element)return;const measure=()=>setViewport({width:element.clientWidth,height:element.clientHeight});measure();const observer=new ResizeObserver(measure);observer.observe(element);return()=>observer.disconnect()},[]);
+  useEffect(()=>{
+    if(!ticket||preview||viewport.width===0||viewport.height===0)return;
+    const a=CITY[ticket.a],b=CITY[ticket.b],base=viewport.width/1120;
+    const fit=Math.min((viewport.width-32)/(Math.abs(a.x-b.x)+24),(viewport.height-32)/(Math.abs(a.y-b.y)+24));
+    const nextZoom=Math.min(3,Math.max(1,fit/base));setZoom(nextZoom);
+    const frame=requestAnimationFrame(()=>{const element=scroller.current;if(!element)return;const scale=base*nextZoom;element.scrollTo({left:Math.max(0,(a.x+b.x)/2*scale-viewport.width/2),top:Math.max(0,(a.y+b.y)/2*scale-viewport.height/2),behavior:'auto'})});
+    return()=>cancelAnimationFrame(frame);
+  },[ticket?.id,ticket?.a,ticket?.b,focusVersion,viewport.width,viewport.height,preview]);
   const path=ticket&&game?planTicket(game.claims,0,ticket,game.players.length):null,highlight=new Set(path?.ids??[]),endpoints=ticket?[ticket.a,ticket.b]:[];
   return <div className={`tr-map ${preview?'tr-preview-map':''}`} style={{'--own-route-color':game?PLAYER_COLORS[game.players[0].colorIndex].hex:'#286a61'} as CSSProperties}>
-    {!preview&&<div className="tr-map-top"><div><MapIcon size={14}/><b>北美铁路图</b><span>USA · CLASSIC</span></div><div className="tr-map-scale"><button aria-label="缩小地图" className="tr-icon-button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,z-.4))}><Minus size={15}/></button><span>{Math.round(zoom*100)}%</span><button aria-label="放大地图" className="tr-icon-button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,z+.4))}><Plus size={15}/></button><button aria-label="地图总览" title="地图总览" className="tr-icon-button" onClick={()=>{setZoom(1);scroller.current?.scrollTo(0,0);}}><Maximize2 size={15}/></button></div></div>}
+    {!preview&&<div className="tr-map-top"><div className="tr-map-identity">{ticket?<TicketIcon size={14}/>:<MapIcon size={14}/>}<b title={ticket?`${CITY[ticket.a].name} — ${CITY[ticket.b].name}`:undefined}>{ticket?`${CITY[ticket.a].name} — ${CITY[ticket.b].name}`:'北美铁路图'}</b><span>USA · CLASSIC</span></div><div className="tr-map-scale"><button aria-label="缩小地图" className="tr-icon-button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,z-.4))}><Minus size={15}/></button><span>{Math.round(zoom*100)}%</span><button aria-label="放大地图" className="tr-icon-button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,z+.4))}><Plus size={15}/></button><button aria-label={ticket&&onClearTicket?"清除目的地规划":"地图总览"} title={ticket&&onClearTicket?"清除目的地规划":"地图总览"} className="tr-icon-button" onClick={()=>{if(ticket&&onClearTicket){onClearTicket();return}setZoom(1);scroller.current?.scrollTo(0,0)}}>{ticket&&onClearTicket?<X size={15}/>:<Maximize2 size={15}/>}</button></div></div>}
     <div className="tr-map-scroll" ref={scroller} tabIndex={0} role="region" aria-label="铁路地图滚动区域" data-game-scroll-region="both" onPointerDown={e=>{if(e.pointerType==='mouse'&&!(e.target as Element).closest('[role="button"]')){const box=scroller.current!;drag.current={x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop};e.currentTarget.setPointerCapture(e.pointerId);}}} onPointerMove={e=>{if(drag.current&&scroller.current){scroller.current.scrollLeft=drag.current.left-(e.clientX-drag.current.x);scroller.current.scrollTop=drag.current.top-(e.clientY-drag.current.y);}}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
-      <svg className="tr-map-svg" viewBox="0 0 1120 660" style={{width:`${zoom*100}%`,height:zoom===1?'100%':'auto'}} aria-label="北美 36 座城市铁路地图">
+      <svg className="tr-map-svg" viewBox="0 0 1120 660" style={{width:`${zoom*100}%`,height:ticket?'auto':zoom===1?'100%':'auto'}} aria-label="北美 36 座城市铁路地图">
         <defs><linearGradient id="ttr-tr-map-paper" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="var(--tr-map-paper-light,#ecdab3)"/><stop offset="1" stopColor="var(--tr-map-paper-dark,#d4bc87)"/></linearGradient><pattern id="ttr-tr-map-grid" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M 55 0 H 0 V 55" fill="none" stroke="#bda76e" strokeWidth=".5" opacity=".19"/></pattern><pattern id="ttr-tr-map-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".6" fill="#927743" opacity=".14"/></pattern></defs>
         <rect width="1120" height="660" fill="#193e40"/>
         <path d="M 65 -10 L 985 -10 990 76 1020 100 1055 110 1052 155 1079 183 1067 219 1081 256 1070 292 1090 320 1074 365 1100 410 1090 455 1099 495 1060 518 1055 550 1072 615 1040 645 1018 623 1000 589 980 553 947 548 919 565 898 583 862 597 834 592 814 608 761 615 730 635 696 632 644 618 608 601 568 615 544 592 517 599 473 626 448 617 415 631 374 604 333 581 299 575 264 546 222 557 184 541 143 562 114 540 93 511 77 475 64 451 45 409 52 375 41 339 35 292 41 250 62 226 64 196 80 162 62 134 52 96 Z" fill="url(#ttr-tr-map-paper)" stroke="#a28c57" strokeWidth="1.5"/>

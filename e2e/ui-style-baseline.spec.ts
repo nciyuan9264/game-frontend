@@ -74,10 +74,9 @@ for (const [width, height] of [[1440, 900], [390, 844], [320, 568]]) {
       }
     }
     if (width < 768) {
-      await page.getByRole('button', { name: /我的票夹/ }).click();
-      const label = page.locator('[data-game-icon-label]').filter({ hasText: '你的私密票夹' });
-      await expect(label).toBeVisible();
-      expect(await label.evaluate(node => getComputedStyle(node).columnGap)).toBe('8px');
+      await page.getByRole('button', { name: /查看我的票夹/ }).click();
+      await expect(page.getByRole('dialog', { name: '我的票夹', exact: true })).toBeVisible();
+      await expect(page.getByRole('button', { name: /揭示新票/ })).toHaveCount(0);
       expect(await collectUiBaselineIssues(page)).toEqual([]);
     }
   });
@@ -106,7 +105,7 @@ test('UI baseline TTR 320: final board keeps ticket viewing and return reachable
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/__dev/game?game=tickettoride&scene=result&controls=0');
   await page.getByRole('button', { name: '查看最终铁路图', exact: true }).click();
-  await expect(page.getByRole('button', { name: /我的票夹/ })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: /查看我的票夹/ })).toBeInViewport({ ratio: 1 });
   const returnButton = page.getByRole('button', { name: '返回结算', exact: true });
   await expect(returnButton).toBeInViewport({ ratio: 1 });
   await returnButton.click();
