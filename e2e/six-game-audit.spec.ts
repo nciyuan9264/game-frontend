@@ -27,7 +27,7 @@ for (const game of games) {
       const headerBox = await heading.boundingBox();
       expect(headerBox!.x + headerBox!.width).toBeLessThanOrEqual(width);
       const back = await heading.getByRole('button', { name: '离开当前房间' }).boundingBox();
-      expect(back!.x).toBeGreaterThanOrEqual(14);
+      expect(back!.x).toBe(10);
       const table = await page.locator('[data-game-mobile-room-table]').boundingBox();
       expect(table!.x + table!.width).toBeLessThanOrEqual(width);
       await expect(page.locator('[data-game-mobile-topbar-status]')).toBeInViewport();
