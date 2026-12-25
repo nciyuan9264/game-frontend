@@ -43,7 +43,7 @@ export function ResponsiveDialog({
     };
   }, []);
 
-  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1}
+  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1} data-game-dialog
     className={`${rootStyles.root} ${themeClassName} ${styles.dialog} ${wide ? styles.wide : ''} ${className}`}
     onCancel={event => {
       event.preventDefault();

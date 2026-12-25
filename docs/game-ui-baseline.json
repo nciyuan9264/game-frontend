@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "games": [
+    "acquire",
+    "azul",
+    "catan",
+    "tickettoride",
+    "sevenwonders",
+    "yahtzee",
+    "carcassonne"
+  ],
+  "legacyGames": [
+    "davinci",
+    "splendor",
+    "yinsh",
+    "othello",
+    "hex",
+    "quoridor",
+    "onitama",
+    "hive",
+    "warchest",
+    "forsale",
+    "loveletter",
+    "sixnimmt",
+    "cantstop",
+    "fugitive"
+  ],
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      360,
+      800
+    ],
+    [
+      320,
+      568
+    ]
+  ],
+  "metrics": {
+    "desktopHeader": 72,
+    "desktopBrandFont": 22,
+    "desktopRail": 76,
+    "desktopSeat": [
+      165,
+      126
+    ],
+    "desktopMaxWidth": 1700,
+    "mobileGutter": 14,
+    "mobileGap": 14,
+    "mobilePadding": 18,
+    "mobileRadius": 8,
+    "mobileControlRadius": 6,
+    "mobileControlMinHeight": 40,
+    "iconCenterTolerance": 1.1
+  },
+  "iconExceptions": [
+    ".tr-train-card",
+    ".sw-building",
+    ".sw-card-back",
+    ".sw-wonder",
+    ".az-tile",
+    ".ct-trade-picker button",
+    ".ct-monopoly-options button",
+    "[data-game-mobile-lobby-facts] > span"
+  ],
+  "regressionSpecs": [
+    "e2e/ui-style-baseline.spec.ts",
+    "e2e/six-game-audit.spec.ts",
+    "e2e/six-game-dialog-replay.spec.ts",
+    "e2e/six-game-public-controls.spec.ts",
+    "e2e/replay-recovery.spec.ts",
+    "e2e/sevenwonders-replay-phases.spec.ts"
+  ],
+  "nativeSelectExceptions": {
+    "src/features/othello/dev/Preview.tsx": 1,
+    "src/features/forsale/pages/Community.tsx": 2
+  }
+}

@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:production": "PLAYWRIGHT_PRODUCTION=1 playwright test",
+    "check:ui-baseline": "node scripts/check-ui-baseline.mjs",
+    "test:e2e:ui-baseline": "node scripts/run-ui-baseline.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

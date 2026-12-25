@@ -56,3 +56,7 @@
 }
 
 .yz-replay-cards { align-content:start; grid-auto-rows:max-content; }
+
+.yz-create-seats { --game-select-min-height:44px; }
+
+.yz-seats article > span { align-items:center; }

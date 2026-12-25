@@ -45,3 +45,5 @@
  .ct-seats > button > span { font-size:9px; }
  .ct-seat-remove { position:absolute; top:3px; right:4px; display:grid; place-items:center; width:24px; height:24px; padding:0; border:0; border-radius:4px; background:transparent; color:var(--game-muted); }
 }
+
+.ct-seats article > span { align-items:center; }

@@ -64,4 +64,23 @@ describe('GameSelect', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(changed).not.toHaveBeenCalled();
   });
+
+  it('mounts the menu outside a dialog body that clips content', () => {
+    render(<dialog open><div data-body style={{ overflow: 'hidden' }}><Harness changed={vi.fn()} /></div></dialog>);
+    fireEvent.click(screen.getByRole('combobox'));
+    expect(screen.getByRole('listbox').parentElement?.tagName).toBe('DIALOG');
+    expect(screen.getByRole('listbox').closest('[data-body]')).toBeNull();
+  });
+
+  it('shows a placeholder for a missing value and does not reopen after disabling', () => {
+    const change = vi.fn();
+    const { rerender } = render(<GameSelect value="missing" options={options} onChange={change} label="选择玩家" />);
+    expect(screen.getByRole('combobox').textContent).toContain('请选择');
+    fireEvent.click(screen.getByRole('combobox'));
+    rerender(<GameSelect value="missing" options={options} onChange={change} label="选择玩家" disabled />);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    rerender(<GameSelect value="missing" options={options} onChange={change} label="选择玩家" />);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(change).not.toHaveBeenCalled();
+  });
 });
