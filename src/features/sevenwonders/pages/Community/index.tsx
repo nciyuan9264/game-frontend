@@ -1,3 +1,4 @@
+import { GameGuideActions, GameGuideHint } from '@/components/GameUI/GameGuideControls';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Trophy } from 'lucide-react';
@@ -38,8 +39,11 @@ const guideSteps = [
 ];
 export function Guide() {
  const { isMobile }=useMobileViewport();const profile=useAsyncResource(getProfile);const navigate=useNavigate();const guide=useGuideSteps(guideSteps);const step=guide.current;
- const official=<a href="https://www.rprod.com/en/games/7-wonders-duel" target="_blank" rel="noreferrer">官方规则与辅助表<ArrowRight size={15}/></a>;
- return <AppShell title="玩法指南" profile={profile.data}>{isMobile?<GameMobileGuide visual={<img src={bird} alt="原创奇迹建筑"/>} tabs={guideSteps.map((s,i)=>({value:i,label:s.tab}))} facts={[]} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} hint="采用 Repos 基础版规则；合法操作与计分由服务端处理。" primaryLabel="去文明大厅" onPrimary={()=>navigate('/game/sevenwonders')} secondaryAction={official}/>:<div className="sw-community sw-guide"><aside><img src={bird} alt="原创奇迹建筑"/><h2>文明对决入门</h2><p>两座文明，一个时代。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((s,i)=>({value:i,label:s.tab}))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节"/><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(p=><li key={p}>{p}</li>)}</ol><nav><ActionButton variant="primary" onClick={()=>navigate('/game/sevenwonders')}>去文明大厅</ActionButton>{official}</nav></section></div>}</AppShell>;
+  const nextLabel = guide.isLast ? '创建房间' : '下一步';
+  const advance = () => guide.isLast ? navigate('/game/sevenwonders?create=1') : guide.next();
+  const hint = '军事或科技可立即获胜；否则第三时代结束比较总分。';
+ const official=<a href="https://www.rprod.com/en/games/7-wonders-duel" target="_blank" rel="noreferrer" title="官方规则与辅助表">官方规则<ArrowRight size={15}/></a>;
+ return <AppShell title="玩法指南" profile={profile.data}>{isMobile?<GameMobileGuide visual={<img src={bird} alt="原创奇迹建筑"/>} tabs={guideSteps.map((s,i)=>({value:i,label:s.tab}))} facts={[]} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} hint={hint} primaryLabel={nextLabel} onPrimary={advance} secondaryAction={official}/>:<div className="sw-community sw-guide"><aside><img src={bird} alt="原创奇迹建筑"/><h2>文明对决入门</h2><p>两座文明，一个时代。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((s,i)=>({value:i,label:s.tab}))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节"/><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(p=><li key={p}>{p}</li>)}</ol><GameGuideHint>{hint}</GameGuideHint><GameGuideActions><ActionButton variant="primary" onClick={advance}>{nextLabel}</ActionButton>{official}</GameGuideActions></section></div>}</AppShell>;
 }
 export function My() {
   const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const stats = useGameStats('sevenwonders'); const history = useGameHistory({ gameType: 'sevenwonders', pageSize: 20 }); const logout = useGameLogout();

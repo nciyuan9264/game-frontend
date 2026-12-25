@@ -3,13 +3,12 @@ import {
   ArrowRight,
   Building2,
   CloudOff,
-  KeyRound,
   Plus,
   Search,
   Share2,
 } from 'lucide-react';
+import { GameLobbyJoin, GameLobbySearch, GameLobbyTabs } from '../GameLobbyControls';
 import { ActionButton } from '../ActionButton';
-import { GameTabs } from '../GameTabs';
 import { Eyebrow } from '../Panel';
 import type { GamePublicFact } from './types';
 import styles from './index.module.less';
@@ -106,13 +105,8 @@ export function GameMobileLobby<TRoom, TFilter extends string>({
       <header><div><Eyebrow>{browserEyebrow}</Eyebrow><h2>{browserTitle}</h2></div>
         <span>{roomCount}</span></header>
       <div className={styles.lobbyFilters}>
-        <GameTabs items={filters} value={filter} onChange={onFilterChange}
-          ariaLabel="房间状态" className={styles.lobbyTabs}
-          activeClassName={styles.activeTab} />
-        <label className={styles.lobbySearch}><Search size={16} />
-          <input aria-label="搜索房间号或房主" placeholder="搜索房间号 / 房主"
-            value={query} onChange={event => onQueryChange(event.target.value)} />
-        </label>
+        <GameLobbyTabs items={filters} value={filter} onChange={onFilterChange} className={styles.lobbyTabs} />
+        <GameLobbySearch value={query} onChange={onQueryChange} />
       </div>
       {error
         ? <div className={styles.lobbyError} data-game-mobile-error="lobby">
@@ -123,21 +117,12 @@ export function GameMobileLobby<TRoom, TFilter extends string>({
         </div>
         : rooms.length
         ? <div className={styles.lobbyCards}>{rooms.map(renderRoom)}</div>
-        : <div className={styles.lobbyEmpty}><Building2 size={34} />
-          <h3>{emptyTitle}</h3><p>{emptyDescription}</p></div>}
+        : <div className={styles.lobbyEmpty}>{query.trim() || filter !== filters[0]?.value ? <><Search size={34} />
+          <h3>没有匹配的房间</h3><p>调整搜索或状态筛选；私密房间请通过完整房间号查找。</p>
+          <ActionButton onClick={() => { onQueryChange(''); if (filters[0]) onFilterChange(filters[0].value); }}>清除筛选</ActionButton></>
+          : <><Building2 size={34} /><h3>{emptyTitle}</h3><p>{emptyDescription}</p></>}</div>}
     </section>
-    <section className={styles.joinCard} data-game-mobile-lobby-join>
-      <h3><KeyRound size={18} />{joinTitle}</h3>
-      {joinDescription && <p>{joinDescription}</p>}
-      <form onSubmit={event => { event.preventDefault(); onJoin(); }}>
-        <input aria-label="查找房间号" placeholder="输入完整房间号"
-          value={joinCode} onChange={event => onJoinCodeChange(event.target.value)}
-          autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-        <button type="submit" disabled={!joinCode.trim()} aria-label="查找房间">
-          <ArrowRight size={19} />
-        </button>
-      </form>
-    </section>
+    <GameLobbyJoin code={joinCode} onCodeChange={onJoinCodeChange} onFind={onJoin} title={joinTitle} description={joinDescription} mobile />
     {footer && <footer className={styles.lobbyFooter}>{footer}</footer>}
   </div>;
 }

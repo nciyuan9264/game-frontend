@@ -1,3 +1,4 @@
+import { GameGuideActions, GameGuideHint } from '@/components/GameUI/GameGuideControls';
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, BookOpen, Layers3, Trophy, Users } from 'lucide-react';
@@ -40,10 +41,13 @@ const guideSteps = [
 ] as const;
 export function Guide() {
   const { isMobile } = useMobileViewport(); const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
+  const nextLabel = guide.isLast ? '创建房间' : '下一步';
+  const advance = () => guide.isLast ? navigate('/game/catan?create=1') : guide.next();
+  const hint = '建造先预览再确认；在自己的回合达到 10 分获胜。';
   const detail = <div className="ct-guide-tiles">{[0, 1, 2, 3, 4].map(color => <Tile color={color} key={color} label />)}</div>;
   const official = <a href="https://www.catan.com/understand-catan/game-rules" target="_blank" rel="noreferrer">官方规则</a>;
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={bird} alt="原创海岛向导" />} facts={[{ icon: <Users />, label: '人数', value: '3–4' }, { icon: <Layers3 />, label: '海岛', value: '10 分' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint="合法操作与最终计分由服务端处理。" primaryLabel="去海岛开一局" onPrimary={() => navigate('/game/catan')} secondaryAction={official} />
-    : <div className="ct-community ct-guide"><aside><img src={bird} alt="原创海岛向导" /><h2>船员的航海手册</h2><p>五种资源，一座海岛。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>{detail}<nav><ActionButton variant="primary" onClick={() => navigate('/game/catan')}>去海岛开一局<ArrowRight size={17} /></ActionButton>{official}</nav></section></div>}</AppShell>;
+  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{isMobile ? <GameMobileGuide visual={<img src={bird} alt="原创海岛向导" />} facts={[{ icon: <Users />, label: '人数', value: '3–4' }, { icon: <Layers3 />, label: '海岛', value: '10 分' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint={hint} primaryLabel={nextLabel} onPrimary={advance} secondaryAction={official} />
+    : <div className="ct-community ct-guide"><aside><img src={bird} alt="原创海岛向导" /><h2>船员的航海手册</h2><p>五种资源，一座海岛。</p></aside><section><GameTabs appearance="underline" items={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} value={guide.index} onChange={guide.select} ariaLabel="玩法章节" /><small>{step.eyebrow}</small><h1>{step.title}</h1><p>{step.text}</p><ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>{detail}<GameGuideHint>{hint}</GameGuideHint><GameGuideActions><ActionButton variant="primary" onClick={advance}>{nextLabel}<ArrowRight size={17} /></ActionButton>{official}</GameGuideActions></section></div>}</AppShell>;
 }
 export function My() {
   const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const stats = useGameStats('catan'); const history = useGameHistory({ gameType: 'catan', pageSize: 20 }); const logout = useGameLogout();

@@ -1,19 +1,19 @@
-import { useState } from 'react';
+import { GameRoomLookupDialog } from '@/components/GameUI/GameLobbyControls';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Copy, Globe, KeyRound, Lock, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Copy, Globe, Lock, ShieldCheck } from 'lucide-react';
 import { GameShareContent } from '@/components/GameUI/GameShareContent';
 import { getProfile } from '@/features/game-core/api/auth';
 import { getMyStats } from '@/features/game-core/api/history';
 import { useClipboardCopy } from '@/features/game-core/hooks/useClipboardCopy';
 import { useLatestAsyncAction } from '@/features/game-core/hooks/useLatestAsyncAction';
 import { createAcquireRoom, lookupRoom } from '../../api/room';
-import { AppShell } from '../../components/AppShell';
+import { AppShell, PlayerAvatar } from '../../components/AppShell';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
 import { AcquireLoading } from '../../components/LoadingState';
 import { ResponsiveDialog } from '../../components/ResponsiveDialog';
 import { StockPrices } from '../../dialogs/StockPrices';
-import { RoomCard } from '../../components/RoomCard';
 import { useAcquireLobby } from '../../hooks/useAcquireLobby';
 import { useAcquireResource } from '../../hooks/useAcquireResource';
 import { useAcquireViewport } from '../../hooks/useAcquireViewport';
@@ -31,13 +31,16 @@ export default function Lobby() {
   const profile = useAcquireResource(getProfile);
   const stats = useAcquireResource(loadStats);
   const { isMobile } = useAcquireViewport();
-  const [panel, setPanel] = useState<'create' | 'join' | 'share'>();
+  const [panel, setPanel] = useState<'create' | 'join' | 'share' | undefined>(() => new URLSearchParams(window.location.search).get('create') === '1' ? 'create' : undefined);
   const shareClipboard = useClipboardCopy();
   const [visibility, setVisibility] = useState<Visibility>('public');
   const [code, setCode] = useState('');
   const [foundRoom, setFoundRoom] = useState<AcquireRoom>();
   const [priceTier, setPriceTier] = useState<number>();
   const action = useLatestAsyncAction();
+  const lookupSequence = useRef(0);
+  const updateCode = (value: string) => { ++lookupSequence.current; action.cancel(); setCode(value); setFoundRoom(undefined); };
+  const closeLookup = () => { ++lookupSequence.current; action.cancel(); setFoundRoom(undefined); setPanel(undefined); };
   const { error, pending } = action;
   const userID = profile.data?.id ?? '';
   const identity = { userID };
@@ -52,10 +55,12 @@ export default function Lobby() {
   };
   const find = async () => {
     if (!code.trim()) return;
+    const requestID = ++lookupSequence.current;
     setFoundRoom(undefined);
     setPanel('join');
     try {
-      setFoundRoom(await action.run(signal => lookupRoom(code.trim(), signal)));
+      const room = await action.run(signal => lookupRoom(code.trim(), signal));
+      if (requestID === lookupSequence.current) setFoundRoom(room);
     } catch { /* Error state is owned by the shared action hook. */ }
   };
   const close = () => {
@@ -67,7 +72,7 @@ export default function Lobby() {
   const props = {
     lobby, profile: profile.data, profileError: profile.error,
     retryProfile: profile.retry, stats: stats.data, statsError: stats.error,
-    userID, code, setCode,
+    userID, code, setCode: updateCode,
     onCreate: () => { action.reset(); setPanel('create'); }, onShare: () => { shareClipboard.reset(); setPanel('share'); },
     onCompany: (company: keyof typeof companyPriceTiers) => setPriceTier(companyPriceTiers[company]), onJoin: find, onEnter,
   };
@@ -95,18 +100,7 @@ export default function Lobby() {
         {error && <Feedback error>{error}</Feedback>}
       </form>
     </ResponsiveDialog>}
-    {panel === 'join' && <ResponsiveDialog title="通过房间号加入" eyebrow="FIND YOUR FRIENDS' TABLE" onClose={close}
-      footer={<><ActionButton onClick={close} disabled={pending}>取消</ActionButton><ActionButton variant="primary" type={foundRoom ? 'button' : 'submit'} form={foundRoom ? undefined : 'acquire-join-room'}
-        pending={pending} disabled={!code.trim() || !!foundRoom && !roomEntry(foundRoom, identity).allowed}
-        onClick={() => { if (foundRoom) onEnter(foundRoom); }}>{foundRoom ? roomEntry(foundRoom, identity).label : '加入房间'}<ArrowRight size={16} /></ActionButton></>}>
-      <form id="acquire-join-room" className={styles.joinForm} onSubmit={event => { event.preventDefault(); void find(); }}>
-        <div className={styles.modalEmblem}><KeyRound size={29} /></div>
-        <label>房间号<input aria-label="房间号" placeholder="输入完整房间号" value={code} disabled={pending} onChange={event => { setCode(event.target.value); setFoundRoom(undefined); }} autoCapitalize="off" spellCheck={false} /></label>
-      </form>
-      {error && <Feedback error>{error}</Feedback>}
-      <div className={styles.joinHint}><ShieldCheck size={16} /><span>输入朋友分享的完整房间号。</span></div>
-      {foundRoom && <RoomCard room={foundRoom} userID={userID} onEnter={onEnter} />}
-    </ResponsiveDialog>}
+    {panel === 'join' && <GameRoomLookupDialog code={code} onCodeChange={updateCode} room={foundRoom} userID={userID} pending={pending} error={error} onFind={() => void find()} onEnter={() => { if (foundRoom) onEnter(foundRoom); }} onClose={closeLookup} renderAvatar={(name, avatar) => <PlayerAvatar name={name} avatar={avatar} size={36} />} />}
     {panel === 'share' && <ResponsiveDialog title="分享 Acquire" eyebrow="INVITE SOMEONE TO THE TABLE" className={styles.shareDialog} onClose={close}
       footer={<><ActionButton onClick={close}>关闭</ActionButton><ActionButton variant="primary" onClick={() => void shareClipboard.copy(ACQUIRE_PUBLIC_URL)}>
         {shareClipboard.copiedValue === ACQUIRE_PUBLIC_URL ? <Check size={16} /> : <Copy size={16} />}
