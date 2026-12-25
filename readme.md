@@ -27,6 +27,17 @@ pnpm test
 pnpm build
 ```
 
+## 发布验证
+
+GitHub Actions 发布流水线执行 lint、单元测试、生产构建和 UI 基线静态检查。
+UI 浏览器回归在本地执行，CI 不安装 Playwright 浏览器，也不运行 UI 回归。
+
+```bash
+pnpm test:e2e:ui-baseline
+```
+
+发布前完成与改动相关的本地浏览器检查，并保留验证日志。
+
 真实浏览器回归：
 
 ```bash

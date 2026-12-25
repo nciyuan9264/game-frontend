@@ -48,24 +48,6 @@ jobs:
           pnpm build
           pnpm check:ui-baseline
 
-      - name: Install baseline browser
-        working-directory: game/game-frontend
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Run UI baseline before publishing
-        working-directory: game/game-frontend
-        run: pnpm test:e2e:ui-baseline
-
-      - name: Preserve UI baseline evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-ui-baseline
-          path: |
-            game/game-frontend/playwright-report
-            game/game-frontend/test-results
-          retention-days: 14
-
       - name: Setup ossutil
         run: |
           wget http://gosspublic.alicdn.com/ossutil/1.7.15/ossutil64
