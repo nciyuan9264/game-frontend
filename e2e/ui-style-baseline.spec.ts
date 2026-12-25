@@ -100,3 +100,15 @@ test('UI baseline rejects the three reported regressions', async ({ page }) => {
   expect(issues).toContain('native-select'); expect(issues).toContain('visible-scrollbar'); expect(issues).toContain('icon-center');
   expect(issues).toContain('avatar-proportion');
 });
+
+
+test('UI baseline TTR 320: final board keeps ticket viewing and return reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/__dev/game?game=tickettoride&scene=result&controls=0');
+  await page.getByRole('button', { name: '查看最终铁路图', exact: true }).click();
+  await expect(page.getByRole('button', { name: /我的票夹/ })).toBeInViewport({ ratio: 1 });
+  const returnButton = page.getByRole('button', { name: '返回结算', exact: true });
+  await expect(returnButton).toBeInViewport({ ratio: 1 });
+  await returnButton.click();
+  await expect(page.locator('[data-game-final-result]')).toBeVisible();
+});
