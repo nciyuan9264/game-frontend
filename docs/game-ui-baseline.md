@@ -55,9 +55,11 @@
 
 - 分项标签和数值使用独立列；标签可换行，数值和单位右对齐。禁止将名称、冒号和数字合并成普通段落作为得分明细。
 - 分项完整显示，包括 0 分奖励。总分使用服务端结果，置于分隔线下，字号高于分项；前端不重新计算总分。
+- 分项标签 14px、数值 16px；总分 Mobile 22px / PC 26px，不随大屏等比放大。
 - Yahtzee、Catan、Ticket to Ride、Seven Wonders Duel、Carcassonne 复用 `GameResultBreakdown`。规则、奖励、扣分和说明由游戏适配器提供。
 - 桌面 `GameFinalResult` 的 `desktopLayout="columns"` 使用 Acquire 的 1370px 内容边界、1.5:1 双列与 25px gap；1180px 以下改为纵向布局，移动端继续使用共享内容流。其他专属结算可保留已有布局。
 - `result-breakdown-baseline.spec.ts` 验证 5 款游戏、5 个视口的数值列、总分层级、0 分、响应式列数和头像比例，并注入数值错位反例。
+- 额外对照 Acquire 检查 767/768、1180/1181 断点和 2560px 大屏，锁定列数、内容边界与总分字号。
 
 ## 已有流程与布局回归
 

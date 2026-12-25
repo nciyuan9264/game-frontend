@@ -35,9 +35,12 @@
   }
 }
 
+@media (min-width: 768px) and (max-width: 1199px) {
+  .page[data-game-final-result-layout='columns'] { padding-inline: 22px; }
+}
+
 @media (min-width: 768px) and (max-width: 1180px) {
   .page[data-game-final-result-layout='columns'] {
-    padding-inline: 22px;
     .content { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   }
 }

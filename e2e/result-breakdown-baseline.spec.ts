@@ -56,3 +56,24 @@ test('Result breakdown keeps zero scores and detects value misalignment', async 
   const rights = await page.locator('[data-game-result-score-row] [data-game-result-score-value]').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().right));
   expect(Math.max(...rights) - Math.min(...rights)).toBeGreaterThan(10);
 });
+
+for (const game of ['acquire', 'yahtzee', 'catan', 'tickettoride']) for (const [width, height] of [[767, 760], [768, 760], [1180, 900], [1181, 900], [2560, 1440]]) {
+  test(`Result layout boundaries ${game} ${width}: Acquire columns and large-screen limits`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await renderResult(page, game);
+    const layout = await page.locator('[data-game-final-result-content]').evaluate(element => ({ width: element.getBoundingClientRect().width, display: getComputedStyle(element).display, columns: getComputedStyle(element).gridTemplateColumns.trim().split(/\s+/).length }));
+    expect(layout.width).toBeLessThanOrEqual(1370);
+    if (width >= 768) expect(layout.columns).toBe(width > 1180 ? 2 : 1);
+    else expect(layout.display).toBe('flex');
+    if (game !== 'acquire') {
+      const size = await page.locator('[data-game-result-score-total] > strong').evaluate(element => parseFloat(getComputedStyle(element).fontSize));
+      expect(size).toBe(width < 768 ? 22 : 26);
+      if (width >= 768) {
+        const padding = await page.locator('[data-game-final-result]').evaluate(element => parseFloat(getComputedStyle(element).paddingLeft));
+        expect(padding).toBe(width < 1200 ? 22 : 32);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: test.info().outputPath(`boundary-${game}-${width}.png`) });
+  });
+}
