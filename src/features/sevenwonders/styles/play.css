@@ -18,3 +18,9 @@
 
 .sw-player-strip .sw-avatar {flex:0 0 auto;min-width:0;padding:4px}
 @media(max-width:767px){.sw-brand-link b,.sw-brand b{font-size:20px}.sw-slot .sw-card-caption strong{font-size:9px}}
+
+[data-game-match-viewport] .sw-draft {flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;}
+
+[data-game-play-content].sw-play {display:flex;flex-direction:column;min-height:0;}
+[data-game-play-content].sw-play>.sw-player-strip,[data-game-play-content].sw-play>.sw-task {flex:none;}
+[data-game-play-content].sw-play>.sw-draft {flex:1;min-height:0;overflow-y:auto;}

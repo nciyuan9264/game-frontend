@@ -64,11 +64,18 @@ function toGame(game: HistoryGame): Game {
   };
 }
 
+const replayArrays = new Set(['propertyMarket','chequeMarket','purchases','sales','hand','discards','burnCards','deck','rows','cards','lockedPlayerIDs','placements','unusedCards','activityLog']);
+export function normalizeReplayArrays<T>(value:T):T {
+  if (Array.isArray(value)) return value.map(item=>normalizeReplayArrays(item)) as T;
+  if (!value || typeof value !== 'object') return value;
+  return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,item==null && replayArrays.has(key)?[]:normalizeReplayArrays(item)])) as T;
+}
+
 function unwrapReplaySnapshot<TSnapshot>(
   value: ReplaySnapshot,
   gameType: HistoryGameType,
 ): TSnapshot {
-  const snapshot = gameType === 'carcassonne' ? value.carcassonne : gameType === 'yahtzee' ? value.yahtzee : gameType === 'sevenwonders' ? value.sevenwonders : gameType === 'tickettoride' ? value.tickettoride : gameType === 'catan' ? value.catan : gameType === 'azul' ? value.azul : gameType === 'acquire'
+  const snapshot = gameType === 'yahtzee' ? value.yahtzee : gameType === 'sevenwonders' ? value.sevenwonders : gameType === 'tickettoride' ? value.tickettoride : gameType === 'carcassonne' ? value.carcassonne : gameType === 'catan' ? value.catan : gameType === 'azul' ? value.azul : gameType === 'acquire'
     ? value.acquire
     : gameType === 'splendor'
       ? value.splendor
@@ -99,7 +106,7 @@ function unwrapReplaySnapshot<TSnapshot>(
     throw new Error(`回放快照与游戏类型 ${gameType} 不匹配`);
   }
   return {
-    ...snapshot,
+    ...normalizeReplayArrays(snapshot),
     currentEvent: parseReplayPayload(snapshot.currentEvent),
   } as TSnapshot;
 }

@@ -11,7 +11,7 @@ describe('CantStopLoading', () => {
     const status = screen.getByRole('status', { name: '正在同步山路' });
     expect(status.getAttribute('data-game-loading')).toBe('cantstop');
     expect(status.querySelector('span > svg:first-child')).toBeTruthy();
-    expect(container.querySelector('.lucide-dices')).toBeTruthy();
+    expect(container.querySelector('.lucide-mountain')).toBeTruthy();
     expect(container.querySelector('.lucide-loader-circle')).toBeNull();
   });
 });

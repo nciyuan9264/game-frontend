@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import {
   cleanup,
   fireEvent,
@@ -14,35 +13,6 @@ import { Room } from '.';
 
 vi.mock('../../hooks/useYinshViewport', () => ({
   useYinshViewport: () => ({ isMobile: false }),
-}));
-vi.mock('./RoomDesktop', () => ({
-  RoomDesktop: (props: {
-    onAddAI: (seatIndex?: number) => void;
-    onRemove: (playerID: string) => void;
-    onReady: () => void;
-    onStart: () => void;
-  }) => <section>
-    <button type="button" onClick={() => props.onAddAI(1)}>
-      添加人机测试</button>
-    <button type="button" onClick={() => props.onRemove('guest')}>
-      移除棋手测试</button>
-    <button type="button" onClick={props.onReady}>准备测试</button>
-    <button type="button" onClick={props.onStart}>开局测试</button>
-  </section>,
-}));
-vi.mock('./RoomMobile', () => ({ RoomMobile: () => null }));
-vi.mock('../../components/Dialog', () => ({
-  Dialog: ({
-    title,
-    children,
-    footer,
-  }: {
-    title: string;
-    children: ReactNode;
-    footer?: ReactNode;
-  }) => <section role="dialog" aria-label={title}>
-    {children}{footer}
-  </section>,
 }));
 
 const data = {
@@ -101,7 +71,7 @@ afterEach(() => {
 describe('YINSH room', () => {
   it('copies the room number and invitation URL', async () => {
     render(<Room session={session} data={data} onLeave={vi.fn()} />);
-    fireEvent.click(screen.getByRole('button', { name: '邀请对手' }));
+    fireEvent.click(screen.getByRole('button', { name: '邀请好友' }));
 
     fireEvent.click(screen.getByRole('button', { name: '复制房间号' }));
     await waitFor(() => expect(navigator.clipboard.writeText)
@@ -112,28 +82,27 @@ describe('YINSH room', () => {
       .toHaveBeenCalledWith(yinshRoomInviteURL(data.roomID)));
   });
 
-  it('keeps room commands in the orchestration layer', () => {
-    render(<Room session={session} data={data} onLeave={vi.fn()} />);
-
-    fireEvent.click(screen.getByRole('button', { name: '添加人机测试' }));
+  it('keeps authorized room commands in the orchestration layer', () => {
+    const emptyRoom = { ...data, players: { owner: data.players.owner }, playerOrder: ['owner'] };
+    const { rerender } = render(<Room session={session} data={emptyRoom} onLeave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: '在席位 2 添加人机' }));
     expect(submit).toHaveBeenCalledWith('match_add_ai', { seatIndex: 1 });
 
-    fireEvent.click(screen.getByRole('button', { name: '准备测试' }));
-    expect(submit).toHaveBeenCalledWith('match_ready', { ready: false });
+    rerender(<Room session={session} data={{ ...data, playerID: 'guest' }} onLeave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: '我准备好了' }));
+    expect(submit).toHaveBeenCalledWith('match_ready', { ready: true });
 
-    fireEvent.click(screen.getByRole('button', { name: '移除棋手测试' }));
+    const readyRoom = { ...data, players: { ...data.players, guest: { ...data.players.guest, ready: true } } };
+    rerender(<Room session={session} data={readyRoom} onLeave={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: '管理席位 2' }));
     fireEvent.click(screen.getByRole('button', { name: '确认移除' }));
-    expect(submit).toHaveBeenCalledWith('match_remove_player', {
-      playerID: 'guest',
-    });
+    expect(submit).toHaveBeenCalledWith('match_remove_player', { playerID: 'guest' });
 
-    fireEvent.click(screen.getByRole('button', { name: '棋室设置' }));
+    fireEvent.click(screen.getByRole('button', { name: '房间设置' }));
     fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
-    expect(submit).toHaveBeenCalledWith('room_update_settings', {
-      visibility: 'private',
-    });
+    expect(submit).toHaveBeenCalledWith('room_update_settings', { visibility: 'private' });
 
-    fireEvent.click(screen.getByRole('button', { name: '开局测试' }));
+    fireEvent.click(screen.getByRole('button', { name: '开始对局' }));
     fireEvent.click(screen.getByRole('button', { name: '确认开局' }));
     expect(submit).toHaveBeenCalledWith('match_begin');
   });

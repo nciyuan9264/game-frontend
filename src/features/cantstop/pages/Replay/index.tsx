@@ -1,6 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, LockKeyhole } from 'lucide-react';
+
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMobileReplayHeading } from '@/components/GameUI/GameMobileTopbar';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -59,7 +60,7 @@ function ReplayBoard({ snapshot }: { snapshot: CantStopSnapshot }) {
 
 function ReplayContent({ gameID }: { gameID: number }) {
   const replay = useProgressiveReplay<CantStopSnapshot>(gameID, 'cantstop');
-  const [previewIndex, setPreviewIndex] = useState(0);
+  const [, setPreviewIndex] = useState(0);
   const snapshot = replay.currentSnapshot;
   useEffect(() => {
     if (replay.pendingIndex == null) setPreviewIndex(replay.selectedIndex);
@@ -76,18 +77,14 @@ function ReplayContent({ gameID }: { gameID: number }) {
     : '';
 
   return <AppShell inMatch hideHeader title="全知回放" profile={replay.profile}>
-    <div className="cs-replay">
-      <GameMobileReplayHeading
+    <GameReplayFrame gameType="cantstop" heading={<GameMobileReplayHeading
         backTo="/game/cantstop/me"
         backLabel="返回我的牌局"
         kicker="OMNISCIENT REPLAY · 房间号"
         title={replay.detail?.game.roomID ?? '对局回放'}
-      />
-      <header data-game-desktop-topbar>
-      <Link to="/game/cantstop/me" aria-label="返回我的牌局"><ArrowLeft size={19} /></Link>
-      <div><small>OMNISCIENT REPLAY · 房间号</small>
-        <h1>{replay.detail?.game.roomID ?? '对局回放'}</h1></div>
-      <span><LockKeyhole size={13} />参赛者全知回放</span></header>
+      />} controls={<GameReplayControls index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={select} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div className="cs-replay">
+
+
       {replay.initialLoading && <CantStopLoading title="正在重建这座山。"
         description="载入路线进度、骰子与回合记录" />}
       {replay.initialError && <Feedback error>{replay.initialError}
@@ -120,23 +117,9 @@ function ReplayContent({ gameID }: { gameID: number }) {
             <span>{actionSummary(snapshot.roomData.lastAction, id =>
               playerLabel(id, snapshot.roomData.players))}</span></div>}
         </aside></div>
-        <section className="cs-replay-controls"><header><span>已加载 {replay.loadedCount} / {replay.totalSnapshots}</span>
-          {replay.backgroundLoading && <small>继续载入中…</small>}</header>
-          <div><ActionButton disabled={!replay.selectedIndex} onClick={() => select(0)}>初始</ActionButton>
-            <ActionButton disabled={!replay.selectedIndex} onClick={() => select(replay.selectedIndex - 1)}>
-              <ChevronLeft size={14} />上一步</ActionButton>
-            <b>{replay.selectedIndex} / {Math.max(0, replay.totalSnapshots - 1)}</b>
-            <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1} onClick={() => select(replay.selectedIndex + 1)}>
-              下一步<ChevronRight size={14} /></ActionButton>
-            <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1} onClick={() => select(replay.totalSnapshots - 1)}>末步</ActionButton></div>
-          <input type="range" min={0} max={Math.max(0, replay.totalSnapshots - 1)} value={previewIndex} aria-label="回放步骤"
-            onChange={event => setPreviewIndex(Number(event.target.value))} onPointerUp={() => replay.selectIndex(previewIndex)}
-            onTouchEnd={() => replay.selectIndex(previewIndex)} onKeyUp={() => replay.selectIndex(previewIndex)}
-            onBlur={() => replay.selectIndex(previewIndex)} />
-          {replay.progressError && <Feedback error>{replay.progressError.message}
-            <ActionButton onClick={replay.retryProgress}>继续加载</ActionButton></Feedback>}</section></>}
+        </>}
       {!replay.initialLoading && replay.detail && !replay.totalSnapshots && <Feedback>此对局暂无可用快照。</Feedback>}
-    </div>
+    </div></GameReplayFrame>
   </AppShell>;
 }
 

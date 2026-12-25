@@ -10,7 +10,8 @@ const api = vi.hoisted(() => ({
   listMyGames: vi.fn(),
 }));
 
-vi.mock('@/features/game-core/api/auth', () => ({
+vi.mock('@/features/game-core/api/auth', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/game-core/api/auth')>(),
   getProfile: api.getProfile,
   logout: vi.fn(),
 }));
@@ -26,7 +27,7 @@ beforeEach(() => {
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
   })));
-  api.getProfile.mockResolvedValue({ id: '1', name: 'Alice', email: '', avatar: '' });
+  api.getProfile.mockResolvedValue({ roles: [], id: '1', name: 'Alice', email: '', avatar: '' });
   api.getLeaderboard.mockResolvedValue({
     gameType: 'splendor',
     entries: [{ userID: 1, playerID: '1', displayName: 'Alice-1', totalGames: 2, avgRank: 1.5 }],

@@ -1,3 +1,5 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
@@ -18,10 +20,8 @@ import {
   Trophy,
 } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import {
-  GameMobileTopbar,
-  GameMobileTopbarCountdown,
-} from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
+import { GameMobileTopbarCountdown } from '@/components/GameUI/GameMobileTopbar';
 import { Bull, PlayerAvatar } from '../../components/AppShell';
 import {
   BullScore,
@@ -348,23 +348,15 @@ export function Play({
     session.submit('game_choose_row', { rowIndex: selectedRow });
   };
 
-  return <div className="sn-play" data-testid="sixnimmt-play">
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker="6 NIMMT! · 经典 66 分制"
-      title={`第 ${data.roomData.roundNo} 局 · 第 ${data.roomData.turnNo} / 10 轮`}
-      status={countdownActive && countdown
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker="6 NIMMT! · 经典 66 分制"
+        title={`第 ${data.roomData.roundNo} 局 · 第 ${data.roomData.turnNo} / 10 轮`}
+        status={countdownActive && countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-      actions={<>
-        <button type="button" aria-label="打开记分板" title="打开记分板"
-          onClick={() => setPanel('scores')}><Trophy size={18} /></button>
-        <button type="button" aria-label="玩法速查" title="玩法速查"
-          onClick={() => setPanel('rules')}><BookOpen size={18} /></button>
-      </>}
-    />
-    <header className="sn-game-header" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'result' as const, label: "打开记分板", onAction: () => setPanel('scores'), icon: <><Trophy size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法速查", onAction: () => setPanel('rules'), icon: <><BookOpen size={18} /></> } ] ]} />}><div className="sn-play" data-testid="sixnimmt-play" data-game-play-content><header className="sn-game-header" data-game-desktop-topbar>
       <button type="button" aria-label="离开对局" onClick={onLeave}>
         <ArrowLeft size={20} /></button>
       <div><small>A LITTLE BLUFF. A LOT OF FUN.</small>
@@ -376,15 +368,10 @@ export function Play({
         <Trophy size={18} /></button>
       <button type="button" aria-label="玩法速查" onClick={() => setPanel('rules')}>
         <BookOpen size={18} /></button>
-    </header>
-
-    {session.feedback && <div className="sn-game-toast" role="alert">{session.feedback}</div>}
-    {(phase === 'roundEnd' || phase === 'end') && reviewing
+    </header>{session.feedback && <div className="sn-game-toast" role="alert">{session.feedback}</div>}{(phase === 'roundEnd' || phase === 'end') && reviewing
       && <button className="sn-review-banner"
       type="button" onClick={() => setReviewing(false)}>
-      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}
-
-    <main className="sn-game-layout"><div className="sn-table-column">
+      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}<GameMatchLayout variant="table" preserve><main className="sn-game-layout"><div className="sn-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <PlayerBar data={data} />
       <div className="sn-phase-track"><span className={phase === 'selecting' ? 'active' : ''}>
         <i>1</i>同时选牌</span><b />
@@ -418,7 +405,7 @@ export function Play({
         <b>全部记录<ChevronRight size={14} /></b></button>
     </div>
 
-    <aside className="sn-game-aside">
+    <aside className="sn-game-aside" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="sixnimmt-actions-1" aria-label="当前行动">
       <section className="sn-action-panel"><ActionPanel data={data}
         selectedCard={selectedCard} selectedRow={selectedRow}
         enabled={enabled} onLock={lock} onUnlock={unlock}
@@ -437,9 +424,7 @@ export function Play({
           : <div className="sn-event-empty"><Bull size={25} />
             <p>牌桌还很安静。<br />所有人锁定后，故事就开始了。</p></div>}
       </section>
-    </aside></main>
-
-    <footer className="sn-mobile-dock"><div><b>{phaseText(data)}</b>
+    </aside></main></GameMatchLayout><footer className="sn-mobile-dock"><div><b>{phaseText(data)}</b>
       <small>{countdown ? `阶段剩余 ${countdown}` : '以服务端最新状态为准'}</small></div>
       {phase === 'selecting' && self?.locked
         ? <ActionButton disabled={!enabled} onClick={unlock}>
@@ -456,12 +441,8 @@ export function Play({
               <ArrowRight size={14} /></ActionButton>
             : <ActionButton onClick={() => setPanel('rules')}>
               玩法速查<BookOpen size={14} /></ActionButton>}
-    </footer>
-
-    {phase === 'revealing'
-      && <RevealDialog data={data} countdown={revealCountdown} />}
-
-    {panel === 'scores' && <Dialog title="记分板 · 牛头越少越好"
+    </footer>{phase === 'revealing'
+      && <RevealDialog data={data} countdown={revealCountdown} />}{panel === 'scores' && <Dialog title="记分板 · 牛头越少越好"
       onClose={() => setPanel(undefined)}>
       <div className="sn-score-dialog">{[...data.roomData.playerOrder]
         .sort((a, b) => (data.playerData[a]?.totalPenalty ?? 0)
@@ -474,8 +455,7 @@ export function Play({
           <span>本局 +{data.playerData[id]?.roundPenalty ?? 0}</span>
           <BullScore value={data.playerData[id]?.totalPenalty ?? 0} /></div>)}</div>
       <p className="sn-note">66 分只在完整 10 轮结束后判断；累计牛头最少者获胜。</p>
-    </Dialog>}
-    {panel === 'log' && <Dialog title="出牌记录" wide
+    </Dialog>}{panel === 'log' && <Dialog title="出牌记录" wide
       onClose={() => setPanel(undefined)}>
       <ol className="sn-log-list">{data.roomData.activityLog.slice().reverse().map(item =>
         <li key={item.id}><span>{item.card ?? '·'}</span><div>
@@ -487,8 +467,7 @@ export function Play({
       {!data.roomData.activityLog.length && <div className="sn-empty">
         <History size={30} /><h3>还没有出牌记录。</h3>
         <p>所有人锁定第一张牌后，这里会展示公开结果。</p></div>}
-    </Dialog>}
-    {panel === 'rules' && <Dialog title="牌桌上的规则速查"
+    </Dialog>}{panel === 'rules' && <Dialog title="牌桌上的规则速查"
       onClose={() => setPanel(undefined)}>
       <div className="sn-quick-rules">{[
         ['1', '所有人先选一张牌', '锁定后自动公开，再从最小数字开始处理。'],
@@ -502,6 +481,5 @@ export function Play({
             <small>{bullheads(value)} 牛头</small></span>)}</div>
         <p className="sn-note">每局 10 轮。经典模式在局末有人累计达到或超过 66 牛头时结束。</p>
       </div>
-    </Dialog>}
-  </div>;
+    </Dialog>}</div></GameMatchViewport>;
 }

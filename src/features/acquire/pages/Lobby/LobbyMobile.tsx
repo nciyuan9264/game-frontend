@@ -1,12 +1,12 @@
 import { Building2, Clock3, Users } from 'lucide-react';
-import { GameMobileLobby } from '@/components/GameUI/GamePublicMobile';
+import { GameLobbyPage } from '@/components/GameUI/GamePublicPages';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
 import { CompanyGlyph } from '../../components/CompanyGlyph';
 import { RoomCard } from '../../components/RoomCard';
 import cityArt from '../../assets/city-art.webp';
 import { companyColors, companyKeys } from '../../model/types';
-import type { LobbyViewProps } from './parts';
+import { PlayerSummary, GuideCard, type LobbyViewProps } from './parts';
 import styles from './index.module.less';
 
 export function LobbyMobile(props: LobbyViewProps) {
@@ -16,8 +16,9 @@ export function LobbyMobile(props: LobbyViewProps) {
     if (props.profileError) props.retryProfile();
     if (lobby.error) lobby.refresh();
   };
-  return <GameMobileLobby
-    className={styles.mobileLobby}
+  return <GameLobbyPage heroDecoration={<span className={styles.caption}>BUILD. MERGE. ACQUIRE.</span>}
+    desktopAside={<><PlayerSummary {...props} /><GuideCard /></>}
+    footer={<small>一张桌，一座城，一段好时光。</small>}
     eyebrow="YOUR NEXT CITY STARTS HERE"
     title={<>落下一块地，<br />下一座城属于你。</>}
     description="开一张桌，邀请朋友。从第一块地开始，经营你们的城市。"

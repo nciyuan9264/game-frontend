@@ -63,13 +63,13 @@ describe('Splendor turn countdown', () => {
     const { container, rerender } = render(
       <Play session={session} data={snapshot('me')} onLeave={vi.fn()} />
     );
-    expect(screen.getAllByText('30s')).toHaveLength(2);
+    expect(screen.getAllByText('30s')).toHaveLength(1);
     expect(screen.getAllByRole('group', { name: '宝石银行与我的资源对照' })).toHaveLength(2);
 
     rerender(<Play session={session} data={snapshot('guest')} onLeave={vi.fn()} />);
     expect(screen.queryByText('30s')).toBeNull();
     expect(container.querySelector('[data-game-mobile-topbar-status]')).toBeNull();
-    expect(screen.getAllByText('--').length).toBeGreaterThan(0);
+    expect(screen.queryByText('--')).toBeNull();
   });
 });
 

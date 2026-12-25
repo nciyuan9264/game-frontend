@@ -16,10 +16,10 @@ import { StockPrices } from '../../dialogs/StockPrices';
 import { RoomCard } from '../../components/RoomCard';
 import { useAcquireLobby } from '../../hooks/useAcquireLobby';
 import { useAcquireResource } from '../../hooks/useAcquireResource';
-import { useAcquireViewport } from '../../hooks/useAcquireViewport';
+
 import { ACQUIRE_PUBLIC_URL, roomEntry } from '../../model/adapters';
 import { companyPriceTiers, type AcquireRoom, type Visibility } from '../../model/types';
-import { LobbyDesktop } from './LobbyDesktop';
+
 import { LobbyMobile } from './LobbyMobile';
 import styles from './index.module.less';
 
@@ -30,7 +30,7 @@ export default function Lobby() {
   const lobby = useAcquireLobby();
   const profile = useAcquireResource(getProfile);
   const stats = useAcquireResource(loadStats);
-  const { isMobile } = useAcquireViewport();
+
   const [panel, setPanel] = useState<'create' | 'join' | 'share'>();
   const shareClipboard = useClipboardCopy();
   const [visibility, setVisibility] = useState<Visibility>('public');
@@ -73,11 +73,7 @@ export default function Lobby() {
   };
   const initialLoading = !lobby.hasLoaded && !lobby.error || profile.loading && !profile.data;
   return <AppShell title="游戏大厅" profile={profile.data}>
-    {!isMobile && profile.error && <Feedback error>{profile.error}
-      <ActionButton onClick={profile.retry}>重试资料</ActionButton>
-    </Feedback>}
-    {initialLoading ? <AcquireLoading status="正在连接在线大厅" /> : isMobile ? <LobbyMobile {...props} /> : <LobbyDesktop {...props} />}
-    {!initialLoading && <footer className={styles.pageFooter}><span>{lobby.rooms.length} 个可见房间</span><span>一张桌，一座城，一段好时光。</span></footer>}
+    {initialLoading ? <AcquireLoading status="正在连接在线大厅" /> : <LobbyMobile {...props} />}
     {panel === 'create' && <ResponsiveDialog title="创建房间" eyebrow="CREATE YOUR NEXT TABLE" className={styles.createDialog} onClose={close}
       footer={<><ActionButton onClick={close} disabled={pending}>取消</ActionButton><ActionButton variant="primary" type="submit" form="acquire-create-room" pending={pending} disabled={!profile.data}>创建并入座<ArrowRight size={16} /></ActionButton></>}>
       <form id="acquire-create-room" className={styles.createForm} onSubmit={event => { event.preventDefault(); void create(); }}>

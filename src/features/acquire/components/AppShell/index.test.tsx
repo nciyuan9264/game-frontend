@@ -16,11 +16,11 @@ describe('Acquire AppShell', () => {
     expect(screen.getByText('GAME CONTENT')).toBeTruthy();
   });
 
-  it('keeps the shell header by default', () => {
+  it('leaves room identity to the shared room heading', () => {
     const { container } = render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}><AppShell inMatch hideRail title="准备房间">
       <div>ROOM CONTENT</div>
     </AppShell></MemoryRouter>);
 
-    expect(container.querySelector('header')).toBeTruthy();
+    expect(container.querySelector('header')).toBeNull();
   });
 });

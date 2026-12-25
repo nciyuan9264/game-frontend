@@ -159,6 +159,11 @@ export interface CarcassonneRoomMetrics {
   progressTotal: number;
 }
 
+export interface YahtzeeRoomMetrics {
+  progressCurrent: number;
+  progressTotal: number;
+}
+
 export interface RoomInfo {
   roomID: string;
   gameType: GameType;
@@ -240,11 +245,6 @@ export interface SevenWondersRoomMetrics {
   progressTotal: number;
 }
 
-export interface YahtzeeRoomMetrics {
-  progressCurrent: number;
-  progressTotal: number;
-}
-
 export type RoomMetrics =
   | {
       acquire: AcquireRoomMetrics;
@@ -264,10 +264,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -287,10 +287,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -310,10 +310,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -333,10 +333,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -356,10 +356,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -379,10 +379,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -402,10 +402,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -425,10 +425,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -448,10 +448,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -471,10 +471,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -494,10 +494,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -517,10 +517,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -540,10 +540,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -563,10 +563,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -586,10 +586,10 @@ export type RoomMetrics =
       cantstop: CantStopRoomMetrics;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -609,10 +609,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul: AzulRoomMetrics;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -632,10 +632,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan: CatanRoomMetrics;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -655,10 +655,56 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne: CarcassonneRoomMetrics;
+      yahtzee?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee: YahtzeeRoomMetrics;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride: TicketToRideRoomMetrics;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -678,56 +724,10 @@ export type RoomMetrics =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders: SevenWondersRoomMetrics;
-      yahtzee?: never;
-      carcassonne?: never;
-    }
-  | {
-      acquire?: never;
-      davinci?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      fugitive?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee: YahtzeeRoomMetrics;
-      carcassonne?: never;
-    }
-  | {
-      acquire?: never;
-      davinci?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      fugitive?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne: CarcassonneRoomMetrics;
     };
 
 export interface SevenWondersBreakdown {
@@ -891,95 +891,6 @@ export type SevenWondersCommandPayload =
       chooseStarter?: never;
       resolveWonder: SevenWondersDecision;
     };
-
-export interface YahtzeeScore {
-  upper: number;
-  upperBonus: number;
-  lower: number;
-  yahtzeeBonus: number;
-  total: number;
-  filled: number;
-}
-
-export interface YahtzeePlayerState {
-  scores: Record<string, number>;
-  summary: YahtzeeScore;
-}
-
-export interface YahtzeeScoreOption {
-  category: string;
-  score: number;
-  yahtzeeBonus: number;
-  upperBonus: number;
-}
-
-export interface YahtzeeAction {
-  id: number;
-  turnNumber: number;
-  playerID: string;
-  kind: string;
-  dice: number[];
-  held: boolean[];
-  rollCount: number;
-  category?: string;
-  score: number;
-  yahtzeeBonus: number;
-  upperBonus: number;
-  automatic: boolean;
-}
-
-export interface YahtzeeRoomData {
-  gameStatus: string;
-  currentPlayer: string;
-  turnNumber: number;
-  phaseVersion: number;
-  dice: number[];
-  held: boolean[];
-  rollCount: number;
-  scoreOptions: YahtzeeScoreOption[];
-  activityLog: YahtzeeAction[];
-  turnDeadline?: string;
-  turnTimeoutMs: string;
-  players: Record<string, RoomPlayer>;
-  playerOrder: string[];
-}
-
-export interface YahtzeeResult {
-  winnerIDs: string[];
-  ranks: Record<string, number>;
-  breakdown: Record<string, YahtzeeScore>;
-  reason: string;
-}
-
-export interface YahtzeeRoomView {
-  playerId: string;
-  ownerID: string;
-  visibility: string;
-  playerData: Record<string, YahtzeePlayerState>;
-  roomData: YahtzeeRoomData;
-  result?: YahtzeeResult;
-}
-
-export interface YahtzeeReplaySnapshot {
-  seq: number;
-  totalEvents: number;
-  currentEvent?: ReplayEvent;
-  roomData: YahtzeeRoomData;
-  playersData: Record<string, YahtzeePlayerState>;
-  result?: YahtzeeResult;
-}
-
-export interface YahtzeeActionPayload {
-  turnNumber: number;
-  phaseVersion: number;
-  index?: number;
-  category?: string;
-}
-
-export type YahtzeeCommandPayload =
-  | { rollDice: YahtzeeActionPayload; holdDie?: never; score?: never }
-  | { rollDice?: never; holdDie: YahtzeeActionPayload; score?: never }
-  | { rollDice?: never; holdDie?: never; score: YahtzeeActionPayload };
 
 export interface AcquireTile {
   id: string;
@@ -3157,6 +3068,95 @@ export type CarcassonneCommandPayload =
   | { placeTile?: never; placeMeeple: CarcassonnePlaceMeeplePayload; nextTurn?: never }
   | { placeTile?: never; placeMeeple?: never; nextTurn: CarcassonneNextTurnPayload };
 
+export interface YahtzeeScore {
+  upper: number;
+  upperBonus: number;
+  lower: number;
+  yahtzeeBonus: number;
+  total: number;
+  filled: number;
+}
+
+export interface YahtzeePlayerState {
+  scores: Record<string, number>;
+  summary: YahtzeeScore;
+}
+
+export interface YahtzeeScoreOption {
+  category: string;
+  score: number;
+  yahtzeeBonus: number;
+  upperBonus: number;
+}
+
+export interface YahtzeeAction {
+  id: number;
+  turnNumber: number;
+  playerID: string;
+  kind: string;
+  dice: number[];
+  held: boolean[];
+  rollCount: number;
+  category?: string;
+  score: number;
+  yahtzeeBonus: number;
+  upperBonus: number;
+  automatic: boolean;
+}
+
+export interface YahtzeeRoomData {
+  gameStatus: string;
+  currentPlayer: string;
+  turnNumber: number;
+  phaseVersion: number;
+  dice: number[];
+  held: boolean[];
+  rollCount: number;
+  scoreOptions: YahtzeeScoreOption[];
+  activityLog: YahtzeeAction[];
+  turnDeadline?: string;
+  turnTimeoutMs: string;
+  players: Record<string, RoomPlayer>;
+  playerOrder: string[];
+}
+
+export interface YahtzeeResult {
+  winnerIDs: string[];
+  ranks: Record<string, number>;
+  breakdown: Record<string, YahtzeeScore>;
+  reason: string;
+}
+
+export interface YahtzeeRoomView {
+  playerId: string;
+  ownerID: string;
+  visibility: string;
+  playerData: Record<string, YahtzeePlayerState>;
+  roomData: YahtzeeRoomData;
+  result?: YahtzeeResult;
+}
+
+export interface YahtzeeReplaySnapshot {
+  seq: number;
+  totalEvents: number;
+  currentEvent?: ReplayEvent;
+  roomData: YahtzeeRoomData;
+  playersData: Record<string, YahtzeePlayerState>;
+  result?: YahtzeeResult;
+}
+
+export interface YahtzeeActionPayload {
+  turnNumber: number;
+  phaseVersion: number;
+  index?: number;
+  category?: string;
+}
+
+export type YahtzeeCommandPayload =
+  | { rollDice: YahtzeeActionPayload; holdDie?: never; score?: never }
+  | { rollDice?: never; holdDie: YahtzeeActionPayload; score?: never }
+  | { rollDice?: never; holdDie?: never; score: YahtzeeActionPayload };
+
 export interface TicketToRideTicket {
   id: string;
   a: string;
@@ -3673,10 +3673,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3694,10 +3694,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3715,10 +3715,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3736,10 +3736,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3757,10 +3757,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3778,10 +3778,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3799,10 +3799,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3820,10 +3820,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3841,10 +3841,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3862,10 +3862,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3883,10 +3883,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3904,10 +3904,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3925,10 +3925,10 @@ export type ReplaySnapshot =
       cantstop: CantStopReplaySnapshot;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3946,10 +3946,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul: AzulReplaySnapshot;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3967,10 +3967,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan: CatanReplaySnapshot;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -3988,10 +3988,52 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne: CarcassonneReplaySnapshot;
+      yahtzee?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee: YahtzeeReplaySnapshot;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride: TicketToRideReplaySnapshot;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -4009,52 +4051,10 @@ export type ReplaySnapshot =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders: SevenWondersReplaySnapshot;
-      yahtzee?: never;
-      carcassonne?: never;
-    }
-  | {
-      acquire?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee: YahtzeeReplaySnapshot;
-      carcassonne?: never;
-    }
-  | {
-      acquire?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne: CarcassonneReplaySnapshot;
     };
 
 export interface DavinciCard {
@@ -4396,10 +4396,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4420,10 +4420,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4444,10 +4444,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4468,10 +4468,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4492,10 +4492,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4516,10 +4516,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4540,10 +4540,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4564,10 +4564,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4588,10 +4588,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4612,10 +4612,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4636,10 +4636,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4660,10 +4660,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4684,10 +4684,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4708,10 +4708,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4732,10 +4732,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4756,10 +4756,10 @@ export type ClientCommandPayload =
       cantstop: CantStopCommandPayload;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4780,10 +4780,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul: AzulCommandPayload;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4804,10 +4804,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan: CatanCommandPayload;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4828,10 +4828,58 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne: CarcassonneCommandPayload;
+      yahtzee?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee: YahtzeeCommandPayload;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride: TicketToRideCommandPayload;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       common?: never;
@@ -4852,58 +4900,10 @@ export type ClientCommandPayload =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders: SevenWondersCommandPayload;
-      yahtzee?: never;
-      carcassonne?: never;
-    }
-  | {
-      common?: never;
-      acquire?: never;
-      davinci?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      fugitive?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee: YahtzeeCommandPayload;
-      carcassonne?: never;
-    }
-  | {
-      common?: never;
-      acquire?: never;
-      davinci?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      fugitive?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne: CarcassonneCommandPayload;
     };
 
 export type MatchSetupView = { warchest: WarChestMatchSetup };
@@ -4927,10 +4927,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -4950,10 +4950,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -4973,10 +4973,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -4996,10 +4996,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5019,10 +5019,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5042,10 +5042,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5065,10 +5065,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5088,10 +5088,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5111,10 +5111,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5134,10 +5134,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5157,10 +5157,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5180,10 +5180,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5203,10 +5203,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5226,10 +5226,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5249,10 +5249,10 @@ export type RoomView =
       cantstop: CantStopRoomView;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5272,10 +5272,10 @@ export type RoomView =
       cantstop?: never;
       azul: AzulRoomView;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5295,10 +5295,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan: CatanRoomView;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5318,10 +5318,56 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne: CarcassonneRoomView;
+      yahtzee?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee: YahtzeeRoomView;
+      tickettoride?: never;
+      sevenwonders?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride: TicketToRideRoomView;
       sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne?: never;
     }
   | {
       acquire?: never;
@@ -5341,56 +5387,10 @@ export type RoomView =
       cantstop?: never;
       azul?: never;
       catan?: never;
+      carcassonne?: never;
+      yahtzee?: never;
       tickettoride?: never;
       sevenwonders: SevenWondersRoomView;
-      yahtzee?: never;
-      carcassonne?: never;
-    }
-  | {
-      acquire?: never;
-      davinci?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      fugitive?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee: YahtzeeRoomView;
-      carcassonne?: never;
-    }
-  | {
-      acquire?: never;
-      davinci?: never;
-      splendor?: never;
-      yinsh?: never;
-      othello?: never;
-      fugitive?: never;
-      warchest?: never;
-      quoridor?: never;
-      loveletter?: never;
-      sixnimmt?: never;
-      hex?: never;
-      forSale?: never;
-      hive?: never;
-      onitama?: never;
-      cantstop?: never;
-      azul?: never;
-      catan?: never;
-      tickettoride?: never;
-      sevenwonders?: never;
-      yahtzee?: never;
-      carcassonne: CarcassonneRoomView;
     };
 
 export type ServerMessage =

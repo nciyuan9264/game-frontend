@@ -1,24 +1,11 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Check,
-  ChevronRight,
-  Flag,
-  History,
-  Info,
-  Layers,
-  Lightbulb,
-  Maximize2,
-  ShieldCheck,
-  Trophy,
-  X,
-} from 'lucide-react';
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { ArrowRight, BookOpen, Check, ChevronRight, Flag, History, Info, Layers, Lightbulb, Maximize2, ShieldCheck, Trophy, X } from 'lucide-react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { Board } from '../../components/Board';
-import { PlayerAvatar } from '../../components/AppShell';
+
 import {
   Brand,
   Bug,
@@ -286,60 +273,17 @@ export function Play({
       restarting={startNextMatchPending} />;
   }
 
-  return <div className="hive-game-page" data-testid="hive-game-page"
-    data-turns={data.roomData.moveLog.length}
-    data-stacks={data.roomData.stacks.length}>
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="返回大厅"
-      kicker={`HIVE · 第 ${data.roomData.roundNo} 局`}
-      title={data.roomID}
-      status={!ended && myTurn && data.roomData.turnDeadline
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="返回大厅"
+        kicker={`HIVE · 第 ${data.roomData.roundNo} 局`}
+        title={data.roomID}
+        status={!ended && myTurn && data.roomData.turnDeadline
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-      actions={<>
-        <button type="button" aria-label="查看行棋记录" title="查看行棋记录"
-          onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-        <button type="button" aria-label="玩法指南" title="玩法指南"
-          onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-        {!ended && <button type="button" aria-label="认输" title="认输"
-          onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-        {ended && <button type="button" aria-label="返回终局结算"
-          title="返回终局结算"
-          onClick={() => ui.setShowResults(true)}><Trophy size={17} /></button>}
-      </>}
-    />
-    <header className="hive-game-header" data-game-desktop-topbar>
-      <button type="button" aria-label="返回大厅" onClick={onLeave}>
-        <ArrowLeft size={20} /></button>
-      <Brand small />
-      <span className="hive-header-divider" />
-      <div className="hive-match-context"><strong>{data.roomID}</strong>
-        <small>第 {data.roomData.roundNo} 局 · 120 秒回合</small></div>
-      <span className="hive-header-space" />
-      <span className="hive-authority"><i />服务端权威</span>
-      <button type="button" aria-label="查看行棋记录"
-        onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-      <button type="button" aria-label="玩法指南"
-        onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-      {!ended && <button type="button" aria-label="认输" title="认输"
-        onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-      {ended
-        ? <button type="button" className="hive-result-return"
-          onClick={() => ui.setShowResults(true)}><Trophy size={15} />
-          <span>结算</span></button>
-        : <span className="hive-turn-clock">
-          <small>TIME</small>
-          {data.roomData.turnDeadline
-            ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
-            : <b>--</b>}
-        </span>}
-      <PlayerAvatar name={playerName(data.playerId, data.roomData.players)}
-        avatar={data.roomData.players[data.playerId]?.avatar}
-        ai={data.roomData.players[data.playerId]?.ai} size={31} />
-    </header>
-
-    <main className="hive-game-main">
+        actions={[ ...[ { id: 'activity' as const, label: "查看行棋记录", onAction: () => ui.setPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div className="hive-game-page" data-testid="hive-game-page"
+    data-turns={data.roomData.moveLog.length}
+    data-stacks={data.roomData.stacks.length} data-game-play-content><main className="hive-game-main">
       <div className="hive-game-heading">
         <div><span>05 / AT THE TABLE</span>
           <h1>一片蜂巢，等你布局。</h1></div>
@@ -355,8 +299,8 @@ export function Play({
           : '棋子相连，就是棋盘。'}</small>
       </div>
 
-      <div className="hive-game-grid">
-        <section className="hive-table-column">
+      <GameMatchLayout variant="board-with-sidebar"><div className="hive-game-grid">
+        <section className="hive-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <div className="hive-players-row">
             <PlayerCard data={data} side="white" />
             <span>vs.</span>
@@ -374,7 +318,7 @@ export function Play({
             <span>连着，才是一局。任何移动都不能把蜂巢拆开。</span></div>
         </section>
 
-        <aside className="hive-action-column">
+        <aside className="hive-action-column" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="hive-actions-1" aria-label="当前行动">
           <section className="hive-action-panel"
             data-testid={interactive ? 'human-turn' : 'opponent-turn'}>
             <div className="hive-action-heading"><span>{
@@ -496,17 +440,14 @@ export function Play({
             <Journal data={data} />
           </section>
         </aside>
-      </div>
+      </div></GameMatchLayout>
       <footer className="hive-game-footer"><Brand small />
         <span>ONE HIVE · MANY PATHS</span>
         <span>基础版 22 枚 · 服务端权威</span></footer>
-    </main>
-
-    {ui.panel === 'activity' && <Dialog title="每一步，都长成蜂巢。"
+    </main>{ui.panel === 'activity' && <Dialog title="每一步，都长成蜂巢。"
       eyebrow="THE GAME JOURNAL" wide onClose={() => ui.setPanel(undefined)}>
       <div className="hive-activity"><Journal data={data} full /></div>
-    </Dialog>}
-    {ui.panel === 'rules' && <Dialog title="规则很短，变化没有边界。"
+    </Dialog>}{ui.panel === 'rules' && <Dialog title="规则很短，变化没有边界。"
       eyebrow="THE HIVE HANDBOOK" wide onClose={() => ui.setPanel(undefined)}>
       <div className="hive-rules">{guideSections.map(([title, copy], index) =>
         <article key={title}><span>0{index + 1}</span><div>
@@ -514,8 +455,7 @@ export function Play({
         <p><ShieldCheck size={16} />
           客户端只展示服务端确认的合法行动，不自行重算规则。</p>
       </div>
-    </Dialog>}
-    {!ended && ui.panel === 'resign' && <Dialog title="这一巢，要停在这里吗？"
+    </Dialog>}{!ended && ui.panel === 'resign' && <Dialog title="这一巢，要停在这里吗？"
       eyebrow="END THIS MATCH" onClose={() => ui.setPanel(undefined)}
       footer={<><ActionButton onClick={() => ui.setPanel(undefined)}>
         继续思考</ActionButton>
@@ -525,14 +465,12 @@ export function Play({
         }}>确认认输<Flag size={16} /></ActionButton></>}>
       <p className="hive-dialog-copy"><Info size={18} />
         确认后，本局将由服务端以你认输结束并写入正式棋谱。</p>
-    </Dialog>}
-    {ui.panel === 'zoom' && <Dialog title="蜂巢全局"
+    </Dialog>}{ui.panel === 'zoom' && <Dialog title="蜂巢全局"
       eyebrow="A QUIET LOOK AT THE HIVE" wide
       onClose={() => ui.setPanel(undefined)}>
       <div className="hive-focus-board">{board(true, 'zoom-')}</div>
       <p className="hive-focus-note">只读棋盘，不会改变当前对局。</p>
-    </Dialog>}
-    {ui.panel === 'insect' && <Dialog
+    </Dialog>}{ui.panel === 'insect' && <Dialog
       title={`${pieceName(ui.detailKind)} · ${PIECE_INFO[ui.detailKind].move}`}
       eyebrow={PIECE_INFO[ui.detailKind].english}
       onClose={() => ui.setPanel(undefined)}>
@@ -540,11 +478,9 @@ export function Play({
         <Tile kind={ui.detailKind} side={mySide ?? side} />
         <p>{PIECE_INFO[ui.detailKind].detail}</p>
       </div>
-    </Dialog>}
-    {ui.panel === 'stack' && <Dialog title="查看叠层"
+    </Dialog>}{ui.panel === 'stack' && <Dialog title="查看叠层"
       eyebrow={`STACK · ${coordinate(ui.detailPosition)}`}
       onClose={() => ui.setPanel(undefined)}>
       <StackDetail data={data} position={ui.detailPosition} />
-    </Dialog>}
-  </div>;
+    </Dialog>}</div></GameMatchViewport>;
 }

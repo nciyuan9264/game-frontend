@@ -15,7 +15,8 @@ const api = vi.hoisted(() => ({
   listMyGames: vi.fn(),
 }));
 
-vi.mock('@/features/game-core/api/auth', () => ({
+vi.mock('@/features/game-core/api/auth', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/game-core/api/auth')>(),
   getProfile: api.getProfile,
   logout: api.logout,
 }));
@@ -67,7 +68,7 @@ beforeEach(() => {
 
     disconnect() {}
   });
-  api.getProfile.mockResolvedValue({ id: 2, name: '玩家 2', email: '', avatar: '' });
+  api.getProfile.mockResolvedValue({ roles: [], id: 2, name: '玩家 2', email: '', avatar: '' });
   api.logout.mockReturnValue(new Promise(() => {}));
   api.getMyStats.mockResolvedValue({ totalGames: 3, wins: 1, avgScore: 7200 });
   api.listMyGames.mockResolvedValue({ games: [] });

@@ -1,27 +1,9 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  Clock3,
-  Gavel,
-  Home,
-  LogOut,
-  Mail,
-  Pencil,
-  ReceiptText,
-  ShieldCheck,
-  Trophy,
-  Users,
-} from 'lucide-react';
+import { ArrowDown, ArrowRight, Clock3, Gavel, Users } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import {
-  GameMobileGuide,
-  GameMobileProfile,
-  GameMobileRankings,
-} from '@/components/GameUI/GamePublicMobile';
-import { GameTabs } from '@/components/GameUI/GameTabs';
+import { GameGuidePage, GameProfilePage, GameRankingsPage } from '@/components/GameUI/GamePublicPages';
+
 import { Feedback } from '@/components/GameUI/Panel';
 import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
 import { getProfile, hasAdminRole } from '@/features/game-core/api/auth';
@@ -31,7 +13,7 @@ import { useGameLogout } from '@/features/game-core/hooks/useGameLogout';
 import { useGameStats } from '@/features/game-core/hooks/useGameStats';
 import { useGuideSteps } from '@/features/game-core/hooks/useGuideSteps';
 import { useInfiniteLoad } from '@/features/game-core/hooks/useInfiniteLoad';
-import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+
 import type {
   LeaderboardSortDim,
   RankLeaderboardEntry,
@@ -57,7 +39,7 @@ const isRankEntry = (
 ): entry is RankLeaderboardEntry => 'avgRank' in entry;
 
 export const Rankings = () => {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const [mode, setMode] = useState<'rank' | 'games'>('rank');
   const sentinel = useRef<HTMLDivElement>(null);
@@ -71,11 +53,11 @@ export const Rankings = () => {
   useInfiniteLoad(sentinel, leaderboard.entries.length > 0
     && leaderboard.hasMore && !leaderboard.loading && !leaderboard.error,
   leaderboard.loadMore);
-  const myIndex = leaderboard.entries.findIndex(entry =>
-    String(entry.userID) === String(profile.data?.id));
-  if (isMobile) {
+
+
+{
     return <AppShell title="财富排行" profile={profile.data}>
-      <GameMobileRankings eyebrow="FOR SALE LEADERBOARD"
+      <GameRankingsPage eyebrow="FOR SALE LEADERBOARD"
         title="周末买家榜"
         description="用平均名次衡量稳定发挥，也记录每一次完成的成交。"
         modes={[
@@ -107,45 +89,6 @@ export const Rankings = () => {
       />
     </AppShell>;
   }
-  return <AppShell title="财富排行" profile={profile.data}>
-    <div className="fs-community fs-rankings"><header className="fs-community-heading">
-      <div><span className="fs-eyebrow">THE WEEKEND'S FINEST</span>
-        <h1>每一笔买卖，都算数。</h1></div><span>真实完成对局</span></header>
-      <section className="fs-rank-hero"><Trophy size={37} /><div>
-        <small>FOR SALE LEADERBOARD</small><h2>周末买家榜</h2>
-        <p>用平均名次衡量稳定发挥，也记录每一次完成的成交。</p></div>
-        <aside><span>我的排名</span><b>{myIndex >= 0 ? `#${myIndex + 1}` : '—'}</b>
-          <small>{myIndex >= 0
-            ? `平均名次 ${leaderboard.entries[myIndex].avgRank.toFixed(2)}`
-            : '完成一场后进入排行'}</small></aside></section>
-      <section className="fs-rank-panel"><GameTabs ariaLabel="排行榜模式"
-        value={mode} onChange={setMode} className="fs-tabs" activeClassName="active"
-        items={[{ value: 'rank', label: '平均名次' },
-          { value: 'games', label: '完成场次' }]} />
-        <div className="fs-rank-row head"><span>名次</span><span>玩家</span>
-          <span>完成对局</span><span>平均名次</span></div>
-        {leaderboard.loading && !leaderboard.entries.length && <ForSaleLoading />}
-        {leaderboard.error && !leaderboard.entries.length && <Feedback error>
-          {leaderboard.error}<ActionButton onClick={leaderboard.retry}>重试</ActionButton>
-        </Feedback>}
-        {leaderboard.entries.map((entry, index) => {
-          const mine = String(entry.userID) === String(profile.data?.id);
-          return <div className={`fs-rank-row ${mine ? 'self' : ''}`}
-            key={entry.userID}><span>{index === 0 ? <Trophy size={20} />
-              : String(index + 1).padStart(2, '0')}</span>
-            <span><PlayerAvatar name={entry.displayName} avatar={entry.avatar} size={36} />
-              <b>{entry.displayName}</b>{mine && <em>你</em>}</span>
-            <span>{entry.totalGames}<small>场</small></span>
-            <strong>{entry.avgRank.toFixed(2)}</strong></div>;
-        })}
-        {!leaderboard.loading && !leaderboard.error && !leaderboard.entries.length
-          && <div className="fs-empty"><Trophy size={30} />
-            <h3>榜单还在等待第一声落槌。</h3>
-            <p>完成一场线上对局后，真实成绩会出现在这里。</p></div>}
-        <div ref={sentinel} className="fs-infinite">{
-          leaderboard.loading && !!leaderboard.entries.length && '继续加载中…'}</div>
-      </section></div>
-  </AppShell>;
 };
 
 const guideSteps = [
@@ -176,7 +119,7 @@ const guideSteps = [
 ] as const;
 
 export const Guide = () => {
-  const { isMobile } = useMobileViewport();
+
   const navigate = useNavigate();
   const profile = useAsyncResource(getProfile);
   const guide = useGuideSteps(guideSteps);
@@ -209,9 +152,10 @@ export const Guide = () => {
       <span><small>最终财富</small><b>{chequeMoney(45)}</b></span>
     </div>}
   </>;
-  if (isMobile) {
+
+{
     return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-      <GameMobileGuide
+      <GameGuidePage
         visual={<img src={sold} alt="周末拍卖成交牌" />}
         facts={[
           { icon: <Users />, value: '3–6', label: '人' },
@@ -233,60 +177,10 @@ export const Guide = () => {
       />
     </AppShell>;
   }
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>
-    <div className="fs-community fs-guide"><header className="fs-community-heading">
-      <div><span className="fs-eyebrow">THE GOOD BUYER'S HANDBOOK</span>
-        <h1>规则很短，好戏很长。</h1></div></header>
-      <div className="fs-guide-layout"><aside><img src={sold} alt="" />
-        <div><span><Users size={17} />3–6 人</span>
-          <span><Clock3 size={17} />20–30 分钟</span>
-          <span><Gavel size={17} />两阶段</span></div></aside>
-        <section><GameTabs ariaLabel="玩法章节" value={guide.index}
-          onChange={guide.select} className="fs-tabs" activeClassName="active"
-          items={guideSteps.map((item, index) => ({
-            value: index,
-            label: `${String(index + 1).padStart(2, '0')} ${item.tab}`,
-          }))} />
-          <span className="fs-eyebrow">CHAPTER 0{guide.index + 1} / 04</span>
-          <h2>{step.title}</h2><p>{step.text}</p>
-          <ol>{step.points.map(point => <li key={point}>{point}</li>)}</ol>
-          {guide.index === 0 && <div className="fs-rule-table">
-            <span>人数</span><span>起始金币</span><span>每阶段轮数</span>
-            {[3, 4, 5, 6].map(players => <div key={players}>
-              <b>{players} 人</b><span>{startingCoins(players)} 枚</span>
-              <span>{roundsFor(players)} 轮</span></div>)}</div>}
-          {guide.index === 1 && <div className="fs-refund-calc">
-            <label>你已押 <select aria-label="退款演算出价" value={bid}
-              onChange={event => setBid(Number(event.target.value))}>
-              {Array.from({ length: 15 }, (_, value) =>
-                <option key={value} value={value}>{value}</option>)}</select> 枚</label>
-            <span><small>退回钱包</small><b>{refund(bid)} 枚</b></span>
-            <ArrowDown size={17} /><span><small>实际支出</small>
-              <b>{bid - refund(bid)} 枚</b></span></div>}
-          {guide.index === 2 && <div className="fs-guide-match">
-            <PropertyCard value={27} compact /><ArrowRight size={24} />
-            <Cheque value={15} best /></div>}
-          {guide.index === 3 && <div className="fs-score-example">
-            <span><small>支票</small><b>{chequeMoney(37)}</b></span><strong>+</strong>
-            <span><small>金币</small><b>{chequeMoney(8)}</b></span><strong>=</strong>
-            <span><small>最终财富</small><b>{chequeMoney(45)}</b></span></div>}
-          <div className="fs-guide-hint"><ShieldCheck size={15} />
-            <span>在线版本每次操作 60 秒；超时由只读取当前席位可见信息的公平 AI 托管。</span></div>
-          <div className="fs-guide-actions">
-            <ActionButton disabled={guide.isFirst} onClick={guide.previous}>
-              <ArrowLeft size={14} />上一章
-            </ActionButton>
-            <ActionButton variant="primary" onClick={() =>
-              guide.isLast ? navigate('/game/forsale') : guide.next()}>
-              {guide.isLast ? '进入大厅' : '下一章'}<ArrowRight size={15} />
-            </ActionButton>
-          </div></section></div>
-    </div>
-  </AppShell>;
 };
 
 export const My = () => {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const stats = useGameStats('forsale');
   const history = useGameHistory({ gameType: 'forsale', pageSize: 20 });
@@ -296,7 +190,8 @@ export const My = () => {
   const loading = profile.loading && !profile.data
     || stats.loading && !stats.data
     || history.loading && !history.games.length;
-  if (isMobile) {
+
+{
     const historyItems = history.games.map(game => {
       const me = game.players?.find(player =>
         String(player.userID) === String(profile.data?.id));
@@ -313,7 +208,7 @@ export const My = () => {
     return <AppShell title="我的对局" profile={profile.data} compactMobileFooter>
       {loading
         ? <ForSaleLoading />
-        : <GameMobileProfile
+        : <GameProfilePage
           avatar={<PlayerAvatar name={profile.data?.name || '周末买家'}
             avatar={profile.data?.avatar} size={60} />}
           eyebrow="THE WEEKEND BUYER"
@@ -347,57 +242,4 @@ export const My = () => {
       </ResponsiveDialog>}
     </AppShell>;
   }
-  return <AppShell title="我的对局" profile={profile.data} compactMobileFooter>
-    <div className="fs-community fs-profile-page"><header className="fs-community-heading">
-      <div><span className="fs-eyebrow">EVERY DEAL HAS A STORY</span>
-        <h1>每一场买卖，都值得回味。</h1></div></header>
-      {loading ? <ForSaleLoading /> : <div className="fs-profile-layout">
-        <section className="fs-profile-card"><PlayerAvatar
-          name={profile.data?.name || '周末买家'}
-          avatar={profile.data?.avatar} size={72} />
-          <span className="fs-eyebrow">THE WEEKEND BUYER</span>
-          <h2>{profile.data?.name || '周末买家'}</h2>
-          <p>PLAYER ID · {profile.data?.id ?? '—'}</p>
-          <div><Mail size={14} />{profile.data?.email || '邮箱未绑定'}</div>
-          <dl><span><b>{stats.data?.totalGames ?? 0}</b><small>完成对局</small></span>
-            <span><b>{stats.data?.wins ?? 0}</b><small>第一名</small></span>
-            <span><b>{chequeMoney(Math.round(stats.data?.avgScore ?? 0))}</b>
-              <small>平均财富</small></span></dl>
-          <nav><a href="https://auth.gamebus.online/profile">
-            <Pencil size={14} />编辑资料</a>
-            <button type="button" onClick={() => setPanel('logout')}>
-              <LogOut size={14} />退出登录</button></nav></section>
-        <section className="fs-history"><header><h2>成交档案</h2>
-          <span>{stats.data?.totalGames ?? 0} 场</span></header>
-          {history.error && <Feedback error>{history.error}
-            <ActionButton onClick={history.retry}>重试</ActionButton></Feedback>}
-          {history.games.map(game => {
-            const me = game.players?.find(player =>
-              String(player.userID) === String(profile.data?.id));
-            return <article key={game.id}><span><ReceiptText size={19} /></span>
-              <div><b>{game.maxPlayers} 人经典局 · 房间 {game.roomID}</b>
-                <small>{new Date(game.startedAt).toLocaleString('zh-CN')} · {
-                  Math.max(0, Math.round(game.durationSeconds / 60))} 分钟</small>
-                <small>{me?.isWinner ? '本场第一' : `最终第 ${me?.finalRank ?? '—'} 名`}
-                  {' · '}{chequeMoney(me?.finalScore ?? 0)}</small></div>
-              {game.endedAt
-                ? <Link to={`/game/forsale/replay/${game.id}`}>
-                  回放<ArrowRight size={14} /></Link> : <em>进行中</em>}</article>;
-          })}
-          {!history.loading && !history.error && !history.games.length
-            && <div className="fs-empty"><Home size={30} />
-              <h3>第一笔好买卖，等你来写。</h3>
-              <p>完成一场对局后，结果和回放会留在这里。</p></div>}
-          {history.hasMore && <ActionButton onClick={history.loadMore}
-            disabled={history.loading}>加载更多对局</ActionButton>}
-        </section></div>}
-      {panel === 'logout' && <ResponsiveDialog title="离开当前账号？"
-        eyebrow="SIGN OUT" onClose={() => setPanel(undefined)}
-        footer={<><ActionButton onClick={() => setPanel(undefined)}>取消</ActionButton>
-          <ActionButton variant="danger" pending={logout.pending}
-            onClick={handleLogout}>退出登录</ActionButton></>}>
-        <p>退出不会删除线上战绩与历史回放。</p>
-      </ResponsiveDialog>}
-    </div>
-  </AppShell>;
 };

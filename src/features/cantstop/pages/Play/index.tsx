@@ -1,3 +1,5 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
   useEffect,
   useState,
@@ -19,10 +21,8 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import {
-  GameMobileTopbar,
-  GameMobileTopbarCountdown,
-} from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
+import { GameMobileTopbarCountdown } from '@/components/GameUI/GameMobileTopbar';
 import { PlayerAvatar } from '../../components/AppShell';
 import { Dialog } from '../../components/Dialog';
 import type { CantStopSession } from '../../hooks/useCantStopSession';
@@ -402,23 +402,15 @@ export function Play({
       || (data.roomData.players[a]?.seatIndex ?? 0)
         - (data.roomData.players[b]?.seatIndex ?? 0));
 
-  return <div className="cs-play" data-testid="cantstop-play">
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开牌桌"
-      kicker={`CAN'T STOP · 第 ${data.roomData.turnNumber || 1} 回合`}
-      title={phase === 'end' ? '终局棋盘' : statusTitle(data)}
-      status={phase !== 'end' && isMyTurn(data) && countdown
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开牌桌"
+        kicker={`CAN'T STOP · 第 ${data.roomData.turnNumber || 1} 回合`}
+        title={phase === 'end' ? '终局棋盘' : statusTitle(data)}
+        status={phase !== 'end' && isMyTurn(data) && countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-      actions={<>
-        <button type="button" aria-label="规则速览" title="规则速览"
-          onClick={() => setPanel('rules')}><BookOpen size={18} /></button>
-        <button type="button" aria-label="牌桌菜单" title="牌桌菜单"
-          onClick={() => setPanel('routes')}><Settings2 size={18} /></button>
-      </>}
-    />
-    <header className="cs-game-header" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'rules' as const, label: "规则速览", onAction: () => setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...[ { id: 'settings' as const, label: "牌桌菜单", onAction: () => setPanel('routes'), icon: <><Settings2 size={18} /></> } ] ]} />}><div className="cs-play" data-testid="cantstop-play" data-game-play-content><header className="cs-game-header" data-game-desktop-topbar>
       <button type="button" aria-label="离开牌桌" onClick={onLeave}>
         <ArrowLeft size={20} /></button>
       <div><small>CAN&apos;T STOP · ONLINE TABLE</small>
@@ -433,10 +425,7 @@ export function Play({
         <BookOpen size={18} /></button>
       <button type="button" aria-label="牌桌菜单" onClick={() => setPanel('routes')}>
         <Settings2 size={18} /></button>
-    </header>
-
-    {session.feedback && <div className="cs-game-toast">{session.feedback}</div>}
-    <main className="cs-game-layout"><section className="cs-board-side">
+    </header>{session.feedback && <div className="cs-game-toast">{session.feedback}</div>}<GameMatchLayout variant="table"><main className="cs-game-layout"><section className="cs-board-side" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <PlayerBar data={data} />
       <Board data={data} preview={preview} />
       <div className="cs-under-board"><RunnerSlots data={data} />
@@ -444,7 +433,7 @@ export function Play({
           : isDeciding(data) ? `当前行动：${activeName}` : '服务端权威同步中'}</span></div>
       <ActivityStrip data={data} onOpen={() => setPanel('log')} />
     </section>
-    <aside className="cs-action-side">
+    <aside className="cs-action-side" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="cantstop-actions-1" aria-label="当前行动">
       <DecisionPanel data={data} enabled={enabled}
         selectedActionID={selectedActionID}
         setSelectedActionID={setSelectedActionID}
@@ -466,9 +455,7 @@ export function Play({
           : <div className="cs-event-empty"><CircleHelp size={18} />
             <p>行动记录会在第一掷之后出现。</p></div>}
       </section>
-    </aside></main>
-
-    <footer className="cs-mobile-dock">
+    </aside></main></GameMatchLayout><footer className="cs-mobile-dock">
       <div><b>{statusTitle(data)}</b>
         <small>{isMyTurn(data) ? '轮到你行动' : `等待 ${activeName || '玩家'}`}</small></div>
       {phase === 'roll' && <ActionButton variant="primary"
@@ -484,9 +471,7 @@ export function Play({
           onClick={() => session.submit('game_roll_dice')}>再掷<Dices size={14} /></ActionButton></>}
       {isTransition(data) && <ActionButton variant="primary" disabled={!enabled}
         onClick={() => session.submit('game_next_turn')}>下一位<ArrowRight size={14} /></ActionButton>}
-    </footer>
-
-    {panel === 'scores' && <Dialog title="登顶进度" eyebrow="SCOREBOARD"
+    </footer>{panel === 'scores' && <Dialog title="登顶进度" eyebrow="SCOREBOARD"
       onClose={() => setPanel(undefined)}>
       <div className="cs-score-dialog">{ranked.map(id => <div key={id}>
         <PlayerAvatar name={playerName(id, data.roomData.players)}
@@ -495,8 +480,7 @@ export function Play({
         <b>{playerLabel(id, data.roomData.players)}</b>
         <span>{claimedCount(data, id)} 条路线</span>
         <span>{savedStepCount(data.playerData[id])} 步</span></div>)}</div>
-    </Dialog>}
-    {panel === 'log' && <Dialog title="回合记录" eyebrow="ACTION LOG"
+    </Dialog>}{panel === 'log' && <Dialog title="回合记录" eyebrow="ACTION LOG"
       onClose={() => setPanel(undefined)}>
       <ol className="cs-log-list">{latestLog.map(action =>
         <li key={action.id}><span>{action.kind === 'roll' ? <Dices size={16} />
@@ -505,8 +489,7 @@ export function Play({
           <div><p>{actionSummary(action, id => playerLabel(id, data.roomData.players))}</p>
             <small>第 {action.turnNumber} 回合 · 第 {action.rollNumber} 掷 · {actionSourceLabel(action)}</small></div>
           {!!action.gain && <b>{action.gain > 0 ? `+${action.gain}` : action.gain}</b>}</li>)}</ol>
-    </Dialog>}
-    {panel === 'routes' && <Dialog title="十一条路线" eyebrow="TRAIL MAP"
+    </Dialog>}{panel === 'routes' && <Dialog title="十一条路线" eyebrow="TRAIL MAP"
       onClose={() => setPanel(undefined)}>
       <div className="cs-route-dialog">{COLUMNS.map(column => {
         const owner = ownerAt(data.roomData.claimedBy, column);
@@ -517,8 +500,7 @@ export function Play({
               ? `临时 ${progressAt(data.roomData.runners, column)} 阶`
               : '开放中'}</small></div>;
       })}</div>
-    </Dialog>}
-    {panel === 'rules' && <Dialog title="一分钟，读懂这局"
+    </Dialog>}{panel === 'rules' && <Dialog title="一分钟，读懂这局"
       eyebrow="QUICK RULES" onClose={() => setPanel(undefined)}>
       <div className="cs-quick-rules">
         {[
@@ -529,6 +511,5 @@ export function Play({
         ].map(([no, title, text]) => <div key={no}><span>{no}</span>
           <section><b>{title}</b><p>{text}</p></section></div>)}
       </div>
-    </Dialog>}
-  </div>;
+    </Dialog>}</div></GameMatchViewport>;
 }

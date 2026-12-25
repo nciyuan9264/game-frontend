@@ -48,3 +48,14 @@ html[data-contrast="high"]{--muted:#62735b}html[data-contrast="high"] .muted,htm
 }
 
 }
+
+[data-game-match-viewport] .battle-app[data-game-play-content] {display:flex!important;flex-direction:column;height:100%!important;min-height:0!important;overflow:hidden;}
+[data-game-match-viewport] .battle-surface {display:flex!important;flex:1;flex-direction:column;min-height:0!important;height:100%!important;max-height:100%!important;overflow:hidden;}
+[data-game-match-viewport] .battle-grid {flex:1;min-height:0!important;overflow:hidden;}
+[data-game-match-viewport] .battle-left,[data-game-match-viewport] .battle-right {min-height:0;overflow-y:auto;overscroll-behavior:contain;}
+[data-game-match-viewport] .arena {min-height:0;overflow:hidden;}
+[data-game-match-viewport] .command-dock {box-sizing:border-box;flex:none;min-height:0;max-height:190px;overflow-y:auto;overscroll-behavior:contain;}
+[data-game-match-viewport] .board-stage {min-height:0;}
+[data-game-match-viewport] .board-legend {flex:none;}
+@media(max-width:767px) {[data-game-match-viewport] .battle-grid {overflow:hidden;}[data-game-match-viewport] .command-dock {height:clamp(214px,30dvh,260px);max-height:none;}[data-game-match-viewport] .command-dock .commit-panel {position:sticky;bottom:0;background:var(--paper,#f5f5e9);}[data-game-match-viewport] .board-legend {display:none;}}
+@media(max-width:767px) and (max-height:640px) {[data-game-match-viewport] .command-dock {height:214px;}[data-game-match-viewport] .arena-toolbar .arena-mode {display:none;}}

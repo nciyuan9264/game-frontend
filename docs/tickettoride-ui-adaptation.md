@@ -64,3 +64,8 @@ Fixture 由真实引擎导出，静态预览拒绝写命令；`engine` 参数可
 `e2e/tickettoride-live.spec.ts` 在桌面、390px、320px 连接真实 Go 引擎，完成修路扣车厢、两次暗抽、保留新票与 AI 回合。截图和测量保存在工作区 `.artifacts/ticket-to-ride/`。
 
 其他游戏同时开发曾阻断全量构建，因此先使用验证副本；随后共享工作区完整 `pnpm build` 已通过。正式代码与验证副本相同的本游戏模块仍在工作区，未覆盖其他游戏改动。
+
+
+## 后续发布记录
+
+2026-12-24 已发布并完成生产验收。正式入口：https://board.gamebus.online/game/tickettoride 。详细记录与验证报告位于工作区 `.artifacts/ticket-to-ride/release-complete.md`。

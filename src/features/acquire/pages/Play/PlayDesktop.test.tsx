@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AcquireInteraction } from '../../hooks/useAcquireInteraction';
 import type { GameSnapshot } from '../../model/session';
@@ -54,7 +54,7 @@ describe('Play layouts', () => {
     expect(screen.getByText('公司行情')).toBeTruthy();
   });
 
-  it('renders the mobile action below the board legend without a hand dock', () => {
+  it('delegates the mobile primary action to the fixed match slot without a hand dock', () => {
     const data = endedSnapshot();
     data.roomData.gameStatus = 'setTile';
     data.playerData.tiles = ['1A'];
@@ -83,8 +83,7 @@ describe('Play layouts', () => {
     expect(onCompany).toHaveBeenCalledWith('Tower');
     const legendHelper = screen.getByText('点高亮地块选择');
     const actionRegion = legendHelper.parentElement?.nextElementSibling;
-    expect(actionRegion).toBeTruthy();
-    expect(within(actionRegion as HTMLElement).getByRole('button', { name: '先选择一块地' })).toBeTruthy();
+    expect(actionRegion).toBeNull();
   });
 
   it('renders the mobile results action immediately after the ended phase', () => {

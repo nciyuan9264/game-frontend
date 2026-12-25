@@ -1,28 +1,10 @@
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { useEffect, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  CircleHelp,
-  Coins,
-  EyeOff,
-  Gavel,
-  History,
-  Home,
-  Layers3,
-  LockKeyhole,
-  Minus,
-  Plus,
-  ReceiptText,
-  ShieldCheck,
-  Sparkles,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight, Check, CircleHelp, Coins, EyeOff, Gavel, History, Home, Layers3, LockKeyhole, Minus, Plus, ReceiptText, ShieldCheck, Sparkles, Wallet } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import {
-  GameMobileTopbar,
-  GameMobileTopbarCountdown,
-} from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
+import { GameMobileTopbarCountdown } from '@/components/GameUI/GameMobileTopbar';
 import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
 import sold from '../assets/sold.webp';
 import {
@@ -114,51 +96,24 @@ export const Play = ({
     id => !data.playerData[id]?.locked,
   );
 
-  return <div className="fs-play" data-testid="forsale-play">
-    <GameMobileTopbar
-      className="fs-mobile-topbar"
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker={`THE SUNDAY AUCTION · ${data.roomData.playerOrder.length} 人经典局`}
-      title={data.roomID}
-      status={countdown
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker={`THE SUNDAY AUCTION · ${data.roomData.playerOrder.length} 人经典局`}
+        title={data.roomID}
+        status={countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-      actions={<>
-        <button type="button" aria-label="公开记录" title="公开记录"
-          onClick={() => setPanel('log')}><History size={18} /></button>
-        <button type="button" aria-label="桌边规则" title="桌边规则"
-          onClick={() => setPanel('rules')}><CircleHelp size={20} /></button>
-      </>}
-    />
-    <header className="fs-game-header" data-game-desktop-topbar><button type="button"
-      aria-label="离开对局" onClick={onLeave}><ArrowLeft size={19} /></button>
-      <div><small>THE SUNDAY AUCTION · 房间号</small>
-        <h1><span className="fs-game-room-id">{data.roomID}</span><span>·</span>
-          <span>{data.roomData.playerOrder.length} 人
-            <span className="fs-game-mode">经典局</span></span></h1></div>
-      <span className="fs-phase-chip">{phase === 'auction' || phase === 'buyResult'
-        || phase === 'bridge' ? '01 竞价购房' : '02 暗牌出售'}</span>
-      {countdown && <b className="fs-timer">{countdown}</b>}
-      <button type="button" aria-label="公开记录" onClick={() => setPanel('log')}>
-        <History size={18} /></button>
-      <button type="button" aria-label="桌边规则" title="桌边规则"
-        onClick={() => setPanel('rules')}><CircleHelp size={20} /></button></header>
-    {reviewing && phase === 'end' && <button type="button"
+        actions={[ ...[ { id: 'activity' as const, label: "公开记录", onAction: () => setPanel('log'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "桌边规则", onAction: () => setPanel('rules'), icon: <><CircleHelp size={20} /></> } ] ]} />}><div className="fs-play" data-testid="forsale-play" data-game-play-content>{reviewing && phase === 'end' && <button type="button"
       className="fs-review-banner" onClick={() => setReviewing(false)}>
-      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}
-    {session.feedback && <div className="fs-game-toast" role="alert">
-      {session.feedback}</div>}
-
-    <div className="fs-phase-bar"><div><span className={
+      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}{session.feedback && <div className="fs-game-toast" role="alert">
+      {session.feedback}</div>}<div className="fs-phase-bar"><div><span className={
       phase === 'auction' || phase === 'buyResult' || phase === 'bridge'
         ? 'active' : 'done'}>01 竞价购房</span><ArrowRight size={13} />
       <span className={phase.startsWith('sell') || phase === 'end'
         ? 'active' : ''}>02 暗牌出售</span></div>
       <b>第 {data.roomData.round}<small> / {data.roomData.totalRounds} 轮</small></b>
-    </div>
-
-    {phase === 'bridge' ? <section className="fs-bridge"><img src={sold} alt="" />
+    </div>{phase === 'bridge' ? <section className="fs-bridge"><img src={sold} alt="" />
       <span className="fs-eyebrow">HALFWAY THERE. NOW, SELL SMART.</span>
       <h2>房子买好了。<br /><em>接下来，卖个好价钱。</em></h2>
       <p>你手里有 <b>{self?.propertyCount ?? 0}</b> 处房产，钱包剩 {
@@ -168,7 +123,7 @@ export const Play = ({
       <ActionButton variant="primary" disabled={!enabled}
         onClick={() => session.submit('game_start_selling')}>
         开始出售房产<ArrowRight size={16} /></ActionButton></section>
-      : <main className="fs-table-layout"><section className="fs-board-panel">
+      : <GameMatchLayout variant="table" preserve><main className="fs-table-layout"><section className="fs-board-panel">
         <header className={`fs-turn-banner ${phase.endsWith('Result')
           || phase === 'sellReveal' ? 'settled' : ''}`}><div>
           <small>{phase.startsWith('sell')
@@ -392,9 +347,7 @@ export const Play = ({
         <button type="button" className="fs-help"
           onClick={() => setPanel('rules')}><CircleHelp size={17} />
           忘记规则了？随时看一眼。<ArrowRight size={14} /></button>
-      </aside></main>}
-
-    {panel === 'pass' && <ResponsiveDialog
+      </aside></main></GameMatchLayout>}{panel === 'pass' && <ResponsiveDialog
       title="这轮收手，也是一笔好买卖。" onClose={() => setPanel(undefined)}
       footer={<><ActionButton onClick={() => setPanel(undefined)}>再想一下</ActionButton>
         <ActionButton variant="primary" disabled={!canPass} onClick={() => {
@@ -407,9 +360,7 @@ export const Play = ({
         <div><dt>实际支出</dt><dd>{
           (self?.bid ?? 0) - refund(self?.bid ?? 0)} 枚</dd></div></dl></div>
       <p className="fs-hint"><CircleHelp size={15} />新版退款向上取整；退出后立即获得最低房产。</p>
-    </ResponsiveDialog>}
-
-    {panel === 'assets' && <ResponsiveDialog title="我的房产与资产" wide
+    </ResponsiveDialog>}{panel === 'assets' && <ResponsiveDialog title="我的房产与资产" wide
       onClose={() => setPanel(undefined)}><div className="fs-asset-summary">
       <p><LockKeyhole size={13} />仅自己可见</p>
       <b>{self?.propertyCount ?? 0} 处房产 · {self?.coins ?? 0} 枚金币 · {
@@ -418,18 +369,14 @@ export const Play = ({
         <PropertyCard compact key={value} value={value} />)}</div>
       <div className="fs-asset-cheques">{self?.cheques?.map((value, index) =>
         <Cheque key={`${value}-${index}`} value={value} />)}</div>
-    </ResponsiveDialog>}
-
-    {panel === 'rules' && <ResponsiveDialog title="桌边规则卡"
+    </ResponsiveDialog>}{panel === 'rules' && <ResponsiveDialog title="桌边规则卡"
       onClose={() => setPanel(undefined)}><div className="fs-quick-rules">
       <section><b>01</b><div><h3>公开竞价买房</h3>
         <p>加价必须超过最高总价，只补差额。退出拿最低房产，返还已押的一半并向上取整。</p></div></section>
       <section><b>02</b><div><h3>同时暗选卖房</h3>
         <p>每人锁定一张房产，全部锁定后揭晓。最高房产领取最高支票。</p></div></section>
       <p><Coins size={16} />最终财富 = 支票合计 + 剩余金币。</p></div>
-    </ResponsiveDialog>}
-
-    {panel === 'log' && <ResponsiveDialog title="本局公开记录"
+    </ResponsiveDialog>}{panel === 'log' && <ResponsiveDialog title="本局公开记录"
       onClose={() => setPanel(undefined)}><ol className="fs-log">{
         data.roomData.actionLog.slice().reverse().map(action =>
           <li key={action.id}><span>{String(action.id).padStart(2, '0')}</span>
@@ -441,7 +388,5 @@ export const Play = ({
                       : ' 推进下一阶段'}
               {action.source === 'timeout' && <small>超时托管</small>}
               {action.source === 'ai' && <small>AI 操作</small>}</p></li>)}</ol>
-    </ResponsiveDialog>}
-
-  </div>;
+    </ResponsiveDialog>}</div></GameMatchViewport>;
 };

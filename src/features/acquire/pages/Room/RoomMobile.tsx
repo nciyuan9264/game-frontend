@@ -1,14 +1,14 @@
 import { Building2, Clock, Wallet } from 'lucide-react';
-import {
-  GameMobileRoom,
-  type GameMobileRoomPlayer,
-} from '@/components/GameUI/GameRoomMobile';
+import { type GameMobileRoomPlayer } from '@/components/GameUI/GameRoomMobile';
+import { GameRoomPage } from '@/components/GameUI/GameRoomPage';
 import { PlayerAvatar } from '../../components/AppShell';
 import tableArt from '../../assets/table-art.webp';
 import { playerName } from '../../model/session';
-import { roomReadiness, roomSeatOrder, type RoomProps } from './parts';
+import { AcquireRoomStage, roomReadiness, roomSeatOrder, type RoomProps } from './parts';
+import { useAcquireViewport } from '../../hooks/useAcquireViewport';
 
 export function RoomMobile(props: RoomProps) {
+  const { isMobile } = useAcquireViewport();
   const { data } = props;
   const players = Object.entries(data.players).map(([id, player]) => ({
     id,
@@ -24,7 +24,8 @@ export function RoomMobile(props: RoomProps) {
   const seats = roomSeatOrder(data).map(id => id ? byID[id] : undefined);
   const readiness = roomReadiness(data);
 
-  return <GameMobileRoom roomID={data.roomID}
+  return <GameRoomPage roomID={data.roomID} variant="acquire-classic"
+    stage={isMobile ? undefined : <AcquireRoomStage {...props} />}
     kicker="CLASSIC TABLE · 房间号"
     visibility={data.visibility}
     gameLabel="经典对局"

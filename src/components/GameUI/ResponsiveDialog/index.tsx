@@ -3,6 +3,10 @@ import { X } from 'lucide-react';
 import { ClickFeedback } from '../ClickFeedback';
 import rootStyles from '../styles/root.module.less';
 import styles from './index.module.less';
+import { useGameUI } from '@/features/game-core/ui/context';
+import { getGameUIConfig, gameThemeStyle } from '@/features/game-core/ui/registry';
+import type { GameUIID } from '@/features/game-core/ui/types';
+import { useGameViewport, viewportStyle } from '../GameViewport';
 
 export interface ResponsiveDialogProps {
   title: string;
@@ -14,6 +18,8 @@ export interface ResponsiveDialogProps {
   wide?: boolean;
   className?: string;
   themeClassName?: string;
+  placement?: 'adaptive' | 'bottom' | 'center';
+  gameType?: GameUIID;
 }
 
 export function ResponsiveDialog({
@@ -26,7 +32,12 @@ export function ResponsiveDialog({
   wide,
   className = '',
   themeClassName = '',
+  placement = 'adaptive',
+  gameType,
 }: ResponsiveDialogProps) {
+  const context = useGameUI();
+  const viewport = useGameViewport();
+  const config = gameType ? getGameUIConfig(gameType) : context;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -35,15 +46,23 @@ export function ResponsiveDialog({
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     const previous = document.activeElement;
-    dialog?.showModal();
+    if (dialog && typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog?.setAttribute('open', '');
     dialog?.focus({ preventScroll: true });
     return () => {
-      if (dialog?.open) dialog.close();
+      if (dialog?.open && typeof dialog.close === 'function') dialog.close();
+      else dialog?.removeAttribute('open');
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
 
-  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1}
+  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1} data-game-dialog-placement={placement}
+    style={{...config ? gameThemeStyle(config) : {}, ...viewportStyle(viewport)}}
+    onClick={event => {
+      if (!dismissible || event.target !== event.currentTarget) return;
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) onClose();
+    }}
     className={`${rootStyles.root} ${themeClassName} ${styles.dialog} ${wide ? styles.wide : ''} ${className}`}
     onCancel={event => {
       event.preventDefault();

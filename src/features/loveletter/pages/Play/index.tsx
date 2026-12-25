@@ -1,3 +1,5 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   ArrowDown,
@@ -20,10 +22,8 @@ import {
   Shield,
 } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import {
-  GameMobileTopbar,
-  GameMobileTopbarCountdown,
-} from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
+import { GameMobileTopbarCountdown } from '@/components/GameUI/GameMobileTopbar';
 import { CardBack, Hearts, PlayingCard, Portrait } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
 import { useLoveLetterPlayUI } from '../../hooks/useLoveLetterPlayUI';
@@ -100,24 +100,16 @@ export function Play({
     onDraw={() => session.submit('game_draw_card')}
   />;
 
-  return <div className="ll-play" data-testid="loveletter-play">
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker="THE ROSE COURT · 玫瑰庭院"
-      title={`第 ${String(data.roomData.roundNo).padStart(2, '0')} 轮 · ${
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker="THE ROSE COURT · 玫瑰庭院"
+        title={`第 ${String(data.roomData.roundNo).padStart(2, '0')} 轮 · ${
         phase === 'end' ? '终局回看' : '心意未明'}`}
-      status={phase !== 'roundEnd' && phase !== 'end' && myTurn && countdown
+        status={phase !== 'roundEnd' && phase !== 'end' && myTurn && countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-      actions={<>
-        <button type="button" aria-label="公开记录" title="公开记录"
-          onClick={() => ui.setPanel('log')}><History size={18} /></button>
-        <button type="button" aria-label="角色速查" title="角色速查"
-          onClick={() => ui.setPanel('reference')}><BookOpen size={18} /></button>
-      </>}
-    />
-    <header className="ll-game-header" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'activity' as const, label: "公开记录", onAction: () => ui.setPanel('log'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "角色速查", onAction: () => ui.setPanel('reference'), icon: <><BookOpen size={18} /></> } ] ]} />}><div className="ll-play" data-testid="loveletter-play" data-game-play-content><header className="ll-game-header" data-game-desktop-topbar>
       <button type="button" aria-label="离开对局" onClick={onLeave}>
         <ArrowLeft size={20} /></button>
       <div><small>THE ROSE COURT / 玫瑰庭院</small>
@@ -131,14 +123,9 @@ export function Play({
         <BookOpen size={18} /></button>
       <button type="button" aria-label="对局菜单" onClick={onLeave}>
         <MoreHorizontal size={20} /></button>
-    </header>
-
-    {session.feedback && <div className="ll-game-toast" role="alert">{session.feedback}</div>}
-    {phase === 'end' && ui.reviewing && <button className="ll-review-banner"
+    </header>{session.feedback && <div className="ll-game-toast" role="alert">{session.feedback}</div>}{phase === 'end' && ui.reviewing && <button className="ll-review-banner"
       type="button" onClick={() => ui.setReviewing(false)}>
-      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}
-
-    <main className="ll-game-layout"><div className="ll-game-left">
+      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}<GameMatchLayout variant="table" preserve><main className="ll-game-layout"><div className="ll-game-left" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <section className={`ll-court players-${data.roomData.playerOrder.length}`}>
         <div className="ll-court-decoration"><Flower2 /><span>PALM LETTER</span><Flower2 /></div>
         <div className="ll-opponents">{opponents.map(id => {
@@ -205,12 +192,10 @@ export function Play({
         <b>庭院动态<ChevronRight size={14} /></b></button>
     </div>
 
-    <aside className="ll-game-right">
+    <aside className="ll-game-right" data-game-layout-region="secondary" data-game-region-priority="secondary" data-game-region-label="玩家与局面信息">
       <section className="ll-action-panel">{actionPanel}</section>
       <Clues data={data} onReference={() => ui.setPanel('reference')} />
-    </aside></main>
-
-    <footer className="ll-mobile-dock"><div><b>{actionText(data)}</b>
+    </aside></main></GameMatchLayout><footer className="ll-mobile-dock"><div><b>{actionText(data)}</b>
       <small>{countdown ? `阶段剩余 ${countdown}` : '选择以服务端最新状态为准'}</small></div>
       {active && phase === 'draw'
         ? <ActionButton variant="primary" onClick={() =>
@@ -221,18 +206,13 @@ export function Play({
             {ui.selectedCard ? '继续选择' : '角色速查'}<BookOpen size={15} /></ActionButton>
           : <ActionButton onClick={() => ui.setPanel('reference')}>
             角色速查<BookOpen size={15} /></ActionButton>}
-    </footer>
-
-    {ui.panel === 'action' && ui.selectedCard && <Dialog title="写下你的选择"
+    </footer>{ui.panel === 'action' && ui.selectedCard && <Dialog title="写下你的选择"
       className="ll-action-sheet" onClose={ui.clearSelection}>
       {actionPanel}
-    </Dialog>}
-    {ui.panel === 'reference' && <ReferenceDialog onClose={() => ui.setPanel(undefined)} />}
-    {ui.panel === 'clues' && <Dialog title="每一张公开的信，都是线索"
+    </Dialog>}{ui.panel === 'reference' && <ReferenceDialog onClose={() => ui.setPanel(undefined)} />}{ui.panel === 'clues' && <Dialog title="每一张公开的信，都是线索"
       onClose={() => ui.setPanel(undefined)}>
       <Clues data={data} full onReference={() => ui.setPanel('reference')} />
-    </Dialog>}
-    {ui.panel === 'log' && <Dialog title="庭院动态 · 本轮公开记录"
+    </Dialog>}{ui.panel === 'log' && <Dialog title="庭院动态 · 本轮公开记录"
       onClose={() => ui.setPanel(undefined)}>
       <p className="ll-private-note"><LockKeyhole size={13} />
         神父查看与男爵比较的具体牌值不会进入公开记录。</p>
@@ -241,10 +221,8 @@ export function Play({
         .map((item, index) => <li key={item.id}><span>{String(index + 1).padStart(2, '0')}</span>
           <p><b>{playerLabel(item.playerID, data.roomData.players)}</b>
             {item.summary || item.kind}{item.automatic && <small>超时托管</small>}</p></li>)}</ol>
-    </Dialog>}
-    {ui.panel === 'player' && <PlayerDialog data={data} playerID={ui.playerID}
-      onClose={() => ui.setPanel(undefined)} />}
-    {ui.panel === 'private' && ui.privateEffect && <Dialog
+    </Dialog>}{ui.panel === 'player' && <PlayerDialog data={data} playerID={ui.playerID}
+      onClose={() => ui.setPanel(undefined)} />}{ui.panel === 'private' && ui.privateEffect && <Dialog
       title="只给你看的秘密" className="ll-secret-dialog"
       onClose={ui.closePrivateEffect}
       footer={<ActionButton variant="primary" onClick={ui.closePrivateEffect}>
@@ -257,8 +235,7 @@ export function Play({
         <p>{ui.privateEffect.summary}
           {ui.privateEffect.actorRank != null
             && ` 你的手牌点数为 ${ui.privateEffect.actorRank}。`}</p></div>
-    </Dialog>}
-    {ui.panel === 'chancellor' && phase === 'chancellor' && myTurn && <Dialog
+    </Dialog>}{ui.panel === 'chancellor' && phase === 'chancellor' && myTurn && <Dialog
       title="大臣 · 留一封，其余沉底" wide className="ll-chancellor-dialog">
       <p className="ll-private-note"><LockKeyhole size={13} />
         仅你可见。选择保留牌，其余按显示顺序放回牌堆底。</p>
@@ -276,12 +253,9 @@ export function Play({
           <RotateCcw size={13} />交换沉底顺序</button>}</div>}
       <ActionButton variant="primary" disabled={!ui.keepCardID || !enabled}
         onClick={ui.settleChancellor}>保留所选，确认沉底<ArrowDown size={15} /></ActionButton>
-    </Dialog>}
-    {ui.selectedCard?.rank === 9 && ui.panel === 'action' && <span className="sr-only">
+    </Dialog>}{ui.selectedCard?.rank === 9 && ui.panel === 'action' && <span className="sr-only">
       打出公主将立即出局
-    </span>}
-    {targetName && <span className="sr-only">当前目标 {targetName}</span>}
-  </div>;
+    </span>}{targetName && <span className="sr-only">当前目标 {targetName}</span>}</div></GameMatchViewport>;
 }
 
 function ActionPanel({

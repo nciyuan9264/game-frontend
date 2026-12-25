@@ -92,7 +92,7 @@ describe('YINSH play', () => {
     const { container, rerender } = render(
       <Play session={session} data={snapshot()} onLeave={vi.fn()} />
     );
-    expect(screen.getAllByText('30s')).toHaveLength(2);
+    expect(screen.getAllByText('30s')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: '选择白环 E4' }));
     fireEvent.click(screen.getByRole('button', { name: '移动到 E7' }));
     expect(submit).toHaveBeenCalledWith('game_move_ring', { from: 'E4', to: 'E7' });
@@ -100,7 +100,7 @@ describe('YINSH play', () => {
     rerender(<Play session={session} data={snapshot('ai_2')} onLeave={vi.fn()} />);
     expect(screen.queryByText('30s')).toBeNull();
     expect(container.querySelector('[data-game-mobile-topbar-status]')).toBeNull();
-    expect(screen.getAllByText('--').length).toBeGreaterThan(0);
+    expect(screen.queryByText('--')).toBeNull();
   });
 
   it('submits an exact-coordinate destination without confirmation', () => {
@@ -143,7 +143,7 @@ describe('YINSH play', () => {
     fireEvent.click(screen.getByRole('button', { name: '回到棋盘' }));
     expect(screen.getAllByRole('button', {
       name: '返回终局结算',
-    })).toHaveLength(2);
+    })).toHaveLength(1);
     expect(screen.queryByTestId('yinsh-mobile-dock')).toBeNull();
 
     fireEvent.click(screen.getAllByRole('button', {

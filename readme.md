@@ -1,5 +1,8 @@
 # Game Frontend
 
+游戏 UI 开发先阅读 [AGENTS.md](AGENTS.md) 和 [规范入口](docs/README.md)。
+页面结构、组件复用、PC/Mobile 几何、短屏信息优先级及验收要求统一由这些文档定义。
+
 基于 React、TypeScript 和 Vite 的桌游前端，当前包含：
 
 - Acquire（并购）

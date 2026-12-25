@@ -1,5 +1,6 @@
-import React,{useEffect,useRef} from 'react';
-import {X,ArrowUpRight} from 'lucide-react';
+import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
+import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import {UnitId,UNITS,Side} from './model';
 import heroAsset from './assets/campaign.webp';
 import unitsAsset from './assets/units.webp';
@@ -29,10 +30,5 @@ export function Brand(){return <div className="brand" data-game-brand><Crest siz
 export function TroopArt({type,className=''}:{type:UnitId;className?:string}){const idx=UNITS[type].art,local=idx%8;return idx<0?<div className={`troop-art royal-art ${className}`}><UnitGlyph type="royal" size={88}/></div>:<div role="img" aria-label={`${UNITS[type].name}原创插画`} className={`troop-art ${className}`} style={{backgroundImage:`url(${idx>=8?advancedUnitsAsset:unitsAsset})`,backgroundPosition:`${(local%4)*100/3}% ${Math.floor(local/4)*100}%`}}/>;}
 export function Coin({type,side=0,size=55,count=1,back=false}:{type:UnitId;side?:Side;size?:number;count?:number;back?:boolean}){return <span className={`coin side-${side} ${type==='royal'?'royal':''} ${back?'coin-back':''}`} style={{width:size,height:size}}>{back?<Crest side={side} size={size*.67}/>:<UnitGlyph type={type} size={size*.48}/>}<i className="coin-edge"/>{count>1&&<b className="coin-count">{count}</b>}</span>;}
 export function Eyebrow({children}:{children:React.ReactNode}){return <div className="eyebrow">{children}</div>;}
-export function Modal({title,eyebrow,children,footer,onClose,className=''}:{title:string;eyebrow?:string;children:React.ReactNode;footer?:React.ReactNode;onClose:()=>void;className?:string}){
- const ref=useRef<HTMLDivElement>(null),closeRef=useRef(onClose);closeRef.current=onClose;
- useEffect(()=>{const prev=document.activeElement as HTMLElement,old=document.body.style.overflow;document.body.style.overflow='hidden';const backdrop=ref.current?.parentElement;const siblings=[...(backdrop?.parentElement?.children||[])].filter(el=>el!==backdrop) as HTMLElement[];const inertStates=siblings.map(el=>el.inert);siblings.forEach(el=>el.inert=true);ref.current?.focus({preventScroll:true});
- const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.preventDefault();closeRef.current();}if(e.key==='Tab'){const list=[...ref.current!.querySelectorAll<HTMLElement>('button:not([disabled]),input,select,a[href],[tabindex="0"]')].filter(el=>el.offsetParent!==null);const first=list[0],last=list[list.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===ref.current)){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};document.addEventListener('keydown',key);return()=>{document.removeEventListener('keydown',key);document.body.style.overflow=old;siblings.forEach((el,i)=>el.inert=inertStates[i]);prev?.focus();};},[]);
- return <div className="modal-backdrop" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div ref={ref} tabIndex={-1} className={`modal ${className}`} role="dialog" aria-modal="true" aria-label={title}><div className="sheet-handle"/><header>{eyebrow&&<Eyebrow>{eyebrow}</Eyebrow>}<h2>{title}</h2><button className="icon-button modal-close" aria-label="关闭弹窗" onClick={onClose}><X size={20}/></button></header><div className="modal-body">{children}</div>{footer&&<footer>{footer}</footer>}</div></div>;
-}
+export function Modal({title,eyebrow,children,footer,onClose,className='',placement='adaptive'}:{title:string;eyebrow?:string;children:React.ReactNode;footer?:React.ReactNode;onClose:()=>void;className?:string;placement?:'adaptive'|'bottom'|'center'}) {return <ResponsiveDialog gameType="warchest" title={title} eyebrow={eyebrow} footer={footer} onClose={onClose} className={className} placement={placement}>{children}</ResponsiveDialog>;}
 export function SourceLink(){return <a className="source-link" href="https://alderac.com/wp-content/uploads/2018/01/WarChest_Rules_PRESS.pdf" target="_blank" rel="noreferrer">AEG 官方基础规则 <ArrowUpRight size={14}/></a>;}

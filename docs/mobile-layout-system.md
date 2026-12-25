@@ -1,5 +1,11 @@
 # Mobile Layout System
 
+For new or changed game UI, read [Game UI Contract](game-ui-contract.md),
+[Component Reuse Contract](game-ui-components.md), and the
+[Implementation Checklist](game-ui-checklist.md) first. This document retains
+the mobile geometry reference. The new contract defines the target architecture;
+legacy pages still require the migrations recorded in the component checklist.
+
 This contract applies to game pages at `max-width: 767px`. It standardizes
 geometry while every game keeps its colors, type, artwork, and copy.
 
@@ -38,8 +44,13 @@ Each page has one vertical scroll owner:
 - Waiting room: middle room content.
 - Replay and final result: page root, only when needed.
 - Card and unit libraries: page root.
+- Live play: neither body nor the game page scrolls vertically. Explicitly named
+  card, activity, trading, scoring, or board modules may own internal scrolling.
 
 The document, shell, and an inner list must never scroll vertically together.
+Parallel live-game modules may scroll independently; each ancestor chain has
+only one scroll owner. Horizontal-only modules hide their scrollbar while
+retaining discoverable touch and keyboard browsing.
 
 ## Height adaptation
 
@@ -52,6 +63,14 @@ changing readable copy or touch targets. Guide pages must keep the current
 chapter, authority hint, and primary action visible without vertical scrolling.
 Lobby heroes never shrink below `220px`; short screens scroll the lobby page
 instead of compressing or hiding hero copy and actions.
+
+Live games must document a height budget and essential, secondary, and
+decorative information. At short heights, remove redundant copy and decoration,
+then fold secondary details into fixed capability panels. Keep the current task,
+usable board interaction, and primary actions accessible. Do not shrink the
+whole page or add page scrolling to hide a failed layout. A game that cannot
+meet its minimum mobile interaction budget must explicitly declare mobile play
+unsupported and offer a desktop path.
 
 ## Component rules
 
@@ -89,6 +108,12 @@ instead of compressing or hiding hero copy and actions.
 - Guide actions remain pinned inside the copy panel. Long chapter copy scrolls
   above the always-visible authority hint and actions.
 - Media uses fluid dimensions, `object-fit`, or `aspect-ratio`.
+- The lobby hero has exactly two shared actions: create room and share game.
+- The room-code join card has no default paragraph repeating its placeholder.
+- Loading uses the game's own mark and semantic theme text colors. Contrast is
+  checked against the actual background, including local paper surfaces.
+- New primary touch actions target at least 44px. Existing compact 34px topbar
+  visuals require a shared click-area migration, not per-game size overrides.
 - Lobby room cards use the Acquire hierarchy: room number, status, owner
   identity, visibility, capacity, and action. Do not render an owner label.
 - Keep the progress bar when the room API exposes a bounded
@@ -113,3 +138,19 @@ Available scenes are `lobby`, `rankings`, `guide`, `profile`, `room-empty`,
 real result component inside the real match shell. Add `controls=0` to hide the
 game and scene selectors. The preview bootstrap is development-only and must
 not appear in a production bundle.
+
+`ui-play` now exists for every game in `gameCatalog`. It renders that game's
+actual backend plugin initial player view inside its real match route. It is a
+readonly layout fixture, not a simulated game; commands are rejected explicitly.
+The shared contract regression uses it to check the public shell and match frame
+at 320×568, 390×844, 1440×900 and 2560×1440. Interactive game-specific scenes
+continue to test choices, confirmation and dialogs.
+
+The current shared APIs, compatibility adapters and remaining PC page migration
+are recorded in [game-ui-construction.md](game-ui-construction.md).
+
+## 双端模板接入
+
+游戏公共页统一使用 `GamePublicPages`，准备房使用 `GameRoomPage`，房间卡使用 `GameRoomCard`。旧 Mobile 名称保留兼容导入；共享 JSX 依据 767/768px 断点切换布局，移动几何继续使用本文件 token。PC 页不再自行复制 header/Hero/列表/席位/准备行动。
+
+当前 API、权限/历史行为与验证范围见 [game-ui-stage2.md](game-ui-stage2.md)。

@@ -1,8 +1,5 @@
-import { RoomFacts, StartBar, TablePanel, type RoomProps } from './parts';
-import styles from './index.module.less';
+import { RoomMobile } from './RoomMobile';
+import type { RoomProps } from './parts';
 
-export function RoomDesktop(props: RoomProps) {
-  return <><div className={styles.desktop}>
-    <TablePanel {...props} /><RoomFacts {...props} />
-  </div><StartBar {...props} /></>;
-}
+/** Compatibility entry; both devices share GameRoomPage. */
+export function RoomDesktop(props: RoomProps) { return <RoomMobile {...props} />; }

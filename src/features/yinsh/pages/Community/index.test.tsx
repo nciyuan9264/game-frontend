@@ -10,7 +10,8 @@ const api = vi.hoisted(() => ({
   logout: vi.fn(),
 }));
 
-vi.mock('@/features/game-core/api/auth', () => ({
+vi.mock('@/features/game-core/api/auth', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/game-core/api/auth')>(),
   getProfile: api.getProfile,
   logout: api.logout,
 }));
@@ -22,6 +23,7 @@ vi.mock('@/features/game-core/api/history', () => ({
 
 beforeEach(() => {
   api.getProfile.mockResolvedValue({
+    roles: [],
     id: 'player-1',
     name: '圈套棋手',
     email: 'player@example.com',

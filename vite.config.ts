@@ -55,6 +55,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
     })],
+    optimizeDeps: { entries: ['index.html'] },
     server: {
       open: true,
       host: true,

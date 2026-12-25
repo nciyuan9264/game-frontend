@@ -168,11 +168,12 @@ function gamePayload(
       case 'game_pass': return { tickettoride: { pass: action } };
     }
   }
-  if (gameType === 'carcassonne') {
-    if (commandType === 'game_place_tile') return { carcassonne: { placeTile: objectPayload as { x: number; y: number; rot: number; turnNumber: number } } };
-    if (commandType === 'game_place_meeple') return { carcassonne: { placeMeeple: objectPayload as { feature: string; turnNumber: number } } };
-    if (commandType === 'game_next_turn') return { carcassonne: { nextTurn: objectPayload as { turnNumber: number } } };
-  }
+  if (gameType === 'yahtzee') {
+ const action = objectPayload as { turnNumber: number; phaseVersion: number; index?: number; category?: string };
+ if (commandType === 'game_roll_dice') return { yahtzee: { rollDice: action } };
+ if (commandType === 'game_hold_die') return { yahtzee: { holdDie: action } };
+ if (commandType === 'game_score') return { yahtzee: { score: action } };
+ }
   if (gameType === 'catan') {
     const action = objectPayload as unknown as import('@/api/generated/game-platform').CatanActionPayload;
     switch (commandType) {
@@ -191,6 +192,11 @@ function gamePayload(
       case 'game_end_turn': return { catan: { endTurn: action } };
     }
   }
+  if (gameType === 'carcassonne') {
+    if (commandType === 'game_place_tile') return { carcassonne: { placeTile: objectPayload as { x: number; y: number; rot: number; turnNumber: number } } };
+    if (commandType === 'game_place_meeple') return { carcassonne: { placeMeeple: objectPayload as { feature: string; turnNumber: number } } };
+    if (commandType === 'game_next_turn') return { carcassonne: { nextTurn: objectPayload as { turnNumber: number } } };
+  }
   if (gameType === 'sevenwonders') {
     const decision = objectPayload as unknown as import('@/api/generated/game-platform').SevenWondersDecision;
     if (commandType === 'game_draft_wonder') return { sevenwonders: { draftWonder: decision } };
@@ -199,12 +205,6 @@ function gamePayload(
     if (commandType === 'game_choose_starter') return { sevenwonders: { chooseStarter: decision } };
     if (commandType === 'game_resolve_wonder') return { sevenwonders: { resolveWonder: decision } };
   }
-  if (gameType === 'yahtzee') {
- const action = objectPayload as { turnNumber: number; phaseVersion: number; index?: number; category?: string };
- if (commandType === 'game_roll_dice') return { yahtzee: { rollDice: action } };
- if (commandType === 'game_hold_die') return { yahtzee: { holdDie: action } };
- if (commandType === 'game_score') return { yahtzee: { score: action } };
- }
   if (gameType === 'azul') {
     if (commandType === 'game_take_tiles') return { azul: { takeTiles: objectPayload as { source: number; color: number; row: number } } };
     if (commandType === 'game_next_round') return { azul: { nextRound: {} } };

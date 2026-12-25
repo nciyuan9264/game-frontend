@@ -1,0 +1,92 @@
+{
+  "sources": {
+    "acquire": [
+      "src/features/acquire/styles/tokens.less",
+      "src/features/acquire/styles/root.module.less"
+    ],
+    "azul": [
+      "src/features/azul/styles/root.css"
+    ],
+    "cantstop": [
+      "src/features/cantstop/styles/root.css"
+    ],
+    "carcassonne": [
+      "src/features/carcassonne/styles/root.css"
+    ],
+    "catan": [
+      "src/features/catan/styles/root.css"
+    ],
+    "davinci": [
+      "src/features/davinci/styles/root.module.less"
+    ],
+    "forsale": [
+      "src/features/forsale/styles.css"
+    ],
+    "fugitive": [
+      "src/features/fugitive/styles.module.less"
+    ],
+    "hex": [
+      "src/features/hex/styles/root.module.less"
+    ],
+    "hive": [
+      "src/features/hive/styles/root.module.less"
+    ],
+    "loveletter": [
+      "src/features/loveletter/styles/root.css"
+    ],
+    "onitama": [
+      "src/features/onitama/styles/root.module.less"
+    ],
+    "othello": [
+      "src/features/othello/styles/root.module.less"
+    ],
+    "quoridor": [
+      "src/features/quoridor/styles/root.module.less"
+    ],
+    "sevenwonders": [
+      "src/features/sevenwonders/styles/root.css"
+    ],
+    "sixnimmt": [
+      "src/features/sixnimmt/styles/root.css"
+    ],
+    "splendor": [
+      "src/features/splendor/styles/root.module.less"
+    ],
+    "tickettoride": [
+      "src/features/tickettoride/styles/root.css"
+    ],
+    "warchest": [
+      "src/features/warchest/styles/base.css"
+    ],
+    "yahtzee": [
+      "src/features/yahtzee/styles/root.css"
+    ],
+    "yinsh": [
+      "src/features/yinsh/styles/root.module.less"
+    ]
+  },
+  "sha256": {
+    "src/features/acquire/styles/tokens.less": "5d665762508796c446ab647050ed7f4843755abe8a18849d0aa2dce3b6b1851d",
+    "src/features/acquire/styles/root.module.less": "d0023240ab6f07d821edccdf6de33b29f0097d0fbcdbc4248056d65f73478ff4",
+    "src/features/azul/styles/root.css": "5f24fd62848945bc369177141ba3afd3981dac84dd8746ed63088c35654be993",
+    "src/features/cantstop/styles/root.css": "06dd09f02bc3e3ca06aacfa095bfcab8a482fd20c2833f39a53fb34511a058b9",
+    "src/features/carcassonne/styles/root.css": "f91aa7042ca9c4be19e5ebe7bacba4acafa2c9bb05bcb8447de1245cbb3d3732",
+    "src/features/catan/styles/root.css": "0e0a401abef9d4655e93e5341b83689f5b8acb62976a1f0f0de3a808e4383145",
+    "src/features/davinci/styles/root.module.less": "6df129466bbf2c38e56e9afffe6737cdc7f5d8b573eaeb016201ac4c124ba7a9",
+    "src/features/forsale/styles.css": "d556cd613802a283752874bafcabf19491df75d79601d0869c22d0654b935337",
+    "src/features/fugitive/styles.module.less": "4b2355cf11f03361d732db141d599938e48d0e772e5e7583388561da4c109ac1",
+    "src/features/hex/styles/root.module.less": "b63ae0fd29991959fcd87ba891806a9863891f81dc489a2764aa7d147ab18064",
+    "src/features/hive/styles/root.module.less": "203319313c0b2c6bc16eabf6142a5b1963c5fd2b74159d22d88a536780f4b22d",
+    "src/features/loveletter/styles/root.css": "0f6d3dfb5983ed524b402a8a028eb408655d84bcd2fe8ccae37914890b850ff0",
+    "src/features/onitama/styles/root.module.less": "8f2df6a6615f037ff241909a339ebcd370160a9d99bbe7a2edbf790f72acbeee",
+    "src/features/othello/styles/root.module.less": "d43d93d58c77e325e4dd24610ef538d74c65438e05e4bfe48df635fd40b95c07",
+    "src/features/quoridor/styles/root.module.less": "b63ae0fd29991959fcd87ba891806a9863891f81dc489a2764aa7d147ab18064",
+    "src/features/sevenwonders/styles/root.css": "9fd25c6caf3c3940f79b2877039a5a764b98d9c09d0e7da2e71a7f089236bc82",
+    "src/features/sixnimmt/styles/root.css": "49d6b651e6645a5af53210ae9095f8f9087233b45cc92c70fbd7f77c1c048ba0",
+    "src/features/splendor/styles/root.module.less": "0cc0daf48b2252e8c78929656e35143d8c2cf1d25bc9843c973f81b65bb6837d",
+    "src/features/tickettoride/styles/root.css": "5e64fc25e9c11510507612db16e679d0dd55e4da7045d5f3bf44387792b3a4c3",
+    "src/features/warchest/styles/base.css": "580e7f9dce73327b3e71f2b74d6a91ec6eebf1a8744a0b4924eabd8e1dcc7874",
+    "src/features/yahtzee/styles/root.css": "29d81e558dd7552ccf4aec0a68112013cd73111d124df0a9e76067766f0f14ea",
+    "src/features/yinsh/styles/root.module.less": "d43d93d58c77e325e4dd24610ef538d74c65438e05e4bfe48df635fd40b95c07"
+  }
+}

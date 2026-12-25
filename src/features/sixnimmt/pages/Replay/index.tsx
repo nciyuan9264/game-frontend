@@ -1,6 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ChevronLeft, ChevronRight, LockKeyhole } from 'lucide-react';
+
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMobileReplayHeading } from '@/components/GameUI/GameMobileTopbar';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -14,7 +15,7 @@ import { playerLabel, playerName } from '../../model/session';
 
 function ReplayContent({ gameID }: { gameID: number }) {
   const replay = useProgressiveReplay<SixNimmtSnapshot>(gameID, 'sixnimmt');
-  const [previewIndex, setPreviewIndex] = useState(0);
+  const [, setPreviewIndex] = useState(0);
   const snapshot = replay.currentSnapshot;
   useEffect(() => {
     if (replay.pendingIndex == null) setPreviewIndex(replay.selectedIndex);
@@ -31,18 +32,14 @@ function ReplayContent({ gameID }: { gameID: number }) {
     : '';
 
   return <AppShell inMatch hideHeader title="全知回放" profile={replay.profile}>
-    <div className="sn-replay">
-      <GameMobileReplayHeading
+    <GameReplayFrame gameType="sixnimmt" heading={<GameMobileReplayHeading
         backTo="/game/sixnimmt/me"
         backLabel="返回我的牌局"
         kicker="OMNISCIENT REPLAY · 房间号"
         title={replay.detail?.game.roomID ?? '对局回放'}
-      />
-      <header data-game-desktop-topbar>
-      <Link to="/game/sixnimmt/me" aria-label="返回我的牌局"><ArrowLeft size={19} /></Link>
-      <div><small>OMNISCIENT REPLAY · 房间号</small>
-        <h1>{replay.detail?.game.roomID ?? '对局回放'}</h1></div>
-      <span><LockKeyhole size={13} />参赛者全知回放</span></header>
+      />} controls={<GameReplayControls index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={select} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div className="sn-replay">
+
+
       {replay.initialLoading && <SixNimmtLoading title="正在重建这张牌桌。" description="载入手牌、牌列与逐张结算" />}
       {replay.initialError && <Feedback error>{replay.initialError}
         <ActionButton onClick={replay.retryInitial}>重试</ActionButton></Feedback>}
@@ -76,23 +73,9 @@ function ReplayContent({ gameID }: { gameID: number }) {
             {snapshot.roomData.lastResolution.placements.map(item => <span key={`${item.playerID}:${item.card}`}>
               {item.card} → {rowLetters[item.rowIndex]} 行{!!item.penalty && <em>+{item.penalty}</em>}</span>)}</div>}
         </aside></div>
-        <section className="sn-replay-controls"><header><span>已加载 {replay.loadedCount} / {replay.totalSnapshots}</span>
-          {replay.backgroundLoading && <small>继续载入中…</small>}</header>
-          <div><ActionButton disabled={!replay.selectedIndex} onClick={() => select(0)}>初始</ActionButton>
-            <ActionButton disabled={!replay.selectedIndex} onClick={() => select(replay.selectedIndex - 1)}>
-              <ChevronLeft size={14} />上一步</ActionButton>
-            <b>{replay.selectedIndex} / {Math.max(0, replay.totalSnapshots - 1)}</b>
-            <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1} onClick={() => select(replay.selectedIndex + 1)}>
-              下一步<ChevronRight size={14} /></ActionButton>
-            <ActionButton disabled={replay.selectedIndex >= replay.totalSnapshots - 1} onClick={() => select(replay.totalSnapshots - 1)}>末步</ActionButton></div>
-          <input type="range" min={0} max={Math.max(0, replay.totalSnapshots - 1)} value={previewIndex} aria-label="回放步骤"
-            onChange={event => setPreviewIndex(Number(event.target.value))} onPointerUp={() => replay.selectIndex(previewIndex)}
-            onTouchEnd={() => replay.selectIndex(previewIndex)} onKeyUp={() => replay.selectIndex(previewIndex)}
-            onBlur={() => replay.selectIndex(previewIndex)} />
-          {replay.progressError && <Feedback error>{replay.progressError.message}
-            <ActionButton onClick={replay.retryProgress}>继续加载</ActionButton></Feedback>}</section></>}
+        </>}
       {!replay.initialLoading && replay.detail && !replay.totalSnapshots && <Feedback>此对局暂无可用快照。</Feedback>}
-    </div>
+    </div></GameReplayFrame>
   </AppShell>;
 }
 

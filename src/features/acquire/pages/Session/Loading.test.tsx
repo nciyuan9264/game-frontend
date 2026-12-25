@@ -15,6 +15,6 @@ describe('Acquire session loading', () => {
     expect(screen.getByRole('status', { name: '正在建立实时连接' })).toBeTruthy();
     expect(screen.getByText('正在进入这张桌。')).toBeTruthy();
     expect(screen.queryByText('正在进入午夜董事会。')).toBeNull();
-    expect(screen.getByText('经典对局')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 });

@@ -1,13 +1,15 @@
-import CarcassonneLobby from '@/features/carcassonne/pages/Lobby';
-import { Rankings as CarcassonneRankings, Guide as CarcassonneGuide, My as CarcassonneMy } from '@/features/carcassonne/pages/Community';
-import YahtzeeLobby from '@/features/yahtzee/pages/Lobby';
-import { Guide as YahtzeeGuide, My as YahtzeeMy, Rankings as YahtzeeRankings } from '@/features/yahtzee/pages/Community';
 import SevenWondersLobby from '@/features/sevenwonders/pages/Lobby';
 import { Guide as SevenWondersGuide, My as SevenWondersMy, Rankings as SevenWondersRankings } from '@/features/sevenwonders/pages/Community';
+import YahtzeeLobby from '@/features/yahtzee/pages/Lobby';
+import YahtzeeSession from '@/features/yahtzee/pages/Session';
+import YahtzeeReplay from '@/features/yahtzee/pages/Replay';
+import { Rankings as YahtzeeRankings, Guide as YahtzeeGuide, My as YahtzeeMy } from '@/features/yahtzee/pages/Community';
 import TicketToRideLobby from '@/features/tickettoride/pages/Lobby';
 import TicketToRideSession from '@/features/tickettoride/pages/Session';
 import TicketToRideReplay from '@/features/tickettoride/pages/Replay';
 import { Rankings as TicketToRideRankings, Guide as TicketToRideGuide, My as TicketToRideMy } from '@/features/tickettoride/pages/Community';
+import CarcassonneLobby from '@/features/carcassonne/pages/Lobby';
+import { Rankings as CarcassonneRankings, Guide as CarcassonneGuide, My as CarcassonneMy } from '@/features/carcassonne/pages/Community';
 import CatanLobby from '@/features/catan/pages/Lobby';
 import CatanSession from '@/features/catan/pages/Session';
 import CatanReplay from '@/features/catan/pages/Replay';
@@ -166,27 +168,19 @@ const developmentRoutes: AppRoute[] = import.meta.env.DEV
 
 const SevenWondersSession = lazy(() => import('@/features/sevenwonders/pages/Session'));
 const SevenWondersReplay = lazy(() => import('@/features/sevenwonders/pages/Replay'));
-const YahtzeeSession = lazy(() => import('@/features/yahtzee/pages/Session'));
-const YahtzeeReplay = lazy(() => import('@/features/yahtzee/pages/Replay'));
 export const routes: AppRoute[] = [
- {path:'/game/carcassonne',element:<CarcassonneLobby/>},
- {path:'/game/carcassonne/rankings',element:<CarcassonneRankings/>},
- {path:'/game/carcassonne/guide',element:<CarcassonneGuide/>},
- {path:'/game/carcassonne/me',element:<CarcassonneMy/>},
- {path:'/game/carcassonne/match',element:<CarcassonneSession/>},
- {path:'/game/carcassonne/replay/:gameId',element:<CarcassonneReplay/>},
- {path:'/game/yahtzee',element:<YahtzeeLobby/>},
- {path:'/game/yahtzee/rankings',element:<YahtzeeRankings/>},
- {path:'/game/yahtzee/guide',element:<YahtzeeGuide/>},
- {path:'/game/yahtzee/me',element:<YahtzeeMy/>},
- {path:'/game/yahtzee/match',element:<YahtzeeSession/>},
- {path:'/game/yahtzee/replay/:gameId',element:<YahtzeeReplay/>},
- { path:'/game/sevenwonders',element:<SevenWondersLobby/> },
- { path:'/game/sevenwonders/rankings',element:<SevenWondersRankings/> },
- { path:'/game/sevenwonders/guide',element:<SevenWondersGuide/> },
- { path:'/game/sevenwonders/me',element:<SevenWondersMy/> },
- { path:'/game/sevenwonders/match',element:<SevenWondersSession/> },
- { path:'/game/sevenwonders/replay/:gameId',element:<SevenWondersReplay/> },
+  { path: '/game/sevenwonders', element: <SevenWondersLobby /> },
+  { path: '/game/sevenwonders/guide', element: <SevenWondersGuide /> },
+  { path: '/game/sevenwonders/rankings', element: <SevenWondersRankings /> },
+  { path: '/game/sevenwonders/me', element: <SevenWondersMy /> },
+  { path: '/game/sevenwonders/match', element: <SevenWondersSession /> },
+  { path: '/game/sevenwonders/replay/:gameId', element: <SevenWondersReplay /> },
+  { path: '/game/carcassonne', element: <CarcassonneLobby /> },
+  { path: '/game/carcassonne/rankings', element: <CarcassonneRankings /> },
+  { path: '/game/carcassonne/guide', element: <CarcassonneGuide /> },
+  { path: '/game/carcassonne/me', element: <CarcassonneMy /> },
+  { path: '/game/carcassonne/match', element: <CarcassonneSession /> },
+  { path: '/game/carcassonne/replay/:gameId', element: <CarcassonneReplay /> },
   {
     path: "/admin/*",
     element: <AdminApp />
@@ -326,6 +320,12 @@ export const routes: AppRoute[] = [
   { path: '/game/tickettoride/me', element: <TicketToRideMy /> },
   { path: '/game/tickettoride/match', element: <TicketToRideSession /> },
   { path: '/game/tickettoride/replay/:gameId', element: <TicketToRideReplay /> },
+  { path: '/game/yahtzee', element: <YahtzeeLobby /> },
+  { path: '/game/yahtzee/rankings', element: <YahtzeeRankings /> },
+  { path: '/game/yahtzee/guide', element: <YahtzeeGuide /> },
+  { path: '/game/yahtzee/me', element: <YahtzeeMy /> },
+  { path: '/game/yahtzee/match', element: <YahtzeeSession /> },
+  { path: '/game/yahtzee/replay/:gameId', element: <YahtzeeReplay /> },
   { path: '/game/catan', element: <CatanLobby /> },
   { path: '/game/catan/rankings', element: <CatanRankings /> },
   { path: '/game/catan/guide', element: <CatanGuide /> },

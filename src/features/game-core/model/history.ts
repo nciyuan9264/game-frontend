@@ -16,7 +16,7 @@ import type {
 
 export type GameID = string | number;
 export type HistoryGameType =
- | 'yahtzee'
+  | 'yahtzee'
   | 'acquire'
   | 'davinci'
   | 'splendor'
@@ -35,8 +35,8 @@ export type HistoryGameType =
   | 'sevenwonders'
   | 'azul'
   | 'catan'
-  | 'tickettoride'
-  | 'carcassonne';
+  | 'carcassonne'
+  | 'tickettoride';
 export type HistoryGameStatus = string;
 export type CmdType = string;
 export type Stats = HistoryStats;

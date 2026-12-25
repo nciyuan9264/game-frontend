@@ -1,25 +1,12 @@
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  ChevronRight,
-  Clock3,
-  Flag,
-  History,
-  Info,
-  Lightbulb,
-  Maximize2,
-  ShieldCheck,
-  SkipForward,
-  Trophy,
-  Users,
-} from 'lucide-react';
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { ArrowRight, ChevronRight, Clock3, Flag, History, Info, Lightbulb, Maximize2, ShieldCheck, SkipForward, Trophy, Users } from 'lucide-react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { Board } from '../../components/Board';
 import { PlayerAvatar } from '../../components/AppShell';
-import { Brand, Disc } from '../../components/Artwork';
+import { Disc } from '../../components/Artwork';
 import { Dialog } from '../../components/Dialog';
 import { PositionAnalysis } from '../../components/PositionAnalysis';
 import type { OthelloSession } from '../../hooks/useOthelloSession';
@@ -209,50 +196,23 @@ export function Play({
     />;
   }
 
-  return <div className={styles.play}>
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker={`OTHELLO · 第 ${data.roomData.roundNo} 局`}
-      title={data.roomID}
-      actions={!ended
-        ? <button type="button" aria-label="认输" title="认输"
-          onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>
-        : <button type="button" aria-label="返回终局结算" title="返回终局结算"
-          onClick={() => ui.setShowResults(true)}><Trophy size={17} /></button>}
-    />
-    <header className={styles.topbar} data-game-desktop-topbar>
-      <button type="button" aria-label="离开对局" onClick={onLeave}><ArrowLeft size={20} /></button>
-      <Brand /><span className={styles.divider} />
-      <div className={styles.room}><strong>{data.roomID}</strong>
-        <small>第 {data.roomData.roundNo} 局 · 经典规则 · 服务端权威</small></div>
-      <span className={styles.spacer} />
-      <button type="button" aria-label="查看棋谱" onClick={() => ui.setPanel('activity')}><History size={18} /></button>
-      <button type="button" aria-label="玩法指南" onClick={() => ui.setPanel('rules')}><BookOpen size={18} /></button>
-      {!ended && <button type="button" aria-label="认输" title="认输"
-        onClick={() => ui.setPanel('resign')}><Flag size={19} /></button>}
-      {ended
-        ? <button type="button" className={styles.resultReturn}
-          aria-label="返回终局结算" onClick={() => ui.setShowResults(true)}>
-          <Trophy size={15} /><span>结算</span></button>
-        : <span className={styles.timer}><small>TIME</small>
-          {data.roomData.turnDeadline
-            ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
-            : <b>--</b>}</span>}
-    </header>
-    <div className={styles.live} role="status" aria-live="polite">
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker={`OTHELLO · 第 ${data.roomData.roundNo} 局`}
+        title={data.roomID}
+        actions={(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ])} />}><div className={styles.play} data-game-play-content><div className={styles.live} role="status" aria-live="polite">
       {session.pending ? '等待服务端确认…'
         : session.connection.status !== 'connected' ? '连接中断，棋盘保持只读'
           : phaseDescription}
-    </div>
-    <main className={styles.content}>
+    </div><main className={styles.content}>
       <div className={styles.matchHeading}>
         <div><span className={styles.eyebrow}><i />THE ART OF REVERSAL</span>
           <h1>黑白之间，一步转机。</h1></div>
         <div><span><Users size={14} />双人策略</span><span><Clock3 size={14} />60 秒回合</span></div>
       </div>
-      <div className={styles.layout}>
-        <section className={styles.boardColumn}>
+      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}>
+        <section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <div className={styles.desktopPlayers}>
             {blackID && <PlayerCard playerID={blackID} data={data}
               active={data.roomData.currentPlayer === blackID} />}
@@ -300,7 +260,7 @@ export function Play({
           <div className={styles.footnote}><ShieldCheck size={13} />
             <span>合法落点、翻转与计分均由服务端验证 · 超时自动代下</span></div>
         </section>
-        <aside className={styles.sidebar}>
+        <aside className={styles.sidebar} data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="othello-actions-1" aria-label="当前行动">
           <section data-testid="turn-status"
             className={`${styles.actionCard} ${mustPass ? styles.passCard : ''}`}>
             <div className={styles.actionEyebrow}><span className={styles.eyebrow}>
@@ -344,22 +304,17 @@ export function Play({
           <div className={styles.strategyNote}><Lightbulb size={18} /><div>
             <strong>角落，是不会被翻转的底气。</strong><p>留意四个角，而不只是眼前的子数。</p></div></div>
         </aside>
-      </div>
-    </main>
-    {!ended && <div className={styles.mobileDock}>
+      </div></GameMatchLayout>
+    </main>{!ended && <div className={styles.mobileDock}>
       {hintButton}
       {actionButton}
-    </div>}
-
-    {ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
-      wide onClose={() => ui.setPanel(undefined)}><Journal data={data} full /></Dialog>}
-    {ui.panel === 'rules' && <Dialog title="每一次翻转，都有章法。" eyebrow="THE OTHELLO HANDBOOK"
+    </div>}{ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
+      wide onClose={() => ui.setPanel(undefined)}><Journal data={data} full /></Dialog>}{ui.panel === 'rules' && <Dialog title="每一次翻转，都有章法。" eyebrow="THE OTHELLO HANDBOOK"
       wide onClose={() => ui.setPanel(undefined)}><div className={styles.rules}>
         {guideSections.map((section, index) => <article key={section[0]}>
           <span>0{index + 1}</span><div><h3>{section[0]}</h3><p>{section[1]}</p></div></article>)}
         <p><Info size={15} />每位玩家每局有一次 Edax 落点提示，仅本人可见；合法落点与最终结果仍由服务端判定。</p>
-      </div></Dialog>}
-    {ui.panel === 'resign' && <Dialog title="这一局，要在这里停下吗？" eyebrow="END THIS GAME"
+      </div></Dialog>}{ui.panel === 'resign' && <Dialog title="这一局，要在这里停下吗？" eyebrow="END THIS GAME"
       onClose={() => ui.setPanel(undefined)}
       footer={<><ActionButton onClick={() => ui.setPanel(undefined)}>继续思考</ActionButton>
         <ActionButton variant="danger" disabled={!!session.pending}
@@ -367,8 +322,7 @@ export function Play({
             if (session.submit('game_resign')) ui.setPanel(undefined);
           }}>确认认输<Flag size={15} /></ActionButton></>}>
       <p className={styles.resign}>认输会立即结束当前对局，并由对方获胜。当前盘面子数会保留在棋谱中。</p>
-    </Dialog>}
-    {ui.panel === 'zoom' && <Dialog title="把注意力，留在棋盘。" eyebrow="FOCUS MODE"
+    </Dialog>}{ui.panel === 'zoom' && <Dialog title="把注意力，留在棋盘。" eyebrow="FOCUS MODE"
       wide onClose={() => ui.setPanel(undefined)}><div className={styles.zoomStatus}>
         <Disc side={data.roomData.currentSide} /><strong>{phaseTitle}</strong>
         <span>黑 {data.result?.blackCount ?? data.playerData[blackID]?.discCount ?? 0}
@@ -376,6 +330,5 @@ export function Play({
       <div className={styles.zoomBoard}>{board(true)}</div>
       <p className={styles.zoomInstruction}>{phaseDescription}</p>
       <div className={styles.zoomActions}><ActionButton onClick={() => ui.setPanel(undefined)}>收起棋盘</ActionButton>
-        {actionButton}</div></Dialog>}
-  </div>;
+        {actionButton}</div></Dialog>}</div></GameMatchViewport>;
 }

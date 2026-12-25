@@ -1,3 +1,5 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
   ArrowDown,
   ArrowLeft,
@@ -23,7 +25,7 @@ import {
 import type { ReactNode } from 'react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { Board } from '../../components/Board';
 import { PlayerAvatar } from '../../components/AppShell';
 import {
@@ -277,39 +279,22 @@ export function Play({
               ? '点选服务端标出的可达位置，再确认移动。'
               : '点击服务端标出的可达位置，立即提交移动。';
 
-  return <div
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="返回大厅"
+        kicker={`QUORIDOR · 第 ${data.roomData.roundNo} 局`}
+        title={data.roomID}
+        status={!ended && myTurn && data.roomData.turnDeadline
+        ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
+        : undefined}
+        actions={[ ...[ { id: 'activity' as const, label: "查看行棋记录", onAction: () => ui.setPanel('activity'), icon: <><History size={20} /></> } ], ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={20} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div
     className={`playing-page ${ui.mode === 'wall' ? 'wall-turn' : ''}`}
     data-testid="game-page"
     data-turns={data.roomData.moveLog.length}
     data-walls={data.roomData.walls.length}
     data-south={coordinate(data.roomData.pawns.south)}
     data-north={coordinate(data.roomData.pawns.north)}
-  >
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="返回大厅"
-      kicker={`QUORIDOR · 第 ${data.roomData.roundNo} 局`}
-      title={data.roomID}
-      status={!ended && myTurn && data.roomData.turnDeadline
-        ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
-        : undefined}
-      actions={<>
-        <button type="button" className="icon-button" aria-label="查看行棋记录"
-          title="查看行棋记录" onClick={() => ui.setPanel('activity')}>
-          <History size={20} /></button>
-        <button type="button" className="header-help" aria-label="玩法指南"
-          title="玩法指南" onClick={() => ui.setPanel('rules')}>
-          <BookOpen size={19} /><span data-game-mobile-action-label>玩法指南</span></button>
-        {!ended && <button type="button" className="icon-button"
-          aria-label="认输" title="认输"
-          onClick={() => ui.setPanel('resign')}><Flag size={20} /></button>}
-        {ended && <button type="button" className="header-help"
-          aria-label="返回终局结算" title="返回终局结算"
-          onClick={() => ui.setShowResults(true)}>
-          <Trophy size={17} /><span data-game-mobile-action-label>结算</span></button>}
-      </>}
-    />
-    <div className="top-shell" data-game-desktop-topbar>
+   data-game-play-content><div className="top-shell" data-game-desktop-topbar>
       <header className="app-header">
         <button type="button" className="icon-button back-button"
           aria-label="返回大厅" onClick={onLeave}><ArrowLeft size={20} /></button>
@@ -343,17 +328,15 @@ export function Play({
           />
         </span>
       </header>
-    </div>
-
-    <main className="game-main">
+    </div><main className="game-main">
       <div className="game-head">
         <div><span className="eyebrow"><i />THE ART OF FINDING A WAY</span>
           <h1>步步为营，亦步亦远。</h1></div>
         <div><span><Users size={15} />经典双人</span>
           <span><Clock3 size={15} />60 秒回合</span></div>
       </div>
-      <div className="game-grid">
-        <section className="board-column">
+      <GameMatchLayout variant="board-with-sidebar"><div className="game-grid">
+        <section className="board-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <div className="desktop-matchup">
             <PlayerCard data={data} side="south" />
             <div className="versus"><span>VS</span><small>先到对边者胜</small></div>
@@ -405,7 +388,7 @@ export function Play({
           </div>
         </section>
 
-        <aside className="game-sidebar">
+        <aside className="game-sidebar" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="quoridor-actions-1" aria-label="当前行动">
           <section
             className={`action-panel ${selected ? 'has-pending' : ''} ${
               selected && !selectedLegal ? 'invalid' : ''
@@ -542,7 +525,7 @@ export function Play({
           {ui.showPath && <p className="route-disclaimer"><Info size={15} />
             虚线路径来自服务端，仅供结构通路参考。</p>}
         </aside>
-      </div>
+      </div></GameMatchLayout>
       <div className="game-footer"><Brand small />
         <span>有墙的地方，也有路。</span>
         <span>QUORIDOR · ABSTRACT STRATEGY</span></div>
@@ -553,15 +536,12 @@ export function Play({
           disabled={primaryActionDisabled} onClick={selected ? confirm : undefined}>
           {primaryLabel}</ActionButton>
       </div>
-    </main>
-
-    {ui.panel === 'activity' && <Dialog title="每一步，都有来路。"
+    </main>{ui.panel === 'activity' && <Dialog title="每一步，都有来路。"
       eyebrow="THE GAME JOURNAL" wide className="phone-activity-dialog"
       onClose={() => ui.setPanel(undefined)}>
       <div className="journal-card activity-journal-card"
         data-testid="activity-journal"><Journal data={data} full /></div>
-    </Dialog>}
-    {ui.panel === 'rules' && <Dialog title="规则很短，路可以很长。"
+    </Dialog>}{ui.panel === 'rules' && <Dialog title="规则很短，路可以很长。"
       eyebrow="THE QUORIDOR HANDBOOK" wide onClose={() => ui.setPanel(undefined)}>
       <div className="rules">{guideSections.map(([title, copy], index) =>
         <article key={title}><span>0{index + 1}</span><div>
@@ -569,8 +549,7 @@ export function Play({
         <p><ShieldCheck size={16} />
           客户端只展示服务端确认的合法落点、墙位与参考通路。</p>
       </div>
-    </Dialog>}
-    {!ended && ui.panel === 'resign' && <Dialog title="这一程，要在这里停下吗？"
+    </Dialog>}{!ended && ui.panel === 'resign' && <Dialog title="这一程，要在这里停下吗？"
       eyebrow="END THIS JOURNEY" onClose={() => ui.setPanel(undefined)}
       footer={<><ActionButton onClick={() => ui.setPanel(undefined)}>
         继续思考</ActionButton>
@@ -580,13 +559,11 @@ export function Play({
         }}>确认认输<Flag size={16} /></ActionButton></>}>
       <p className="resign"><Info size={18} />
         确认后，本局将由服务端以你认输结束并写入正式棋谱。</p>
-    </Dialog>}
-    {ui.panel === 'zoom' && <Dialog title="棋盘全局"
+    </Dialog>}{ui.panel === 'zoom' && <Dialog title="棋盘全局"
       eyebrow="A QUIET LOOK AT THE BOARD" wide onClose={() => ui.setPanel(undefined)}>
       <div className="focus-board">{board(true, 'zoom-')}</div>
       <p className="focus-note">只读棋盘，不会改变当前对局。</p>
-    </Dialog>}
-    {ui.panel === 'wall-picker' && <WallPicker
+    </Dialog>}{ui.panel === 'wall-picker' && <WallPicker
       data={data}
       initial={selected?.kind === 'wall'
         ? selected.wall
@@ -596,6 +573,5 @@ export function Play({
         ui.selectWall(wall);
         ui.setPanel(undefined);
       }}
-    />}
-  </div>;
+    />}</div></GameMatchViewport>;
 }

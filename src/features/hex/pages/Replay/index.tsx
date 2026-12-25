@@ -1,8 +1,7 @@
+import { GameReplayFrame, GameReplayControls } from '@/components/GameUI/GameReplay';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import {
-  ArrowLeft, ChevronLeft, ChevronRight, Eye, History, Maximize2,
-} from 'lucide-react';
+import { Eye, History, Maximize2 } from 'lucide-react';
 import type {
   HexPlayerState, HexReplaySnapshot, HexResult, HexRoomData,
 } from '@/api/generated/game-platform';
@@ -62,7 +61,7 @@ function adapt(
 
 function ReplayContent({ gameID }: { gameID: number }) {
   const replay = useProgressiveReplay<ReplaySnapshot>(gameID, 'hex');
-  const [preview, setPreview] = useState(0);
+  const [, setPreview] = useState(0);
   const [panel, setPanel] = useState<'results' | 'zoom'>();
   const [resultPending, setResultPending] = useState(false);
 
@@ -115,18 +114,14 @@ function ReplayContent({ gameID }: { gameID: number }) {
   const total = replay.totalSnapshots;
 
   return <AppShell inMatch hideHeader title="对局回放" profile={replay.profile}>
-    <div className={styles.page}>
-    <GameMobileReplayHeading
+    <GameReplayFrame gameType="hex" heading={<GameMobileReplayHeading
       backTo="/game/hex/me"
       backLabel="返回战绩"
       kicker="HEX REPLAY · 房间号"
       title={replay.detail?.game.roomID ?? '对局回放'}
-    />
-    <header className={styles.heading} data-game-desktop-topbar>
-      <Link to="/game/hex/me" aria-label="返回战绩"><ArrowLeft size={18} /></Link>
-      <div><small>HEX REPLAY · 房间号</small>
-        <h1>{replay.detail?.game.roomID ?? '对局回放'}</h1></div><span>只读回放</span>
-    </header>
+    />} controls={<GameReplayControls index={replay.selectedIndex} total={replay.totalSnapshots} pending={replay.pendingIndex != null} onSelect={select} error={replay.progressError?.message} onRetry={replay.retryProgress} loading={replay.backgroundLoading} loaded={replay.loadedCount} />}><div className={styles.page}>
+
+
     {replay.initialLoading && <HexLoading title="正在还原棋局。" description="载入回放快照与时间轴" />}
     {replay.initialError && <Feedback error>{replay.initialError}
       <ActionButton onClick={replay.retryInitial}>重试</ActionButton></Feedback>}
@@ -150,36 +145,19 @@ function ReplayContent({ gameID }: { gameID: number }) {
             data.roomData.tealPlayerID, data.roomData.players,
           )}</dd></div></dl></aside>
     </main>
-      <section className={styles.timeline} data-testid="hex-replay-panel">
+      <section className={styles.timeline} data-testid="hex-replay-panel" data-game-replay-auxiliary>
         <header><strong>对局时间轴</strong><span>已加载 {replay.loadedCount} / {total}</span>
           {replay.detail?.game.endedAt && <ActionButton pending={resultPending}
             onClick={() => void openResults()}><Eye size={14} />最终结算</ActionButton>}</header>
         {replay.progressError && <Feedback error>{replay.progressError.message}
           <ActionButton onClick={replay.retryProgress}>继续加载</ActionButton></Feedback>}
-        <div className={styles.controls}>
-          <ActionButton disabled={!replay.selectedIndex} onClick={() => select(0)}>初始</ActionButton>
-          <ActionButton disabled={!replay.selectedIndex}
-            onClick={() => select(replay.selectedIndex - 1)}>
-            <ChevronLeft size={14} />上一步</ActionButton>
-          <span>{replay.selectedIndex} / {Math.max(0, total - 1)}</span>
-          <ActionButton disabled={replay.selectedIndex >= total - 1}
-            onClick={() => select(replay.selectedIndex + 1)}>
-            下一步<ChevronRight size={14} /></ActionButton>
-          <ActionButton disabled={replay.selectedIndex >= total - 1}
-            onClick={() => select(total - 1)}>末步</ActionButton>
-        </div>
-        <input className={styles.range} type="range" min={0}
-          max={Math.max(0, total - 1)} value={preview}
-          onChange={change => setPreview(Number(change.target.value))}
-          onPointerUp={() => replay.selectIndex(preview)}
-          onTouchEnd={() => replay.selectIndex(preview)}
-          onKeyUp={() => replay.selectIndex(preview)}
-          onBlur={() => replay.selectIndex(preview)} aria-label="回放步骤" />
+
+
       </section></>}
     {panel === 'zoom' && data && <Dialog title="回放棋盘"
       eyebrow="FOCUS ON THE RECORD" wide onClose={() => setPanel(undefined)}>
       <div className={styles.zoomBoard}>{board}</div></Dialog>}
-    </div>
+    </div></GameReplayFrame>
   </AppShell>;
 }
 

@@ -121,20 +121,17 @@ export function Results({
     />
   </div>;
 
-  return <div className="sn-results">
-    {topbar}
-    <section className="sn-result-hero">{hero}</section>
-    <div className="sn-result-layout">
-      <section className="sn-result-board">{board}</section>
-      <aside className="sn-result-detail">{detail}</aside>
-    </div>
-    <footer className="sn-result-actions">
+  return <div className="sn-results sn-round-results">{topbar}
+    <GameFinalResult mobileInset="self" heroClassName="sn-result-hero" contentClassName="sn-result-layout"
+      standingsClassName="sn-result-board" summaryClassName="sn-result-detail" actionsClassName="sn-result-actions"
+      hero={hero} standings={board} summary={detail} actions={<>
+
       <ActionButton onClick={onExit}><History size={15} />回到大厅</ActionButton>
       <ActionButton className="sn-mobile-result-review"
         onClick={onReview}><Eye size={15} />查看终局牌桌</ActionButton>
       {owner && <ActionButton variant="primary" disabled={!enabled}
         onClick={onNextRound}>继续下一局<ArrowRight size={16} /></ActionButton>}
       {!owner && <span>等待房主继续{countdown && ` · ${countdown}`}</span>}
-    </footer>
+</>} />
   </div>;
 }

@@ -78,7 +78,7 @@ describe('Acquire play end transition', () => {
     const { rerender } = render(<Play data={active} session={session} interaction={interaction} onLeave={vi.fn()} />);
     expect(screen.getAllByRole('timer', {
       name: '本阶段剩余 30 秒',
-    })).toHaveLength(2);
+    })).toHaveLength(1);
 
     active.roomData.currentPlayer = 'guest';
     rerender(<Play data={active} session={session} interaction={interaction} onLeave={vi.fn()} />);
@@ -94,7 +94,7 @@ describe('Acquire play end transition', () => {
     rerender(<Play data={active} session={session} interaction={interaction} onLeave={vi.fn()} />);
     expect(screen.getAllByRole('timer', {
       name: '本阶段剩余 30 秒',
-    })).toHaveLength(2);
+    })).toHaveLength(1);
   });
 
   it('opens the results page automatically when the server snapshot enters end', () => {
@@ -276,7 +276,7 @@ describe('Acquire play end transition', () => {
     } as unknown as AcquireInteraction;
 
     const { container } = render(<Play data={active} session={session} interaction={interaction} onLeave={vi.fn()} />);
-    const root = container.firstElementChild as HTMLElement;
+    const root = container.querySelector('[data-game-play-content]') as HTMLElement;
 
     expect(root.className).toContain(styles.playFitRoot);
     expect(root.className).toContain(styles.fitHideBoardHeading);
@@ -301,7 +301,7 @@ describe('Acquire play end transition', () => {
     } as unknown as AcquireInteraction;
 
     const { container } = render(<Play data={active} session={session} interaction={interaction} onLeave={vi.fn()} />);
-    const root = container.firstElementChild as HTMLElement;
+    const root = container.querySelector('[data-game-play-content]') as HTMLElement;
 
     expect(root.className).toContain(styles.playFitRoot);
     expect(root.className).not.toContain(styles.fitHideBoardHeading);

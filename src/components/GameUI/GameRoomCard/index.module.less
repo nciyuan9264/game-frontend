@@ -1,0 +1,69 @@
+.card { min-width: 0; border: 1px solid var(--game-room-card-border,#354b55); border-radius: 10px; background: var(--game-room-card-background,linear-gradient(115deg,#1b303a,#172a34)); box-shadow: 0 2px 5px #030c1215; transition: transform .09s ease,filter .09s ease,border-color .18s, background .18s,box-shadow .18s; }
+.heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.card .identity { min-width: 0;
+  small { display: block; margin-bottom: 5px; color: var(--game-room-card-muted,#91a8b1); font-size: 10px!important; line-height: 1.4; letter-spacing: .06em; }
+  h3 { margin: 0; color: var(--game-room-card-title,#f0e5cd); font-size: 23px!important; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.25; letter-spacing: .025em; white-space: nowrap; }
+}
+.status { display: inline-flex; align-items: center; align-self: flex-start; justify-content: center; gap: 6px; min-height: 25px; flex-shrink: 0; margin-top: 1px; padding: 4px 9px; border: 1px solid #5f8a713b; border-radius: 5px; color: var(--game-room-card-ready,#abd0b5); font-size: 10px!important; white-space: nowrap; background: #547d6312;
+  &::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+}
+.playing { color: var(--game-room-card-playing,#acc6db); border-color: #7195b33d; background: #52718d14; }
+.meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-width: 0; margin-top: 15px; color: #90a7b1; font-size: 11px!important; }
+.host { display: flex; align-items: center; gap: 7px; min-width: 0; > span { flex-shrink: 0; } strong { min-width: 0; color: var(--game-room-card-owner,#ccd7d9); font-size: 12px!important; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+.mode { display: flex; gap: 5px; align-items: center; flex-shrink: 0; color: var(--game-room-card-mode,#7d9aa6); font-size: 10px!important; white-space: nowrap; svg { opacity: .8; } }
+.private { color: #c7a96f; }
+.progress { height: 4px; margin-top: 15px; overflow: hidden; border-radius: 999px; background: var(--game-room-card-track,#0e222d); box-shadow: inset 0 0 0 1px #2e465254;
+  > i { display: block; height: 100%; border-radius: inherit; background: var(--game-room-card-progress,linear-gradient(90deg,#6f8f8f,#d6bc7f)); transition: width .2s ease; }
+}
+.bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #637b7930;
+  > button { min-width: 111px; min-height: 38px; flex-shrink: 0; padding: 0 14px; gap: 12px; border-color: var(--game-room-card-action-border,#71866a70); background: var(--game-room-card-action-bg,#71896116); color: var(--game-room-card-action-text,#e1dbbf) !important; font-size: 11px!important; box-shadow: none; }
+}
+.capacity { display: flex; gap: 14px; align-items: center; min-width: 0; color: #92aab4; font-size: 11px!important;
+  > span { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; } svg { align-self: center; margin-right: 3px; color: #9fb9be; }
+  b { font-size: 17px!important; font-weight: 600; color: #e1e7e3; }
+  small { padding-left: 14px; border-left: 1px solid #58707966; color: #8fa6af; font-size: 10px!important; line-height: 1.4; white-space: nowrap; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-1px); border-color: #6a796a; background: linear-gradient(115deg,#20343c,#1a2e36); box-shadow: 0 6px 18px #030c1220; }
+  .card:has(.bottom > button:active:not(:disabled)) { transform: translateY(1px) scale(.995); filter: brightness(1.04); border-color: #d1b17270; }
+  .bottom > button:hover:not(:disabled) { border-color: #d8b579; background: #d8b579; color: #19272b !important; }
+}
+
+@media (min-width: 768px) {
+  .card { padding: 20px 22px 17px; }
+}
+@media (min-width: 768px) and (max-width: 1439px) {
+  .card { padding: 18px 17px 15px; }
+  .card .identity h3 { font-size: 20px!important; }
+  .heading { gap: 10px; }
+  .capacity { gap: 8px; small { padding-left: 8px; } }
+  .bottom > button { min-width: 98px; padding: 0 10px; gap: 8px; }
+}
+
+@media (max-width: 767px) {
+  .card { padding: 16px 16px 14px; border-radius: 9px; }
+  .heading { gap: 12px; }
+  .card .identity { small { margin-bottom: 4px; font-size: 9px!important; letter-spacing: .04em; } h3 { font-size: 21px!important; line-height: 1.25; letter-spacing: .015em; } }
+  .status { min-height: 23px; padding: 3px 7px; gap: 5px; font-size: 9px!important; }
+  .meta { margin-top: 12px; gap: 12px; }
+  .host { gap: 6px; font-size: 10px!important; > span:first-child { width: 22px !important; height: 22px !important; } strong { font-size: 12px!important; } }
+  .mode { gap: 4px; font-size: 9px!important; svg { width: 12px; height: 12px; } }
+  .progress { height: 3px; margin-top: 12px; }
+  .bottom { margin-top: 13px; padding-top: 12px; gap: 12px; > button { min-width: 100px; padding: 0 11px; gap: 9px; font-size: 11px!important; } }
+  .capacity { gap: 11px; > span { gap: 4px; } svg { width: 15px; height: 15px; margin-right: 2px; } b { font-size: 16px!important; } small { padding-left: 11px; font-size: 9px!important; } }
+}
+@media (max-width: 359px) {
+  .card { padding: 15px 13px 13px; }
+  .card .identity h3 { font-size: 19px!important; }
+  .capacity { gap: 8px; small { padding-left: 8px; font-size: 8px!important; } }
+  .bottom > button { min-width: 93px; padding: 0 9px; gap: 7px; }
+}
+
+.card .card .identity h3 {overflow:hidden;text-overflow:ellipsis;}
+.card .bottom>button {position:relative;}
+.card .bottom>button::before {content:"";position:absolute;inset:-3px 0;}
+.card .bottom>button:active {transform:none!important;}
+.card:hover,.card:has(.bottom>button:active) {transform:none!important;}
+
+.card .host :global([data-game-avatar]) {width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;flex:0 0 auto!important;}
+@media(max-width:767px){.card .host :global([data-game-avatar]) {width:22px!important;height:22px!important;min-width:22px!important;min-height:22px!important;}}

@@ -170,9 +170,9 @@ describe('Othello replay', () => {
     await screen.findByRole('group', {
       name: '黑白棋棋盘，8 行 8 列。方向键移动，回车落子。',
     });
-    expect(screen.getByRole('button', { name: '初始' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: '末步' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '末步' }));
+    expect(screen.getByRole('button', { name: '初始局面' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '最终局面' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '最终局面' }));
     await screen.findByText('墨白 · AI · 落子');
 
     fireEvent.click(screen.getByRole('button', { name: '收起回放面板' }));
@@ -184,6 +184,6 @@ describe('Othello replay', () => {
     expect(screen.queryByRole('button', { name: /返回棋谱/ })).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: '回到回放棋盘' }));
-    expect(screen.getByRole('button', { name: '末步' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '最终局面' })).toBeTruthy();
   });
 });

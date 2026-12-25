@@ -1,8 +1,11 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, ChevronRight, RotateCcw, RotateCw, Trophy } from 'lucide-react';
+import { BookOpen, Check, ChevronRight, RotateCcw, RotateCw, Trophy } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import TurnCountdown from '@/components/TurnCountdown';
 import { PlayerAvatar } from '../../components/AppShell';
 import { Board } from '../../components/Board';
@@ -30,15 +33,19 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const rotate = (delta: number) => { const rot = (current.rot + delta + 4) % 4; const tile = selected && room.legalMoves.some(move => move.x === selected.x && move.y === selected.y && move.rot === rot) ? { ...selected, rot } : undefined; setChoice({ ...current, key, rot, tile, page: 0 }); };
   const confirmTile = () => { if (enabled && selected) session.submit('game_place_tile', { x: selected.x, y: selected.y, rot: selected.rot, turnNumber: room.turnNumber }); };
   useEffect(() => { const handle = (event: KeyboardEvent) => { if (guide || !enabled || room.gameStatus !== 'place_tile' || (event.target as HTMLElement)?.closest('input,textarea,select,button,a,[role=button]')) return; if (event.key.toLowerCase() === 'r') { event.preventDefault(); rotate(event.shiftKey ? -1 : 1); } if (event.key === 'Escape') setChoice({ ...current, key, tile: undefined }); if (event.key === 'Enter' && selected) { event.preventDefault(); confirmTile(); } }; window.addEventListener('keydown', handle); return () => window.removeEventListener('keydown', handle); });
-  const headerActions = <button type="button" className="cc-icon-button" aria-label="对局玩法速查" onClick={() => setGuide(true)}><BookOpen size={18} /></button>;
-  return <div className="cc-play">
-    <GameMobileTopbar onBack={onLeave} backLabel="离开当前牌桌" kicker="CARCASSONNE · 房间号" title={data.roomID} status={<span>{room.deckCount} 块待抽</span>} actions={headerActions} />
-    <header className="cc-play-heading" data-game-desktop-topbar><button type="button" aria-label="离开当前牌桌" onClick={onLeave}><ArrowLeft size={19} /></button><h1>#{data.roomID}</h1><span>Carcassonne · 经典基础版 · 含农夫</span><nav>{headerActions}</nav></header>
-    {room.gameStatus === 'end' && !review ? <Results data={data} onExit={onLeave} onReview={() => setReview(true)} onRematch={onStartNextMatch} enabled={session.connection.status === 'connected' && !session.pending} rematchPending={startNextMatchPending} /> : <>
+  const headerActions = [ { id: 'rules' as const, label: "对局玩法速查", onAction: () => setGuide(true), icon: <><BookOpen size={18} /></> } ];
+  if (room.gameStatus === 'end' && !review) return <Results data={data} onExit={onLeave} onReview={() => setReview(true)} onRematch={onStartNextMatch} enabled={session.connection.status === 'connected' && !session.pending} rematchPending={startNextMatchPending} />;
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开当前牌桌"
+        kicker="CARCASSONNE · 房间号"
+        title={data.roomID}
+        status={<span>{room.deckCount} 块待抽</span>}
+        actions={headerActions} />}><div className="cc-play" data-game-play-content><>
       <div className="cc-player-strip">{room.playerOrder.map((id, index) => <article key={id} className={room.currentPlayer === id ? 'cc-current-player' : ''}><PlayerAvatar name={playerName(id, room.players)} avatar={room.players[id]?.avatar} ai={room.players[id]?.ai} size={30} /><span><b>{playerName(id, room.players)}{id === data.playerId && ' · 你'}</b><small><Meeple color={COLORS[index]} size={12} />{data.playerData[id]?.supply} / 7</small></span><strong>{data.playerData[id]?.score}<small>分</small></strong></article>)}</div>
       <div className="cc-turn-line"><span>{room.gameStatus === 'end' ? '只读复盘' : `第 ${room.turnNumber} 手 · ${room.currentPlayer === data.playerId ? '轮到你' : playerName(room.currentPlayer, room.players)}`}</span><b>{phaseLabels[room.gameStatus]}</b>{room.turnDeadline && <TurnCountdown deadline={room.turnDeadline} />}{room.gameStatus === 'end' && <button type="button" onClick={() => setReview(false)}>返回结算</button>}</div>
-      <div className="cc-play-grid"><Board tiles={room.board} claims={room.claims} order={room.playerOrder} options={enabled ? visible : []} selected={selected} highlight={claim?.region} onPick={chooseTile} />
-        <aside className="cc-action-panel" aria-label="当前回合操作">
+      <GameMatchLayout variant="board-with-sidebar" preserve><div className="cc-play-grid"><Board tiles={room.board} claims={room.claims} order={room.playerOrder} options={enabled ? visible : []} selected={selected} highlight={claim?.region} onPick={chooseTile} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘" />
+        <GameScrollRegion name="carcassonne-actions" className="cc-action-panel" aria-label="当前回合操作" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="carcassonne-actions-1" >
           {session.feedback && <Feedback error>{session.feedback}</Feedback>}
           {room.gameStatus === 'waiting' && <><h2>同桌正在入场。</h2><p>所有玩家同步完成后，开始这片风景。</p></>}
           {room.gameStatus === 'place_tile' && <><small>01 / BUILD THE LANDSCAPE</small><h2>{ownTurn ? '这一块，落在哪里？' : '同桌正在拼入地块。'}</h2><div className="cc-current-tile"><TileArt type={room.currentTile} rot={current.rot} /><div><h3>{TILES[room.currentTile]?.name}</h3><p>城市接城市，道路接道路。每条相邻边都要匹配。</p></div></div>
@@ -47,9 +54,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
           {room.gameStatus === 'place_meeple' && <><small>02 / CHOOSE YOUR ROLE</small><h2>{ownTurn ? '要派出一枚随从吗？' : '同桌正在选择驻守。'}</h2><p>仅能驻守刚拼入地块上的无人占领区域。</p>{ownTurn && <><div className="cc-claim-options">{room.claimOptions.map(option => <button type="button" key={option.feature.id} disabled={!option.available} aria-label={`选择${ROLE[option.feature.kind]?.name} ${option.feature.id}`} aria-pressed={option.feature.id === current.feature} onClick={() => setChoice({ ...current, key, feature: option.feature.id })}><Meeple size={22} color={COLORS[room.playerOrder.indexOf(data.playerId)]} lying={option.feature.kind === 'field'} /><span><b>{ROLE[option.feature.kind]?.name} · {ROLE[option.feature.kind]?.place}</b><small>{option.available ? option.feature.kind === 'field' ? `留到终局 · 当前相邻完成城市 ${option.cities}` : `${option.region.tiles.length} 块地 · ${option.region.complete ? '已完成' : '尚未完成'}` : option.reason}</small></span></button>)}</div>{claim?.feature.kind === 'field' && <Feedback>农夫留到终局，每座相邻完成城市计 3 分；同一座城市只计一次。</Feedback>}<div className="cc-claim-actions"><ActionButton disabled={!enabled} onClick={() => session.submit('game_place_meeple', { feature: '', turnNumber: room.turnNumber })}>跳过随从</ActionButton><ActionButton variant="primary" disabled={!enabled || !claim?.available} onClick={() => session.submit('game_place_meeple', { feature: claim!.feature.id, turnNumber: room.turnNumber })}>确认随从</ActionButton></div></>}</>}
           {room.gameStatus === 'turn_result' && <><small>03 / EVERY POINT COUNTS</small><h2>这一手，风景又近了一步。</h2>{room.awards.length ? room.awards.map((award, index) => <article className="cc-award" key={index}><b>{ROLE[award.kind]?.place} · {award.points} 分</b><p>{award.kind === 'city' ? `${award.region.tiles.length} 地块 × 2 + ${award.region.shields} 纹章 × 2` : award.kind === 'field' ? `${award.cities} 座完成城市 × 3` : `${award.region.tiles.length} 地块 × 1`}</p><small>{award.winners.map(id => playerName(id, room.players)).join('、')}获得全额 · 收回 {award.returned.length} 枚随从</small></article>) : <p>本手没有完成区域，驻守随从继续等待。</p>}<p>计分结束后自动交给下一位建筑师。</p>{ownTurn && <ActionButton variant="primary" disabled={!enabled} onClick={() => session.submit('game_next_turn', { turnNumber: room.turnNumber })}>下一回合<ChevronRight size={17} /></ActionButton>}</>}
           {room.gameStatus === 'end' && <><Trophy size={26} /><h2>这片风景，已经完成。</h2><p>地图仅供复盘，得分与随从已完成终局结算。</p><ActionButton onClick={() => setReview(false)}>返回结算</ActionButton></>}
-        </aside>
-      </div>
-    </>}
-    {guide && <Dialog title="拼城玩法速查" eyebrow="CARCASSONNE · CLASSIC" onClose={() => setGuide(false)} footer={<ActionButton variant="primary" onClick={() => setGuide(false)}>回到当前对局</ActionButton>}><ol className="cc-quickguide"><li>拼入地块：至少共享一条边，所有相邻边的地形匹配。</li><li>可选随从：只能放在新地块上；整个连通区域不能已有随从，包括自己的。</li><li>城市完成：每块地和每个纹章各 2 分；终局未完成各 1 分。</li><li>道路：每块地 1 分；修道院：本格及周围实际已拼地块，最多 9 分。</li><li>农夫：留到终局，每座相邻已完成城市 3 分，同一城只计一次。</li><li>区域合并后，随从最多者获全额；并列各获全额。完成区域收回所有随从。</li></ol><p>PC：R 旋转，Shift + R 左转，Enter 确认，Esc 撤销预览。地图可拖动与缩放。</p></Dialog>}
-  </div>;
+        </GameScrollRegion>
+      </div></GameMatchLayout>
+    </>{guide && <Dialog title="拼城玩法速查" eyebrow="CARCASSONNE · CLASSIC" onClose={() => setGuide(false)} footer={<ActionButton variant="primary" onClick={() => setGuide(false)}>回到当前对局</ActionButton>}><ol className="cc-quickguide"><li>拼入地块：至少共享一条边，所有相邻边的地形匹配。</li><li>可选随从：只能放在新地块上；整个连通区域不能已有随从，包括自己的。</li><li>城市完成：每块地和每个纹章各 2 分；终局未完成各 1 分。</li><li>道路：每块地 1 分；修道院：本格及周围实际已拼地块，最多 9 分。</li><li>农夫：留到终局，每座相邻已完成城市 3 分，同一城只计一次。</li><li>区域合并后，随从最多者获全额；并列各获全额。完成区域收回所有随从。</li></ol><p>PC：R 旋转，Shift + R 左转，Enter 确认，Esc 撤销预览。地图可拖动与缩放。</p></Dialog>}</div></GameMatchViewport>;
 }

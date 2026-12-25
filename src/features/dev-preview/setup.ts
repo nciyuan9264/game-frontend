@@ -1,14 +1,16 @@
-import type { CarcassonneRoomView } from '@/api/generated/game-platform';
-import carcassonneFixtures from './carcassonne-fixtures.json';
-import { isCarcassonnePlayScene } from './config';
-import type { YahtzeeRoomView } from '@/api/generated/game-platform';
-import yahtzeeFixtures from './yahtzee-fixtures.json';
+import gameUIStates from './game-ui-states.json';
+import gameUIFixtures from './game-ui-fixtures.json';
 import type { SevenWondersRoomView } from '@/api/generated/game-platform';
 import sevenWondersFixtures from './sevenwonders-fixtures.json';
 import { isSevenWondersPlayScene } from './config';
+import yahtzeeFixtures from './yahtzee-fixtures.json';
+import type { YahtzeeRoomView } from '@/api/generated/game-platform';
 import type { TicketToRideRoomView } from '@/api/generated/game-platform';
 import ticketToRideFixtures from './tickettoride-fixtures.json';
 import { isTicketToRidePlayScene } from './config';
+import type { CarcassonneRoomView } from '@/api/generated/game-platform';
+import carcassonneFixtures from './carcassonne-fixtures.json';
+import { isCarcassonnePlayScene } from './config';
 import type { CatanRoomView } from '@/api/generated/game-platform';
 import catanFixtures from './catan-fixtures.json';
 import { isCatanPlayScene } from './config';
@@ -33,12 +35,12 @@ const profile = {
 
 const maxPlayers: Record<PreviewGame, number> = {
   sevenwonders: 2,
-  yahtzee: 4,
   acquire: 6,
+  yahtzee: 4,
   azul: 4,
   catan: 4,
-  carcassonne: 5,
   tickettoride: 5,
+  carcassonne: 5,
   davinci: 2,
   splendor: 4,
   yinsh: 2,
@@ -82,11 +84,11 @@ function roomMetrics(game: PreviewGame) {
   if (game === 'tickettoride') return { tickettoride: { progressCurrent: 0, progressTotal: 0 } };
   if (game === 'catan') return { catan: { progressCurrent: 0, progressTotal: 0 } };
   const metrics = {
-    sevenwonders: {progressCurrent:8,progressTotal:60},
-    yahtzee: {progressCurrent:8,progressTotal:52},
+    yahtzee: { progressCurrent: 8, progressTotal: 52 },
+    sevenwonders: { progressCurrent: 8, progressTotal: 60 },
     catan: {},
-    carcassonne: { progressCurrent: 25, progressTotal: 71 },
     tickettoride: {},
+    carcassonne: { progressCurrent: 25, progressTotal: 71 },
     azul: { progressCurrent: 0, progressTotal: 0 },
     acquire: { emptyTileCount: 108, progressCurrent: 0, progressTotal: 108 },
     davinci: { boardCardCount: 26, progressCurrent: 0, progressTotal: 0 },
@@ -168,7 +170,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
   const me = player(profile.user_id, profile.display_name, 0, game);
   const rival = player('preview-rival', '远山对手', 1, game);
   const ai = player('preview-ai', '困难 AI', 1, game, true);
-  const targetPlayers = game === 'carcassonne' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, ...['阿麦','小蓝','山丘'].map((name,index)=>player(`preview-peer-${index+2}`,name,index+2,game,scene==='room-ai'))] : game === 'tickettoride' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, ...['阿麦','栗子','小野'].map((name,index) => player(`preview-peer-${index+2}`,name,index+2,game,scene === 'room-ai'))] : game === 'catan' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, player('preview-third', '海岛船员', 2, game, scene === 'room-ai')] : game === 'azul' && scene === 'play-four' ? [me, rival, player('preview-third', '南风工匠', 2, game), player('preview-fourth', '阿禾工匠', 3, game)] : scene === 'room-empty'
+  const targetPlayers = (game === 'carcassonne' || game === 'tickettoride') && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, ...['阿麦', '小蓝', '山丘'].map((name, index) => player(`preview-peer-${index + 2}`, name, index + 2, game, scene === 'room-ai'))] : game === 'catan' && scene !== 'room-empty' ? [me, scene === 'room-ai' ? ai : rival, player('preview-third', '海岛船员', 2, game, scene === 'room-ai')] : game === 'azul' && scene === 'play-four' ? [me, rival, player('preview-third', '南风工匠', 2, game), player('preview-fourth', '阿禾工匠', 3, game)] : scene === 'room-empty'
     ? [{ ...me, ready: false }]
     : scene === 'room-ai'
       ? [me, ai]
@@ -181,13 +183,13 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
 }
 
 const rankGames = new Set<PreviewGame>([
- 'yahtzee',
   'sevenwonders',
+  'yahtzee',
   'acquire',
   'azul',
   'catan',
-  'carcassonne',
   'tickettoride',
+  'carcassonne',
   'splendor',
   'loveletter',
   'sixnimmt',
@@ -287,23 +289,28 @@ function fixture(
   if (path === '/platform/auth/acquisition-survey') {
     return envelope({ completed: true, options: [] });
   }
+  if (scene === 'ui-replay' && /^\/platform\/history\/games\/\d+/.test(path)) {
+    const samples = (gameUIStates as unknown as Record<string, { replay?: Record<string, unknown> }[]>)[game].filter(sample => sample.replay).map(sample => sample.replay!);
+    const id = 1001, totalEvents = Math.max(0,samples.length-1);
+    const offset = Number(config.params?.offset ?? 0), limit = Number(config.params?.limit ?? 20);
+    const key = game === 'forsale' ? 'forSale' : game;
+    if (path.endsWith('/snapshots')) return envelope({ snapshots: samples.slice(offset,offset+limit).map(snapshot => ({[key]:snapshot})), totalEvents, totalSnapshots:samples.length, page:{limit,offset,total:samples.length,hasMore:offset+limit<samples.length} });
+    if (path.endsWith('/snapshot')) { const seq=Number(config.params?.seq ?? -1); return envelope({[key]:samples[Math.max(0,seq+1)]}); }
+    const record = { ...historyGames(game)[0], id, roomID:previewRoomID(game) };
+    return envelope({game:record,players:record.players,events:samples.slice(1).map((_,index)=>({seq:index,playerID:profile.user_id,cmdType:'turn_timeout',displayName:profile.display_name}))});
+  }
   if (game === 'sevenwonders' && path.includes('/result-card')) {
     const res = sevenWondersFixtures.result.result!;
     return envelope({ game_type: 'sevenwonders', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T08:30:00Z', duration_seconds: 1800, players: sevenWondersFixtures.result.roomData.playerOrder.map((id,seat) => ({ display_name: id === profile.user_id ? profile.display_name : '文明对手', seat_index: seat, is_ai: id !== profile.user_id, final_score: res.scores[id as keyof typeof res.scores], final_stocks: 0, final_rank: res.ranks[id as keyof typeof res.ranks], is_winner: res.winnerIDs.includes(id), is_self: id === profile.user_id })) });
-  }
-  if (game === 'tickettoride' && path.includes('/result-card')) {
-    const result = ticketToRideFixtures.result.result!;
-    return envelope({ game_type: 'tickettoride', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: ticketToRideFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '同桌旅人', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
   }
   if (game === 'carcassonne' && path.includes('/result-card')) {
     const result = carcassonneFixtures.result.result!;
     return envelope({ game_type: 'carcassonne', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: carcassonneFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '同桌建筑师', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
   }
-  if (game === 'catan' && path.includes('/result-card')) {
-    const result = catanFixtures.result.result!;
-    return envelope({ game_type: 'catan', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: catanFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '海岛船员', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
-  }
-  if (game === 'catan' && path.includes('/result-card')) {
+  if (game === 'tickettoride' && path.includes('/result-card')) {
+    const result = ticketToRideFixtures.result.result!;
+    return envelope({ game_type: 'tickettoride', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: ticketToRideFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '同桌旅人', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
+  }  if (game === 'catan' && path.includes('/result-card')) {
     const result = catanFixtures.result.result!;
     return envelope({ game_type: 'catan', started_at: '2026-12-24T08:00:00Z', ended_at: '2026-12-24T09:00:00Z', duration_seconds: 3600, players: catanFixtures.result.roomData.playerOrder.map((id, seat) => ({ display_name: id === profile.user_id ? profile.display_name : '海岛船员', seat_index: seat, is_ai: id !== profile.user_id, final_score: result.scores[id as keyof typeof result.scores], final_stocks: 0, final_rank: result.ranks[id as keyof typeof result.ranks], is_winner: result.winnerIDs.includes(id), is_self: id === profile.user_id })) });
   }
@@ -325,6 +332,14 @@ function fixture(
     const record = { ...historyGames(game)[0], id: path.split('/').at(-1)!, roomID: previewRoomID(game) };
     return envelope({ game: record, players: record.players, events: [{ seq: 0, playerID: profile.user_id, cmdType: 'game_play_building', displayName: profile.display_name }] });
   }
+  if (game === 'carcassonne' && /^\/platform\/history\/games\/\d+/.test(path)) {
+    const views = [carcassonneFixtures.play, carcassonneFixtures.result];
+    const snapshots = views.map((view, index) => ({ seq: index - 1, totalEvents: 1, roomData: view.roomData, playersData: view.playerData, result: 'result' in view ? view.result : undefined }));
+    if (path.endsWith('/snapshots')) return envelope({ snapshots: snapshots.map(view => ({ carcassonne: view })), totalEvents: 1, totalSnapshots: 2, page: { limit: 20, offset: 0, total: 2, hasMore: false } });
+    if (path.endsWith('/snapshot')) return envelope({ carcassonne: snapshots[0] });
+    const record = { ...historyGames(game)[0], id: path.split('/').at(-1)!, roomID: previewRoomID(game) };
+    return envelope({ game: record, players: record.players, events: [{ seq: 0, playerID: profile.user_id, cmdType: 'game_place_tile', displayName: profile.display_name }] });
+  }
   if (game === 'tickettoride' && /^\/platform\/history\/games\/\d+/.test(path)) {
     const views = [ticketToRideFixtures.play, ticketToRideFixtures.result];
     const snapshots = views.map((view, index) => ({ seq: index - 1, totalEvents: 1, roomData: view.roomData, playersData: view.playerData, result: view.result ?? undefined }));
@@ -334,14 +349,6 @@ function fixture(
     const id = path.split('/').at(-1)!;
     const gameRecord = { ...historyGames(game)[0], id, roomID: previewRoomID('tickettoride') };
     return envelope({ game: gameRecord, players: gameRecord.players, events: [{ seq: 0, playerID: profile.user_id, cmdType: 'game_claim_route', displayName: profile.display_name }] });
-  }
-  if (game === 'carcassonne' && /^\/platform\/history\/games\/\d+/.test(path)) {
-    const views = [carcassonneFixtures.play, carcassonneFixtures.result];
-    const snapshots = views.map((view, index) => ({ seq: index - 1, totalEvents: 1, roomData: view.roomData, playersData: view.playerData, result: 'result' in view ? view.result : undefined }));
-    if (path.endsWith('/snapshots')) return envelope({ snapshots: snapshots.map(view => ({ carcassonne: view })), totalEvents: 1, totalSnapshots: 2, page: { limit: 20, offset: 0, total: 2, hasMore: false } });
-    if (path.endsWith('/snapshot')) return envelope({ carcassonne: snapshots[0] });
-    const record = { ...historyGames(game)[0], id: path.split('/').at(-1)!, roomID: previewRoomID(game) };
-    return envelope({ game: record, players: record.players, events: [{ seq: 0, playerID: profile.user_id, cmdType: 'game_place_tile', displayName: profile.display_name }] });
   }
   if (game === 'catan' && /^\/platform\/history\/games\/\d+/.test(path)) {
     const views = [catanFixtures.play, catanFixtures.result];
@@ -433,16 +440,15 @@ function azulSnapshot(scene: PreviewScene) {
   const players = Object.fromEntries(current.players.map(value => [value.playerID, value]));
   const board = () => ({ score: scene === 'result' ? 63 : scene === 'round' ? 4 : 0, lines: Array.from({ length: 5 }, () => ({ color: -1, count: 0 })), wall: Array.from({ length: 5 }, (_, row) => Array.from({ length: 5 }, (_, col) => scene === 'result' && row === 0 || scene === 'round' && row < 4 && col === row)), floor: [] as number[] });
   const factories = [[0, 0, 1, 2], [0, 2, 3, 4], [1, 1, 3, 4], [0, 1, 4, 4], [2, 2, 3, 3], ...(scene === 'play-four' ? [[0, 1, 2, 3], [1, 2, 4, 4], [0, 0, 3, 4], [1, 1, 2, 3]] : [])];
-  const center = new URLSearchParams(window.location.search).get('azulSource') === 'center' ? [1, 1, 2] : [];
-  const legalMoves = [{ tiles: center, source: -1 }, ...factories.map((tiles, source) => ({ tiles, source }))].flatMap(({ tiles, source }) => [...new Set(tiles)].flatMap(color => [-1, 0, 1, 2, 3, 4].map(row => {
+  const legalMoves = factories.flatMap((tiles, source) => [...new Set(tiles)].flatMap(color => [-1, 0, 1, 2, 3, 4].map(row => {
     const count = tiles.filter(value => value === color).length;
     const placed = row < 0 ? 0 : Math.min(count, row + 1);
     const overflow = count - placed;
-    const penalty = [1, 1, 2, 2, 2, 3, 3].slice(0, overflow + (source < 0 ? 1 : 0)).reduce((sum, value) => sum + value, 0);
-    return { source, color, row, count, placed, overflow, first: source < 0, penalty, points: placed === row + 1 && row >= 0 ? 1 : 0, complete: placed === row + 1 && row >= 0, horizontal: 1, vertical: 1 };
+    const penalty = [1, 1, 2, 2, 2, 3, 3].slice(0, overflow).reduce((sum, value) => sum + value, 0);
+    return { source, color, row, count, placed, overflow, first: false, penalty, points: placed === row + 1 && row >= 0 ? 1 : 0, complete: placed === row + 1 && row >= 0, horizontal: 1, vertical: 1 };
   })));
   const roundResult = () => scene === 'round' ? { before: 0, gain: 4, penalty: 0, after: 4, moves: Array.from({ length: 4 }, (_, row) => ({ row, col: row, color: 0, points: 1, horizontal: 1, vertical: 1 })), bonus: { rows: 0, columns: 0, colors: 0, total: 0 } } : { before: 44, gain: 0, penalty: 0, after: 63, moves: [], bonus: { rows: 1, columns: 1, colors: 1, total: 19 } };
-  return { schemaVersion: 2, type: 'ROOM_SYNC', roomID: current.roomID, matchID: current.currentMatchID, seq: 2, view: { azul: { playerId: profile.user_id, ownerID: profile.user_id, visibility: 'public', playerData: Object.fromEntries(current.players.map(value => [value.playerID, board()])), roomData: { gameStatus: scene === 'result' ? 'end' : scene === 'round' ? 'round_result' : 'drafting', currentPlayer: scene === 'round' ? '' : profile.user_id, nextStarter: profile.user_id, round: 1, turnNumber: 1, turnDeadline: scene === 'round' || scene === 'result' ? undefined : new Date(Date.now() + 60000).toISOString(), factories: scene === 'round' ? factories.map(() => []) : factories, center, firstAvailable: true, bagCount: 100 - factories.length * 4 - center.length, legalMoves: scene === 'result' || scene === 'round' ? [] : legalMoves, roundResults: scene === 'result' || scene === 'round' ? Object.fromEntries(current.players.map(value => [value.playerID, roundResult()])) : {}, activityLog: [] as AzulAction[], lastAction: undefined as AzulAction | undefined, players, playerOrder: current.players.map(value => value.playerID) }, result: scene === 'result' ? { winnerIDs: [profile.user_id], scores: { [profile.user_id]: 63, 'preview-rival': 52 }, ranks: { [profile.user_id]: 1, 'preview-rival': 2 }, rounds: 5, reason: 'completed_row' } : undefined } } };
+  return { schemaVersion: 2, type: 'ROOM_SYNC', roomID: current.roomID, matchID: current.currentMatchID, seq: 2, view: { azul: { playerId: profile.user_id, ownerID: profile.user_id, visibility: 'public', playerData: Object.fromEntries(current.players.map(value => [value.playerID, board()])), roomData: { gameStatus: scene === 'result' ? 'end' : scene === 'round' ? 'round_result' : 'drafting', currentPlayer: scene === 'round' ? '' : profile.user_id, nextStarter: profile.user_id, round: 1, turnNumber: 1, factories: scene === 'round' ? factories.map(() => []) : factories, center: [] as number[], firstAvailable: true, bagCount: 100 - factories.length * 4, legalMoves: scene === 'result' || scene === 'round' ? [] : legalMoves, roundResults: scene === 'result' || scene === 'round' ? Object.fromEntries(current.players.map(value => [value.playerID, roundResult()])) : {}, activityLog: [] as AzulAction[], lastAction: undefined as AzulAction | undefined, players, playerOrder: current.players.map(value => value.playerID) }, result: scene === 'result' ? { winnerIDs: [profile.user_id], scores: { [profile.user_id]: 63, 'preview-rival': 52 }, ranks: { [profile.user_id]: 1, 'preview-rival': 2 }, rounds: 5, reason: 'completed_row' } : undefined } } };
 }
 
 function ticketToRideSnapshot(scene: PreviewScene) {
@@ -458,12 +464,6 @@ function catanSnapshot(scene: PreviewScene) {
   return { schemaVersion: 2, type: 'ROOM_SYNC' as const, roomID: previewRoomID('catan'), matchID: 'preview-catan-r1', seq: 2, view: { catan: view } };
 }
 
-function sevenWondersSnapshot(scene: PreviewScene) {
- const fixtures = sevenWondersFixtures as unknown as Record<string, SevenWondersRoomView>;
- const view = structuredClone(fixtures[scene] ?? fixtures.play);
- view.roomData.turnDeadline = undefined;
- return { schemaVersion: 2, type: 'ROOM_SYNC' as const, roomID: previewRoomID('sevenwonders'), matchID: 'preview-sevenwonders-r1', seq: 2, view: { sevenwonders: view } };
-}
 function carcassonneSnapshot(scene: PreviewScene) {
   if (!isCarcassonnePlayScene(scene)) { const value = matchSnapshot('carcassonne', scene); return value; }
   const view = structuredClone(carcassonneFixtures[scene as 'play' | 'meeple' | 'round' | 'result']) as unknown as CarcassonneRoomView;
@@ -471,21 +471,38 @@ function carcassonneSnapshot(scene: PreviewScene) {
   return { schemaVersion: 2, type: 'ROOM_SYNC' as const, roomID: previewRoomID('carcassonne'), matchID: 'preview-carcassonne-r1', seq: 2, view: { carcassonne: view } };
 }
 
+function sevenWondersSnapshot(scene: PreviewScene) {
+ const fixtures = sevenWondersFixtures as unknown as Record<string, SevenWondersRoomView>;
+ const view = structuredClone(fixtures[scene] ?? fixtures.play);
+ view.roomData.turnDeadline = undefined;
+ return { schemaVersion: 2, type: 'ROOM_SYNC' as const, roomID: previewRoomID('sevenwonders'), matchID: 'preview-sevenwonders-r1', seq: 2, view: { sevenwonders: view } };
+}
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const NativeWebSocket = window.WebSocket;
   const engine = new URLSearchParams(window.location.search).get('engine');
-  if (game === 'yahtzee' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {class YahtzeeEngineWebSocket extends NativeWebSocket{constructor(_url:string|URL){const url=new URL(engine!);url.searchParams.set('scene',scene);super(url)}}window.WebSocket=YahtzeeEngineWebSocket;return()=>{window.WebSocket=NativeWebSocket};}
-  if (game === 'sevenwonders' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) { class SevenWondersEngineWebSocket extends NativeWebSocket {constructor(_url: string | URL) {super(engine!)} } window.WebSocket=SevenWondersEngineWebSocket;return () => {window.WebSocket=NativeWebSocket}; }
-  if ((game === 'carcassonne' || game === 'catan' || game === 'tickettoride') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
+  if (game === 'yahtzee' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
+    class YahtzeeEngineWebSocket extends NativeWebSocket {
+      constructor(_url: string | URL) { const url = new URL(engine!); url.searchParams.set('scene', scene); super(url); }
+    }
+    window.WebSocket = YahtzeeEngineWebSocket;
+    return () => { window.WebSocket = NativeWebSocket; };
+  }
+  if ((game === 'sevenwonders' || game === 'catan' || game === 'carcassonne' || game === 'tickettoride') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
     class CatanEngineWebSocket extends NativeWebSocket {
       constructor(_url: string | URL) { const url = new URL(engine!); url.searchParams.set('scene', scene); super(url); }
     }
     window.WebSocket = CatanEngineWebSocket;
     return () => { window.WebSocket = NativeWebSocket; };
   }
-  const yahtzeeView=game==='yahtzee'&&['play','roll','result'].includes(scene)?structuredClone(yahtzeeFixtures[scene as 'play'|'roll'|'result']) as unknown as YahtzeeRoomView:undefined;
-  if(yahtzeeView&&yahtzeeView.roomData.gameStatus!=='end')yahtzeeView.roomData.turnDeadline=new Date(Date.now()+120000).toISOString();
-  let snapshot: unknown = game === 'carcassonne' ? carcassonneSnapshot(scene) : yahtzeeView?{schemaVersion:2,type:'ROOM_SYNC',roomID:previewRoomID('yahtzee'),matchID:'preview-yahtzee-r1',seq:2,view:{yahtzee:yahtzeeView}}: game === 'sevenwonders' && isSevenWondersPlayScene(scene) ? sevenWondersSnapshot(scene) : game === "tickettoride" && isTicketToRidePlayScene(scene) ? ticketToRideSnapshot(scene) : game === "catan" && isCatanPlayScene(scene) ? catanSnapshot(scene) : game === "azul" && (scene === "play" || scene === "play-four" || scene === "round" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene);
+  const yahtzeeView = game === 'yahtzee' && ['play', 'roll', 'result'].includes(scene) ? structuredClone(yahtzeeFixtures[scene as 'play' | 'roll' | 'result']) as unknown as YahtzeeRoomView : undefined;
+  if (yahtzeeView && yahtzeeView.roomData.gameStatus !== 'end') yahtzeeView.roomData.turnDeadline = new Date(Date.now() + 120000).toISOString();
+  const selectedState = (gameUIStates as unknown as Record<string, { key: string; view: unknown }[]>)[game]?.find(value => value.key === new URLSearchParams(window.location.search).get('state'));
+  const uiFixture=scene==='ui-state' && selectedState ? structuredClone(selectedState.view) : (scene==='ui-play'||scene==='ui-state')?structuredClone((gameUIFixtures as unknown as Record<string,unknown>)[game]):undefined;
+  const refreshDeadlines=(value:unknown):void=>{if(!value||typeof value!=='object')return;for(const [key,v]of Object.entries(value)){if(/deadline$/i.test(key)&&typeof v==='string')(value as Record<string,unknown>)[key]=new Date(Date.now()+120000).toISOString();else refreshDeadlines(v)}};if(uiFixture)refreshDeadlines(uiFixture);
+  if(uiFixture && new URLSearchParams(window.location.search).get('long')==='1') {
+   const names=(value:unknown):void=>{if(!value||typeof value!=='object')return;for(const [key,item]of Object.entries(value)){if((key==='displayName'||key==='name')&&typeof item==='string')(value as Record<string,unknown>)[key]='很长的玩家名字用于验证头像与文字布局';else names(item);}};names(uiFixture);
+  }
+  let snapshot: unknown = uiFixture ?? ( game === 'sevenwonders' && isSevenWondersPlayScene(scene) ? sevenWondersSnapshot(scene) : yahtzeeView ? { schemaVersion: 2, type: 'ROOM_SYNC', roomID: previewRoomID('yahtzee'), matchID: 'preview-yahtzee-r1', seq: 2, view: { yahtzee: yahtzeeView } } : game === "tickettoride" && isTicketToRidePlayScene(scene) ? ticketToRideSnapshot(scene) : game === "carcassonne" ? carcassonneSnapshot(scene) : game === "catan" && isCatanPlayScene(scene) ? catanSnapshot(scene) : game === "azul" && (scene === "play" || scene === "play-four" || scene === "round" || scene === "result") ? azulSnapshot(scene) : matchSnapshot(game, scene));
 
   class PreviewWebSocket {
     static readonly CONNECTING = 0;
@@ -517,16 +534,15 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
     }
 
     send(message: string) {
-      if (game === 'carcassonne') {
-        const command = JSON.parse(message) as { type: string; commandID: string };
+      if((scene==='ui-play'||scene==='ui-state')){const command=JSON.parse(message)as{commandID:string};const state=snapshot as{seq:number;roomID:string;matchID:string};window.setTimeout(()=>this.onmessage?.(new MessageEvent('message',{data:JSON.stringify({...state,schemaVersion:2,type:'COMMAND_RESULT',view:undefined,commandID:command.commandID,accepted:false,message:'布局场景为只读，交互验证请连接真实引擎'})})));return;}
+      if (game === 'yahtzee') {
+        const command = JSON.parse(message) as { commandID: string };
         const state = snapshot as { seq: number; roomID: string; matchID: string };
         const data = { schemaVersion: 2, type: 'COMMAND_RESULT', roomID: state.roomID, matchID: state.matchID, seq: state.seq, commandID: command.commandID, accepted: false, message: '此场景为只读预览，请连接本地引擎进行对局。' };
         window.setTimeout(() => this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(data) })));
         return;
       }
-      if(game==='yahtzee'){const command=JSON.parse(message) as {commandID:string};const state=snapshot as {seq:number;roomID:string;matchID:string};const data={schemaVersion:2,type:'COMMAND_RESULT',roomID:state.roomID,matchID:state.matchID,seq:state.seq,commandID:command.commandID,accepted:false,message:'此场景为只读预览，请连接本地引擎进行对局。'};window.setTimeout(()=>this.onmessage?.(new MessageEvent('message',{data:JSON.stringify(data)})));return;}
-      if (game === 'sevenwonders') { const command=JSON.parse(message) as {commandID:string};const state=snapshot as {seq:number;roomID:string;matchID:string};const data={schemaVersion:2,type:'COMMAND_RESULT',roomID:state.roomID,matchID:state.matchID,seq:state.seq,commandID:command.commandID,accepted:false,message:'此场景为只读预览，请连接本地引擎进行对局。'};window.setTimeout(()=>this.onmessage?.(new MessageEvent('message',{data:JSON.stringify(data)})));return; }
-      if (game === 'catan' || game === 'tickettoride') {
+      if (game === 'sevenwonders' || game === 'catan' || game === 'carcassonne' || game === 'tickettoride') {
         const command = JSON.parse(message) as { type: string; commandID: string };
         const state = snapshot as { seq: number; roomID: string; matchID: string };
         const data = { schemaVersion: 2, type: 'COMMAND_RESULT', roomID: state.roomID, matchID: state.matchID, seq: state.seq, commandID: command.commandID, accepted: false, message: '此场景为只读预览，请连接本地引擎进行对局。' };
@@ -542,23 +558,15 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
       const option = state.view.azul.roomData.legalMoves.find(value => value.source === move.source && value.color === move.color && value.row === move.row);
       if (!option) return;
       state.seq += 1;
-      state.view.azul.roomData.lastAction = { id: 1, round: 1, playerID: profile.user_id, kind: 'take', source: move.source, color: move.color, row: move.row, count: option.count, placed: option.placed, overflow: option.overflow, first: option.first, automatic: false };
+      state.view.azul.roomData.lastAction = { id: 1, round: 1, playerID: profile.user_id, kind: 'take', source: move.source, color: move.color, row: move.row, count: option.count, placed: option.placed, overflow: option.overflow, first: false, automatic: false };
       state.view.azul.roomData.activityLog.push(state.view.azul.roomData.lastAction);
       state.view.azul.roomData.currentPlayer = 'preview-rival';
       state.view.azul.roomData.legalMoves = [];
       if (move.row >= 0) state.view.azul.playerData[profile.user_id].lines[move.row] = { color: move.color, count: option.placed };
       state.view.azul.playerData[profile.user_id].floor = Array<number>(option.overflow).fill(move.color);
-      if (move.source < 0) {
-        state.view.azul.roomData.center = state.view.azul.roomData.center.filter(value => value !== move.color);
-      } else {
-        const rest = state.view.azul.roomData.factories[move.source].filter(value => value !== move.color);
-        state.view.azul.roomData.center.push(...rest);
-        state.view.azul.roomData.factories[move.source] = [];
-      }
-      if (option.first) {
-        state.view.azul.roomData.firstAvailable = false;
-        state.view.azul.playerData[profile.user_id].floor.unshift(5);
-      }
+      const rest = state.view.azul.roomData.factories[move.source].filter(value => value !== move.color);
+      state.view.azul.roomData.center.push(...rest);
+      state.view.azul.roomData.factories[move.source] = [];
       window.setTimeout(() => this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(state) })));
     }
 

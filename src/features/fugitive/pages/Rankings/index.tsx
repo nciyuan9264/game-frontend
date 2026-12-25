@@ -4,29 +4,20 @@ import {
   useRef,
   useState,
 } from 'react';
-import {
-  ArrowLeft,
-  Check,
-  ChevronDown,
-  Footprints,
-  Shield,
-  Trophy,
-} from 'lucide-react';
-import { GameTabs } from '@/components/GameUI/GameTabs';
-import { GameMobileRankings } from '@/components/GameUI/GamePublicMobile';
+import { ArrowLeft, Check, ChevronDown, Footprints, Shield } from 'lucide-react';
+import { Modal, roleName } from '../../components/Visual';
+
+import { GameRankingsPage } from '@/components/GameUI/GamePublicPages';
 import { getProfile } from '@/features/game-core/api/auth';
 import { useGameLeaderboard } from '@/features/game-core/hooks/useGameLeaderboard';
-import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+
 import type {
   FugitiveLeaderboardEntry,
   LeaderboardSortDim,
 } from '@/features/game-core/model/history';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { AppShell, ProfileMonogram } from '../../components/AppShell';
-import {
-  Modal,
-  roleName,
-} from '../../components/Visual';
+
 import type { Role } from '../../model/types';
 import styles from '../community.module.less';
 
@@ -161,12 +152,14 @@ function RankAvatar({
 }
 
 export default function Rankings() {
-  const { isMobile } = useMobileViewport();
+
   const profile = useAsyncResource(getProfile);
   const [role, setRole] = useState<RankingRole>('all');
-  const [mode, setMode] = useState<'winRate' | 'games'>('winRate');
   const [selected, setSelected] = useState<FugitiveLeaderboardEntry>();
   const [rulesOpen, setRulesOpen] = useState(false);
+  const [mode, setMode] = useState<'winRate' | 'games'>('winRate');
+
+
   const sort: LeaderboardSortDim = mode === 'games' ? 'totalGames' : 'metric';
   const leaderboard = useGameLeaderboard<FugitiveLeaderboardEntry>({
     gameType: 'fugitive',
@@ -175,15 +168,14 @@ export default function Rankings() {
     gameRole: role === 'all' ? undefined : role,
   });
   const entries = leaderboard.entries;
-  const myIndex = entries.findIndex(entry =>
-    String(entry.userID) === String(profile.data?.id));
-  const self = myIndex >= 0 ? entries[myIndex] : undefined;
-  const boardName = roleOptions.find(option => option.value === role)?.label
-    ?? '综合榜';
 
-  if (isMobile) {
+
+
+
+
+{
     return <AppShell title="排行榜" profile={profile.data} compactMobileFooter>
-      <main className="page-content"><GameMobileRankings
+      <><GameRankingsPage
         eyebrow="FUGITIVE LEADERBOARD"
         title="城市风云榜"
         description="用真实胜率衡量稳定发挥，也记录每一次完成的追逐。"
@@ -205,7 +197,9 @@ export default function Rankings() {
         renderAvatar={entry => <RankAvatar name={entry.displayName} avatar={entry.avatar}
           index={entries.findIndex(item =>
             String(item.userID) === String(entry.id))} />}
-        controls={<RankingRoleSelect value={role} onChange={setRole} />}
+        onEntrySelect={entry => setSelected(entries.find(item => String(item.userID) === entry.id))}
+        controls={<><RankingRoleSelect value={role} onChange={setRole} /><button type="button"
+          aria-label="查看榜单说明" onClick={() => setRulesOpen(true)}>榜单说明</button></>}
         state={<>{leaderboard.loading && !entries.length
           && <div className={styles.rankState} role="status">
             正在整理城市名册...
@@ -224,85 +218,7 @@ export default function Rankings() {
               disabled={leaderboard.loading}
               onClick={leaderboard.loadMore}>加载更多</button>
           </div>}
-      /></main>
-    </AppShell>;
-  }
-  return <AppShell title="排行榜" profile={profile.data} compactMobileFooter>
-    <main className={`page-content ${styles.page} ${styles.rankPage}`}>
-      <header className={styles.communityHeading}><div>
-        <small>THE CITY'S MOST WANTED</small>
-        <h1>每一场追逐，都留下痕迹。</h1>
-      </div><span className={styles.outlineTag}>真实对局记录</span></header>
-
-      <section className={styles.rankHero} data-testid="fugitive-rank-hero">
-        <button type="button" className={styles.heroInfo}
-          aria-label="查看榜单说明" onClick={() => setRulesOpen(true)}>
-          <Trophy size={29} />
-        </button>
-        <div><small>FUGITIVE LEADERBOARD</small><h2>城市风云榜</h2>
-          <p>用真实胜率衡量稳定发挥，也记录每一次完成的追逐。</p></div>
-        <div className={styles.myRank}><span>我的排名</span>
-          <b>{myIndex >= 0 ? `#${myIndex + 1}` : '—'}</b>
-          <small>{self
-            ? `${Math.round(self.winRate * 100)}% 胜率 · ${self.totalGames} 场`
-            : '完成对局后进入排行'}</small>
-        </div>
-      </section>
-
-      <section className={styles.rankPanel} data-testid="fugitive-rank-panel">
-        <div className={styles.rankControls}>
-          <GameTabs className={styles.rankTabs} activeClassName={styles.activeTab}
-            ariaLabel="排行榜模式" value={mode} onChange={setMode}
-            items={[
-              { value: 'winRate', label: '战绩榜' },
-              { value: 'games', label: '场次榜' },
-            ]} />
-          <div className={styles.roleFilter}>
-            <RankingRoleSelect value={role} onChange={setRole} />
-          </div>
-        </div>
-
-        <div className={`${styles.rankRow} ${styles.rankHead}`}>
-          <span>名次</span><span>玩家</span><span>胜率</span><span>获胜 / 场次</span>
-        </div>
-        {leaderboard.loading && !entries.length
-          && <div className={styles.rankState} role="status">正在整理城市名册...</div>}
-        {leaderboard.error && !entries.length
-          && <div className={`${styles.rankState} ${styles.rankError}`} role="alert">
-            <span>{leaderboard.error}</span>
-            <button className="button secondary" type="button"
-              onClick={leaderboard.retry}>重试</button>
-          </div>}
-        {entries.map((entry, index) => {
-          const mine = String(entry.userID) === String(profile.data?.id);
-          return <div className={`${styles.rankRow} ${mine ? styles.rankSelf : ''}`}
-            key={entry.userID}>
-            <span className={styles.rankNumber}>
-              {index === 0 ? <Trophy size={20} /> : String(index + 1).padStart(2, '0')}
-            </span>
-            <button className={styles.rankPlayer} type="button"
-              onClick={() => setSelected(entry)}>
-              <RankAvatar name={entry.displayName} avatar={entry.avatar} index={index} />
-              <span><b>{entry.displayName}{mine && <em>你</em>}</b>
-                <small>#{entry.playerID}</small></span>
-            </button>
-            <span className={styles.winRate}>{Math.round(entry.winRate * 100)}%</span>
-            <span className={styles.games}><b>{entry.wins}</b> / {entry.totalGames}</span>
-          </div>;
-        })}
-        {!leaderboard.loading && !entries.length && !leaderboard.error
-          && <div className={styles.rankEmpty}><Trophy size={28} />
-            <h3>这个榜单还在等待第一位玩家。</h3>
-            <p>完成一场线上对局后，真实成绩会出现在这里。</p></div>}
-        {!!entries.length && leaderboard.hasMore && <div className={styles.rankMore}>
-          <span>已加载 {entries.length} 位玩家</span>
-          <button className="button secondary" type="button"
-            disabled={leaderboard.loading}
-            onClick={leaderboard.loadMore}>加载更多</button>
-        </div>}
-      </section>
-    </main>
-
+      /></>
     {rulesOpen && <Modal title="名次有依据。"
       kicker="LEADERBOARD NOTES" onClose={() => setRulesOpen(false)}
       footer={<button className="button primary" type="button"
@@ -323,7 +239,7 @@ export default function Rankings() {
       <div className={styles.playerDossier}>
         <RankAvatar name={selected.displayName} avatar={selected.avatar}
           index={entries.indexOf(selected)} />
-        <div><span>{boardName}</span><h3>线上追逃记录</h3>
+        <div><span>{roleOptions.find(option => option.value === role)?.label ?? '综合榜'}</span><h3>线上追逃记录</h3>
           <p>{selected.totalGames} 场已完成对局</p></div>
       </div>
       <div className={styles.performance}><div>
@@ -333,5 +249,6 @@ export default function Rankings() {
         <p>获胜 <b>{selected.wins}</b> · 完成 <b>{selected.totalGames}</b></p>
       </div></div>
     </Modal>}
-  </AppShell>;
+    </AppShell>;
+  }
 }

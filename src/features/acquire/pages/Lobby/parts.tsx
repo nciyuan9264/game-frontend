@@ -1,4 +1,6 @@
-import { ArrowRight, BookOpen, Building2, KeyRound, Plus, RefreshCw, Search, Share2 } from 'lucide-react';
+import { GameLobbyHero } from '@/components/GameUI/GameLobbyHero';
+import { GameJoinRoomCard } from '@/components/GameUI/GameJoinRoomCard';
+import { ArrowRight, BookOpen, Building2, RefreshCw, Search } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GameTabs } from '@/components/GameUI/GameTabs';
 import type { AuthProfile } from '@/features/game-core/api/auth';
@@ -11,7 +13,7 @@ import { RoomCard } from '../../components/RoomCard';
 import { useAcquireLobby } from '../../hooks/useAcquireLobby';
 import type { AcquireRoom, Company, LobbyFilter } from '../../model/types';
 import { companyKeys, companyColors } from '../../model/types';
-import cityArt from '../../assets/city-art.webp';
+
 import styles from './index.module.less';
 
 export interface LobbyViewProps {
@@ -31,17 +33,9 @@ export interface LobbyViewProps {
   onEnter: (room: AcquireRoom) => void;
 }
 export function LobbyHero({ onCreate, onShare, onCompany }: Pick<LobbyViewProps, 'onCreate' | 'onShare' | 'onCompany'>) {
-  return <><section className={styles.hero}>
-    <img src={cityArt} alt="暖光中的城市酒店模型" />
-    <div className={styles.heroCopy}><Eyebrow>YOUR NEXT CITY STARTS HERE</Eyebrow>
-      <h1>落下一块地，<br />下一座城属于你。</h1>
-      <p>开一张桌，邀请朋友。从第一块地开始，经营你们的城市。</p>
-      <div className={styles.heroActions}>
-        <ActionButton className={styles.heroCreateButton} variant="primary" onClick={onCreate}><Plus size={17} />创建房间<ArrowRight size={16} /></ActionButton>
-        <ActionButton className={styles.heroShareButton} onClick={onShare}><Share2 size={16} />分享游戏</ActionButton>
-      </div>
-    </div><span className={styles.caption}>BUILD. MERGE. ACQUIRE.</span>
-  </section><div className={styles.companies} aria-label="七家公司">
+  return <><GameLobbyHero
+        onCreate={onCreate}
+        onShare={onShare} /><div className={styles.companies} aria-label="七家公司">
     <span>七家公司<small>THE HOTEL COLLECTION</small></span>
     <div>{companyKeys.map(company => <button type="button" key={company} style={{ color: companyColors[company] }} aria-label={`查看 ${company} 股价`} onClick={() => onCompany(company)}><CompanyGlyph company={company} size={25} /><b>{company.toUpperCase()}</b></button>)}</div>
   </div></>;
@@ -70,12 +64,7 @@ export function RoomBrowser({ lobby, userID, onEnter }: Pick<LobbyViewProps, 'lo
   </section>;
 }
 export function JoinCard({ code, setCode, onJoin }: Pick<LobbyViewProps, 'code' | 'setCode' | 'onJoin'>) {
-  return <Panel className={styles.join}><h3><KeyRound size={18} />朋友已经开好房间？</h3><p>输入完整房间号，找到朋友的桌。</p>
-    <form onSubmit={event => { event.preventDefault(); onJoin(); }}>
-      <input aria-label="查找房间号" placeholder="输入完整房间号" value={code} onChange={event => setCode(event.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} />
-      <button disabled={!code.trim()} aria-label="查找房间" type="submit"><ArrowRight size={19} /></button>
-    </form>
-  </Panel>;
+  return <GameJoinRoomCard code={code} onChange={event => setCode(event.target.value)} onSubmit={event => { event.preventDefault(); onJoin(); }} title={<>朋友已经开好房间？</>} />;
 }
 export function PlayerSummary({ profile, stats, statsError }: Pick<LobbyViewProps, 'profile' | 'stats' | 'statsError'>) {
   return <Panel className={styles.summary}><Eyebrow>YOUR PLAYER CARD</Eyebrow>

@@ -113,12 +113,12 @@ describe('DaVinci turn countdown', () => {
     const { container, rerender } = render(
       <Play session={session} data={snapshot('me')} onLeave={vi.fn()} />
     );
-    expect(screen.getAllByText('30s')).toHaveLength(2);
+    expect(screen.getAllByText('30s')).toHaveLength(1);
 
     rerender(<Play session={session} data={snapshot('guest')} onLeave={vi.fn()} />);
     expect(screen.queryByText('30s')).toBeNull();
     expect(container.querySelector('[data-game-mobile-topbar-status]')).toBeNull();
-    expect(screen.getAllByText('--').length).toBeGreaterThan(0);
+    expect(screen.queryByText('--')).toBeNull();
   });
 
   it('shows the shared initialization timer and requires a no-Joker confirmation', () => {
@@ -132,7 +132,7 @@ describe('DaVinci turn countdown', () => {
     } as unknown as DavinciSession;
 
     const { rerender } = render(<Play session={session} data={initializationSnapshot()} onLeave={vi.fn()} />);
-    expect(screen.getAllByText('15s')).toHaveLength(2);
+    expect(screen.getAllByText('15s')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: /确认牌序/ }));
     expect(submit).toHaveBeenCalledWith('game_initialize_hand', { jokerPlacements: [] });
 

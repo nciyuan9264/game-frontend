@@ -1,7 +1,9 @@
+import { GameReplayHeading } from '../GameReplay';
 import type { ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import styles from './index.module.less';
+
+
+
+import { GameMatchTopbar } from '../GameMatchTopbar';
 
 export interface GameMobileTopbarProps {
   onBack: () => void;
@@ -24,30 +26,8 @@ export function GameMobileTopbar({
   className,
   testId,
 }: GameMobileTopbarProps) {
-  return <header
-    className={[styles.topbar, className].filter(Boolean).join(' ')}
-    data-game-mobile-topbar
-    data-testid={testId}
-  >
-    <button
-      type="button"
-      className={styles.back}
-      aria-label={backLabel}
-      onClick={onBack}
-    >
-      <ArrowLeft size={19} />
-    </button>
-    <div className={styles.identity} data-game-mobile-topbar-identity>
-      {kicker != null && <small>{kicker}</small>}
-      <strong>{title}</strong>
-    </div>
-    {status != null && <div className={styles.status} data-game-mobile-topbar-status>
-      {status}
-    </div>}
-    {actions != null && <div className={styles.actions} data-game-mobile-topbar-actions>
-      {actions}
-    </div>}
-  </header>;
+  return <GameMatchTopbar onBack={onBack} backLabel={backLabel} title={title} kicker={kicker}
+    status={status} legacyActions={actions} className={className} testId={testId} />;
 }
 
 export function GameMobileTopbarCountdown({ children }: { children: ReactNode }) {
@@ -69,16 +49,5 @@ export function GameMobileReplayHeading({
   title,
   className,
 }: GameMobileReplayHeadingProps) {
-  return <header
-    className={[styles.replayHeading, className].filter(Boolean).join(' ')}
-    data-game-mobile-replay-heading
-  >
-    <Link className={styles.back} to={backTo} aria-label={backLabel}>
-      <ArrowLeft size={19} />
-    </Link>
-    <div className={styles.identity}>
-      <small>{kicker}</small>
-      <strong>{title}</strong>
-    </div>
-  </header>;
+  return <GameReplayHeading backTo={backTo} backLabel={backLabel} kicker={kicker} title={title} className={className} />;
 }

@@ -1,5 +1,5 @@
 import { Timer, Trophy } from 'lucide-react';
-import { StandardGameMobileRoom } from '@/components/GameUI/GameRoomMobile';
+import { StandardGameRoomPage } from '@/components/GameUI/GameRoomPage';
 import { PlayerAvatar } from '../../components/AppShell';
 import { Brand, RingIcon } from '../../components/Artwork';
 import { playerName } from '../../model/session';
@@ -9,7 +9,7 @@ import styles from './index.module.less';
 export function RoomMobile(props: RoomProps & { onLeave: () => void }) {
   const { data } = props;
   const playerCount = Object.keys(data.players).length;
-  return <StandardGameMobileRoom
+  return <StandardGameRoomPage gameType="yinsh"
     data={data}
     enabled={props.enabled}
     pending={props.pending}
@@ -18,27 +18,14 @@ export function RoomMobile(props: RoomProps & { onLeave: () => void }) {
       avatar={player.avatar} ai={player.ai} size={size} />}
     renderSeatDecoration={(_player, index) => <RingIcon
       side={index === 0 ? 'white' : 'black'} className={styles.sideMarker} />}
-    copy={{
-      kicker: 'A TABLE FOR TWO · 房间号',
-      gameLabel: '经典三环',
-      facts: [
+    copy={{ facts: [
         { icon: <RingIcon side="white" />, label: '圆环', value: '双方 5 枚' },
         { icon: <Timer />, label: '移动', value: '60 秒' },
         { icon: <Trophy />, label: '胜利', value: '先取 3 环' },
-      ],
-      summary: [
+      ], summary: [
         { label: '玩法', value: '经典三环' },
         { label: '已入座', value: `${playerCount} / 2 人` },
-      ],
-      summaryEyebrow: 'BEFORE THE FIRST RING',
-      summaryTitle: '人齐了，就开场。',
-      ownerHint: '邀请朋友入座，或添加自动准备的人机棋手，由你开启对局。',
-      memberHint: '准备好后等待房主开局。只有房主可以管理席位。',
-      readyTitle: '双方就绪，好局即将开始。',
-      ownerDescription: '你是房主，由你落下开局指令。',
-      memberReadyDescription: '你已准备，等待房主开始。',
-      memberWaitingDescription: '准备好后告诉房主你已就绪。',
-    }}
+      ] }}
     media={<><div className={styles.boardPattern} aria-hidden="true" />
       <Brand small /></>}
     onLeave={props.onLeave}

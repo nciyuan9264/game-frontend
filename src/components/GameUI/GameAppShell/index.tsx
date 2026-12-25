@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
-import { Home } from 'lucide-react';
+import { BookOpen, Home, LayoutGrid, Trophy, UserRound } from 'lucide-react';
+import { GameUIProvider } from '@/features/game-core/ui/context';
+import { getGameUIConfig, gameThemeStyle } from '@/features/game-core/ui/registry';
 import { Link, NavLink } from 'react-router-dom';
 import layoutStyles from './index.module.less';
+import { useGameViewport, viewportStyle } from '../GameViewport';
 
 export interface GameShellNavigationItem {
   path: string;
@@ -111,25 +114,36 @@ export function GameAppShell({
   railAvatarSize = 40,
   headerAvatarSize = 36,
 }: GameAppShellProps) {
+  const viewport = useGameViewport();
+  const config = getGameUIConfig(basePath.split('/')[2] ?? '');
+  const fixedNavigation: readonly GameShellNavigationItem[] = config ? [
+    { path: basePath, title: '大厅', desktopLabel: '大厅', mobileLabel: '大厅', icon: <LayoutGrid size={21} /> },
+    { path: `${basePath}/rankings`, title: '排行', desktopLabel: '排行', mobileLabel: '排行', icon: <Trophy size={21} /> },
+    { path: `${basePath}/guide`, title: '玩法', desktopLabel: '玩法', mobileLabel: '玩法', icon: <BookOpen size={21} /> },
+    { path: `${basePath}/me`, title: '我的', desktopLabel: '我的', mobileLabel: '我的', icon: <UserRound size={21} /> },
+  ] : navigation;
+  const canonicalBrand = () => renderBrand();
+  const effectiveHideHeader = hideHeader || !!config && inMatch;
   const shellClassName = [
     rootClassName,
     classes.shell,
     layoutStyles.viewportShell,
     inMatch ? classes.inMatch : '',
     hideRail ? classes.hideRail : '',
-    hideHeader ? classes.hideHeader : '',
+    effectiveHideHeader ? classes.hideHeader : '',
     compactMobileFooter ? layoutStyles.compactMobileShell : '',
   ].filter(Boolean).join(' ');
-  const showRail = !hideRail && (!inMatch || showRailInMatch);
+  const showRail = !hideRail && (!inMatch || !config && showRailInMatch);
   const fallbackProfile = profile ?? { name: '玩家' };
 
-  return <div className={shellClassName} data-game-shell={inMatch ? 'match' : 'app'}>
+  return <GameUIProvider config={config}><div className={shellClassName} data-game-shell={inMatch ? 'match' : 'app'}
+    data-game-type={config?.gameType} data-game-ui-owned={config ? '' : undefined} style={{...config ? gameThemeStyle(config) : {}, ...viewportStyle(viewport)}}>
     {showRail && <aside className={classes.rail}>
       {inMatch
         ? <span className={classes.monogram}>{renderMark()}</span>
         : <Link className={classes.monogram} to={basePath} aria-label={labels.home}>{renderMark()}</Link>}
       {!inMatch && <nav aria-label={labels.navigation}>
-        {navigation.slice(0, 3).map(item => <NavLink
+        {(config ? fixedNavigation : fixedNavigation.slice(0, 3)).map(item => <NavLink
           key={item.path}
           to={item.path}
           end
@@ -160,18 +174,18 @@ export function GameAppShell({
       layoutStyles.shellMain,
       compactMobileFooter ? layoutStyles.compactMobileShell : '',
     ].filter(Boolean).join(' ')}>
-      {!hideHeader && <header className={[
+      {!effectiveHideHeader && <header className={[
         classes.header,
         layoutStyles.shellHeader,
       ].filter(Boolean).join(' ')} data-game-shell-header data-game-shell-frame>
         {inMatch
-          ? <span className={classes.brand} data-game-brand>{renderBrand()}</span>
+          ? <span className={classes.brand} data-game-brand>{canonicalBrand()}</span>
           : <Link
             to={basePath}
             className={classes.brandLink ?? classes.brand}
             data-game-brand
             aria-label={labels.home}
-          >{renderBrand()}</Link>}
+          >{canonicalBrand()}</Link>}
         <span className={classes.divider} data-game-shell-divider />
         <span className={classes.breadcrumb} data-game-shell-breadcrumb>
           {renderBreadcrumb(title)}
@@ -213,8 +227,8 @@ export function GameAppShell({
     {!inMatch && <nav className={[
       classes.mobileNav,
       layoutStyles.shellMobileNav,
-    ].filter(Boolean).join(' ')} aria-label={labels.mobileNavigation}>
-      {navigation.map(item => <NavLink
+    ].filter(Boolean).join(' ')} aria-label={labels.mobileNavigation} data-game-shell-mobile-navigation>
+          {fixedNavigation.map(item => <NavLink
         end
         key={item.path}
         to={item.path}
@@ -225,5 +239,5 @@ export function GameAppShell({
       </NavLink>)}
     </nav>}
     {renderFeedback?.()}
-  </div>;
+  </div></GameUIProvider>;
 }

@@ -1,11 +1,10 @@
+import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft, ArrowRight, BookOpen, Bookmark, Check, ChevronRight, Coins, Crown, Eye,
-  History, Info, Layers, ShieldCheck, X,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, Bookmark, Check, ChevronRight, Coins, Crown, Eye, History, Info, Layers, ShieldCheck, X } from 'lucide-react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { GameMobileTopbar } from '@/components/GameUI/GameMobileTopbar';
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { PlayerAvatar } from '../../components/AppShell';
 import { GemIcon } from '../../components/Artwork';
 import { Dialog } from '../../components/Dialog';
@@ -162,43 +161,16 @@ export function Play({
     bonuses={myDiscounts} selected={ui.selectedGems} interactive={interactive}
     selectionLocked={selectionLocked} onToggle={ui.toggleGem} />;
 
-  return <div className={styles.play}>
-    <GameMobileTopbar
-      onBack={onLeave}
-      backLabel="离开对局"
-      kicker={`SPLENDOR · ${playerIDs.length} 人 · ${roundTitle}`}
-      title={data.roomID}
-      status={data.roomData.turnDeadline && playable && myTurn
+  return <GameMatchViewport topbar={<GameMatchTopbar
+        onBack={onLeave}
+        backLabel="离开对局"
+        kicker={`SPLENDOR · ${playerIDs.length} 人 · ${roundTitle}`}
+        title={data.roomID}
+        status={data.roomData.turnDeadline && playable && myTurn
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-      actions={<>
-        <button type="button" aria-label="商会动态" title="商会动态"
-          onClick={() => ui.openPanel('activity')}><History size={18} /></button>
-        <button type="button" aria-label="对局规则" title="对局规则"
-          onClick={() => ui.openPanel('rules')}><BookOpen size={19} /></button>
-        {data.roomData.gameStatus === 'end' && <button type="button"
-          aria-label="查看结算" title="查看结算"
-          onClick={() => setShowResults(true)}><Eye size={16} /></button>}
-      </>}
-    />
-    <header className={styles.topbar} data-game-desktop-topbar><button type="button" aria-label="离开对局" onClick={onLeave}><ArrowLeft size={21} /></button>
-      <div className={styles.brand}><GemIcon color="Red" size={25} /><span><b>SPLENDOR</b><small>璀 璨 宝 石 · 商 会</small></span></div>
-      <span className={styles.divider} /><div className={styles.roomName}><strong>{data.roomID}</strong>
-        <small>{playerIDs.length} 人 · {roundTitle} · {roundDescription}</small></div>
-      <span className={styles.spacer} />
-      <button type="button" aria-label="商会动态" onClick={() => ui.openPanel('activity')}><History size={18} /></button>
-      <button type="button" aria-label="对局规则" onClick={() => ui.openPanel('rules')}><BookOpen size={19} /></button>
-      <span className={`${styles.timer} ${data.roomData.gameStatus === 'end' ? styles.resultsTimer : ''}`}
-        data-testid="splendor-topbar-status">{data.roomData.gameStatus === 'end'
-          ? <button type="button" aria-label="查看结算" onClick={() => setShowResults(true)}>
-            <Eye size={13} /><span>查看结算</span></button>
-          : data.roomData.turnDeadline && playable && myTurn
-            ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
-            : <b>--</b>}</span>
-    </header>
-    <span className={styles.live} role="status" aria-live="polite">{roundDescription}。{phaseDescription}</span>
-    <main className={styles.content}>
-      <div className={styles.layout}><div className={styles.tableColumn}>
+        actions={[ ...[ { id: 'activity' as const, label: "商会动态", onAction: () => ui.openPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => ui.openPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(data.roomData.gameStatus === 'end' ? [ { id: 'result' as const, label: "查看结算", onAction: () => setShowResults(true), icon: <><Eye size={16} /></> } ] : []) ]} />}><div className={styles.play} data-game-play-content><span className={styles.live} role="status" aria-live="polite">{roundDescription}。{phaseDescription}</span><main className={styles.content}>
+      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}><div className={styles.tableColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <section className={styles.players} aria-label="玩家概览"
         data-player-count={Math.max(0, playerIDs.length - 1)}>
         {playerIDs.map(id => {
@@ -243,7 +215,7 @@ export function Play({
       </section>
       </div>
 
-      <aside className={styles.sidebar}><section className={styles.bankPanel}>
+      <aside className={styles.sidebar} data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="splendor-actions-1" aria-label="当前行动"><section className={styles.bankPanel}>
         <button type="button" className={`${styles.bankPlayer} ${myTurn && playable ? styles.bankPlayerCurrent : ''}`}
           onClick={() => ui.openCollection(data.playerId)} aria-current={myTurn && playable || undefined}>
           <PlayerAvatar name={playerName(data.playerId, data.roomData.players)}
@@ -272,35 +244,25 @@ export function Play({
         <section className={styles.activity}><header><h3><History size={14} />最新动态</h3>
           <button type="button" onClick={() => ui.openPanel('activity')}>全部</button></header>
           <p>{ui.activities[0]?.text || '本次连接还没有新的动作记录。'}</p></section>
-      </aside></div>
-    </main>
-
-    <div className={styles.mobileDock} data-testid="splendor-mobile-bank"><section>{resources}</section>
+      </aside></div></GameMatchLayout>
+    </main><div className={styles.mobileDock} data-testid="splendor-mobile-bank"><section>{resources}</section>
       <div className={styles.mobileWalletHead}><button type="button" onClick={() => ui.openCollection(data.playerId)}>我的资源</button>
         <span>筹码 <b>{tokenTotal(me)} / 10</b></span>
         <button type="button" onClick={() => ui.openCollection(data.playerId)}><Bookmark size={12} />预留 {reserved.length}/3</button></div>
       <div className={styles.mobileActions}><ActionButton disabled={!selectedGemCount || !interactive}
         onClick={() => ui.setSelectedGems({})}><X size={14} />清空</ActionButton>
-        {actionButton}</div></div>
-
-    {ui.panel?.type === 'card' && selectedCard && <CardActionDialog card={selectedCard} player={me}
+        {actionButton}</div></div>{ui.panel?.type === 'card' && selectedCard && <CardActionDialog card={selectedCard} player={me}
       goldAvailable={(data.roomData.gems.Gold ?? 0) > 0} fromReserve={selectedFromReserve}
       interactive={interactive && !selectedOwned} reserveAllowed={canReserve(data, data.playerId)}
-      onClose={closeCard} onBuy={submitBuy} onReserve={submitReserve} />}
-    {ui.panel?.type === 'return' && ui.pendingAction && <ReturnTokensDialog wallet={takeWallet}
-      returns={ui.returns} onChange={ui.setReturns} onCancel={cancelReturn} onConfirm={confirmReturn} />}
-    {ui.panel?.type === 'collection' && selectedPlayer && <CollectionDialog
+      onClose={closeCard} onBuy={submitBuy} onReserve={submitReserve} />}{ui.panel?.type === 'return' && ui.pendingAction && <ReturnTokensDialog wallet={takeWallet}
+      returns={ui.returns} onChange={ui.setReturns} onCancel={cancelReturn} onConfirm={confirmReturn} />}{ui.panel?.type === 'collection' && selectedPlayer && <CollectionDialog
       name={playerName(selectedPlayerID, data.roomData.players)} avatar={selectedPlayerInfo?.avatar}
       ai={selectedPlayerInfo?.ai} player={selectedPlayer} isSelf={selectedPlayerID === data.playerId}
-      onClose={() => ui.closePanel()} onCard={ui.openCard} onNoble={ui.openNoble} />}
-    {ui.panel?.type === 'noble' && selectedNoble && <NobleDetailDialog noble={selectedNoble} player={me}
-      onClose={() => ui.closePanel()} />}
-    {ui.panel?.type === 'activity' && <ActivityDialog entries={ui.activities} onClose={() => ui.closePanel()} />}
-    {ui.panel?.type === 'rules' && <Dialog title="每回合，只做一个选择" eyebrow="CLASSIC SPLENDOR"
+      onClose={() => ui.closePanel()} onCard={ui.openCard} onNoble={ui.openNoble} />}{ui.panel?.type === 'noble' && selectedNoble && <NobleDetailDialog noble={selectedNoble} player={me}
+      onClose={() => ui.closePanel()} />}{ui.panel?.type === 'activity' && <ActivityDialog entries={ui.activities} onClose={() => ui.closePanel()} />}{ui.panel?.type === 'rules' && <Dialog title="每回合，只做一个选择" eyebrow="CLASSIC SPLENDOR"
       onClose={() => ui.closePanel()} footer={<ActionButton variant="primary" onClick={() => ui.closePanel()}>知道了</ActionButton>}>
       <div className={styles.rules}>{rules.map(([title, text], index) => <article key={title}>
         <span>0{index + 1}</span><div><h3>{title}</h3><p>{text}</p></div></article>)}</div>
       <p className={styles.ruleNotice}><ShieldCheck size={16} />身份、回合、支付与终局全部由服务端校验。</p>
-    </Dialog>}
-  </div>;
+    </Dialog>}</div></GameMatchViewport>;
 }

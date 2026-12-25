@@ -10,7 +10,8 @@ const api = vi.hoisted(() => ({
   listMyGames: vi.fn(),
 }));
 
-vi.mock('@/features/game-core/api/auth', () => ({
+vi.mock('@/features/game-core/api/auth', async importOriginal => ({
+  ...await importOriginal<typeof import('@/features/game-core/api/auth')>(),
   getProfile: api.getProfile,
   logout: vi.fn(),
 }));
@@ -21,7 +22,7 @@ vi.mock('@/features/game-core/api/history', () => ({
 }));
 
 beforeEach(() => {
-  api.getProfile.mockResolvedValue({ id: '1', name: 'Alice', email: '', avatar: '' });
+  api.getProfile.mockResolvedValue({ roles: [], id: '1', name: 'Alice', email: '', avatar: '' });
   api.getLeaderboard.mockResolvedValue({
     gameType: 'davinci',
     entries: [{ userID: 1, playerID: '1', displayName: 'Alice-1', totalGames: 2, wins: 1, winRate: .5 }],
