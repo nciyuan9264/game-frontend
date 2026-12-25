@@ -51,6 +51,14 @@
 - `result-avatar-baseline.spec.ts` 从基线注册表枚举全部 21 款游戏，渲染各自实际的 Results/AppShell，覆盖 5 个 PC/mobile 视口、宽源图片、AI 与长昵称。另测 Yahtzee 单人结果和故意恢复旧伸缩规则的反例。
 - 有些游戏在桌面结算中展示终局棋盘，或使用角色立绘/军徽，没有玩家头像；For Sale 的移动结算只显示姓名以保留财富列。按实际组件验收，不把这些内容强行改成头像。
 
+## 结算分项与总分
+
+- 分项标签和数值使用独立列；标签可换行，数值和单位右对齐。禁止将名称、冒号和数字合并成普通段落作为得分明细。
+- 分项完整显示，包括 0 分奖励。总分使用服务端结果，置于分隔线下，字号高于分项；前端不重新计算总分。
+- Yahtzee、Catan、Ticket to Ride、Seven Wonders Duel、Carcassonne 复用 `GameResultBreakdown`。规则、奖励、扣分和说明由游戏适配器提供。
+- 桌面 `GameFinalResult` 的 `desktopLayout="columns"` 使用 Acquire 的 1370px 内容边界、1.5:1 双列与 25px gap；1180px 以下改为纵向布局，移动端继续使用共享内容流。其他专属结算可保留已有布局。
+- `result-breakdown-baseline.spec.ts` 验证 5 款游戏、5 个视口的数值列、总分层级、0 分、响应式列数和头像比例，并注入数值错位反例。
+
 ## 已有流程与布局回归
 
 发布门禁还包含此前发现的问题：

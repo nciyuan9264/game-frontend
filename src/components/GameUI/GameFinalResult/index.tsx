@@ -15,6 +15,7 @@ export interface GameFinalResultProps {
   actions: ReactNode;
   footerNote?: ReactNode;
   mobileInset: 'self' | 'host';
+  desktopLayout?: 'columns';
   className?: string;
   heroClassName?: string;
   contentClassName?: string;
@@ -33,6 +34,7 @@ export function GameFinalResult({
   actions,
   footerNote,
   mobileInset,
+  desktopLayout,
   className,
   heroClassName,
   contentClassName,
@@ -47,6 +49,7 @@ export function GameFinalResult({
     className={classes(styles.page, className)}
     data-game-final-result
     data-game-final-result-inset={mobileInset}
+    data-game-final-result-layout={desktopLayout}
     data-testid={testId}
   >
     <section

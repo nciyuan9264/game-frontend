@@ -83,7 +83,8 @@
     "e2e/replay-recovery.spec.ts",
     "e2e/sevenwonders-replay-phases.spec.ts",
     "e2e/tickettoride-ticket-entry.spec.ts",
-    "e2e/result-avatar-baseline.spec.ts"
+    "e2e/result-avatar-baseline.spec.ts",
+    "e2e/result-breakdown-baseline.spec.ts"
   ],
   "nativeSelectExceptions": {
     "src/features/othello/dev/Preview.tsx": 1,
