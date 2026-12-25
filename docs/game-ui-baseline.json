@@ -80,7 +80,8 @@
     "e2e/six-game-dialog-replay.spec.ts",
     "e2e/six-game-public-controls.spec.ts",
     "e2e/replay-recovery.spec.ts",
-    "e2e/sevenwonders-replay-phases.spec.ts"
+    "e2e/sevenwonders-replay-phases.spec.ts",
+    "e2e/tickettoride-ticket-entry.spec.ts"
   ],
   "nativeSelectExceptions": {
     "src/features/othello/dev/Preview.tsx": 1,
