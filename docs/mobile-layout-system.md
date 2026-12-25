@@ -3,6 +3,10 @@
 This contract applies to game pages at `max-width: 767px`. It standardizes
 geometry while every game keeps its colors, type, artwork, and copy.
 
+Executable rules and the production publishing gate are documented in
+[Gamebus UI baseline](game-ui-baseline.md) and configured in
+[game-ui-baseline.json](game-ui-baseline.json).
+
 ## Layout
 
 - The app shell owns `block-size: 100dvh`.

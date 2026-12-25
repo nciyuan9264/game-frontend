@@ -158,3 +158,5 @@
 .az-pattern-eligible { background: #edc58535; border-color: #b0823266; }
 
 .az-replay-grid:has(> :only-child) { max-width: 650px; grid-template-columns: minmax(0, 1fr); }
+
+.az-source-panel h2 { align-items:center; }

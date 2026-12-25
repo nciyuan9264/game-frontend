@@ -1,0 +1,10 @@
+/* Scroll owners keep their overflow behavior; only scrollbar chrome is hidden. */
+[data-game-shell], [data-game-shell] *, [data-game-dialog], [data-game-dialog] * {
+  scrollbar-width: none !important;
+}
+[data-game-shell]::-webkit-scrollbar, [data-game-shell] *::-webkit-scrollbar,
+[data-game-dialog]::-webkit-scrollbar, [data-game-dialog] *::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}

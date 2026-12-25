@@ -21,8 +21,8 @@ export function GameAvatar({
   className,
   renderFallback,
 }: GameAvatarProps) {
-  const style: CSSProperties = { width: size, height: size };
-  return <span className={className} style={style} aria-hidden="true">
+  const style: CSSProperties = { width: size, height: size, flexShrink: 0 };
+  return <span className={className} style={style} aria-hidden="true" data-game-avatar>
     {avatar
       ? <img src={avatar} alt="" referrerPolicy="no-referrer" />
       : renderFallback({ name, ai, size })}

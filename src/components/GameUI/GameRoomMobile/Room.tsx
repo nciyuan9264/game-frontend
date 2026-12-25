@@ -130,7 +130,7 @@ export function GameMobileRoom({
         data-game-mobile-room-table>
         <header><span><Users size={15} />{gameLabel}<i />
           {players.length} / {seats.length} 人</span>
-          <div className={styles.preparation}><span className={styles.done}>
+          <div className={styles.preparation} data-game-room-preparation><span className={styles.done}>
             <Check size={11} />入座</span><i /><span className={styles.active}>
               02 准备</span><i /><span>03 开局</span></div>
         </header>

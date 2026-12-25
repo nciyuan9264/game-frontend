@@ -8,6 +8,7 @@ import { RenderRoutes } from './route/render-routes';
 import { initApi } from './api';
 import './styles/fonts.css';
 import './styles/game-mobile-layout.css';
+import './styles/game-ui-baseline.css';
 import './index.css';
 
 async function bootstrap() {
