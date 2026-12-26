@@ -16,15 +16,16 @@ for (const [width, height] of [[320, 568], [360, 800], [390, 844], [390, 640], [
     await page.setViewportSize({ width, height });
     await page.addInitScript(({ frame }) => {
       let current: FixtureSocket;
+      let pending: { commandID: string } | undefined;
       class FixtureSocket {
         static CONNECTING = 0; static OPEN = 1; static CLOSED = 3;
         readyState = 0; url: string; onopen: ((event: Event) => void) | null = null; onmessage: ((event: MessageEvent) => void) | null = null; onclose: ((event: CloseEvent) => void) | null = null;
         constructor(url: string) { this.url = url; current = this; setTimeout(() => { this.readyState = 1; this.onopen?.(new Event('open')); this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(frame) })); }); }
-        send() { /* Read-only engine fixtures; selection is local UI state. */ }
+        send(message: string) { const command = JSON.parse(message) as { commandID?: string }; if (command.commandID) pending = { commandID: command.commandID }; }
         close() { this.readyState = 3; this.onclose?.(new CloseEvent('close', { code: 1000, wasClean: true })); }
       }
       window.WebSocket = FixtureSocket as unknown as typeof WebSocket;
-      (window as unknown as { publishCatanFrame: (value: unknown) => void }).publishCatanFrame = value => current.onmessage?.(new MessageEvent('message', { data: JSON.stringify(value) }));
+      (window as unknown as { publishCatanFrame: (value: unknown) => void }).publishCatanFrame = value => { const next = value as typeof frame; if (pending) { current.onmessage?.(new MessageEvent('message', { data: JSON.stringify({ schemaVersion: 2, type: 'COMMAND_RESULT', roomID: next.roomID, matchID: next.matchID, seq: next.seq, commandID: pending.commandID, accepted: true }) })); pending = undefined; } current.onmessage?.(new MessageEvent('message', { data: JSON.stringify(value) })); };
     }, { frame: initial });
     const view = initial.view.catan;
     await page.route('**/platform/**', route => {

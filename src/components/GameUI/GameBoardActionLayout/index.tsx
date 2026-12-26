@@ -13,11 +13,11 @@ export interface GameBoardActionLayoutProps {
 /** Keep the board's geometry independent of the amount of action content. */
 export function GameBoardActionLayout({ board, actions, className = '', label, actionBudget = { normal: 248, compact: 228 } }: GameBoardActionLayoutProps) {
   const style = { '--game-board-action-normal': `${actionBudget.normal}px`, '--game-board-action-compact': `${actionBudget.compact}px` } as CSSProperties;
-  return <main className={`${styles.layout} ${className}`} style={style} aria-label={label}
+  return <section className={`${styles.layout} ${className}`} style={style} aria-label={label}
     data-game-board-action-layout data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label={label}>
     <div className={styles.board} data-game-board-area>{board}</div>
     <div className={styles.actions} data-game-board-actions>{actions}</div>
-  </main>;
+  </section>;
 }
 
 export interface GameActionPanelProps {
