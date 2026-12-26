@@ -79,6 +79,7 @@ for (const [width, height] of [[320, 568], [393, 695], [390, 844], [1440, 900], 
     if (width < 768) {
       const market = await root.locator('section').filter({ has: page.getByRole('heading', { name: /公司行情/ }) }).boundingBox();
       const board = await grid.locator('..').boundingBox();
+      if (width === 393 && height === 695) await expect(root.locator('section').filter({ has: page.getByRole('heading', { name: /公司行情/ }) }).locator('table')).toBeVisible();
       expect(market!.x - body!.x).toBeCloseTo(14, 0); expect(board!.x - body!.x).toBeCloseTo(14, 0);
       expect(body!.x + body!.width - market!.x - market!.width).toBeCloseTo(14, 0);
       expect(body!.x + body!.width - board!.x - board!.width).toBeCloseTo(14, 0);
