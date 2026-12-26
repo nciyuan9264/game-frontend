@@ -20,7 +20,7 @@ for (const [width, height] of [[320, 568], [360, 800], [390, 844], [390, 640], [
       expect(geometry.rows).toBe(3);
       expect(geometry.boardRegion).toBe('board');
       expect(geometry.islandScroll).toBeLessThanOrEqual(1);
-      expect(geometry.board.height).toBeGreaterThanOrEqual(width < 768 ? height <= 640 ? 150 : 250 : 300);
+      expect(geometry.board.height).toBeGreaterThanOrEqual(width < 768 ? height <= 640 ? 150 : height <= 720 ? 200 : 250 : 300);
       expect(geometry.workspace.bottom).toBeGreaterThanOrEqual(geometry.content.bottom - 24);
       expect(geometry.pageHeight).toBeLessThanOrEqual(height + 1);
       expect(geometry.pageWidth).toBeLessThanOrEqual(width + 1);

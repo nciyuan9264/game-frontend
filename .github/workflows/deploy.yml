@@ -54,7 +54,7 @@ jobs:
 
       - name: Verify shared layout and Carcassonne interactions before publishing
         working-directory: game/game-frontend
-        run: pnpm exec playwright test e2e/room-settings-c.spec.ts e2e/carcassonne-board-fit.spec.ts e2e/carcassonne-map-interaction.spec.ts e2e/carcassonne-meeple-compact.spec.ts e2e/game-match-spacing.spec.ts e2e/svg-board-press.spec.ts e2e/game-ui-contract.spec.ts --workers=4
+        run: pnpm exec playwright test e2e/room-settings-c.spec.ts e2e/carcassonne-board-fit.spec.ts e2e/carcassonne-map-interaction.spec.ts e2e/carcassonne-meeple-compact.spec.ts e2e/game-match-spacing.spec.ts e2e/svg-board-press.spec.ts e2e/game-ui-contract.spec.ts e2e/catan-stable-layout.spec.ts e2e/catan-board-height.spec.ts --workers=4
 
       - name: Preserve game UI regression evidence
         if: always()

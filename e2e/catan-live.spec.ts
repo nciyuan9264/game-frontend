@@ -39,6 +39,8 @@ for (const width of [1440, 390, 320]) {
     expect(views.at(-1)?.playerData['preview-player'].roads).toBe(initial.playerData['preview-player'].roads + 1);
     await page.getByRole('button', { name: '取消建造', exact: true }).click();
     await page.getByRole('button', { name: width < 768 ? '交易' : '发起交易', exact: true }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
     await page.getByRole('button', { name: '银行与港口', exact: true }).click();
     await page.getByRole('button', { name: '给出矿石', exact: true }).click();
     await page.getByRole('button', { name: '获得木材', exact: true }).click();

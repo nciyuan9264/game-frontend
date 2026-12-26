@@ -93,6 +93,14 @@
 
 每个游戏提供：最小可辨识棋盘/目标尺寸、可用宽高约束、Tall/Regular/Compact 模块优先级、主要行动及可用性。核心模块不可被装饰、secondary 模块或全局 nav 挤出视口。
 
+### 稳定棋盘与操作区：GameBoardActionLayout / GameActionPanel
+
+`GameBoardActionLayout` 接收 board、actions 和静态 `actionBudget`（normal / compact）。在同一视口中，移动端按这份游戏预算给操作区分配固定空间，棋盘使用剩余空间；正文长短、候选数量和当前玩家不改变两块区域的尺寸。极短窗口按容器比例限制操作预算，仍保留局部模块浏览和主要行动。
+
+`GameActionPanel` 将具名滚动正文与固定 primary 分开。当前步骤替换正文与按钮状态，不能改变主要行动区外框。两个组件从 `GameUI` 导出，游戏只提供自己的内容、主题、实际回调和覆盖各阶段的预算。
+
+新建或改造具有“棋盘 + 下方操作”结构的游戏时复用这套组件；其他布局也必须按主规范保证场景内几何稳定。旧游戏是否完成逐阶段迁移需要真实测量后登记，不能因为组件新增就标记所有游戏已经稳定。
+
 ## 6. 统一游戏 UI 配置（身份与基础呈现已实现）
 
 `features/home/model/gameCatalog.ts` 是唯一游戏身份目录。`features/game-core/ui/registry.tsx` 通过它派生全部游戏配置，使用 `Record<GameUIID, ...>` 校验标识和文案，避免遗漏新游戏。

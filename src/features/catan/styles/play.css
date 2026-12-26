@@ -18,3 +18,35 @@
 .ct-public-stats dt { color:var(--ct-muted); font-size:12px; }
 .ct-public-stats dd { margin:0; color:var(--ct-gold); font-size:18px; font-weight:600; }
 .ct-public-hint { margin-top:16px; color:var(--ct-muted); font-size:11px; }
+
+/* Phase changes only replace content inside the action budget, never board geometry. */
+.ct-mobile-command {display:grid;grid-template-rows:minmax(0,1fr) 40px;gap:8px;overflow:hidden;}
+.ct-mobile-command nav {grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:6px;}
+.ct-mobile-command .ct-action-panel {height:100%;min-height:0;}
+.ct-action-panel .ct-action-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;}
+.ct-action-heading>button {display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--ct-gold);flex:none;}
+.ct-action-panel [data-game-primary-action]>button {margin:0;width:100%;}
+.ct-action-panel [data-game-action-body]>.ct-resource-hand {margin:8px 0;}
+.ct-play-aside>.ct-action-panel {flex:0 0 310px;}
+@media(max-width:767px) {
+ .ct-phase {display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:26px;font-size:12px;line-height:18px;}
+ .ct-phase>span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+ .ct-mobile-command .ct-action-panel {padding:0;}
+ .ct-mobile-command .ct-action-panel [data-game-action-body] {padding-right:3px;}
+ .ct-mobile-command .ct-action-panel h2 {font-size:14px;line-height:20px;}
+ .ct-mobile-command .ct-action-panel p {font-size:12px;line-height:18px;margin:5px 0;}
+ .ct-mobile-command .ct-candidate-options {margin:6px 0;}
+ .ct-mobile-command .ct-selection-meta {min-height:36px;}
+ .ct-mobile-command .ct-selection-meta>button {min-height:36px;}
+ .ct-mobile-command .ct-action-heading {height:20px;}
+ .ct-mobile-command .ct-action-heading>button {width:36px;height:36px;margin:-8px 0;}
+ .ct-mobile-command .ct-resource-hand>div {min-height:40px;padding:4px 2px;}
+ .ct-mobile-command .ct-resource-hand small {display:none;}
+ .ct-mobile-command .ct-build-actions {margin:6px 0;}
+ .ct-mobile-command nav>button {min-height:40px;padding:0 5px;font-size:11px;}
+}
+@media(max-width:767px) and (max-height:640px) {
+ .ct-phase {min-height:20px;}
+ .ct-mobile-command {gap:4px;--game-action-panel-gap:4px;}
+ .ct-mobile-command .ct-action-panel p {margin:3px 0;}
+}
