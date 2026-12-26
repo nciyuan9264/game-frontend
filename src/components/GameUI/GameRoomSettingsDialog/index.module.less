@@ -1,0 +1,65 @@
+.dialog.dialog {
+  [data-game-dialog-header] { padding: 28px 24px 16px; border-bottom: 0; }
+  [data-game-dialog-header] button {
+    top: 22px; right: 16px; border: 0; background: transparent;
+    color: var(--game-dialog-close-text, var(--game-muted, var(--game-ui-muted)));
+  }
+  [data-game-dialog-header] button > svg { width: 20px; height: 20px; }
+  [data-game-dialog-body] { padding: 8px 24px 12px; }
+  [data-game-dialog-footer] { padding: 20px 24px max(20px, env(safe-area-inset-bottom)); border-top: 0; background: transparent; }
+  [data-game-dialog-footer] > button {
+    width: 100%; min-height: 48px; font-size: 14px;
+    background-color: var(--game-primary, var(--game-ui-accent));
+    background-image: var(--game-primary-gradient, none);
+    border-color: var(--game-primary-border, var(--game-ui-accent));
+    color: var(--game-primary-text, var(--game-ui-background)) !important;
+  }
+}
+
+.settings { min-width: 0; }
+.toggle {
+  display: flex; width: 100%; min-height: 62px; align-items: center;
+  justify-content: space-between; gap: 16px; border: 0; padding: 0;
+  background: transparent; color: var(--game-text, var(--game-ui-text));
+  font: inherit; text-align: left; cursor: pointer;
+  &:focus-visible { outline: 2px solid var(--game-accent, var(--game-ui-accent)); outline-offset: 5px; border-radius: 6px; }
+  &:disabled { cursor: default; }
+  &:disabled .track { opacity: .6; }
+}
+.settings .toggle:disabled { opacity: 1; }
+.settings .toggle { transform: none !important; filter: none !important; }
+.copy {
+  min-width: 0;
+  b { display: block; font-size: 16px; font-weight: 500; line-height: 1.5; }
+  small { display: block; margin-top: 6px; color: var(--game-muted, var(--game-ui-muted)); font-size: 12px; line-height: 1.6; }
+}
+.track {
+  position: relative; display: block; width: 50px; height: 30px; flex: none;
+  border-radius: 999px; background: var(--game-line, var(--game-ui-line));
+  transition: background-color .16s;
+  i { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: var(--game-muted, var(--game-ui-muted)); transition: transform .16s, background-color .16s; }
+  &[data-checked='true'] { background: var(--game-accent, var(--game-ui-accent)); }
+  &[data-checked='true'] i { transform: translateX(20px); background: var(--game-bg, var(--game-ui-background)); }
+}
+.status { min-height: 18px; margin-top: 20px; color: var(--game-accent, var(--game-ui-accent)); font-size: 12px; line-height: 1.5; }
+.error { color: var(--game-danger, var(--game-text, var(--game-ui-text))); }
+.note { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; color: var(--game-muted, var(--game-ui-muted)); font-size: 12px; line-height: 1.6; }
+.note > svg { flex: none; margin-top: calc((1.6em - 14px) / 2); }
+.note > span { min-width: 0; }
+.fields { display: grid; min-width: 0; gap: 12px; margin-top: 20px; }
+.fields p { color: var(--game-muted, var(--game-ui-muted)); font-size: 12px; }
+.roomCode {
+  display: flex; min-width: 0; align-items: center; gap: 12px;
+  margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--game-line, var(--game-ui-line));
+  color: var(--game-muted, var(--game-ui-muted));
+  > span { flex: none; font-size: 11px; }
+  code { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+  button { display: grid; width: 44px; height: 44px; flex: none; place-items: center; padding: 0; border: 0; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--game-accent, var(--game-ui-accent)); outline-offset: 2px; }
+}
+.loader { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (min-width: 768px) {
+  .dialog.dialog[open] { width: min(590px, calc(100% - 48px)); max-width: 590px; }
+}
+@media (prefers-reduced-motion: reduce) { .loader { animation: none; } .track, .track i { transition: none; } }

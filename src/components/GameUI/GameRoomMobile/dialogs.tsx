@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, Copy, Globe, Lock, Plus, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Copy, Plus, ShieldCheck } from 'lucide-react';
 import { ActionButton } from '../ActionButton';
 import { ResponsiveDialog } from '../ResponsiveDialog';
 import type { GameMobileRoomFact, GameMobileRoomPlayer } from './types';
@@ -60,48 +60,9 @@ export function GameMobileRoomInviteDialog({
   </ResponsiveDialog>;
 }
 
-export interface GameMobileRoomSettingsDialogProps extends BaseDialogProps {
-  roomID: string;
-  visibility: 'public' | 'private';
-  onVisibilityChange: (value: 'public' | 'private') => void;
-  fields?: ReactNode;
-  hint: ReactNode;
-  enabled: boolean;
-  onSave: () => void;
-}
-
-export function GameMobileRoomSettingsDialog({
-  roomID,
-  visibility,
-  onVisibilityChange,
-  fields,
-  hint,
-  enabled,
-  onSave,
-  onClose,
-  themeClassName,
-}: GameMobileRoomSettingsDialogProps) {
-  return <ResponsiveDialog title="房间设置" eyebrow="ROOM SETTINGS"
-    onClose={onClose} themeClassName={themeClassName}
-    footer={<><ActionButton onClick={onClose}>取消</ActionButton>
-      <ActionButton variant="primary" disabled={!enabled} onClick={onSave}>
-        保存设置<ArrowRight size={15} /></ActionButton></>}>
-    <div className={styles.settingsForm}>{fields}
-      <div className={styles.roomCode}><span>房间号</span><b>{roomID}</b></div>
-      <div className={styles.settingsChoices}>{(['public', 'private'] as const)
-        .map(value => <button type="button" key={value}
-          aria-pressed={visibility === value}
-          onClick={() => onVisibilityChange(value)}>
-          {value === 'public' ? <Globe size={21} /> : <Lock size={21} />}
-          <span><b>{value === 'public' ? '公开房间' : '私密房间'}</b>
-            <small>{value === 'public' ? '显示在大厅' : '通过房间号加入'}</small></span>
-          {visibility === value && <Check size={14} />}
-        </button>)}</div>
-      <div className={styles.dialogHint}><ShieldCheck size={15} />
-        <span>{hint}</span></div>
-    </div>
-  </ResponsiveDialog>;
-}
+// Compatibility name; both PC and mobile use the same settings component.
+export { GameRoomSettingsDialog as GameMobileRoomSettingsDialog } from '../GameRoomSettingsDialog';
+export type { GameRoomSettingsDialogProps as GameMobileRoomSettingsDialogProps } from '../GameRoomSettingsDialog';
 
 export interface GameMobileRoomRemoveDialogProps extends BaseDialogProps {
   playerName: ReactNode;

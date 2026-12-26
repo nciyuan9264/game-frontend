@@ -8,7 +8,7 @@ import { warChestRoomInviteURL } from '../../adapters';
 import type { WarChestSession } from '../../hooks/useWarChestSession';
 import type { MatchSnapshot } from '../../session';
 import { matchCanStart, setupModeName } from '../../selectors';
-import type { SetupMode, Visibility } from '../../types';
+import type { SetupMode } from '../../types';
 import { UNITS, type UnitId } from '../../model';
 import { Coin, Crest, HERO, TroopArt } from '../../visuals';
 import { PlayerAvatar } from '../../components/Shell';
@@ -61,7 +61,7 @@ export function Room({
   const [panel, setPanel] = useState<'invite' | 'settings' | 'remove' | 'start'>();
   const [target, setTarget] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const enabled = session.connection.status === 'connected' && !session.pending;
   const owner = data.playerID === data.ownerID;
   const players = Object.entries(data.players);
@@ -193,7 +193,6 @@ export function Room({
         extension={setupExtension}
         onLeave={onLeave}
         onSettings={() => {
-          setVisibility(data.visibility);
           setPanel('settings');
         }}
         onInvite={() => {
@@ -212,11 +211,10 @@ export function Room({
           ready: !data.players[data.playerID]?.ready,
         })}
         onStart={() => setPanel('start')}
-      /><StandardGameRoomPageDialogs
+      /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={getPlayerName}
@@ -231,17 +229,9 @@ export function Room({
         ]}
         startHint="双方军袋将由服务端初始化并自动抽取首轮指令。开局后编成、阵营与先手锁定。"
         themeClassName="warchest-root"
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(inviteURL, '邀请链接已复制')}
-        onSaveSettings={() => {
-          if (session.submit('room_update_settings', {
-            visibility,
-            turnTimeoutSeconds: 90,
-          })) {
-            close();
-          }
-        }}
+        onUpdateVisibility={visibility => session.submit('room_update_settings', { visibility, turnTimeoutSeconds: 90 })}
         onConfirmRemove={() => {
           if (session.submit('match_remove_player', { playerID: target })) close();
         }}

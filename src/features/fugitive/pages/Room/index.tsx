@@ -14,7 +14,6 @@ import type { FugitiveSession } from '../../hooks/useFugitiveSession';
 import type { MatchSnapshot } from '../../model/session';
 import type {
   Role,
-  Visibility,
 } from '../../model/types';
 import { roleName } from '../../components/Visual';
 
@@ -36,7 +35,7 @@ export function Room({
   >();
   const [target, setTarget] = useState('');
   const [copyMessage, setCopyMessage] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const enabled = session.connection.status === 'connected' && !session.pending;
   const owner = data.playerID === data.ownerID;
 
@@ -57,7 +56,6 @@ export function Room({
     }
   };
   const openSettings = () => {
-    setVisibility(data.visibility);
     setPanel('settings');
   };
   const getPlayerName = (playerID: string) =>
@@ -125,11 +123,10 @@ export function Room({
           ready: !data.players[data.playerID]?.ready,
         })}
         onStart={() => setPanel('start')}
-      /><StandardGameRoomPageDialogs
+      /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={getPlayerName}
@@ -144,12 +141,9 @@ export function Room({
         ]}
         startHint="逃亡者先放置 1–2 个藏身点，追捕者随后抽取两张线索并开始搜查。"
         themeClassName={fugitiveDialogThemeClassName}
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(inviteURL, '邀请链接已复制')}
-        onSaveSettings={() => {
-          if (session.submit('room_update_settings', { visibility })) close();
-        }}
+        onUpdateVisibility={visibility => session.submit('room_update_settings', { visibility })}
         onConfirmRemove={() => {
           if (session.submit('match_remove_player', { playerID: target })) close();
         }}

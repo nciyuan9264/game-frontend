@@ -70,10 +70,13 @@ for (const game of games) for (const [width, height] of sizes) {
     await page.getByRole('button', { name: '再等一下', exact: true }).click();
     await page.getByRole('button', { name: '房间设置', exact: true }).click();
     await checkDialog(page, width, height);
-    const privateChoice = page.getByRole('dialog').getByRole('button', { name: /私密房间/ });
-    await privateChoice.click();
-    await expect(privateChoice).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: '取消', exact: true }).click();
+    const settings = page.locator('[data-game-room-settings]');
+    const visibility = settings.getByRole('switch', { name: '在大厅展示' });
+    const initialVisibility = await visibility.getAttribute('aria-checked');
+    await visibility.click();
+    await expect(visibility).toHaveAttribute('aria-checked', initialVisibility === 'true' ? 'false' : 'true');
+    await expect(settings.getByRole('status')).toContainText('更改已生效');
+    await page.getByRole('button', { name: '完成', exact: true }).click();
     await page.getByRole('button', { name: '邀请好友', exact: true }).click();
     await checkDialog(page, width, height);
     await expect(page.getByLabel('分享房间号')).toHaveValue(`PREVIEW-${game.toUpperCase()}`);

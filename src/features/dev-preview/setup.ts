@@ -534,6 +534,20 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
     }
 
     send(message: string) {
+      // Development-only room metadata response; gameplay stays engine-backed/read-only.
+      const common = JSON.parse(message) as { type: string; commandID: string; payload?: { common?: { roomSettings?: { visibility?: 'public' | 'private' } } } };
+      if (common.type === 'room_update_settings') {
+        const state = snapshot as { type: string; seq: number; roomID: string; matchID: string; visibility?: 'public' | 'private' };
+        const visibility = common.payload?.common?.roomSettings?.visibility;
+        if (state.type === 'MATCH_SYNC' && (visibility === 'public' || visibility === 'private')) {
+          snapshot = { ...state, seq: state.seq + 1, visibility };
+          window.setTimeout(() => {
+            this.onmessage?.(new MessageEvent('message', { data: JSON.stringify(snapshot) }));
+            this.onmessage?.(new MessageEvent('message', { data: JSON.stringify({ schemaVersion: 2, type: 'COMMAND_RESULT', roomID: state.roomID, matchID: state.matchID, seq: state.seq + 1, commandID: common.commandID, accepted: true }) }));
+          });
+          return;
+        }
+      }
       if((scene==='ui-play'||scene==='ui-state')){const command=JSON.parse(message)as{commandID:string};const state=snapshot as{seq:number;roomID:string;matchID:string};window.setTimeout(()=>this.onmessage?.(new MessageEvent('message',{data:JSON.stringify({...state,schemaVersion:2,type:'COMMAND_RESULT',view:undefined,commandID:command.commandID,accepted:false,message:'布局场景为只读，交互验证请连接真实引擎'})})));return;}
       if (game === 'yahtzee') {
         const command = JSON.parse(message) as { commandID: string };
