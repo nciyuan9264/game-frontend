@@ -52,7 +52,6 @@
   .az-mobile-action .az-impact small { font-size: 12px; line-height: 1.5; }
   .az-mobile-action .az-impact b { font-size: 14px; line-height: 1.4; }
   .az-mobile-action .az-action-panel > button { min-height: 44px; margin-top: 8px; font-size: 12px; }
-  .az-mobile-action .az-action-panel > .az-round-hint { display: block; margin: 0; font-size: 12px; line-height: 1.5; }
   .az-round-cards { grid-template-columns: minmax(0, 1fr); gap: var(--game-mobile-section-gap); }
   .az-round-card { padding: var(--game-mobile-surface-padding); }
   .az-round-summary > header h2 { font-size: 18px; }

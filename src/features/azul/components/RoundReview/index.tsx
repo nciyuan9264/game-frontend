@@ -5,6 +5,7 @@ import type { GameSnapshot } from '../../model/session';
 import { playerName } from '../../model/session';
 import { PlayerAvatar } from '../AppShell';
 import { PlayerBoard } from '../PlayerBoard';
+import { signedScore } from '../../model/roundScore';
 
 export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, finalReview = false }: {
   data: GameSnapshot;
@@ -31,6 +32,7 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
             <div className="az-round-score" aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong>{result.after}<small> 分</small></strong></div>
           </header>
           <dl className="az-round-totals"><div><dt>上墙</dt><dd>+{result.gain}<small> 分</small></dd></div><div><dt>地板</dt><dd className={result.penalty > 0 ? 'az-round-deduction' : ''}>−{result.penalty}<small> 分</small></dd></div>
+            <div><dt>本轮实际</dt><dd>{signedScore(result.after - result.before)}<small> 分</small></dd></div>
             {result.bonus.total > 0 && <div><dt>终局奖励</dt><dd>+{result.bonus.total}<small> 分</small></dd></div>}
           </dl>
           {result.after === 0 && result.before + result.gain < result.penalty && <p className="az-round-floor-limit">分数最低为 0 分。</p>}

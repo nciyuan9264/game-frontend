@@ -2643,6 +2643,7 @@ export interface AzulRoomData {
   transitionDeadline?: string;
   players: Record<string, RoomPlayer>;
   playerOrder: string[];
+  roundPreview?: Record<string, AzulRoundResult>;
 }
 
 export interface AzulRoomView {
