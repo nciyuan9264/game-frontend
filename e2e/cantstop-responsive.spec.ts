@@ -410,9 +410,9 @@ test('Cant Stop mobile choose phase keeps pairing controls visible',
         borderWidth: getComputedStyle(element).borderWidth,
       })),
     ]);
-    expect(timerBox?.height).toBe(22);
-    expect(rulesBox).toMatchObject({ width: 34, height: 34 });
-    expect(menuBox).toMatchObject({ width: 34, height: 34 });
+    expect(timerBox?.height).toBe(24);
+    expect(rulesBox).toMatchObject({ width: 44, height: 44 });
+    expect(menuBox).toMatchObject({ width: 44, height: 44 });
     expect(timerStyle).toEqual({ borderRadius: '6px', borderWidth: '1px' });
     await capture(page, info, 'topbar-mobile');
 

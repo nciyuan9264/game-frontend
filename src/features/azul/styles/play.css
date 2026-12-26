@@ -200,3 +200,11 @@
 .az-replay-grid:has(> :only-child) { max-width: 650px; grid-template-columns: minmax(0, 1fr); }
 
 .az-source-panel h2 { align-items:center; }
+
+.az-player-board {padding:var(--game-match-surface-padding,18px)}
+.az-round-review {gap:var(--game-match-section-gap,14px);padding-bottom:0}
+.az-round-cards {gap:var(--game-match-section-gap,14px)}
+.az-round-card {padding:var(--game-match-surface-padding,18px)}
+
+.az-round-summary > header{margin-bottom:var(--game-match-control-gap,8px)}
+.az-round-artwork[open] > summary{margin-bottom:var(--game-match-control-gap,8px)}

@@ -272,7 +272,7 @@ function BattleContent({
           ? <TurnCountdown bare secondsOnly deadline={game.turnDeadline} />
           : undefined}
         actions={[ ...[ { id: 'rules' as const, label: "查看对局规则", onAction: () => setPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(end ? [ { id: 'result' as const, label: "打开终局结算", onAction: () => setShowResults(true), icon: <><Trophy size={19} /></> } ] : [ { id: 'settings' as const, label: "打开对局菜单", onAction: () => setPanel('menu'), icon: <><MoreHorizontal size={21} /></> } ]) ]} />}><div className={`warchest-root battle-app ${myTurn ? 'is-your-turn' : ''}`}
-      data-testid="warchest-battle" data-round={game.round} data-phase={game.phase} data-game-play-content><div className="battle-atmosphere" aria-hidden="true" /><div className="battle-surface" data-testid="warchest-battle-surface">
+      data-testid="warchest-battle" data-round={game.round} data-phase={game.phase} data-game-play-content data-game-match-flow="column"><div className="battle-atmosphere" aria-hidden="true" /><div className="battle-surface" data-game-match-body data-game-match-group data-testid="warchest-battle-surface">
       <header className="battle-header" data-game-desktop-topbar><button className="icon-button back-lobby" type="button"
         aria-label="退出对局" onClick={onLeave}><ArrowLeft size={20} /></button><Brand />
         <div className="battle-room"><span /><b>{roomName}</b><small>房间 {roomID}</small></div>

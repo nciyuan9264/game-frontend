@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { ArrowRight, BookOpen, Check, ChevronRight, Flag, History, Info, Layers, Lightbulb, Maximize2, ShieldCheck, Trophy, X } from 'lucide-react';
@@ -152,6 +153,7 @@ export function Play({
   onStartNextMatch?: () => Promise<boolean>;
   startNextMatchPending?: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const ui = useHivePlayUI(data);
   const ended = data.roomData.gameStatus === 'end';
   const side = currentSide(data);
@@ -273,7 +275,19 @@ export function Play({
       restarting={startNextMatchPending} />;
   }
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (<div className="hive-move-dock">
+              <ActionButton disabled={!ui.pending}
+                onClick={ui.clearSelection}><X size={15} />取消</ActionButton>
+              <ActionButton variant="primary"
+                disabled={!interactive || !ui.pending || !pendingLegal}
+                pending={!!session.pending}
+                onClick={() => ui.pending && commit(ui.pending)}>
+                {ui.pending
+                  ? ui.pending.kind === 'place' ? '确认部署' : '确认移动'
+                  : '选择合法落点'}<ArrowRight size={16} />
+              </ActionButton>
+            </div>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="返回大厅"
         kicker={`HIVE · 第 ${data.roomData.roundNo} 局`}
@@ -283,7 +297,7 @@ export function Play({
         : undefined}
         actions={[ ...[ { id: 'activity' as const, label: "查看行棋记录", onAction: () => ui.setPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div className="hive-game-page" data-testid="hive-game-page"
     data-turns={data.roomData.moveLog.length}
-    data-stacks={data.roomData.stacks.length} data-game-play-content><main className="hive-game-main">
+    data-stacks={data.roomData.stacks.length} data-game-play-content data-game-match-flow="column"><main className="hive-game-main" data-game-match-body="stage" data-game-match-group>
       <div className="hive-game-heading">
         <div><span>05 / AT THE TABLE</span>
           <h1>一片蜂巢，等你布局。</h1></div>
@@ -300,7 +314,7 @@ export function Play({
       </div>
 
       <GameMatchLayout variant="board-with-sidebar"><div className="hive-game-grid">
-        <section className="hive-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+        <section className="hive-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘" data-game-match-block>
           <div className="hive-players-row">
             <PlayerCard data={data} side="white" />
             <span>vs.</span>
@@ -413,18 +427,7 @@ export function Play({
                   : `蜂后尚未入场 · 本方第 ${(myState?.turnsTaken ?? 0) + 1} 手`}
               </span>
             </div>
-            <div className="hive-move-dock">
-              <ActionButton disabled={!ui.pending}
-                onClick={ui.clearSelection}><X size={15} />取消</ActionButton>
-              <ActionButton variant="primary"
-                disabled={!interactive || !ui.pending || !pendingLegal}
-                pending={!!session.pending}
-                onClick={() => ui.pending && commit(ui.pending)}>
-                {ui.pending
-                  ? ui.pending.kind === 'place' ? '确认部署' : '确认移动'
-                  : '选择合法落点'}<ArrowRight size={16} />
-              </ActionButton>
-            </div>
+            {!matchMobile && matchActionContent}
           </section>
           <section className="hive-insect-note">
             <span style={{ color: PIECE_INFO[selectedKind].color }}>

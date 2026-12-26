@@ -50,3 +50,8 @@
  .ct-mobile-command {gap:4px;--game-action-panel-gap:4px;}
  .ct-mobile-command .ct-action-panel p {margin:3px 0;}
 }
+
+@media(max-width:359px){.ct-candidate-options{gap:var(--game-match-tight-gap,4px)}}
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.ct-play-aside .ct-action-panel,.ct-achievements,.ct-activity{padding:var(--game-match-surface-padding,20px)}

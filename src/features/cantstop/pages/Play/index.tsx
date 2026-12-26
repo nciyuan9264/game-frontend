@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
@@ -245,13 +246,13 @@ function DecisionPanel({
   const risk = bustRiskPercent(data);
   const last = data.roomData.lastAction;
   const transitionCountdown = useCountdown(data.roomData.turnTransitionDeadline);
-  if (phase === 'waiting') return <section className="cs-decision-panel">
+  if (phase === 'waiting') return <section className="cs-decision-panel" data-game-match-surface>
     <header><span className="cs-eyebrow">SYNCING TABLE</span>
       <h2>所有人正在抵达山脚。</h2>
       <p>连接完成后，服务端会统一发出第一回合。</p></header>
     <div className="cs-waiting"><Mountain size={46} /><span>· · ·</span></div>
   </section>;
-  if (phase === 'roll') return <section className="cs-decision-panel phase-roll">
+  if (phase === 'roll') return <section className="cs-decision-panel phase-roll" data-game-match-surface>
     <header><span className="cs-eyebrow">{selfTurn ? 'YOUR NEXT MOVE' : 'WAITING FOR ROLL'}</span>
       <h2>{selfTurn ? '轮到你，出发吧。' : `等待 ${activeName} 掷骰。`}</h2>
       <p>本回合最多启用三条路线。掷出后必须选择一个合法配对。</p></header>
@@ -260,7 +261,7 @@ function DecisionPanel({
     <ActionButton variant="primary" disabled={!canAct} onClick={onRoll}>
       <Dices size={18} />掷出四枚骰子</ActionButton>
   </section>;
-  if (phase === 'choose') return <section className="cs-decision-panel phase-choose">
+  if (phase === 'choose') return <section className="cs-decision-panel phase-choose" data-game-match-surface>
     <header><span className="cs-eyebrow">{selfTurn ? 'CHOOSE A PAIRING' : 'CHOOSING PAIRING'}</span>
       <h2>{selfTurn ? '选一组，向上走。' : `等待 ${activeName} 选择路线。`}</h2>
       <p>能走的点数都会自动推进；若配对有不同落点，服务端已经拆成可选方案。</p></header>
@@ -287,7 +288,7 @@ function DecisionPanel({
     <ActionButton variant="primary" disabled={!canAct || !selectedActionID}
       onClick={onAdvance}>沿这组前进<ArrowRight size={16} /></ActionButton>
   </section>;
-  if (phase === 'decide') return <section className="cs-decision-panel phase-decide">
+  if (phase === 'decide') return <section className="cs-decision-panel phase-decide" data-game-match-surface>
     <header><span className="cs-eyebrow">{selfTurn ? 'PRESS OR STOP' : 'WAITING FOR DECISION'}</span>
       <h2>{peaks.length ? '到了山顶，记得收手。' : '再高一点，还是收手？'}</h2>
       <p>{selfTurn ? '继续是勇气，停下也是选择。' : `等待 ${activeName} 决定是否继续。`}</p></header>
@@ -309,7 +310,7 @@ function DecisionPanel({
         <ShieldCheck size={16} />{peaks.length ? '收手，锁定山顶' : '收手，保存进度'}</ActionButton>
     </div>
   </section>;
-  if (isTransition(data)) return <section className={`cs-decision-panel phase-${phase}`}>
+  if (isTransition(data)) return <section className={`cs-decision-panel phase-${phase}`} data-game-match-surface>
     <header><span className="cs-eyebrow">{phase === 'bust' ? 'TAKE A BREATH' : 'SAFELY BANKED'}</span>
       <h2>{phase === 'bust' ? `退回 ${data.roomData.lostGain} 步。` : `保存 ${last?.gain ?? gain} 步。`}</h2>
       <p>{last ? actionSummary(last, id => playerLabel(id, data.roomData.players)) : statusTitle(data)}</p></header>
@@ -320,7 +321,7 @@ function DecisionPanel({
         下一位出发<ArrowRight size={16} /></ActionButton>
       {transitionCountdown && <small>自动推进 {transitionCountdown}</small>}</div>
   </section>;
-  return <section className="cs-decision-panel"><header>
+  return <section className="cs-decision-panel" data-game-match-surface><header>
     <span className="cs-eyebrow">GAME COMPLETE</span><h2>本局已经结束。</h2>
     <p>可以查看终局棋盘或返回结算页。</p></header></section>;
 }
@@ -365,6 +366,7 @@ export function Play({
   onStartNextMatch: () => void;
   startNextMatchPending: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const [selectedActionID, setSelectedActionID] = useState<string>();
   const [hoveredActionID, setHoveredActionID] = useState<string>();
   const [panel, setPanel] = useState<'rules' | 'scores' | 'log' | 'routes'>();
@@ -402,7 +404,24 @@ export function Play({
       || (data.roomData.players[a]?.seatIndex ?? 0)
         - (data.roomData.players[b]?.seatIndex ?? 0));
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (<footer className="cs-mobile-dock">
+      <div><b>{statusTitle(data)}</b>
+        <small>{isMyTurn(data) ? '轮到你行动' : `等待 ${activeName || '玩家'}`}</small></div>
+      {phase === 'roll' && <ActionButton variant="primary"
+        disabled={!enabled || !isMyTurn(data)}
+        onClick={() => session.submit('game_roll_dice')}>
+        掷骰<Dices size={15} /></ActionButton>}
+      {phase === 'choose' && <ActionButton variant="primary"
+        disabled={!enabled || !isMyTurn(data) || !selectedActionID}
+        onClick={submitAdvance}>前进<ArrowRight size={14} /></ActionButton>}
+      {phase === 'decide' && <><ActionButton disabled={!enabled || !isMyTurn(data)}
+        onClick={() => session.submit('game_bank')}>收手<ShieldCheck size={14} /></ActionButton>
+        <ActionButton variant="primary" disabled={!enabled || !isMyTurn(data)}
+          onClick={() => session.submit('game_roll_dice')}>再掷<Dices size={14} /></ActionButton></>}
+      {isTransition(data) && <ActionButton variant="primary" disabled={!enabled}
+        onClick={() => session.submit('game_next_turn')}>下一位<ArrowRight size={14} /></ActionButton>}
+    </footer>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开牌桌"
         kicker={`CAN'T STOP · 第 ${data.roomData.turnNumber || 1} 回合`}
@@ -410,7 +429,7 @@ export function Play({
         status={phase !== 'end' && isMyTurn(data) && countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-        actions={[ ...[ { id: 'rules' as const, label: "规则速览", onAction: () => setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...[ { id: 'settings' as const, label: "牌桌菜单", onAction: () => setPanel('routes'), icon: <><Settings2 size={18} /></> } ] ]} />}><div className="cs-play" data-testid="cantstop-play" data-game-play-content><header className="cs-game-header" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'rules' as const, label: "规则速览", onAction: () => setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...[ { id: 'settings' as const, label: "牌桌菜单", onAction: () => setPanel('routes'), icon: <><Settings2 size={18} /></> } ] ]} />}><div className="cs-play" data-testid="cantstop-play" data-game-play-content data-game-match-flow="column"><header className="cs-game-header" data-game-desktop-topbar>
       <button type="button" aria-label="离开牌桌" onClick={onLeave}>
         <ArrowLeft size={20} /></button>
       <div><small>CAN&apos;T STOP · ONLINE TABLE</small>
@@ -425,7 +444,7 @@ export function Play({
         <BookOpen size={18} /></button>
       <button type="button" aria-label="牌桌菜单" onClick={() => setPanel('routes')}>
         <Settings2 size={18} /></button>
-    </header>{session.feedback && <div className="cs-game-toast">{session.feedback}</div>}<GameMatchLayout variant="table"><main className="cs-game-layout"><section className="cs-board-side" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+    </header>{session.feedback && <div className="cs-game-toast">{session.feedback}</div>}<GameMatchLayout variant="table"><main className="cs-game-layout"><section className="cs-board-side" data-game-match-group data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <PlayerBar data={data} />
       <Board data={data} preview={preview} />
       <div className="cs-under-board"><RunnerSlots data={data} />
@@ -455,23 +474,7 @@ export function Play({
           : <div className="cs-event-empty"><CircleHelp size={18} />
             <p>行动记录会在第一掷之后出现。</p></div>}
       </section>
-    </aside></main></GameMatchLayout><footer className="cs-mobile-dock">
-      <div><b>{statusTitle(data)}</b>
-        <small>{isMyTurn(data) ? '轮到你行动' : `等待 ${activeName || '玩家'}`}</small></div>
-      {phase === 'roll' && <ActionButton variant="primary"
-        disabled={!enabled || !isMyTurn(data)}
-        onClick={() => session.submit('game_roll_dice')}>
-        掷骰<Dices size={15} /></ActionButton>}
-      {phase === 'choose' && <ActionButton variant="primary"
-        disabled={!enabled || !isMyTurn(data) || !selectedActionID}
-        onClick={submitAdvance}>前进<ArrowRight size={14} /></ActionButton>}
-      {phase === 'decide' && <><ActionButton disabled={!enabled || !isMyTurn(data)}
-        onClick={() => session.submit('game_bank')}>收手<ShieldCheck size={14} /></ActionButton>
-        <ActionButton variant="primary" disabled={!enabled || !isMyTurn(data)}
-          onClick={() => session.submit('game_roll_dice')}>再掷<Dices size={14} /></ActionButton></>}
-      {isTransition(data) && <ActionButton variant="primary" disabled={!enabled}
-        onClick={() => session.submit('game_next_turn')}>下一位<ArrowRight size={14} /></ActionButton>}
-    </footer>{panel === 'scores' && <Dialog title="登顶进度" eyebrow="SCOREBOARD"
+    </aside></main></GameMatchLayout>{panel === 'scores' && <Dialog title="登顶进度" eyebrow="SCOREBOARD"
       onClose={() => setPanel(undefined)}>
       <div className="cs-score-dialog">{ranked.map(id => <div key={id}>
         <PlayerAvatar name={playerName(id, data.roomData.players)}
@@ -490,6 +493,7 @@ export function Play({
             <small>第 {action.turnNumber} 回合 · 第 {action.rollNumber} 掷 · {actionSourceLabel(action)}</small></div>
           {!!action.gain && <b>{action.gain > 0 ? `+${action.gain}` : action.gain}</b>}</li>)}</ol>
     </Dialog>}{panel === 'routes' && <Dialog title="十一条路线" eyebrow="TRAIL MAP"
+      footer={<ActionButton onClick={() => setPanel('log')}>查看牌桌动态</ActionButton>}
       onClose={() => setPanel(undefined)}>
       <div className="cs-route-dialog">{COLUMNS.map(column => {
         const owner = ownerAt(data.roomData.claimedBy, column);

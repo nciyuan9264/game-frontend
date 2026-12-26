@@ -41,3 +41,6 @@
 @media(max-width:767px){
   .cs-results{padding:0}
 }
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.cs-decision-panel{padding:var(--game-match-surface-padding,18px)}

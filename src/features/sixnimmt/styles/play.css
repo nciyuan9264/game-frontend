@@ -9,3 +9,6 @@
  .sn-results>[data-game-result-topbar]{display:none}
  .sn-mobile-result-review{display:inline-flex}
 }
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.sn-decision-panel{padding:var(--game-match-surface-padding,18px)}

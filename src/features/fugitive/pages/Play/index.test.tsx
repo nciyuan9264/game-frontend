@@ -6,6 +6,7 @@ import {
 } from '@testing-library/react';
 import {
   beforeAll,
+  afterEach,
   describe,
   expect,
   it,
@@ -96,8 +97,11 @@ function pendingSession(): FugitiveSession {
   } as unknown as FugitiveSession;
 }
 
+afterEach(() => vi.unstubAllGlobals());
+
 describe('Fugitive marshal search', () => {
   it('keeps local guess planning available while a command is pending', () => {
+    vi.stubGlobal('innerWidth', 390);
     render(<Play
       session={pendingSession()}
       data={data}

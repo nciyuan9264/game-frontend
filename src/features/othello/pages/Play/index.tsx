@@ -217,18 +217,18 @@ export function Play({
         kicker={`OTHELLO · 第 ${data.roomData.roundNo} 局`}
         title={data.roomID}
         actions={(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ])} />} actions={!ended ? <div className={styles.mobileDock}>{hintButton}{actionButton}</div> : undefined}>
-    <div className={styles.play} data-game-play-content data-othello-density={compact ? 'compact' : 'regular'}><div className={styles.live} role="status" aria-live="polite">
+    <div className={styles.play} data-game-play-content data-game-match-flow="column" data-othello-density={compact ? 'compact' : 'regular'}><div className={styles.live} role="status" aria-live="polite">
       {session.pending ? '等待服务端确认…'
         : session.connection.status !== 'connected' ? '连接中断，棋盘保持只读'
           : phaseDescription}
-    </div><main className={styles.content}>
+    </div><main className={styles.content} data-game-match-body="stage" data-game-match-group>
       <div className={styles.matchHeading}>
         <div><span className={styles.eyebrow}><i />THE ART OF REVERSAL</span>
           <h1>黑白之间，一步转机。</h1></div>
         <div><span><Users size={14} />双人策略</span><span><Clock3 size={14} />60 秒回合</span></div>
       </div>
-      <GameMatchLayout variant="board-with-sidebar" preserve><div className={styles.layout}>
-        <section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+      <GameMatchLayout variant="board-with-sidebar" preserve><div className={styles.layout} data-game-match-group>
+        <section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘" data-game-match-group>
           <div className={styles.desktopPlayers}>
             {blackID && <PlayerCard playerID={blackID} data={data}
               active={data.roomData.currentPlayer === blackID} />}

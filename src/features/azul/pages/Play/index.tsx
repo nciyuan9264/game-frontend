@@ -78,15 +78,15 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     onBack={onLeave} backLabel="离开牌桌" kicker={`第 ${d.round} 轮`} title={data.roomID}
     deadline={d.gameStatus === 'round_result' ? d.transitionDeadline : turnDeadline}
     actions={[{ id: 'rules', label: '玩法说明', onAction: () => setPanel('help') }, { id: 'settings', label: '显示设置', onAction: () => setPanel('settings') }]}
-  />}><div className={`az-play ${selection ? 'az-play-selecting' : ''} ${reviewPhase ? 'az-play-review' : ''} ${reduced ? 'az-reduced' : ''}`} data-player-count={d.playerOrder.length} data-game-play-content>
+  />}><div className={`az-play ${selection ? 'az-play-selecting' : ''} ${reviewPhase ? 'az-play-review' : ''} ${reduced ? 'az-reduced' : ''}`} data-player-count={d.playerOrder.length} data-game-play-content data-game-match-flow="column">
     {session.feedback && <Feedback error>{session.feedback}</Feedback>}
-    {!reviewPhase && <div className="az-player-strip">{d.playerOrder.map(id => <button key={id} type="button" className={id === d.currentPlayer ? 'az-current' : ''} onClick={() => { setOpponent(id); setPanel('opponent'); }} aria-label={`查看${playerName(id, d.players)}的墙面`}>
+    {!reviewPhase && <div className="az-player-strip" data-game-match-peer>{d.playerOrder.map(id => <button key={id} type="button" className={id === d.currentPlayer ? 'az-current' : ''} onClick={() => { setOpponent(id); setPanel('opponent'); }} aria-label={`查看${playerName(id, d.players)}的墙面`}>
       {!(compactPlacement && d.playerOrder.length >= 3) && <PlayerAvatar name={playerName(id, d.players)} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={compactPlacement ? 24 : 30} />}
       <span title={playerName(id, d.players)}>{compactPlacement && d.playerOrder.length >= 3 && id === data.playerId ? '你' : <>{playerName(id, d.players)}{id === data.playerId && ' · 你'}</>}<small>{id === d.currentPlayer ? '正在构思' : '同桌工匠'}</small></span><b>{data.playerData[id]?.score} 分</b></button>)}</div>}
-    <GameMatchLayout variant="board-with-sidebar" preserve><div className="az-play-grid">
+    <GameMatchLayout variant="board-with-sidebar" preserve><div className="az-play-grid" data-game-match-body>
       <div className="az-workspace" ref={scrollRef} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
         {reviewPhase ? <RoundReview key={`${d.round}-${d.gameStatus}`} data={data} labels={labels} finalReview={d.gameStatus === 'end'} initialBoardOpen={!isMobile || viewport.height >= 761} onInspectPlayer={id => { setOpponent(id); setPanel('opponent'); }} />
-          : <GameScrollRegion name={isMobile ? selection ? 'azul-placement-board' : 'azul-tile-sources' : 'azul-table'} aria-label={selection ? '花纹行与地板操作区' : '牌桌操作区'} className="az-table-scroll"><div className="az-table-content">
+          : <GameScrollRegion name={isMobile ? selection ? 'azul-placement-board' : 'azul-tile-sources' : 'azul-table'} aria-label={selection ? '花纹行与地板操作区' : '牌桌操作区'} className="az-table-scroll"><div className="az-table-content" data-game-match-group>
             {(!isMobile || !selection && d.gameStatus === 'drafting') && <FactoryOffer factories={d.factories} center={d.center} firstAvailable={d.firstAvailable} selection={selection} enabled={myTurn} mobile={isMobile} onPick={pick} onInspect={index => { setSource(index); setPanel('source'); }} />}
             {d.gameStatus === 'waiting' && <AzulLoading title="工匠们正在入场。" description="正在同步这一局的花砖与棋盘" />}
             {board && (!isMobile || !!selection) && <div ref={boardRef} className="az-personal-board"><PlayerBoard board={board} name="你" selection={preview} onRow={myTurn && selection ? selectRow : undefined} legalRows={options.map(move => move.row)} labels={labels} /></div>}

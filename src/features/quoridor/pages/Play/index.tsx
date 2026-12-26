@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
@@ -165,6 +166,7 @@ export function Play({
   onStartNextMatch?: () => Promise<boolean>;
   startNextMatchPending?: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const ui = useQuoridorPlayUI(data);
   const { isMobile } = useQuoridorViewport();
   const ended = data.roomData.gameStatus === 'end';
@@ -279,7 +281,14 @@ export function Play({
               ? '点选服务端标出的可达位置，再确认移动。'
               : '点击服务端标出的可达位置，立即提交移动。';
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (<div className="mobile-game-dock" data-testid="quoridor-mobile-dock">
+        <button type="button" className="dock-undo" aria-label="取消选择"
+          disabled={!selected} onClick={ui.clearSelection}><X size={18} /></button>
+        <ActionButton variant="primary" aria-label={primaryActionLabel}
+          disabled={primaryActionDisabled} onClick={selected ? confirm : undefined}>
+          {primaryLabel}</ActionButton>
+      </div>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="返回大厅"
         kicker={`QUORIDOR · 第 ${data.roomData.roundNo} 局`}
@@ -294,7 +303,7 @@ export function Play({
     data-walls={data.roomData.walls.length}
     data-south={coordinate(data.roomData.pawns.south)}
     data-north={coordinate(data.roomData.pawns.north)}
-   data-game-play-content><div className="top-shell" data-game-desktop-topbar>
+   data-game-play-content data-game-match-flow="column"><div className="top-shell" data-game-desktop-topbar>
       <header className="app-header">
         <button type="button" className="icon-button back-button"
           aria-label="返回大厅" onClick={onLeave}><ArrowLeft size={20} /></button>
@@ -328,7 +337,7 @@ export function Play({
           />
         </span>
       </header>
-    </div><main className="game-main">
+    </div><main className="game-main" data-game-match-body="stage">
       <div className="game-head">
         <div><span className="eyebrow"><i />THE ART OF FINDING A WAY</span>
           <h1>步步为营，亦步亦远。</h1></div>
@@ -336,7 +345,7 @@ export function Play({
           <span><Clock3 size={15} />60 秒回合</span></div>
       </div>
       <GameMatchLayout variant="board-with-sidebar"><div className="game-grid">
-        <section className="board-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+        <section className="board-column" data-game-match-block data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <div className="desktop-matchup">
             <PlayerCard data={data} side="south" />
             <div className="versus"><span>VS</span><small>先到对边者胜</small></div>
@@ -529,13 +538,7 @@ export function Play({
       <div className="game-footer"><Brand small />
         <span>有墙的地方，也有路。</span>
         <span>QUORIDOR · ABSTRACT STRATEGY</span></div>
-      <div className="mobile-game-dock" data-testid="quoridor-mobile-dock">
-        <button type="button" className="dock-undo" aria-label="取消选择"
-          disabled={!selected} onClick={ui.clearSelection}><X size={18} /></button>
-        <ActionButton variant="primary" aria-label={primaryActionLabel}
-          disabled={primaryActionDisabled} onClick={selected ? confirm : undefined}>
-          {primaryLabel}</ActionButton>
-      </div>
+
     </main>{ui.panel === 'activity' && <Dialog title="每一步，都有来路。"
       eyebrow="THE GAME JOURNAL" wide className="phone-activity-dialog"
       onClose={() => ui.setPanel(undefined)}>

@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { AppShell } from '../../components/AppShell';
 import { useContext } from 'react';
 import { GameSurfaceViewportContext } from '@/components/GameUI/GameViewport';
@@ -125,6 +126,7 @@ function PlayContent({
   startNextMatchPending: boolean;
   connectionNotice?: string;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const [panel, setPanel] = useState<Panel>();
   const [selected, setSelected] = useState<number>();
   const [sprints, setSprints] = useState<number[]>([]);
@@ -297,9 +299,35 @@ function PlayContent({
       onClick={() => setPanel('notebook')}>
       <Search size={17} />{phase === 'manhunt' ? '继续最终追缉' : '打开推理手册'}</button>;
 
+  const matchActionContent = (<div className="mobile-game-dock framework-game-dock"
+        data-testid="fugitive-mobile-dock">
+        <section className="dock-supply" aria-label="公共牌堆">
+          <div className="dock-bank-heading"><h3>公共牌堆</h3>
+            <small>{phase === 'draw' && myTurn
+              ? `还需抽 ${data.roomData.drawsRemaining} 张`
+              : phase === 'manhunt' ? '最终追缉 · 不再抽牌' : '查看各牌堆余量'}</small>
+          </div>{deckControls}
+        </section>
+        <div className="dock-private-row">
+          <button type="button" onClick={() => setPanel('hand')}>
+            {isRunner ? <Footprints size={15} /> : <NotebookPen size={15} />}
+            {isRunner ? '我的手牌' : '我的线索'}<b>{data.hand.length}</b>
+            <ChevronRight size={12} /></button>
+          <span>{isRunner ? `当前 ${pad(current)} · 基础 +3` : `尚有 ${hidden} 处未发现`}</span>
+        </div>
+        <div className="dock-actions">
+          {phase === 'end'
+            ? <button className="button primary full" type="button"
+              onClick={() => setReviewing(false)}>查看结算<ArrowRight size={16} /></button>
+            : <>{isRunner && phase === 'fugitiveAction'
+              && <button className="button secondary" type="button"
+                disabled={!active} onClick={() => setPanel('pass')}>潜伏</button>}
+              {primaryAction}</>}
+        </div>
+      </div>);
   return <div className={`game-app ${isRunner ? 'runner-game' : 'marshal-game'}`}
     data-testid="fugitive-play">
-    <GameMatchViewport topbar={<GameMatchTopbar
+    <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker={`#${data.roomID} · 第 ${pad(data.roomData.roundNo)} 回合`}
@@ -307,7 +335,7 @@ function PlayContent({
         status={phase !== 'end' && myTurn && countdown
           ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
           : undefined}
-        actions={[ ...[ { id: 'activity' as const, label: "追逐记录", onAction: () => setPanel('history'), icon: <><History size={19} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => setPanel('rules'), icon: <><BookOpen size={19} /></> } ] ]} />}><div className="game-underlay" aria-hidden={!!panel} data-game-play-content><div className="topbar" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'activity' as const, label: "追逐记录", onAction: () => setPanel('history'), icon: <><History size={19} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => setPanel('rules'), icon: <><BookOpen size={19} /></> } ] ]} />}><div className="game-underlay" aria-hidden={!!panel} data-game-play-content data-game-match-flow="column"><div className="topbar" data-game-desktop-topbar>
         <header className="game-header">
           <button className="icon-button" type="button" aria-label="离开对局"
             onClick={onLeave}><ArrowLeft size={20} /></button>
@@ -321,7 +349,7 @@ function PlayContent({
           <button className="icon-button" type="button" aria-label="对局规则"
             onClick={() => setPanel('rules')}><BookOpen size={19} /></button>
         </header>
-      </div>{connectionNotice && <div className="toast" role="status">{connectionNotice}</div>}{session.feedback && <div className="toast" role="alert">{session.feedback}</div>}<main className="game-main">
+      </div>{connectionNotice && <div className="toast" role="status">{connectionNotice}</div>}{session.feedback && <div className="toast" role="alert">{session.feedback}</div>}<main className="game-main" data-game-match-body="stage" data-game-match-group>
         <section className="match-strip framework-player-strip" aria-label="玩家概览">
           {(['fugitive', 'marshal'] as const).map(item => {
             const playerID = Object.keys(data.playerData).find(id =>
@@ -498,32 +526,7 @@ function PlayContent({
         </aside></div></GameMatchLayout>
         <footer className="game-footnote"><span>FUGITIVE / MIDNIGHT RUN</span>
           <span>服务端权威牌局 · 私密信息按身份投影</span></footer>
-      </main><div className="mobile-game-dock framework-game-dock"
-        data-testid="fugitive-mobile-dock">
-        <section className="dock-supply" aria-label="公共牌堆">
-          <div className="dock-bank-heading"><h3>公共牌堆</h3>
-            <small>{phase === 'draw' && myTurn
-              ? `还需抽 ${data.roomData.drawsRemaining} 张`
-              : phase === 'manhunt' ? '最终追缉 · 不再抽牌' : '查看各牌堆余量'}</small>
-          </div>{deckControls}
-        </section>
-        <div className="dock-private-row">
-          <button type="button" onClick={() => setPanel('hand')}>
-            {isRunner ? <Footprints size={15} /> : <NotebookPen size={15} />}
-            {isRunner ? '我的手牌' : '我的线索'}<b>{data.hand.length}</b>
-            <ChevronRight size={12} /></button>
-          <span>{isRunner ? `当前 ${pad(current)} · 基础 +3` : `尚有 ${hidden} 处未发现`}</span>
-        </div>
-        <div className="dock-actions">
-          {phase === 'end'
-            ? <button className="button primary full" type="button"
-              onClick={() => setReviewing(false)}>查看结算<ArrowRight size={16} /></button>
-            : <>{isRunner && phase === 'fugitiveAction'
-              && <button className="button secondary" type="button"
-                disabled={!active} onClick={() => setPanel('pass')}>潜伏</button>}
-              {primaryAction}</>}
-        </div>
-      </div></div></GameMatchViewport>
+      </main></div></GameMatchViewport>
 
     {panel === 'choose' && isRunner && <Modal title="下一站，你想去哪里？"
       kicker="PLAN YOUR NEXT MOVE" onClose={() => setPanel(undefined)}>

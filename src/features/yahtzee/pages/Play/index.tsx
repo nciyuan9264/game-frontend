@@ -87,8 +87,8 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   }>
     <div className={`yz-play ${reduced ? 'yz-reduced' : ''}`} data-game-play-content data-yz-density={density}>
       <PlayerRail players={railPlayers} ownID={data.playerId} currentID={d.gameStatus === 'play' ? d.currentPlayer : ''} density={density} reduced={reduced} onOpen={openPlayer} />
-      <GameMatchLayout variant="table" preserve actionsSizing="fill"><div className="yz-stage">
-        <section className="yz-dice-pane" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="骰子舞台" aria-label="当前骰子">
+      <GameMatchLayout variant="table" preserve actionsSizing="fill"><div className="yz-stage" data-game-match-body>
+        <section className="yz-dice-pane" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="骰子舞台" aria-label="当前骰子" data-game-match-surface>
           <header className="yz-turn-heading"><h2>{d.gameStatus === 'waiting' ? '正在同步牌桌' : d.gameStatus === 'end' ? '本局已完成' : myTurn ? '轮到你了' : `${currentName}的回合`}</h2><span>第 <b>{round}</b> / 13 轮</span></header>
           <Dice dice={d.dice} held={d.held} disabled={!interactive || d.rollCount === 0 || d.rollCount >= 3}
             onHold={index => session.submit('game_hold_die', { index })} settled={d.rollCount >= 3} />

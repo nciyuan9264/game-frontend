@@ -151,3 +151,20 @@
     min-height: 115px;
   }
 }
+
+/* Keep the route board complete while the decision details scroll independently. */
+@media (max-width: 767px) {
+  .cantstop-root .cs-game-layout[data-game-layout-root] {
+    grid-template-rows: minmax(0, 1fr) minmax(0, min(34%, 200px));
+  }
+  .cs-board-side { display: grid; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: var(--game-match-section-gap, 14px); }
+  .cs-route-board { display: flex; height: 100%; min-height: 0; flex-direction: column; }
+  .cs-route-board > header, .cs-route-board > footer { flex: none; }
+  .cs-route-board .cs-columns { flex: 1; height: auto !important; min-height: 0; container-type: size; }
+  .cs-route-board .cs-column-cells { gap: 2px; }
+  .cs-route-board .cs-step { height: clamp(6px, calc((100cqh - 80px) / 13), 12px) !important; }
+}
+@media (max-width: 767px) and (max-height: 640px) {
+  .cs-board-side { grid-template-rows: minmax(0, 1fr) auto; }
+  .cs-board-side > .cs-players-row, .cs-board-side > .cs-activity { display: none; }
+}
