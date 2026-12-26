@@ -26,6 +26,10 @@ for (const [width, height] of [[320,568], [390,844], [390,430], [1440,900]]) {
       await expect(page.locator('.cc-candidates')).toHaveCount(0);
       await expect(page.locator('.cc-candidate-pages')).toHaveCount(0);
       expect((await candidate.locator('rect').boundingBox())!.width).toBeGreaterThanOrEqual(43.9);
+      const hint=page.locator('.cc-tile-hint');
+      await expect(hint).toBeInViewport({ratio:1});
+      const copy=await hint.boundingBox(),body=await page.locator('.cc-action-content').boundingBox();
+      expect(copy!.y+copy!.height).toBeLessThanOrEqual(body!.y+body!.height+1);
     } else await expect(page.locator('.cc-candidates')).toBeVisible();
     const confirm = page.getByRole('button', { name: '确认地块', exact: true });
     await expect(confirm).toBeDisabled();
@@ -43,6 +47,7 @@ for (const [width, height] of [[320,568], [390,844], [390,430], [1440,900]]) {
     await page.mouse.up(); await frames(page);
     await expect(confirm).toBeEnabled();
     await expect(candidate).toHaveAttribute('aria-pressed', 'true');
+    if(width<768){await expect(page.locator('.cc-tile-hint')).toContainText('已预览');await expect(page.locator('.cc-tile-hint')).toBeInViewport({ratio:1});}
     expect(await page.locator('.cc-map-viewport > svg > g').getAttribute('transform')).toBe(camera);
     const after = await candidate.boundingBox();
     expect(Math.abs(after!.x-before!.x)).toBeLessThan(.5);
