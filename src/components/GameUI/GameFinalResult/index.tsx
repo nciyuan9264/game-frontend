@@ -4,6 +4,7 @@ import type { GameType } from '@/hooks/useGameType';
 import { ResultShareAction } from '@/features/game-core/result-share/ResultShareAction';
 import { ActionButton } from '../ActionButton';
 import styles from './index.module.less';
+import { GameScrollRegion } from '../GameScrollRegion';
 
 const classes = (...values: Array<string | undefined>) =>
   values.filter(Boolean).join(' ');
@@ -16,6 +17,7 @@ export interface GameFinalResultProps {
   footerNote?: ReactNode;
   mobileInset: 'self' | 'host';
   desktopLayout?: 'columns';
+  presentation?: 'standard' | 'legacy';
   className?: string;
   heroClassName?: string;
   contentClassName?: string;
@@ -35,6 +37,7 @@ export function GameFinalResult({
   footerNote,
   mobileInset,
   desktopLayout,
+  presentation = 'legacy',
   className,
   heroClassName,
   contentClassName,
@@ -45,50 +48,47 @@ export function GameFinalResult({
   footerNoteClassName,
   testId,
 }: GameFinalResultProps) {
-  return <main
-    className={classes(styles.page, className)}
-    data-game-final-result
-    data-game-final-result-inset={mobileInset}
-    data-game-final-result-layout={desktopLayout}
-    data-testid={testId}
-  >
-    <section
-      className={classes(styles.hero, heroClassName)}
-      data-game-final-result-hero
-    >
-      {hero}
-    </section>
-    <div
-      className={classes(styles.content, contentClassName)}
-      data-game-final-result-content
-    >
-      <section
-        className={classes(styles.standings, standingsClassName)}
-        data-game-final-result-standings
-      >
-        {standings}
-      </section>
-      {summary != null && <aside
-        className={classes(styles.summary, summaryClassName)}
-        style={summaryStyle}
-        data-game-final-result-summary
-      >
-        {summary}
-      </aside>}
-    </div>
-    <footer
-      className={classes(styles.actions, actionsClassName)}
-      data-game-final-result-actions
-    >
-      {actions}
-    </footer>
-    {footerNote != null && <div
-      className={classes(styles.footerNote, footerNoteClassName)}
-      data-game-final-result-note
-    >
-      {footerNote}
-    </div>}
+  const heroRegion = <section className={classes(styles.hero, heroClassName)} data-game-final-result-hero>{hero}</section>;
+  const contentRegion = <div className={classes(styles.content, contentClassName)} data-game-final-result-content>
+    <section className={classes(styles.standings, standingsClassName)} data-game-final-result-standings>{standings}</section>
+    {summary != null && <aside className={classes(styles.summary, summaryClassName)} style={summaryStyle} data-game-final-result-summary>{summary}</aside>}
+  </div>;
+  const actionRegion = <footer className={classes(styles.actions, actionsClassName)} data-game-final-result-actions>{actions}</footer>;
+  const noteRegion = footerNote != null && <div className={classes(styles.footerNote, footerNoteClassName)} data-game-final-result-note>{footerNote}</div>;
+  return <main className={classes(styles.page, className)} data-game-final-result
+    data-game-final-result-inset={mobileInset} data-game-final-result-layout={desktopLayout}
+    data-game-final-result-presentation={presentation === 'standard' ? presentation : undefined} data-testid={testId}>
+    {presentation === 'standard' ? <>
+      <GameScrollRegion name="final-result-body" aria-label="结算详情" className={styles.standardScroll}>
+        <div className={styles.standardBody}>{heroRegion}{contentRegion}{noteRegion}</div>
+      </GameScrollRegion>{actionRegion}
+    </> : <>{heroRegion}{contentRegion}{actionRegion}{noteRegion}</>}
   </main>;
+}
+
+export function GameFinalResultHero({ mark, kicker, title, description }: {
+  mark?: ReactNode; kicker?: ReactNode; title: ReactNode; description?: ReactNode;
+}) {
+  return <div className={styles.heroLayout}>
+    {mark && <span className={styles.heroMark} aria-hidden="true">{mark}</span>}
+    <div className={styles.heroCopy}>{kicker && <small>{kicker}</small>}<h1>{title}</h1></div>
+    {description && <p>{description}</p>}
+  </div>;
+}
+
+export interface GameFinalResultPlayer {
+  id: string; rank: number; name: string; value: number | string;
+  avatar: ReactNode; unit?: string; self?: boolean;
+}
+export function GameFinalResultStandings({ title, players }: { title: string; players: GameFinalResultPlayer[] }) {
+  return <div className={styles.playerStandings}><h2>{title}</h2>
+    <ol className={styles.playerList} aria-label={title}>{players.map(player => <li key={player.id}
+      className={styles.playerRow} data-game-final-result-player data-self={player.self || undefined}>
+      <span className={styles.playerRank}>#{player.rank}</span>{player.avatar}
+      <span className={styles.playerName}><b title={player.name}>{player.name}</b>{player.self && <small>你</small>}</span>
+      <strong className={styles.playerValue}>{player.value}{player.unit && <small>{player.unit}</small>}</strong>
+    </li>)}</ol>
+  </div>;
 }
 
 interface ReplayActionsProps {

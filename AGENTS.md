@@ -17,6 +17,7 @@
 - 先查共享组件，再写游戏页面。相同结构换颜色、图标、配图或文案，必须使用同一个公共模板。
 - 大厅 Hero 固定提供“创建房间”和“分享游戏”；顶栏、房间号加入卡、loading 和弹窗不允许每个游戏重写几何。
 - 已存在的 `GameAppShell`、`GamePublicMobile`、`GameRoomMobile`、`GameMobileTopbar`、`GameFinalResult`、`ResponsiveDialog`、`GameAvatar`、`GameTabs`、`ActionButton` 必须按组件契约使用。
+- 新增或重写结算使用 GameFinalResult standard、GameFinalResultHero、GameFinalResultStandings；不能只接外框后留下未排版的标题/排名。旧领域结算的 legacy presentation 按文档保留迁移范围。
 - 新增公共页使用 `GamePublicPages` 的 `GameLobbyPage / GameRankingsPage / GameGuidePage / GameProfilePage`；房间卡使用 `GameRoomCard`，准备房使用 `GameRoomPage` 的 `StandardGameRoomPage / StandardGameRoomPageDialogs`。旧 Mobile 命名仅为兼容入口，不再创建独立 PC JSX。
 - 尚缺少的共享能力按组件文档补齐公共实现；不得把缺少组件作为再次复制另一款游戏 JSX/CSS 的理由。
 - 主题层负责颜色、材质、字体家族、品牌图标和插画；共享层负责尺寸、位置、间距、圆角、导航、滚动和交互状态。
@@ -51,3 +52,5 @@
 - 文档任务无需改造或部署游戏。实现、提交、发布按用户本轮授权执行；已授权的工作无需再次征求相同许可。
 
 - 所有游戏局内使用统一的 section-gap/gutter/surface-padding/control-gap 角色。间距只有一个所有者，纯布局 wrapper 不叠加 padding/margin，group/block 不同时使用；移动行动栏进入共享 actions slot，删除补偿高度。保留图形棋盘与卡牌格的领域几何，并枚举完整游戏目录实测。
+
+- 发布门禁、生产构建与浏览器验收只在本地执行，使用 pnpm verify:release / release:stage；CI 只上传已经验收且源码树匹配的产物并刷新 CDN。不得把 lint/test/build/Playwright 重新加入上传 CI。流程见 [前端发布](docs/frontend-release.md)。

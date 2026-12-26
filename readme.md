@@ -65,3 +65,7 @@ pnpm check:generated
 ```
 
 不要手工修改生成目录。
+
+## 当前前端发布方式
+
+所有门禁、生产构建和浏览器验收在本地通过 pnpm verify:release 执行；产物通过 pnpm release:stage 暂存并触发CI。CI只下载校验、上传OSS、保存回滚入口和刷新CDN，不再运行质量门禁或重新构建。完整步骤见 [前端发布](docs/frontend-release.md)。

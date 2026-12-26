@@ -218,3 +218,11 @@ actions slot 拥有正常流中的行动栏与安全区。游戏仅提供原有�
 actions slot 不要求附带标题或状态文案。终局回看只需返回行动时，直接展示按钮；必要任务、费用或先手信息由游戏已有的阶段/资源/选择区域或专门提示区域承担，并有明确高度预算。Azul 末轮回看的行动区仅保留“返回结算”，作品和末轮分数由正文表达；轮末下一位先手仍使用已有的独立提示。
 
 这次全部 21 款游戏接入统一间距上下文；11 款旧移动操作栏迁到 actions slot。Can’t Stop 给路线板和决策带分配明确高度，Compact 次要玩家/记录信息通过现有菜单可达；原主题与牌桌媒体不重绘。
+
+## 标准结算布局与迁移
+
+GameFinalResult.presentation="standard" 提供完整的标题/排名/分项/行动编排。正文使用唯一 final-result-body 滚动区域，包含 Hero 与详情；行动在正文外占固定布局位置。Mobile 使用14px gutter和14/10px分区间距，主按钮至少44px；PC 内容保留1434px上限和双列详情，在可用区域内排列。
+
+GameFinalResultHero 接收 mark/kicker/title/description；GameFinalResultStandings 接收 title 与玩家的 id/rank/name/avatar/value/unit/self。共享层拥有图标、姓名和分数轨道；游戏只传真实数据、主题和图形。不能只接外框后留下未排版的 Hero 或 inline 排名行。
+
+Seven Wonders 已迁移；其他游戏仍使用默认 legacy presentation 及原有主题排版，本次未改造其领域结算。新游戏优先 standard，新组件从 GameUI 公共入口导出。发布门禁和构建的归属见 [前端发布](frontend-release.md)，禁止在上传 CI 重复执行。

@@ -8,3 +8,4 @@ showcase/
 debug-*.md
 playwright-report/
 test-results/
+__pycache__/

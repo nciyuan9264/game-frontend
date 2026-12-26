@@ -1,0 +1,12 @@
+{
+  "requiredChecks": ["lint", "unit", "build", "ui-baseline", "release-artifact-tests", "browser", "production"],
+  "browserSpecs": [
+    "e2e/room-settings-c.spec.ts", "e2e/carcassonne-board-fit.spec.ts",
+    "e2e/carcassonne-map-interaction.spec.ts", "e2e/carcassonne-meeple-compact.spec.ts",
+    "e2e/game-match-spacing.spec.ts", "e2e/svg-board-press.spec.ts",
+    "e2e/game-ui-contract.spec.ts", "e2e/game-match-spacing-system.spec.ts",
+    "e2e/catan-stable-layout.spec.ts", "e2e/catan-board-height.spec.ts",
+    "e2e/sevenwonders-result-layout.spec.ts"
+  ],
+  "productionSpecs": ["e2e/sevenwonders-result-layout.spec.ts"]
+}
