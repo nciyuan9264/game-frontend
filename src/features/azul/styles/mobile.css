@@ -10,7 +10,7 @@
   .az-player-strip { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px var(--az-play-gutter); }
   .az-player-strip > button { min-height: 42px; padding: 6px 8px; gap: 7px; }
   .az-player-strip > button > span { font-size: 12px; line-height: 1.4; }
-  .az-player-strip small { font-size: 8px; }
+  .az-player-strip small { font-size: 12px; }
   .az-player-strip b { font-size: 12px; }
   .az-play-grid { display: flex; min-height: 0; flex: 1; flex-direction: column; overflow: hidden; padding: 0 var(--az-play-gutter) 8px; }
   .az-play-grid > aside { display: none; }

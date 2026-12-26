@@ -77,3 +77,16 @@ test('Azul shows actual settled round score and clears auto watch on settlement'
   await expect(view.getByRole('region', { name: '本轮实际得分' }).locator('strong')).toContainText(String(result.after - result.before));
   await expect(page.locator('.az-mobile-action')).not.toContainText('下一轮由');
 });
+
+test('Azul two-player opponent placement is visible before the human turn resumes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const send = await scene(page, '2_initial');
+  send('2_move_1');
+  const dialog = page.getByRole('dialog', { name: '阿禾的本回合' });
+  await expect(dialog).toBeVisible();
+  send('2_move_2');
+  await expect(dialog.locator('.az-observed-action')).toContainText('放入第 2 条花纹行');
+  await expect(dialog.locator('.az-tile-recent')).toHaveCount(2);
+  await expect(dialog).toHaveCount(0);
+  await expect(page.locator('[data-game-match-topbar]').getByRole('timer')).toBeVisible();
+});
