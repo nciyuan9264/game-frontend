@@ -43,7 +43,8 @@ describe('Azul play controls', () => {
     expect(within(topbar).getByRole('timer').textContent).toBe('00:30');
     expect(topbar.textContent).not.toContain('轮到你');
     const dock = container.querySelector('.az-mobile-action') as HTMLElement;
-    expect(within(dock).getByRole('heading', { name: '从工坊或中央区选择一种颜色' }).querySelector('br')).toBeNull();
+    expect(within(dock).queryByRole('heading')).toBeNull();
+    expect(within(dock).getByRole('button', { name: '先选择一组花砖' })).toBeTruthy();
     input.data.roomData.currentPlayer = 'other';
     rerender(<Play {...input} />);
     expect(within(topbar).queryByRole('timer')).toBeNull();
@@ -56,7 +57,7 @@ describe('Azul play controls', () => {
     fireEvent.click(screen.getByRole('button', { name: '放入第 3 行' }));
     const dock = within(container.querySelector('.az-mobile-action') as HTMLElement);
     expect((dock.getByRole('button', { name: '确认拿砖 · 第 3 行' }) as HTMLButtonElement).disabled).toBe(false);
-    fireEvent.click(dock.getByRole('button', { name: '重选花砖' }));
+    fireEvent.click(screen.getByRole('button', { name: '重选花砖' }));
     expect(screen.getByRole('region', { name: '公共花砖来源' })).toBeTruthy();
     expect(dock.queryByRole('button', { name: '重选花砖' })).toBeNull();
     expect((dock.getByRole('button', { name: '先选择一组花砖' }) as HTMLButtonElement).disabled).toBe(true);

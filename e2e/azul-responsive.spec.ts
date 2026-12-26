@@ -36,13 +36,13 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.getByRole('button', { name: '中央区 拿黄砖', exact: true }).click();
     await page.getByRole('button', { name: '放入第 3 行', exact: true }).click();
     await expect(action.getByRole('button', { name: '确认拿砖 · 第 3 行' })).toBeEnabled();
-    const reselect = action.getByRole('button', { name: '重选花砖', exact: true });
+    const reselect = page.getByRole('button', { name: '重选花砖', exact: true });
     expect((await reselect.boundingBox())?.height).toBeGreaterThanOrEqual(36);
     await page.screenshot({ path: test.info().outputPath(`central-selection-${viewport.width}.png`) });
     await reselect.click();
     await expect(page.getByRole('region', { name: '公共花砖来源' })).toBeVisible();
     await expect(action.getByRole('button', { name: '先选择一组花砖', exact: true })).toBeDisabled();
-    await expect(action.getByRole('button', { name: '重选花砖', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '重选花砖', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: '中央区 拿黄砖', exact: true }).click();
     await page.getByRole('button', { name: '放入第 3 行', exact: true }).click();
     await action.getByRole('button', { name: '确认拿砖 · 第 3 行', exact: true }).click();

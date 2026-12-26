@@ -1,22 +1,23 @@
 import type { CSSProperties } from 'react';
 import { ChevronRight } from 'lucide-react';
-import type { AzulWallMove } from '@/api/generated/game-platform';
+import type { AzulAction, AzulWallMove } from '@/api/generated/game-platform';
 import { Tile } from '../Artwork';
 import { colorNames, penalties, wallColor, wallColumn, type Board, type MoveOption } from '../../model/types';
 
-export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean }) {
+export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false, observedAction }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean; observedAction?: AzulAction }) {
   const previewFloor = [...board.floor, ...(selection?.first ? [5] : []), ...Array<number>(selection?.overflow ?? 0).fill(selection?.color ?? 0)].slice(0, 7);
   return <section className="az-player-board" data-game-match-surface aria-label={`${name}的花纹行与墙面`}>
     <header><div><small>STANDARD COLOURED WALL</small><h2>{name}的作品</h2></div><strong>{board.score}<small> 分</small></strong></header>
     <div className="az-board-labels"><span>花纹行 · 填满才上墙</span><span>墙面 · 相邻就连分</span></div>
     {board.lines.map((line, row) => {
       const picked = selection?.row === row;
-      return <div className={`az-board-row ${picked ? 'az-board-row-selected' : ''}`} key={row}>
+      return <div className={`az-board-row ${picked ? 'az-board-row-selected' : ''} ${observedAction?.row === row ? 'az-board-row-observed' : ''}`} key={row}>
         <button type="button" className={`az-pattern-row ${onRow && legalRows?.includes(row) ? "az-pattern-eligible" : ""}`} style={{ '--az-pattern-count': row + 1 } as CSSProperties} aria-label={`放入第 ${row + 1} 行`} aria-pressed={picked} disabled={!onRow || !legalRows?.includes(row)} onClick={() => onRow?.(row)}>
           <b>{row + 1}</b><span>{Array.from({ length: row + 1 }, (_, index) => {
             const full = index >= row + 1 - line.count;
             const ghost = picked && !full && index >= row + 1 - line.count - selection.placed;
-            return <Tile key={index} color={full ? line.color : selection?.color} blank={!full && !ghost} ghost={ghost} label={labels} />;
+            const recent = observedAction?.row === row && full && index < row + 1 - line.count + observedAction.placed;
+            return <Tile key={index} color={full ? line.color : selection?.color} blank={!full && !ghost} ghost={ghost} label={labels} recent={recent} />;
           })}</span>
         </button><ChevronRight size={15} /><div className="az-wall-row">{board.wall[row].map((full, col) => {
           const pending = picked && selection.complete && wallColumn(row, selection.color) === col;
@@ -31,7 +32,7 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
       <span className={`az-floor-note ${selection && selection.overflow > 0 ? 'az-floor-risk' : ''}`}>{selection ? selection.overflow > 0 ? `溢出 ${selection.overflow} 块` : '无溢出' : '最多扣 14 分'}</span>
       {selection?.first && <span title="先手标记占一格地板，下一轮由你先选">下轮先手</span>}
     </div></div>
-    <button type="button" className={`az-floor ${selection?.row === -1 ? 'az-floor-selected' : ''}`} disabled={!onRow} aria-label="全部放入地板行" aria-pressed={selection?.row === -1} onClick={() => onRow?.(-1)}>
+    <button type="button" className={`az-floor ${selection?.row === -1 ? 'az-floor-selected' : ''} ${observedAction && (observedAction.row < 0 || observedAction.overflow > 0) ? 'az-floor-observed' : ''}`} disabled={!onRow} aria-label="全部放入地板行" aria-pressed={selection?.row === -1} onClick={() => onRow?.(-1)}>
       {penalties.map((cost, index) => <span key={index}><small>−{cost}</small><Tile color={previewFloor[index]} blank={previewFloor[index] === undefined} first={previewFloor[index] === 5} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} /></span>)}
     </button>
   </section>;
