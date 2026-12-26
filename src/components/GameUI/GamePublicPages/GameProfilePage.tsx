@@ -93,7 +93,7 @@ export function GameProfilePage({
       <div className={styles.profileIdentity}><div>
           <small className={styles.profileEyebrow}>{eyebrow}</small>
           <h1>{name}</h1>
-          <span className={`${styles.profileIdentityEmail} ${pageStyles.profileEmail}`}
+          <span className={pageStyles.profileEmail}
             data-game-profile-email><Mail size={15} aria-hidden="true" /><span>{email || '邮箱未绑定'}</span></span>
         </div><a className={styles.profileAvatarLink}
           href="https://auth.gamebus.online/profile" aria-label="编辑资料">
