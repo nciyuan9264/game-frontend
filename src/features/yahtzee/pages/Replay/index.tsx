@@ -20,7 +20,7 @@ function ReplayContent({ gameID }: { gameID: number }) {
     {frame && <><p>第 {frame.roomData.turnNumber} 手 · {playerName(frame.roomData.currentPlayer, frame.roomData.players)}</p><Dice dice={frame.roomData.dice} held={frame.roomData.held} settled />
 
 
-      <div className="yz-replay-cards">{frame.roomData.playerOrder.map(id => <section key={id}><header><h2>{playerName(id, frame.roomData.players)}</h2><strong>{frame.playersData[id].summary.total} 分</strong></header><Scorecard player={frame.playersData[id]} /></section>)}</div>
+      <div className="yz-replay-cards">{frame.roomData.playerOrder.map(id => <section key={id}><header><h2>{playerName(id, frame.roomData.players)}</h2><strong>{frame.playersData[id].summary.total} 分</strong></header><Scorecard player={frame.playersData[id]} showUnavailable={false} /></section>)}</div>
     </>}
   </div></GameReplayFrame></AppShell>;
 }

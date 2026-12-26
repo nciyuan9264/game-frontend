@@ -86,7 +86,17 @@
     "src/features/splendor/styles/root.module.less": "0cc0daf48b2252e8c78929656e35143d8c2cf1d25bc9843c973f81b65bb6837d",
     "src/features/tickettoride/styles/root.css": "5e64fc25e9c11510507612db16e679d0dd55e4da7045d5f3bf44387792b3a4c3",
     "src/features/warchest/styles/base.css": "580e7f9dce73327b3e71f2b74d6a91ec6eebf1a8744a0b4924eabd8e1dcc7874",
-    "src/features/yahtzee/styles/root.css": "29d81e558dd7552ccf4aec0a68112013cd73111d124df0a9e76067766f0f14ea",
+    "src/features/yahtzee/styles/root.css": "81cc0a12a2e6fee303f8871e2bf56e34c70d211225b95b80470acaa3fbfb079d",
     "src/features/yinsh/styles/root.module.less": "d43d93d58c77e325e4dd24610ef538d74c65438e05e4bfe48df635fd40b95c07"
+  },
+  "approvedUpdates": {
+    "yahtzee": {
+      "prototype": "https://inspire.bytedance.net/prototype/canvas/6b2ea24bea86d2020b6576c8",
+      "scheme": "B · 轻快卡片",
+      "artifactID": "6b2eaabf9e983e0210c4cec4",
+      "sourceCommit": "96c3fd2b8a088671ab130e0ea3e5c7ee8f13a4b3",
+      "scope": "用户指定更新 Yahtzee；其他游戏原主题保持不变",
+      "contrast": "淡紫背景的小字使用 #6f628a；关键正常文字最低 4.5:1"
+    }
   }
 }

@@ -10,7 +10,7 @@ test.beforeAll(async () => {
   const binary = path.join(buildDir, 'engine');
   const env = { ...process.env, GOCACHE: '/tmp/gamebus-yahtzee-go-cache', YAHTZEE_PREVIEW_ADDR: '127.0.0.1:0' }; delete env.GOROOT;
   await new Promise<void>((resolve, reject) => {
-    const build = spawn('go', ['build', '-o', binary, './cmd/yahtzee-preview'], { cwd: '../game-platform', env });
+    const build = spawn('go', ['build', '-o', binary, './cmd/yahtzee-preview'], { cwd: process.env.GAMEBUS_BACKEND_DIR || '../game-platform', env });
     let output = ''; build.stderr.on('data', data => { output += String(data); }); build.on('error', reject); build.on('exit', code => code === 0 ? resolve() : reject(new Error(output)));
   });
   server = spawn(binary, [], { env });
@@ -22,7 +22,7 @@ test.beforeAll(async () => {
 test.afterAll(() => { server?.kill(); if (buildDir) rmSync(buildDir, { recursive: true, force: true }); });
 for (const width of [1440, 390, 320]) {
   test(`real Yahtzee engine retains dice, confirms a score and advances AI at ${width}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
+    await page.setViewportSize({ width, height: width === 320 ? 568 : width < 768 ? 695 : 900 });
     const views: YahtzeeRoomView[] = [];
     page.on('websocket', socket => socket.on('framereceived', event => { const value = JSON.parse(String(event.payload)) as { view?: { yahtzee?: YahtzeeRoomView } }; if (value.view?.yahtzee) views.push(value.view.yahtzee); }));
     const params = new URLSearchParams({ __preview: '1', game: 'yahtzee', scene: 'play', controls: '0', roomID: 'PREVIEW-YAHTZEE', engine });
@@ -36,6 +36,7 @@ for (const width of [1440, 390, 320]) {
     await page.getByTestId('score-chance').filter({ visible: true }).click();
     const expected = views.at(-1)!.roomData.dice.reduce((sum, n) => sum + n, 0);
     expect(views.at(-1)!.playerData['preview-player'].scores.chance).toBeUndefined();
+    await page.screenshot({ path: test.info().outputPath('preview.png') });
     await page.getByTestId('confirm-score').click();
     await expect.poll(() => views.at(-1)?.playerData['preview-player'].scores.chance).toBe(expected);
     await expect.poll(() => { const d = views.at(-1)?.roomData; return d?.currentPlayer === 'preview-player' && d.turnNumber > 1; }, { timeout: 45000 }).toBe(true);

@@ -162,13 +162,14 @@ export const originalGameThemes = {
       "line": "#304650"
     }
   },
+  // User-selected prototype B: light cards (2026-12-26).
   "yahtzee": {
-    "background": "#143b30",
-    "text": "#fff3d8",
-    "muted": "#bcd0bd",
-    "accent": "#eac578",
-    "panel": "#1a3e32",
-    "line": "#c7b28b35"
+    "background": "#fffaf2",
+    "text": "#514299",
+    "muted": "#6f628a",
+    "accent": "#7660ca",
+    "panel": "#fffdf9",
+    "line": "#e7deec"
   },
   "yinsh": {
     "background": "#f5f1e9",
