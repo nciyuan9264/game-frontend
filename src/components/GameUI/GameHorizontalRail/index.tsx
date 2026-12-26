@@ -3,6 +3,10 @@ import { GameScrollRegion } from '../GameScrollRegion';
 import styles from './index.module.less';
 
 type DataAttributes = Record<`data-${string}`, string | number | boolean | undefined>;
+function scrollTo(rail: HTMLElement, left: number, reduced: boolean) {
+  if (typeof rail.scrollTo === 'function') rail.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+  else rail.scrollLeft = left;
+}
 export function GameHorizontalRail({ name, label, activeID, itemIDs, itemAttribute = 'data-game-rail-item', reduced = false,
   children, className = '', railClassName = '', fadeClassName = '', railAttributes, scrollableAttribute }: {
   name: string; label: string; activeID: string; itemIDs: readonly string[]; itemAttribute?: `data-${string}`;
@@ -21,14 +25,16 @@ export function GameHorizontalRail({ name, label, activeID, itemIDs, itemAttribu
   }, [getRail]);
   useEffect(() => {
     const rail = getRail(); if (!rail) return;
-    update(); const observer = new ResizeObserver(update); observer.observe(rail);
+    update(); const observer = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(update);
+    observer?.observe(rail);
+    if (!observer) window.addEventListener('resize', update);
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
       const next = Math.max(0, Math.min(rail.scrollWidth - rail.clientWidth, rail.scrollLeft + event.deltaY));
       if (Math.abs(next - rail.scrollLeft) > 1) { event.preventDefault(); rail.scrollLeft = next; }
     };
     rail.addEventListener('wheel', wheel, { passive: false });
-    return () => { observer.disconnect(); rail.removeEventListener('wheel', wheel); };
+    return () => { observer?.disconnect(); window.removeEventListener('resize', update); rail.removeEventListener('wheel', wheel); };
   }, [getRail, ids, update]);
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
@@ -37,7 +43,7 @@ export function GameHorizontalRail({ name, label, activeID, itemIDs, itemAttribu
       if (!rail || !card) return;
       const bounds = rail.getBoundingClientRect(), rect = card.getBoundingClientRect();
       const target = rail.scrollLeft + rect.left - bounds.left - (bounds.width - rect.width) / 2;
-      rail.scrollTo({ left: Math.max(0, Math.min(target, rail.scrollWidth - rail.clientWidth)), behavior: reduced ? 'auto' : 'smooth' });
+      scrollTo(rail, Math.max(0, Math.min(target, rail.scrollWidth - rail.clientWidth)), reduced);
       update();
     });
     return () => cancelAnimationFrame(frame);
@@ -47,7 +53,7 @@ export function GameHorizontalRail({ name, label, activeID, itemIDs, itemAttribu
     const maximum = rail.scrollWidth - rail.clientWidth;
     let next = Math.max(0, Math.min(maximum, rail.scrollLeft + direction * rail.clientWidth));
     if (next < 24) next = 0; if (maximum - next < 24) next = maximum;
-    rail.scrollTo({ left: next, behavior: reduced ? 'auto' : 'smooth' });
+    scrollTo(rail, next, reduced);
   };
   const browsable = position.previous || position.next;
   return <div ref={root} className={`${styles.root} ${className}`} data-game-horizontal-rail>
