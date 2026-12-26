@@ -1,0 +1,406 @@
+{
+  "sourceCommit": "b41d8980ce6a7607867383747a88ba0773de1bf9",
+  "sourceURL": "https://board.gamebus.online",
+  "rectangles": {
+    "1440-900-2": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 72
+      },
+      ".yz-player-section": {
+        "x": 32,
+        "y": 92,
+        "width": 1376,
+        "height": 80
+      },
+      ".yz-dice-pane": {
+        "x": 32,
+        "y": 192,
+        "width": 630.6875,
+        "height": 627
+      },
+      ".yz-score-pane": {
+        "x": 682.6875,
+        "y": 192,
+        "width": 725.296875,
+        "height": 627
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "[data-game-score-options]": {
+        "x": 682.6875,
+        "y": 234,
+        "width": 725.296875,
+        "height": 560.5
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 839,
+        "width": 1440,
+        "height": 61
+      },
+      "[data-testid=die-0]": {
+        "x": 182.34375,
+        "y": 265.1875,
+        "width": 58,
+        "height": 58
+      }
+    },
+    "1440-900-4": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 72
+      },
+      ".yz-player-section": {
+        "x": 32,
+        "y": 92,
+        "width": 1376,
+        "height": 80
+      },
+      ".yz-dice-pane": {
+        "x": 32,
+        "y": 192,
+        "width": 630.6875,
+        "height": 627
+      },
+      ".yz-score-pane": {
+        "x": 682.6875,
+        "y": 192,
+        "width": 725.296875,
+        "height": 627
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 0,
+        "y": 0,
+        "width": 0,
+        "height": 0
+      },
+      "[data-game-score-options]": {
+        "x": 682.6875,
+        "y": 234,
+        "width": 725.296875,
+        "height": 560.5
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 839,
+        "width": 1440,
+        "height": 61
+      },
+      "[data-testid=die-0]": {
+        "x": 182.34375,
+        "y": 265.1875,
+        "width": 58,
+        "height": 58
+      }
+    },
+    "320-568-2": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 57
+      },
+      ".yz-player-section": {
+        "x": 14,
+        "y": 67,
+        "width": 292,
+        "height": 60
+      },
+      ".yz-dice-pane": {
+        "x": 14,
+        "y": 137,
+        "width": 292,
+        "height": 126.296875
+      },
+      ".yz-score-pane": {
+        "x": 14,
+        "y": 273.296875,
+        "width": 292,
+        "height": 203.703125
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 14,
+        "y": 273.296875,
+        "width": 292,
+        "height": 44
+      },
+      "[data-game-score-options]": {
+        "x": 14,
+        "y": 319.296875,
+        "width": 292,
+        "height": 157.703125
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 487,
+        "width": 320,
+        "height": 81
+      },
+      "[data-testid=die-0]": {
+        "x": 38,
+        "y": 181.59375,
+        "width": 44,
+        "height": 44
+      }
+    },
+    "320-568-4": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 320,
+        "height": 57
+      },
+      ".yz-player-section": {
+        "x": 14,
+        "y": 67,
+        "width": 292,
+        "height": 60
+      },
+      ".yz-dice-pane": {
+        "x": 14,
+        "y": 137,
+        "width": 292,
+        "height": 126.296875
+      },
+      ".yz-score-pane": {
+        "x": 14,
+        "y": 273.296875,
+        "width": 292,
+        "height": 203.703125
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 14,
+        "y": 273.296875,
+        "width": 292,
+        "height": 44
+      },
+      "[data-game-score-options]": {
+        "x": 14,
+        "y": 319.296875,
+        "width": 292,
+        "height": 157.703125
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 487,
+        "width": 320,
+        "height": 81
+      },
+      "[data-testid=die-0]": {
+        "x": 38,
+        "y": 181.59375,
+        "width": 44,
+        "height": 44
+      }
+    },
+    "390-844-2": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 57
+      },
+      ".yz-player-section": {
+        "x": 14,
+        "y": 71,
+        "width": 362,
+        "height": 80
+      },
+      ".yz-dice-pane": {
+        "x": 14,
+        "y": 165,
+        "width": 362,
+        "height": 169.890625
+      },
+      ".yz-score-pane": {
+        "x": 14,
+        "y": 348.890625,
+        "width": 362,
+        "height": 394.109375
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 14,
+        "y": 376.890625,
+        "width": 362,
+        "height": 44
+      },
+      "[data-game-score-options]": {
+        "x": 14,
+        "y": 422.890625,
+        "width": 362,
+        "height": 320.109375
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 757,
+        "width": 390,
+        "height": 87
+      },
+      "[data-testid=die-0]": {
+        "x": 59,
+        "y": 221.1875,
+        "width": 48,
+        "height": 48
+      }
+    },
+    "390-844-4": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 57
+      },
+      ".yz-player-section": {
+        "x": 14,
+        "y": 71,
+        "width": 362,
+        "height": 80
+      },
+      ".yz-dice-pane": {
+        "x": 14,
+        "y": 165,
+        "width": 362,
+        "height": 169.890625
+      },
+      ".yz-score-pane": {
+        "x": 14,
+        "y": 348.890625,
+        "width": 362,
+        "height": 394.109375
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 14,
+        "y": 376.890625,
+        "width": 362,
+        "height": 44
+      },
+      "[data-game-score-options]": {
+        "x": 14,
+        "y": 422.890625,
+        "width": 362,
+        "height": 320.109375
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 757,
+        "width": 390,
+        "height": 87
+      },
+      "[data-testid=die-0]": {
+        "x": 59,
+        "y": 221.1875,
+        "width": 48,
+        "height": 48
+      }
+    },
+    "393-695-2": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 393,
+        "height": 57
+      },
+      ".yz-player-section": {
+        "x": 14,
+        "y": 71,
+        "width": 365,
+        "height": 68
+      },
+      ".yz-dice-pane": {
+        "x": 14,
+        "y": 153,
+        "width": 365,
+        "height": 137.5
+      },
+      ".yz-score-pane": {
+        "x": 14,
+        "y": 304.5,
+        "width": 365,
+        "height": 291.5
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 14,
+        "y": 332.5,
+        "width": 365,
+        "height": 44
+      },
+      "[data-game-score-options]": {
+        "x": 14,
+        "y": 378.5,
+        "width": 365,
+        "height": 217.5
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 610,
+        "width": 393,
+        "height": 85
+      },
+      "[data-testid=die-0]": {
+        "x": 70.5,
+        "y": 202.796875,
+        "width": 44,
+        "height": 44
+      }
+    },
+    "393-695-4": {
+      "[data-game-match-topbar]": {
+        "x": 0,
+        "y": 0,
+        "width": 393,
+        "height": 57
+      },
+      ".yz-player-section": {
+        "x": 14,
+        "y": 71,
+        "width": 365,
+        "height": 68
+      },
+      ".yz-dice-pane": {
+        "x": 14,
+        "y": 153,
+        "width": 365,
+        "height": 137.5
+      },
+      ".yz-score-pane": {
+        "x": 14,
+        "y": 304.5,
+        "width": 365,
+        "height": 291.5
+      },
+      ".yz-score-tabs [role=tablist]": {
+        "x": 14,
+        "y": 332.5,
+        "width": 365,
+        "height": 44
+      },
+      "[data-game-score-options]": {
+        "x": 14,
+        "y": 378.5,
+        "width": 365,
+        "height": 217.5
+      },
+      ".yz-match-actions": {
+        "x": 0,
+        "y": 610,
+        "width": 393,
+        "height": 85
+      },
+      "[data-testid=die-0]": {
+        "x": 70.5,
+        "y": 202.796875,
+        "width": 44,
+        "height": 44
+      }
+    }
+  }
+}

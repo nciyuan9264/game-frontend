@@ -8,7 +8,11 @@ import { GameTabs } from '@/components/GameUI/GameTabs';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
 import { PlayerAvatar } from '../../components/AppShell';
-import { Dice } from '../../components/Dice';
+import { PlayDice } from '../../components/PlayDice';
+import { PlayParticles } from '../../components/PlayEffects/Particles';
+import { ScoreMoment } from '../../components/PlayEffects/ScoreMoment';
+import { useGameplayEffects } from '../../components/PlayEffects/useGameplayEffects';
+import '../../components/PlayEffects/index.css';
 import { Dialog } from '../../components/Dialog';
 import { ScoreOptions } from '../../components/ScoreOptions';
 import { PlayerRail } from '../../components/PlayerRail';
@@ -29,6 +33,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const mobile = viewport.width < 768;
   const density = viewport.height <= 640 ? 'compact' : viewport.height <= 760 ? 'regular' : 'tall';
   const [selected, setSelected] = useState('');
+  const [rollEpoch, setRollEpoch] = useState(0);
   const [section, setSection] = useState<'upper' | 'lower'>('upper');
   const [viewID, setViewID] = useState(data.playerId);
   const [dialog, setDialog] = useState<PlayDialog>('');
@@ -41,6 +46,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     preference.addEventListener('change', update);
     return () => preference.removeEventListener('change', update);
   }, []);
+  const feel = useGameplayEffects(data, reduced);
   const enabled = session.connection.status === 'connected' && !session.pending;
   const myTurn = d.gameStatus === 'play' && d.currentPlayer === data.playerId;
   const ownCard = viewID === data.playerId;
@@ -51,7 +57,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   useEffect(() => { setSelected(''); setDialog(current => current === 'zero' ? '' : current); }, [signature]);
   const submitScore = () => { if (interactive && option && session.submit('game_score', { category: option.category })) setDialog(''); };
   const confirm = () => { if (!interactive || !option) return; if (option.score === 0) setDialog('zero'); else submitScore(); };
-  const roll = () => session.submit('game_roll_dice');
+  const roll = () => { if (session.submit('game_roll_dice')) setRollEpoch(value => value + 1); };
   const canRoll = interactive && d.rollCount < 3 && !d.held.every(Boolean);
   const openPlayer = (id: string) => { setDialogPlayerID(id); setDialog('player'); };
   const showCard = (id: string) => { setViewID(id); setSelected(''); setDialog(''); };
@@ -85,27 +91,29 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       rolling={session.pending?.type === 'game_roll_dice'} scoring={session.pending?.type === 'game_score'} currentName={currentName}
       onRoll={roll} onConfirm={confirm} onOwnCard={() => showCard(data.playerId)} onCurrentPlayer={() => openPlayer(d.currentPlayer)} onCloseReview={() => setReview(false)} />
   }>
-    <div className={`yz-play ${reduced ? 'yz-reduced' : ''}`} data-game-play-content data-yz-density={density}>
-      <PlayerRail players={railPlayers} ownID={data.playerId} currentID={d.gameStatus === 'play' ? d.currentPlayer : ''} density={density} reduced={reduced} onOpen={openPlayer} />
+    <div ref={feel.root} className={`yz-play ${reduced ? 'yz-reduced' : ''}`} data-game-play-content data-yz-density={density}>
+      <PlayerRail players={railPlayers} ownID={data.playerId} currentID={d.gameStatus === 'play' ? d.currentPlayer : ''} density={density} reduced={reduced} onOpen={openPlayer} scoreEvent={d.gameStatus === 'play' ? feel.moment : undefined} />
       <GameMatchLayout variant="table" preserve actionsSizing="fill"><div className="yz-stage" data-game-match-body>
         <section className="yz-dice-pane" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="骰子舞台" aria-label="当前骰子" data-game-match-surface>
           <header className="yz-turn-heading"><h2>{d.gameStatus === 'waiting' ? '正在同步牌桌' : d.gameStatus === 'end' ? '本局已完成' : myTurn ? '轮到你了' : `${currentName}的回合`}</h2><span>第 <b>{round}</b> / 13 轮</span></header>
-          <Dice dice={d.dice} held={d.held} disabled={!interactive || d.rollCount === 0 || d.rollCount >= 3}
+          <PlayDice dice={d.dice} held={d.held} rollCount={d.rollCount} turnKey={`${data.matchID}:${d.turnNumber}`} requestEpoch={rollEpoch} reduced={reduced} onLand={feel.onLand} disabled={!interactive || d.rollCount === 0 || d.rollCount >= 3}
             onHold={index => session.submit('game_hold_die', { index })} settled={d.rollCount >= 3} />
           <div className="yz-dice-tip"><span>{!myTurn ? '等待对方完成本轮' : d.rollCount === 0 ? '掷出五颗骰子，开始这一手' : d.rollCount >= 3 ? '骰子已落定，选择计分项' : '点击骰子保留'}</span>
             <span>{myTurn ? <>还可掷 <b>{3 - d.rollCount}</b> 次</> : '正在思考'}</span></div>
+          {feel.moment && d.gameStatus === 'play' && <ScoreMoment event={feel.moment} />}
           <div className="yz-dice-notes"><img src={bird} alt="原创小骰子向导" /><p>每一掷，都有新的选择。</p>
             <small>键盘 1–5 留骰 · R 重掷</small></div>
         </section>
         <section className="yz-score-pane" aria-label={`${playerName(viewID, d.players)}的计分卡`} data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="计分卡片">
           <header className="yz-sheet-heading"><h2>{myTurn && ownCard ? mobile ? section === 'upper' ? '选一个点数计分' : '选一个组合计分' : '选择计分项' : ownCard ? '你的计分卡' : `${playerName(viewID, d.players)}的计分卡`}</h2><span>{mobile ? `上区 ${player.summary.upper} / 63${player.summary.upperBonus > 0 ? ' · +35' : ''}` : interactive && d.rollCount > 0 ? '本次可得' : '已确认成绩'}</span></header>
-          <div className="yz-score-tabs"><GameTabs items={[{ value: 'upper' as const, label: '点数区 6 项' }, { value: 'lower' as const, label: '组合区 7 项' }]}
+          <div className="yz-score-tabs" data-yz-section={section}><GameTabs items={[{ value: 'upper' as const, label: '点数区 6 项' }, { value: 'lower' as const, label: '组合区 7 项' }]}
             value={section} onChange={setSection} ariaLabel="计分分区" /></div>
           <ScoreOptions player={player} options={ownCard ? d.scoreOptions : []} selected={selected} section={section}
-            onSelect={setSelected} disabled={!interactive} showUnavailable={myTurn && ownCard && d.rollCount > 0} />
+            onSelect={category => { feel.select(category); setSelected(category); }} disabled={!interactive} showUnavailable={myTurn && ownCard && d.rollCount > 0} />
           <div className="yz-bonus"><span><Sparkles size={12} />上区 {player.summary.upper} / 63</span><span>{player.summary.upperBonus > 0 ? '奖励 +35' : '满 63 分奖励 +35'}</span></div>
         </section>
       </div></GameMatchLayout>
+      {d.gameStatus === 'play' && <PlayParticles ref={feel.particles} reduced={reduced} />}
       {session.feedback && <div className="yz-play-feedback"><Feedback error>{session.feedback}</Feedback></div>}
       {dialog === 'zero' && <Dialog title={`将「${categoryName(selected)}」记为 0 分？`} onClose={() => setDialog('')}
         footer={<><ActionButton onClick={() => setDialog('')}>再想一下</ActionButton><ActionButton variant="danger" disabled={!interactive} onClick={submitScore} data-testid="accept-zero">确认记 0 分</ActionButton></>}>

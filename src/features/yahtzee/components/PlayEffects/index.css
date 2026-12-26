@@ -1,0 +1,53 @@
+/* B v2 feedback stays inside the match page and leaves the live layout unchanged. */
+.yz-match .yz-play-dice {position:relative;isolation:isolate;}
+.yz-match .yz-dice-canvas {position:absolute;left:-12px;top:-24px;width:calc(100% + 24px);height:calc(100% + 40px);pointer-events:none;z-index:2;}
+.yz-match .yz-play-dice[data-canvas-ready='true'] .yz-die>button {background:transparent;border-color:transparent;box-shadow:none;animation:none;}
+.yz-match .yz-dice-fallback {position:absolute;inset:0;display:grid;place-items:center;}
+.yz-match .yz-play-dice[data-canvas-ready='true'] .yz-dice-fallback:not([data-value='0']) {visibility:hidden;}
+.yz-match .yz-play-dice .yz-dice-fallback[data-value='0'] {z-index:3;}
+.yz-match .yz-play-dice[data-dice-motion='rolling'] .yz-dice-fallback[data-value='0'] {visibility:hidden;}
+.yz-match .yz-play-dice .yz-held-check {z-index:3;}
+.yz-match .yz-motion-particles {position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none!important;}
+.yz-match .yz-dice-pane {position:relative;}
+/* The bold roll count and waiting text share one stable line box. */
+.yz-match .yz-dice-tip {min-height:1.55em;}
+.yz-match .yz-score-moment {position:absolute;inset:0;z-index:5;display:flex;align-items:center;gap:12px;overflow:hidden;padding:18px;border-radius:inherit;background:radial-gradient(ellipse at 10% 30%,#f9f3ff,#eee3fa 70%);box-shadow:inset 0 0 0 1px #e2d0f0;color:#63458a;pointer-events:none;animation:yz-moment-in .38s cubic-bezier(.2,1.25,.4,1) both;}
+.yz-match .yz-moment-medal {display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:linear-gradient(150deg,#fcf8ff,#e5d5f4);box-shadow:0 3px 0 #d2bce8;transform:rotate(-7deg);}
+.yz-match .yz-moment-copy {display:flex;flex:1;min-width:0;flex-direction:column;gap:4px;}
+.yz-match .yz-moment-copy>small {font-size:10px;font-weight:700;letter-spacing:1px;}
+.yz-match .yz-moment-title {font-size:18px;line-height:1.35;}
+.yz-match .yz-moment-copy>span {font-size:11px;}
+.yz-match .yz-moment-amount {display:flex;align-items:baseline;flex:none;gap:2px;font-size:34px;line-height:1;}
+.yz-match .yz-moment-amount>small {font-size:11px;}
+.yz-match .yz-moment-great,.yz-match .yz-moment-yahtzee {background:radial-gradient(ellipse at 30% 35%,#fffaf0,#f5e9cd 85%);color:#805425;box-shadow:inset 0 0 0 1px #e8cc94;}
+.yz-match .yz-moment-great .yz-moment-medal,.yz-match .yz-moment-yahtzee .yz-moment-medal {background:linear-gradient(135deg,#ffe9ac,#efc768);box-shadow:0 3px 0 #d9b56e;}
+.yz-match .yz-moment-zero {background:#eee9f2;color:#75677e;}
+.yz-match .yz-score-number-pulse {display:inline-block;transform-origin:left center;animation:yz-number-pulse .85s .25s both;}
+.yz-match [data-yz-score-pulse] {animation:yz-credit-glow 1.2s both;}
+.yz-match .yz-score-section-fade {animation:yz-section-in .16s ease-out both;}
+/* Keep the live dock height when its hint is replaced by a score preview. */
+.yz-match .yz-selection-summary>strong {line-height:1.25;}
+.yz-match .yz-scorecard[data-yz-score-layout='cards']>button {transition:background-color .18s,border-color .18s,box-shadow .18s;}
+.yz-match .yz-scorecard[data-yz-score-layout='cards']>button:active:not(:disabled) {box-shadow:inset 0 0 0 2px #bba4e1;}
+.yz-match .yz-scorecard[data-yz-score-layout='cards']>.yz-score-selected {background:linear-gradient(110deg,#f0e8fb,#f6f0fa);border-color:#baa1e5;}
+@keyframes yz-moment-in {from {opacity:0;transform:scale(.94);} to {opacity:1;transform:scale(1);}}
+@keyframes yz-number-pulse {0%,100% {transform:scale(1);} 45% {transform:scale(1.1);}}
+@keyframes yz-credit-glow {0%,100% {box-shadow:0 2px 0 #3e275f0b;} 35% {box-shadow:inset 0 0 18px #f0ce9559,0 0 0 2px #d5b074;}}
+@keyframes yz-section-in {from {opacity:.45;} to {opacity:1;}}
+@media(max-width:767px) {
+  .yz-match .yz-play .yz-score-tabs [role=tablist] {position:relative;isolation:isolate;}
+  .yz-match .yz-play .yz-score-tabs [role=tablist]::before {content:'';position:absolute;inset:6px 0;border:1px solid #e8e0db;border-radius:10px;background:#f4efe9;pointer-events:none;z-index:0;}
+  .yz-match .yz-play .yz-score-tabs [role=tablist]::after {content:'';position:absolute;top:8px;bottom:8px;left:2px;width:calc((100% - 8px)/2 - 4px);border-radius:8px;background:var(--yz-gold);pointer-events:none;z-index:0;transition:transform .22s cubic-bezier(.2,.8,.2,1);}
+  .yz-match .yz-play .yz-score-tabs[data-yz-section='lower'] [role=tablist]::after {transform:translateX(calc(100% + 12px));}
+  .yz-match .yz-play .yz-score-tabs [role=tab] {position:relative;z-index:1;}
+  .yz-match .yz-play .yz-score-tabs [role=tab]::before {background:transparent;border:0;opacity:0;}
+  .yz-match .yz-play .yz-score-tabs [role=tab][aria-selected=true] {color:#fff;}
+  .yz-match .yz-play .yz-score-tabs [role=tab]:focus-visible::before {opacity:1;outline:2px solid var(--yz-gold);outline-offset:2px;}
+  .yz-match .yz-score-moment {padding:12px;gap:9px;}
+  .yz-match .yz-moment-medal {width:38px;height:38px;}
+  .yz-match .yz-moment-title {font-size:16px;}
+  .yz-match .yz-moment-amount {font-size:30px;}
+}
+@media(max-width:350px) {.yz-match .yz-moment-copy>span {font-size:10px;}.yz-match .yz-moment-title {font-size:14px;}.yz-match .yz-moment-amount {font-size:26px;}}
+.yz-match .yz-reduced *,.yz-match .yz-reduced *::before,.yz-match .yz-reduced *::after {animation:none!important;transition:none!important;}
+@media(prefers-reduced-motion:reduce) {.yz-match *,.yz-match *::before,.yz-match *::after {animation:none!important;transition:none!important;}}
