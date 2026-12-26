@@ -183,6 +183,8 @@ import {
 
 ## 准备栏、会话终止与输入视口
 
+个人页邮箱行由 `GameProfilePage` 的专属样式拥有布局、字号与首行对齐；旧移动层不再覆盖成 block，也不能让通用 span 样式把邮箱正文压小。跨主题检查图标/文字中心、长邮箱换行与固定图标尺寸。创建弹窗的 description 是可选信息，省略默认行为的冗余解释；准备房不再向顶栏传入“准备中”，席位与行动区保留完整准备状态。
+
 - `GameRoomPage` 统一所有游戏的移动准备栏：摘要左对齐，12px 纵向 padding、16px 横向 padding、11px 内容间距；≤640px 高度使用摘要/按钮同排并隐藏次说明，主操作至少 44px。不能按游戏覆盖共享几何。
 - `GameSessionTerminal` 拥有独立的终止场景和具名内部滚动。所有 Session 必须在 loading 与缓存 snapshot 渲染前处理 `connection.fatal` 并提前返回，只保留现有主题退出内容；不可与旧房间、棋盘、准备栏或离开弹窗同时渲染。
 - `useGameLayoutViewport` 供页面壳层和游戏平台首页使用，触屏编辑时保持稳定布局高度；`useGameViewport` 供弹窗使用实际可见高度。键盘遮挡时只在声明的滚动 owner 内增加临时空间并显露焦点；关闭键盘后恢复，不能通过 window 滚动补救。

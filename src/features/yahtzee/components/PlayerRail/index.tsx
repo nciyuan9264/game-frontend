@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 import { PlayerAvatar } from '../AppShell';
 
@@ -22,25 +21,14 @@ export function PlayerRail({ players, ownID, currentID, density, reduced, onOpen
 }) {
   const root = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, start: 0, left: 0, moved: false });
-  const [position, setPosition] = useState({ previous: false, next: false, first: 1, last: players.length });
+  const [position, setPosition] = useState({ previous: false, next: false });
   const ids = players.map(player => player.id).join(':');
   const getRail = useCallback(() => root.current?.querySelector<HTMLElement>('[data-yz-player-rail]'), []);
   const update = useCallback(() => {
     const rail = root.current?.querySelector<HTMLElement>('[data-yz-player-rail]');
     if (!rail) return;
-    const bounds = rail.getBoundingClientRect();
-    const cards = [...rail.querySelectorAll<HTMLElement>('[data-yz-player]')];
-    const fullyVisible = cards.flatMap((card, index) => {
-      const rect = card.getBoundingClientRect();
-      return rect.left >= bounds.left + 7 && rect.right <= bounds.right - 7 ? [index] : [];
-    });
-    const visible = fullyVisible.length ? fullyVisible : cards.flatMap((card, index) => {
-      const rect = card.getBoundingClientRect();
-      return rect.right > bounds.left + 14 && rect.left < bounds.right - 14 ? [index] : [];
-    });
-    const next = { previous: rail.scrollLeft > 3, next: rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 3,
-      first: (visible[0] ?? 0) + 1, last: (visible.at(-1) ?? 0) + 1 };
-    setPosition(old => Object.keys(next).every(key => old[key as keyof typeof old] === next[key as keyof typeof next]) ? old : next);
+    const next = { previous: rail.scrollLeft > 3, next: rail.scrollWidth - rail.clientWidth - rail.scrollLeft > 3 };
+    setPosition(old => old.previous === next.previous && old.next === next.next ? old : next);
   }, []);
 
   useEffect(() => {
@@ -107,8 +95,5 @@ export function PlayerRail({ players, ownID, currentID, density, reduced, onOpen
       </GameScrollRegion>
       {position.next && <span className="yz-player-fade" aria-hidden="true" />}
     </div>
-    {browsable && <div className="yz-player-browse"><span aria-live="polite">{position.first}–{position.last} / {players.length} 位玩家<span>左右滑动查看</span></span>
-      <div><button type="button" aria-label="上一组玩家" disabled={!position.previous} onClick={() => move(-1)}><ChevronLeft size={16} /></button>
-        <button type="button" aria-label="下一组玩家" disabled={!position.next} onClick={() => move(1)}><ChevronRight size={16} /></button></div></div>}
   </div>;
 }

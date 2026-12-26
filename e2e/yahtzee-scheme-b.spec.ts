@@ -35,11 +35,13 @@ for (const state of ['play', 'roll'] as const) for (const count of [1, 2, 3, 4])
     await open(page, state, count, 393, 695);
     const rail = page.locator('[data-yz-player-rail]');
     await expect(rail.locator(':scope>button')).toHaveCount(count);
+    await expect(page.locator('.yz-player-browse')).toHaveCount(0);
+    await expect(page.getByText('左右滑动查看', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: '下一组玩家', exact: true })).toHaveCount(0);
     if (count <= 2) {
       const widths = await rail.locator(':scope>button').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
       expect(widths.reduce((sum, width) => sum + width, 0) + (count - 1) * 8).toBeCloseTo(365, 0);
     } else {
-      await expect(page.getByRole('button', { name: '下一组玩家', exact: true })).toBeVisible();
       expect(await rail.evaluate(node => node.scrollWidth - node.clientWidth)).toBeGreaterThan(0);
     }
     for (const [name, rowCount] of [['点数区 6 项', 6], ['组合区 7 项', 7]] as const) {
@@ -90,7 +92,7 @@ for (const [width, height] of [[320, 568], [360, 640], [375, 695], [390, 844], [
 test('B player carousel opens full names, reviews a card and returns to own actions', async ({ page }, info) => {
   await open(page, 'roll', 4, 393, 695);
   const before = await page.locator('.yz-match-actions').boundingBox();
-  await page.getByRole('button', { name: '下一组玩家', exact: true }).click();
+  const rail = page.locator('[data-yz-player-rail]'); await rail.focus(); await rail.press('ArrowRight');
   const card = page.getByRole('button', { name: `查看玩家 ${longName}`, exact: true });
   await expect(card).toBeInViewport({ ratio: 1 }); await card.click();
   const dialog = page.getByRole('dialog'); await expect(dialog.getByRole('heading', { name: longName })).toBeVisible();
@@ -142,7 +144,7 @@ test('B final score review mounts the card layout and shows recorded three-digit
   await open(page, 'result', 4, 393, 695);
   await expect(page.locator('[data-yz-player][aria-current=true]')).toHaveCount(0);
   await expect(page.locator('.yz-player-score').first()).toContainText(String(snapshots.result.playerData['preview-player'].summary.total));
-  await page.getByRole('button', { name: '下一组玩家', exact: true }).click();
+  const rail = page.locator('[data-yz-player-rail]'); await rail.focus(); await rail.press('ArrowRight');
   await page.getByRole('button', { name: `查看玩家 ${longName}`, exact: true }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading', { name: longName })).toBeVisible();

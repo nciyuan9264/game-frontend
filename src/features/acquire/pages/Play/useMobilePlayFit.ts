@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const FIT_TOLERANCE = 2;
-const ESTIMATED_LEVEL_SAVINGS = [0, 32, 92, 246];
+// Compact the phase/legend before collapsing the market (23px beyond level 2).
+const ESTIMATED_LEVEL_SAVINGS = [0, 32, 92, 115, 246];
 
 function safeRequestAnimationFrame(callback: FrameRequestCallback) {
   if (typeof window.requestAnimationFrame === 'function') return window.requestAnimationFrame(callback);
@@ -17,7 +18,8 @@ function fitLevelForOverflow(overflow: number) {
   if (overflow <= 0) return 0;
   if (overflow <= ESTIMATED_LEVEL_SAVINGS[1]) return 1;
   if (overflow <= ESTIMATED_LEVEL_SAVINGS[2]) return 2;
-  return 3;
+  if (overflow <= ESTIMATED_LEVEL_SAVINGS[3]) return 3;
+  return 4;
 }
 
 export function useMobilePlayFit(enabled: boolean) {

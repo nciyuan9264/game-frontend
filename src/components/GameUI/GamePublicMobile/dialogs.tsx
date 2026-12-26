@@ -11,7 +11,7 @@ export type GameVisibility = 'public' | 'private';
 export interface GameMobileCreateRoomDialogProps {
   title?: string;
   eyebrow?: string;
-  description: ReactNode;
+  description?: ReactNode;
   visibility: GameVisibility;
   onVisibilityChange: (visibility: GameVisibility) => void;
   hint: ReactNode;
@@ -52,7 +52,7 @@ export function GameMobileCreateRoomDialog({
         pending={pending} disabled={disabled}>创建并入座</ActionButton></>}>
     <form id="game-mobile-create-room" className={styles.createForm}
       onSubmit={submit}>
-      <p>{description}</p>{fields}
+      {description != null && <p>{description}</p>}{fields}
       <div className={styles.visibilityLabel}>房间公开范围</div>
       <div className={styles.visibilityChoices} role="group" data-game-room-visibility
         aria-label="房间公开范围">

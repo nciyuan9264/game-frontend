@@ -208,7 +208,7 @@ describe('GamePublicMobile', () => {
   it('submits the shared create room dialog with visibility', () => {
     const onSubmit = vi.fn();
     const onVisibilityChange = vi.fn();
-    render(<GameMobileCreateRoomDialog description="选择公开范围"
+    render(<GameMobileCreateRoomDialog
       visibility="public" onVisibilityChange={onVisibilityChange}
       hint="规则固定" onClose={vi.fn()} onSubmit={onSubmit} />);
 

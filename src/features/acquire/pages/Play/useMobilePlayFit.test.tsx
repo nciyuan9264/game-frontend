@@ -54,6 +54,12 @@ afterEach(() => {
 });
 
 describe('useMobilePlayFit', () => {
+  it.each([[700, '3'], [730, '4']])('uses a distinct phase-compaction level before collapsing the market at %s', async (bottom, level) => {
+    setViewportHeight(600);
+    mockBottom(() => bottom);
+    render(<Probe enabled />);
+    await waitFor(() => expect(screen.getByTestId('root').getAttribute('data-level')).toBe(level));
+  });
   it('keeps the normal level when disabled', () => {
     setViewportHeight(600);
     mockBottom(() => 900);

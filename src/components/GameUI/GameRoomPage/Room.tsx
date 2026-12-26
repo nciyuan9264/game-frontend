@@ -18,6 +18,7 @@ export interface GameRoomPageProps {
   roomID: string;
   title?: ReactNode;
   kicker: ReactNode;
+  /** Compatibility input. Preparation is expressed by seats and the action dock. */
   statusLabel?: ReactNode;
   visibility: 'public' | 'private';
   gameLabel: ReactNode;
@@ -63,7 +64,6 @@ export function GameRoomPage({
   roomID,
   title = roomID,
   kicker,
-  statusLabel = '准备中',
   visibility,
   gameLabel,
   players,
@@ -102,7 +102,7 @@ export function GameRoomPage({
 
   return <div className={`${pageStyles.room} ${styles.mobileOnly}`} data-game-room-mobile data-game-room-page data-game-room-variant={variant}>
     <GameMatchTopbar scene="room" onBack={onLeave} backLabel="离开当前房间" title={title} kicker={kicker}
-      status={statusLabel} actions={[
+      actions={[
         ...(owner ? [{ id: 'settings' as const, label: '房间设置', onAction: onSettings }] : []),
         { id: 'invite', label: '邀请好友', onAction: onInvite },
       ]} />

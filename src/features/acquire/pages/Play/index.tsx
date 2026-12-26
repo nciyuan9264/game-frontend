@@ -85,7 +85,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
   const board = <Board {...boardProps} />;
   const props = { data, interaction, board, pending: !!session.pending, activity: session.activity,
     onCompany: (company: Company) => setPriceTier(companyPriceTiers[company]),
-    onActivity: () => setPanel('activity'), onMarket: () => setPanel('market'), compactMarket: mobileFit.fitLevel >= 3,
+    onActivity: () => setPanel('activity'), onMarket: () => setPanel('market'), collapseMarket: mobileFit.fitLevel >= 4,
     resultsAction: end ? <ActionButton variant="primary" aria-label="查看本局结算" onClick={() => setPanel('results')}><Trophy size={16} />查看结算</ActionButton> : undefined,
     boardTools: <div className={styles.boardTools}><button className={styles.zoomButton} onClick={() => setPanel('zoom')}><Maximize2 size={13} />放大棋盘</button></div> };
   if (end && (panel === 'results' || panel === 'restart')) return <><Results data={data} enabled={interaction.enabled} onClose={() => setPanel(undefined)}

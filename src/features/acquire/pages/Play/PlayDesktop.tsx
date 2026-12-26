@@ -11,7 +11,7 @@ import styles from './index.module.less';
 export interface PlayLayoutProps {
   data: GameSnapshot; interaction: AcquireInteraction; board: ReactNode; boardTools: ReactNode;
   activity: string[]; pending: boolean; resultsAction?: ReactNode;
-  onCompany: (company: Company) => void; onActivity: () => void; onMarket?: () => void; compactMarket?: boolean;
+  onCompany: (company: Company) => void; onActivity: () => void; onMarket?: () => void; collapseMarket?: boolean;
 }
 export function PlayDesktop(props: PlayLayoutProps) {
   const { data } = props;

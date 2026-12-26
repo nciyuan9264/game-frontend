@@ -82,7 +82,6 @@ export default function Lobby() {
     {panel === 'create' && <ResponsiveDialog title="创建房间" eyebrow="CREATE YOUR NEXT TABLE" className={styles.createDialog} onClose={close}
       footer={<><ActionButton onClick={close} disabled={pending}>取消</ActionButton><ActionButton variant="primary" type="submit" form="acquire-create-room" pending={pending} disabled={!profile.data}>创建并入座<ArrowRight size={16} /></ActionButton></>}>
       <form id="acquire-create-room" className={styles.createForm} onSubmit={event => { event.preventDefault(); void create(); }}>
-        <p className={styles.createDescription}>选择公开范围，房间号将在创建后自动分配。</p>
         <div className={styles.visibilityLabel} id="acquire-visibility-label">房间公开范围</div>
         <div className={styles.visibility} role="group" aria-labelledby="acquire-visibility-label">
         {(['public', 'private'] as const).map(value => <button type="button" key={value} aria-pressed={visibility === value}
