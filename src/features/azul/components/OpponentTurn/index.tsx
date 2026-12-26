@@ -16,7 +16,7 @@ export function OpponentTurn({ data, playerID, labels, onClose }: { data: GameSn
         {action ? <><Tile color={action.color} /><div><strong>{sourceName(action.source)} · {colorNames[action.color]} ×{action.count}</strong><p>{action.row < 0 ? '全部放入地板行' : `放入第 ${action.row + 1} 条花纹行 · ${action.placed} 块`}{action.overflow > 0 && `，溢出 ${action.overflow} 块`}</p></div></> : <p>{name}正在选砖，确认后会在这里显示落位。</p>}
       </div>
       <RoundScore data={data} playerID={playerID} />
-      {board && <PlayerBoard board={board} name={name} labels={labels} observedAction={action} />}
+      {board && <PlayerBoard board={board} playerID={playerID} name={name} labels={labels} observedAction={action} />}
     </div>
   </Dialog>;
 }
