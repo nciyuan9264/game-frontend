@@ -97,7 +97,8 @@ test('Azul observation defaults off, both switches sync, and the preference surv
   await manual.getByRole('button', { name: '关闭面板' }).click();
   const automatic = page.getByRole('dialog', { name: '阿禾的本回合' });
   await expect(automatic).toBeVisible();
-  await automatic.getByRole('switch', { name: '自动查看对手作品' }).uncheck();
+  // Switching off destroys this dialog; verify dismissal and the persisted setting below.
+  await automatic.getByRole('switch', { name: '自动查看对手作品' }).click();
   await expect(automatic).toHaveCount(0);
   send('4_move_2'); await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: '显示设置', exact: true }).click();
