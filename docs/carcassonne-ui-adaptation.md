@@ -76,3 +76,5 @@ Mobile 直接点地图，显示当前方向的全部合法落点，不再展示�
 - 指针松手只选择一次，拖动或双指手势不误选；无指针的辅助技术 click、Enter 和 Space 仍可选点。选点只是本地预览，确认才提交命令。
 - 玩法速查复用 GameRulesSummary：序号独立列，标题/正文对齐，正文14px、行高1.75；外层padding与滚动由 ResponsiveDialog 管理，返回行动固定。
 - 新增 carcassonne-map-interaction、game-match-spacing 与 svg-board-press 检查。按压检查使用正常动效设置，不能以减少动效模式掩盖位置过渡。
+
+Mobile 的选点/旋转/已预览说明放在当前地块卡内，字体12px、行高1.4；不在受限正文底部重复追加提示，避免短屏提示裁切。

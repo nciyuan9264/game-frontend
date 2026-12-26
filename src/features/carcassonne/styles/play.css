@@ -173,3 +173,5 @@
 @media(max-width:767px) and (max-height:500px) {
  .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); }
 }
+
+.cc-play[data-game-play-content] .cc-current-tile .cc-tile-hint { display:block; margin-top:2px; font-size:12px; line-height:1.4; }
