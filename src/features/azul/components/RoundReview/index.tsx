@@ -1,0 +1,46 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronRight, Layers3 } from 'lucide-react';
+import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
+import type { GameSnapshot } from '../../model/session';
+import { playerName } from '../../model/session';
+import { PlayerAvatar } from '../AppShell';
+import { PlayerBoard } from '../PlayerBoard';
+
+export function RoundReview({ data, initialBoardOpen, labels, finalReview = false }: {
+  data: GameSnapshot;
+  initialBoardOpen: boolean;
+  labels: boolean;
+  finalReview?: boolean;
+}) {
+  const [boardOpen, setBoardOpen] = useState(initialBoardOpen);
+  const d = data.roomData;
+  const board = data.playerData[data.playerId];
+  const artwork = board && <PlayerBoard board={board} name="你" moves={d.roundResults[data.playerId]?.moves} labels={labels} />;
+  return <GameScrollRegion name={finalReview ? 'azul-final-wall' : 'azul-round-review'} aria-label={finalReview ? '作品墙面与末轮计分' : '轮末上墙与计分'} className="az-round-review">
+    {finalReview && artwork}
+    <section className="az-round-summary" aria-label="本轮玩家计分">
+      <header><h2><Layers3 size={18} aria-hidden="true" />{finalReview ? '末轮计分' : '轮末上墙'}</h2><span>{d.playerOrder.length} 位玩家</span></header>
+      <div className="az-round-cards">{d.playerOrder.map(id => {
+        const result = d.roundResults[id];
+        if (!result) return null;
+        const name = playerName(id, d.players);
+        return <article className={`az-round-card ${id === data.playerId ? 'az-round-self' : ''}`} key={id} aria-label={`${name}的本轮计分`}>
+          <header><PlayerAvatar name={name} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={30} />
+            <h3>{name}{id === data.playerId && <small> · 你</small>}</h3>
+            <div className="az-round-score" aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong>{result.after}<small> 分</small></strong></div>
+          </header>
+          <dl className="az-round-totals"><div><dt>上墙</dt><dd>+{result.gain}<small> 分</small></dd></div><div><dt>地板</dt><dd className={result.penalty > 0 ? 'az-round-deduction' : ''}>−{result.penalty}<small> 分</small></dd></div>
+            {result.bonus.total > 0 && <div><dt>终局奖励</dt><dd>+{result.bonus.total}<small> 分</small></dd></div>}
+          </dl>
+          {result.after === 0 && result.before + result.gain < result.penalty && <p className="az-round-floor-limit">分数最低为 0 分。</p>}
+          {result.moves.length > 0 && <details className="az-round-moves"><summary><span>查看 {result.moves.length} 次上墙</span><ChevronDown size={14} aria-hidden="true" /></summary>
+            <table><caption>逐行上墙得分</caption><thead><tr><th scope="col">花纹行</th><th scope="col">连线</th><th scope="col">得分</th></tr></thead><tbody>{result.moves.map(move => <tr key={move.row}><td>{move.row + 1} 行</td><td>横 {move.horizontal} · 纵 {move.vertical}</td><td>+{move.points} 分</td></tr>)}</tbody></table>
+          </details>}
+        </article>;
+      })}</div>
+    </section>
+    {!finalReview && artwork && <details className="az-round-artwork" open={boardOpen} onToggle={event => setBoardOpen(event.currentTarget.open)}>
+      <summary><span>查看上墙后的作品</span><ChevronDown size={16} aria-hidden="true" /></summary>{artwork}
+    </details>}
+  </GameScrollRegion>;
+}

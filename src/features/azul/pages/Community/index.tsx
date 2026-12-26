@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { BookOpen, Layers3, Users } from 'lucide-react';
 import { GameGuidePage, GameProfilePage, GameRankingsPage } from '@/components/GameUI/GamePublicPages';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -35,10 +35,9 @@ const guideSteps = [
   { tab: '终局', eyebrow: '04 / FINISH YOUR WORK', title: '一整行，开启最后的计分。', text: '任何玩家完成整条墙面横行后，先完成本轮所有玩家的铺墙和扣分，再算终局奖励。', points: ['每条完整横行 +2，竖列 +7，同色五砖 +10。', '总分最高者获胜；同分比较完整横行数。', '仍相同则共享胜利。每手 60 秒，超时自动执行合法操作。'] },
 ] as const;
 export function Guide() {
-   const navigate = useNavigate(); const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
+   const profile = useAsyncResource(getProfile); const guide = useGuideSteps(guideSteps); const step = guide.current;
   const detail = <div className="az-guide-tiles">{[0, 1, 2, 3, 4].map(color => <Tile color={color} key={color} label />)}</div>;
-  const official = <a href="https://cdn.svc.asmodee.net/production-unboxnowcom/uploads/sites/6/2022/06/en-azul-rules.pdf" target="_blank" rel="noreferrer">官方规则</a>;
-  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{<GameGuidePage visual={<img src={bird} alt="原创瓷燕向导" />} facts={[{ icon: <Users />, label: '人数', value: '2–4' }, { icon: <Layers3 />, label: '工坊', value: '5 / 7 / 9' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint="合法操作与最终计分由服务端处理。" primaryLabel={guide.isLast ? '创建房间' : '下一步'} onPrimary={() => guide.isLast ? navigate('/game/azul?create=1') : guide.next()} secondaryAction={official} />}</AppShell>;
+  return <AppShell title="玩法指南" profile={profile.data} compactMobileFooter>{<GameGuidePage visual={<img src={bird} alt="原创瓷燕向导" />} facts={[{ icon: <Users />, label: '人数', value: '2–4' }, { icon: <Layers3 />, label: '工坊', value: '5 / 7 / 9' }]} tabs={guideSteps.map((item, index) => ({ value: index, label: item.tab }))} index={guide.index} onSelect={guide.select} eyebrow={step.eyebrow} title={step.title} description={step.text} points={step.points} detail={detail} hint={null} primaryLabel={guide.isLast ? '重新学习' : '下一步'} onPrimary={() => guide.isLast ? guide.select(0) : guide.next()} />}</AppShell>;
 }
 export function My() {
   const { isMobile } = useMobileViewport(); const profile = useAsyncResource(getProfile); const stats = useGameStats('azul'); const history = useGameHistory({ gameType: 'azul', pageSize: 20 }); const logout = useGameLogout();

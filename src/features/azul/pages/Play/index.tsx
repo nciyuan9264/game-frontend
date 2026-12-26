@@ -1,7 +1,9 @@
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
+import { useGameViewport } from '@/components/GameUI/GameViewport';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Check, History, ArrowLeft, Settings2 } from 'lucide-react';
+import { Check, History, ArrowLeft } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -11,7 +13,7 @@ import { FactoryOffer, FactoryPicker } from '../../components/FactoryOffer';
 import { PlayerBoard } from '../../components/PlayerBoard';
 import { Dialog } from '../../components/Dialog';
 import { PlayHelp } from '../../components/PlayHelp';
-import { TurnCountdown } from '../../components/TurnCountdown';
+import { RoundReview } from '../../components/RoundReview';
 import { AzulLoading } from '../../components/LoadingState';
 import { bird, Tile } from '../../components/Artwork';
 import type { AzulSession } from '../../hooks/useAzulSession';
@@ -21,6 +23,7 @@ import { Results } from '../Results';
 
 export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchPending }: { session: AzulSession; data: GameSnapshot; onLeave: () => void; onStartNextMatch: () => void; startNextMatchPending: boolean }) {
   const { isMobile } = useMobileViewport();
+  const viewport = useGameViewport();
   const [selection, setSelection] = useState<{ source: number; color: number }>();
   const [row, setRow] = useState<number>();
   const [panel, setPanel] = useState<'source' | 'opponent' | 'history' | 'help' | 'settings'>();
@@ -36,8 +39,12 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const options = d.legalMoves.filter(move => selection && move.source === selection.source && move.color === selection.color);
   const preview = options.find(move => move.row === row);
   const board = data.playerData[data.playerId];
-  const reset = () => { setSelection(undefined); setRow(undefined); if (scrollRef.current) scrollRef.current.scrollTop = 0; };
-  useEffect(() => { setSelection(undefined); setRow(undefined); setPanel(current => current === 'source' ? undefined : current); if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [data.seq, session.connection.status]);
+  const compactPlacement = isMobile && viewport.height <= 640 && !!selection;
+  const scrollOwner = () => scrollRef.current?.querySelector<HTMLElement>('[data-game-scroll-region]');
+  const resetScroll = () => { const owner = scrollOwner(); if (owner) owner.scrollTop = 0; };
+  const reset = () => { setSelection(undefined); setRow(undefined); requestAnimationFrame(resetScroll); };
+  useEffect(() => { setSelection(undefined); setRow(undefined); setPanel(current => current === 'source' ? undefined : current); }, [data.seq, session.connection.status]);
+  useEffect(() => { const owner = scrollRef.current?.querySelector<HTMLElement>('[data-game-scroll-region]'); if (owner) owner.scrollTop = 0; }, [d.gameStatus, d.round]);
   const confirm = () => { if (myTurn && preview) session.submit('game_take_tiles', { source: preview.source, color: preview.color, row: preview.row }); };
   useEffect(() => {
     const handle = (event: KeyboardEvent) => {
@@ -50,35 +57,51 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   }, [myTurn, panel, selection, options, preview, session]);
   const pick = (nextSource: number, color: number) => {
     if (!myTurn) return; setSelection({ source: nextSource, color }); setRow(undefined); setPanel(undefined);
-    if (isMobile) requestAnimationFrame(() => boardRef.current?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' }));
+    requestAnimationFrame(resetScroll);
   };
   const selectRow = (target: number) => { if (myTurn && options.some(move => move.row === target)) setRow(target); };
   if (d.gameStatus === 'end' && !review) return <Results data={data} enabled={enabled} rematchPending={startNextMatchPending} onExit={onLeave} onReview={() => setReview(true)} onRematch={onStartNextMatch} />;
   const action = <section className={`az-action-panel ${selection ? "az-action-selected" : ""}`} aria-label="当前操作预览"><small>YOUR NEXT MOVE</small>
-    {d.gameStatus === 'round_result' ? <><h2>这一轮，作品已上墙。</h2><p className="az-round-hint">下一轮由{playerName(d.nextStarter, d.players)}先选。</p><ActionButton variant="primary" disabled={!enabled} onClick={() => session.submit('game_next_round')}>开始下一轮</ActionButton></>
+    {d.gameStatus === 'round_result' ? <><p className="az-round-hint">下一轮由{playerName(d.nextStarter, d.players)}先选。</p><ActionButton variant="primary" disabled={!enabled} onClick={() => session.submit('game_next_round')}>开始下一轮</ActionButton></>
       : d.gameStatus === 'end' ? <><h2>作品已完成。</h2><ActionButton variant="primary" onClick={() => setReview(false)}>返回结算</ActionButton></>
         : d.gameStatus === 'waiting' ? <><h2>工匠们正在入场。</h2><ActionButton disabled>等待同桌进入</ActionButton></>
       : !myTurn ? <><h2>等待{playerName(d.currentPlayer, d.players)}拿砖</h2><p>你可以查看同桌的墙面与牌桌动态。</p><ActionButton disabled>等待下一手</ActionButton></>
         : !selection ? <><h2>从工坊或中央区选择一种颜色</h2><p>拿走同一来源的全部同色花砖，再选择花纹行。</p><ActionButton disabled>先选择一组花砖</ActionButton></>
           : <><header><Tile color={selection.color} /><div><small>{sourceName(selection.source)}</small><h2>{colorNames[selection.color]} ×{options[0]?.count}</h2></div><button type="button" className="az-reselect" onClick={reset}><ArrowLeft size={14} />重选花砖</button></header>
-            {preview ? <><h3>{row === -1 ? '全部放入地板行' : `第 ${(row ?? 0) + 1} 行`}</h3><div className="az-impact"><span><small>本次放入</small><b>{preview.placed} 块</b></span><span><small>上墙预估</small><b>+{preview.points} 分</b></span><span><small>新增地板</small><b>−{preview.penalty} 分</b></span></div>{(preview.overflow > 0 || preview.first) && <p className="az-placement-risk">{preview.overflow > 0 && `溢出 ${preview.overflow} 块`}{preview.overflow > 0 && preview.first && ' · '}{preview.first && '下轮先选，占地板 1 格'}</p>}<small>预估以当前墙面为依据，最终以轮末逐行铺墙为准。</small></> : <><h3>选择一条花纹行</h3><p>合法行：{options.filter(move => move.row >= 0).map(move => move.row + 1).join('、') || '只能放入地板'}。确认前可重选。</p></>}
+            <h3>{preview ? row === -1 ? '全部放入地板行' : `第 ${(row ?? 0) + 1} 行` : '选择一条花纹行'}</h3>
+            <div className="az-impact"><span><small>本次放入</small><b>{preview ? `${preview.placed} 块` : '—'}</b></span><span><small>上墙预估</small><b>{preview ? `+${preview.points} 分` : '—'}</b></span><span><small>新增地板</small><b>{preview ? `−${preview.penalty} 分` : '—'}</b></span></div>
+            {preview ? <small>预估以当前墙面为依据，最终以轮末逐行铺墙为准。</small> : <p>合法行：{options.filter(move => move.row >= 0).map(move => move.row + 1).join('、') || '只能放入地板'}。确认前可重选。</p>}
             <ActionButton variant="primary" disabled={!preview || !myTurn} onClick={confirm}><Check size={17} />{preview ? row === -1 ? '确认放入地板行' : `确认拿砖 · 第 ${(row ?? 0) + 1} 行` : '选择一条花纹行'}</ActionButton></>}
   </section>;
-  return <GameMatchViewport topbar={<GameMatchTopbar
-        onBack={onLeave}
-        backLabel="离开牌桌"
-        kicker={`第 ${d.round} 轮`}
-        title={data.roomID}
-        status={turnDeadline ? <TurnCountdown deadline={turnDeadline} /> : undefined}
-        actions={[ ...[ { id: 'rules' as const, label: "玩法说明", onAction: () => setPanel('help'), icon: <><BookOpen size={18} /></> } ], ...[ { id: 'settings' as const, label: "显示设置", onAction: () => setPanel('settings'), icon: <><Settings2 size={18} /></> } ] ]} />}><div className={`az-play ${selection ? "az-play-selecting" : ""} ${reduced ? 'az-reduced' : ''}`} data-player-count={d.playerOrder.length} data-game-play-content>{session.feedback && <Feedback error>{session.feedback}</Feedback>}<div className="az-player-strip">{d.playerOrder.map(id => <button key={id} type="button" className={id === d.currentPlayer ? 'az-current' : ''} onClick={() => { setOpponent(id); setPanel('opponent'); }} aria-label={`查看${playerName(id, d.players)}的墙面`}><PlayerAvatar name={playerName(id, d.players)} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={30} /><span>{playerName(id, d.players)}{id === data.playerId && ' · 你'}<small>{id === d.currentPlayer ? '正在构思' : '同桌工匠'}</small></span><b>{data.playerData[id]?.score} 分</b></button>)}</div><GameMatchLayout variant="board-with-sidebar" preserve><div className="az-play-grid" ref={scrollRef} data-game-mobile-scroll-owner="azul-play"><div className="az-workspace" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">{(!isMobile || !selection && d.gameStatus === 'drafting') && <FactoryOffer factories={d.factories} center={d.center} firstAvailable={d.firstAvailable} selection={selection} enabled={myTurn} mobile={isMobile} onPick={pick} onInspect={index => { setSource(index); setPanel('source'); }} />}
-      {d.gameStatus === 'waiting' && <AzulLoading title="工匠们正在入场。" description="正在同步这一局的花砖与棋盘" />}
-      {board && (!isMobile || !!selection || d.gameStatus === 'round_result' || d.gameStatus === 'end') && <div ref={boardRef} className="az-personal-board"><PlayerBoard board={board} name="你" selection={preview} moves={d.roundResults[data.playerId]?.moves} onRow={myTurn && selection ? selectRow : undefined} legalRows={options.map(move => move.row)} labels={labels} /></div>}
-      {Object.keys(d.roundResults).length > 0 && <section className="az-round-results"><h2>轮末上墙 · 计分账本</h2>{d.playerOrder.map(id => { const result = d.roundResults[id]; return result && <article key={id}><h3>{playerName(id, d.players)}：{result.before} → {result.after}</h3>{result.moves.map(move => <p key={move.row}>第 {move.row + 1} 行：横向 {move.horizontal} / 纵向 {move.vertical} · +{move.points}</p>)}<p>铺墙 +{result.gain} · 地板 −{result.penalty}{result.bonus.total > 0 && ` · 终局奖励 +${result.bonus.total}`}</p></article>; })}</section>}
-    </div><aside data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="azul-actions-1" aria-label="当前行动">{action}<section className="az-activity"><h2>牌桌动态 <button aria-label="打开完整牌桌动态" onClick={() => setPanel('history')}><History size={18} /></button></h2>{d.activityLog.slice(-4).reverse().map(log => <p key={log.id}>{playerName(log.playerID, d.players)} · {sourceName(log.source)}拿了 {log.count} 块{colorNames[log.color]} → {log.row < 0 ? '地板行' : `第 ${log.row + 1} 行`}{log.automatic && ' · 自动'}</p>)}{!d.activityLog.length && <p>花砖刚刚铺开。你的第一手，会从哪里开始？</p>}</section><div className="az-bird-tip"><img src={bird} alt="原创瓷燕向导" /><p>拿得多，不一定得分多。刚好填满，才是真的巧。</p></div></aside></div></GameMatchLayout><div className="az-mobile-action">{action}</div>{panel === 'help' && <PlayHelp onClose={() => setPanel(undefined)} />}{panel && panel !== 'help' && <Dialog title={panel === 'source' ? sourceName(source) : panel === 'opponent' ? '同桌的作品' : panel === 'history' ? '牌桌动态' : panel === 'settings' ? '显示设置' : '拿整组，放一行'} eyebrow="AZULEJO ATELIER" onClose={() => setPanel(undefined)}>
+  const reviewPhase = d.gameStatus === 'round_result' || d.gameStatus === 'end';
+  return <GameMatchViewport actions={isMobile ? <div className="az-mobile-action">{action}</div> : undefined} topbar={<GameMatchTopbar
+    onBack={onLeave} backLabel="离开牌桌" kicker={`第 ${d.round} 轮`} title={data.roomID}
+    deadline={d.gameStatus === 'round_result' ? d.transitionDeadline : turnDeadline}
+    actions={[{ id: 'rules', label: '玩法说明', onAction: () => setPanel('help') }, { id: 'settings', label: '显示设置', onAction: () => setPanel('settings') }]}
+  />}><div className={`az-play ${selection ? 'az-play-selecting' : ''} ${reviewPhase ? 'az-play-review' : ''} ${reduced ? 'az-reduced' : ''}`} data-player-count={d.playerOrder.length} data-game-play-content>
+    {session.feedback && <Feedback error>{session.feedback}</Feedback>}
+    {!reviewPhase && <div className="az-player-strip">{d.playerOrder.map(id => <button key={id} type="button" className={id === d.currentPlayer ? 'az-current' : ''} onClick={() => { setOpponent(id); setPanel('opponent'); }} aria-label={`查看${playerName(id, d.players)}的墙面`}>
+      {!(compactPlacement && d.playerOrder.length >= 3) && <PlayerAvatar name={playerName(id, d.players)} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={compactPlacement ? 24 : 30} />}
+      <span title={playerName(id, d.players)}>{compactPlacement && d.playerOrder.length >= 3 && id === data.playerId ? '你' : <>{playerName(id, d.players)}{id === data.playerId && ' · 你'}</>}<small>{id === d.currentPlayer ? '正在构思' : '同桌工匠'}</small></span><b>{data.playerData[id]?.score} 分</b></button>)}</div>}
+    <GameMatchLayout variant="board-with-sidebar" preserve><div className="az-play-grid">
+      <div className="az-workspace" ref={scrollRef} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+        {reviewPhase ? <RoundReview key={`${d.round}-${d.gameStatus}`} data={data} labels={labels} finalReview={d.gameStatus === 'end'} initialBoardOpen={!isMobile || viewport.height >= 761} />
+          : <GameScrollRegion name={isMobile ? selection ? 'azul-placement-board' : 'azul-tile-sources' : 'azul-table'} aria-label={selection ? '花纹行与地板操作区' : '牌桌操作区'} className="az-table-scroll"><div className="az-table-content">
+            {(!isMobile || !selection && d.gameStatus === 'drafting') && <FactoryOffer factories={d.factories} center={d.center} firstAvailable={d.firstAvailable} selection={selection} enabled={myTurn} mobile={isMobile} onPick={pick} onInspect={index => { setSource(index); setPanel('source'); }} />}
+            {d.gameStatus === 'waiting' && <AzulLoading title="工匠们正在入场。" description="正在同步这一局的花砖与棋盘" />}
+            {board && (!isMobile || !!selection) && <div ref={boardRef} className="az-personal-board"><PlayerBoard board={board} name="你" selection={preview} onRow={myTurn && selection ? selectRow : undefined} legalRows={options.map(move => move.row)} labels={labels} /></div>}
+          </div></GameScrollRegion>}
+      </div>
+      <aside data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="azul-actions-1" aria-label="当前行动">{action}
+        {!reviewPhase && <><section className="az-activity"><h2>牌桌动态 <button aria-label="打开完整牌桌动态" onClick={() => setPanel('history')}><History size={18} /></button></h2>{d.activityLog.slice(-4).reverse().map(log => <p key={log.id}>{playerName(log.playerID, d.players)} · {sourceName(log.source)}拿了 {log.count} 块{colorNames[log.color]} → {log.row < 0 ? '地板行' : `第 ${log.row + 1} 行`}{log.automatic && ' · 自动'}</p>)}{!d.activityLog.length && <p>花砖刚刚铺开。你的第一手，会从哪里开始？</p>}</section><div className="az-bird-tip"><img src={bird} alt="原创瓷燕向导" /><p>拿得多，不一定得分多。刚好填满，才是真的巧。</p></div></>}
+      </aside>
+    </div></GameMatchLayout>
+    {panel === 'help' && <PlayHelp onClose={() => setPanel(undefined)} />}{panel && panel !== 'help' && <Dialog title={panel === 'source' ? sourceName(source) : panel === 'opponent' ? '同桌的作品' : panel === 'history' ? '牌桌动态' : panel === 'settings' ? '显示设置' : '拿整组，放一行'} eyebrow="AZULEJO ATELIER" onClose={() => setPanel(undefined)}>
       {panel === 'source' && <FactoryPicker source={source} tiles={source < 0 ? d.center : d.factories[source]} onPick={pick} />}
       {panel === 'opponent' && data.playerData[opponent] && <PlayerBoard board={data.playerData[opponent]} name={playerName(opponent, d.players)} labels={labels} />}
       {panel === 'history' && <div className="az-log">{d.activityLog.map(log => <p key={log.id}>第 {log.round} 轮 · {playerName(log.playerID, d.players)} · {sourceName(log.source)} / {colorNames[log.color]} ×{log.count} → {log.row < 0 ? '地板' : `第 ${log.row + 1} 行`}{log.automatic && ' · 自动操作'}</p>)}</div>}
       {panel === 'settings' && <div className="az-settings"><label><input type="checkbox" checked={labels} onChange={event => { setLabels(event.target.checked); localStorage.setItem('azul-labels', event.target.checked ? '1' : '0'); }} />显示花砖色名</label><label><input type="checkbox" checked={reduced} onChange={event => { setReduced(event.target.checked); localStorage.setItem('azul-reduced', event.target.checked ? '1' : '0'); }} />减少动效</label></div>}
 
-    </Dialog>}</div></GameMatchViewport>;
+    </Dialog>}
+  </div></GameMatchViewport>;
 }

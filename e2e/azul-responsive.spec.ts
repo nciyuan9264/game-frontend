@@ -8,7 +8,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     await page.goto('/game/azul/match?__preview=1&game=azul&scene=play&roomID=PREVIEW-AZUL&controls=0&azulSource=center');
     const heading = page.locator(viewport.width < 768 ? '[data-game-mobile-topbar]' : '[data-game-desktop-topbar]');
     const countdown = heading.getByRole('timer');
-    await expect(countdown).toHaveText(/\d+s/);
+    await expect(countdown).toHaveText(/\d+:\d{2}/);
     await page.evaluate(() => document.fonts.ready);
     const first = await countdown.textContent();
     await expect.poll(async () => countdown.textContent()).not.toBe(first);
@@ -183,6 +183,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 800 }
     await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).click();
     await page.getByRole('button', { name: '放入第 3 行', exact: true }).click();
     await expect(page.locator('.az-source-panel')).toHaveCount(0);
+    await page.locator('[data-game-scroll-region="azul-placement-board"]').focus();
+    await page.keyboard.press('End');
+    await expect.poll(async () => {
+      const floor = await page.getByRole('button', { name: '全部放入地板行' }).boundingBox();
+      const dock = await page.locator('.az-mobile-action').boundingBox();
+      return floor!.y + floor!.height - dock!.y;
+    }).toBeLessThanOrEqual(.5);
     const board = await page.locator('.az-player-board').boundingBox();
     const dock = await page.locator('.az-mobile-action').boundingBox();
     const floor = await page.getByRole('button', { name: '全部放入地板行' }).boundingBox();
@@ -190,7 +197,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 800 }
     expect(board?.width).toBe(viewport.width - 16);
     expect((floor?.y ?? 0) + (floor?.height ?? 0)).toBeLessThanOrEqual((dock?.y ?? 0) + .5);
     const confirm = page.getByRole('button', { name: '确认拿砖 · 第 3 行', exact: true });
-    expect((await confirm.boundingBox())?.height).toBe(42);
+    expect((await confirm.boundingBox())?.height).toBe(44);
     expect(await confirm.evaluate(element => getComputedStyle(element).fontSize)).toBe('12px');
     expect(await page.locator('.az-player-strip > button').evaluateAll(elements => Math.min(...elements.map(element => element.getBoundingClientRect().height)))).toBeGreaterThanOrEqual(36);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
@@ -201,7 +208,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 800 }
 test('Azul mobile round ledger and final review omit empty supplies', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/__dev/game?game=azul&scene=round&controls=0');
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '轮末上墙', exact: true })).toBeVisible();
   await expect(page.locator('.az-source-panel')).toHaveCount(0);
   await expect(page.getByRole('button', { name: '开始下一轮', exact: true })).toBeVisible();
   await page.screenshot({ path: '../.artifacts/azul/mobile-audit/round-390.png' });
@@ -219,7 +226,15 @@ test('Azul short-screen overflow preview keeps the floor visible', async ({ page
   await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
   await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).click();
   await page.getByRole('button', { name: '放入第 1 行', exact: true }).click();
-  await expect(page.locator('.az-mobile-action .az-placement-risk')).toHaveText('溢出 1 块');
+  await expect(page.locator('.az-player-board .az-floor-note')).toHaveText('溢出 1 块');
+  await expect(page.locator('.az-mobile-action')).not.toContainText('溢出');
+  await page.locator('[data-game-scroll-region="azul-placement-board"]').focus();
+  await page.keyboard.press('End');
+  await expect.poll(async () => {
+    const floor = await page.getByRole('button', { name: '全部放入地板行' }).boundingBox();
+    const dock = await page.locator('.az-mobile-action').boundingBox();
+    return floor!.y + floor!.height - dock!.y;
+  }).toBeLessThanOrEqual(.5);
   const floor = await page.getByRole('button', { name: '全部放入地板行' }).boundingBox();
   const dock = await page.locator('.az-mobile-action').boundingBox();
   expect((floor?.y ?? 0) + (floor?.height ?? 0)).toBeLessThanOrEqual((dock?.y ?? 0) + .5);
