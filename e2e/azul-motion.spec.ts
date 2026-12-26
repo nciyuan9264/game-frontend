@@ -141,6 +141,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
 }
 
 test('Azul motion stays out of public pages and replay', async ({ page }) => {
+  test.skip(process.env.PLAYWRIGHT_PRODUCTION === '1', 'Public preview routes are development only.');
   await page.setViewportSize({ width: 390, height: 844 });
   for (const scene of ['lobby', 'guide', 'profile']) {
     await page.goto(`/__dev/game?game=azul&scene=${scene}&controls=0`);
