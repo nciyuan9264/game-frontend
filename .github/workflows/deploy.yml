@@ -52,9 +52,9 @@ jobs:
         working-directory: game/game-frontend
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Verify shared room settings before publishing
+      - name: Verify room settings and Carcassonne board before publishing
         working-directory: game/game-frontend
-        run: pnpm exec playwright test e2e/room-settings-c.spec.ts --workers=4
+        run: pnpm exec playwright test e2e/room-settings-c.spec.ts e2e/carcassonne-board-fit.spec.ts --workers=4
 
       - name: Preserve room settings evidence
         if: always()

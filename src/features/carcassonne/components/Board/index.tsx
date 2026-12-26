@@ -1,11 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
 import type { CarcassonneClaim, CarcassonneRegion } from '@/api/generated/game-platform';
 import { TileArt, Meeple, FeatureTint, featurePosition } from '../Artwork';
 import { COLORS, type Tile } from '../../model/types';
 import { tileFeatures } from '../../model/catalog';
 
-export function Board({ tiles, claims, order, options = [], selected, highlight, onPick }: { tiles: Tile[]; claims: CarcassonneClaim[]; order: string[]; options?: Tile[]; selected?: Tile; highlight?: CarcassonneRegion; onPick?: (tile: Tile) => void }) {
+export interface BoardProps extends HTMLAttributes<HTMLElement> {
+  tiles: Tile[]; claims: CarcassonneClaim[]; order: string[]; options?: Tile[];
+  selected?: Tile; highlight?: CarcassonneRegion; onPick?: (tile: Tile) => void;
+}
+export function Board({ tiles, claims, order, options = [], selected, highlight, onPick, className = '', ...props }: BoardProps) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 600, height: 400 });
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
@@ -15,12 +19,12 @@ export function Board({ tiles, claims, order, options = [], selected, highlight,
   const minX = Math.min(...all.map(tile => tile.x), -1); const maxX = Math.max(...all.map(tile => tile.x), 1);
   const minY = Math.min(...all.map(tile => tile.y), -1); const maxY = Math.max(...all.map(tile => tile.y), 1);
   const center = { x: (minX + maxX + 1) * 36, y: (minY + maxY + 1) * 36 };
-  const fitScale = Math.min((size.width - 32) / ((maxX - minX + 1) * 72), (size.height - 32) / ((maxY - minY + 1) * 72), 1.8);
+  const fitScale = Math.max(.01, Math.min(Math.max(1, size.width - 32) / ((maxX - minX + 1) * 72), Math.max(1, size.height - 32) / ((maxY - minY + 1) * 72), 1.8));
   const scale = fitScale * camera.scale;
   useEffect(() => { if (!container.current) return; const observer = new ResizeObserver(entries => { const rect = entries[0].contentRect; setSize({ width: Math.max(1, rect.width), height: Math.max(1, rect.height) }); }); observer.observe(container.current); return () => observer.disconnect(); }, []);
   const zoom = (factor: number) => setCamera(previous => ({ ...previous, scale: Math.max(.35, Math.min(4, previous.scale * factor)) }));
   const choose = (tile: Tile) => { if (!drag.current.moved) onPick?.(tile); };
-  return <section className="cc-map" aria-label="拼城地图"><div className="cc-map-toolbar"><span>{tiles.length} 块地 · 拖动查看</span><nav><button type="button" aria-label="缩小地图" onClick={() => zoom(.8)}><Minus size={17} /></button><button type="button" aria-label="适应地图" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}><Focus size={17} /></button><button type="button" aria-label="放大地图" onClick={() => zoom(1.25)}><Plus size={17} /></button></nav></div>
+  return <section {...props} className={`cc-map ${className}`} aria-label={props['aria-label'] ?? '拼城地图'}><div className="cc-map-toolbar"><span>{tiles.length} 块地 · 拖动查看</span><nav><button type="button" aria-label="缩小地图" onClick={() => zoom(.8)}><Minus size={17} /></button><button type="button" aria-label="适应地图" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}><Focus size={17} /></button><button type="button" aria-label="放大地图" onClick={() => zoom(1.25)}><Plus size={17} /></button></nav></div>
     <div ref={container} className="cc-map-viewport"><svg viewBox={`0 0 ${size.width} ${size.height}`} aria-label="地图地块和可放置位置" role="img" onWheel={event => { event.preventDefault(); if (event.ctrlKey) zoom(event.deltaY < 0 ? 1.08 : .92); else setCamera(previous => ({ ...previous, x: previous.x - event.deltaX, y: previous.y - event.deltaY })); }}
       onPointerDown={event => { const point = { x: event.clientX, y: event.clientY }; pointers.current.set(event.pointerId, point); drag.current = { moved: false, distance: 0 }; event.currentTarget.setPointerCapture(event.pointerId); }}
       onPointerMove={event => { const old = pointers.current.get(event.pointerId); if (!old) return; const next = { x: event.clientX, y: event.clientY }; const dx = next.x - old.x, dy = next.y - old.y; drag.current.distance += Math.hypot(dx, dy); if (drag.current.distance > 6) drag.current.moved = true; const other = [...pointers.current.entries()].find(([id]) => id !== event.pointerId)?.[1]; if (other) { drag.current.moved = true; const before = Math.hypot(old.x - other.x, old.y - other.y), after = Math.hypot(next.x - other.x, next.y - other.y); if (before > 0) zoom(after / before); } else setCamera(previous => ({ ...previous, x: previous.x + dx, y: previous.y + dy })); pointers.current.set(event.pointerId, next); }}
