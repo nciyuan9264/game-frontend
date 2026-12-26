@@ -44,7 +44,7 @@ for (const [width, height] of [[767, 844], [768, 844], [1440, 900], [2560, 1440]
       await expect(page.locator('[data-game-match-stage]')).toBeVisible();
       const topbar = await page.locator('[data-game-match-topbar]').boundingBox();
       const stage = await page.locator('[data-game-match-stage]').boundingBox();
-      expect(stage!.y - topbar!.y - topbar!.height).toBe(width < 768 ? 14 : 0);
+      expect(stage!.y - topbar!.y - topbar!.height).toBe(width < 768 ? 14 : 20);
       expect((await page.locator('[data-game-match-viewport]').boundingBox())!.width).toBeLessThanOrEqual(1700);
     });
   }

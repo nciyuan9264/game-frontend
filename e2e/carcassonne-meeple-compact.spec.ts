@@ -1,13 +1,18 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { statePreviewPath } from '../src/features/dev-preview/config';
+import { installCompositionGame } from './helpers/game-composition';
 
 test.describe.configure({ mode:'parallel' });
-const lastTile=JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json',import.meta.url),'utf8')).carcassonne.find((s:{key:string})=>s.key==='place_meeple').view.view.carcassonne.roomData.lastTile as {x:number;y:number};
+const meepleState=JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json',import.meta.url),'utf8')).carcassonne.find((s:{key:string})=>s.key==='place_meeple').view;
+const lastTile=meepleState.view.carcassonne.roomData.lastTile as {x:number;y:number};
 for (const [width,height] of [[320,568],[360,800],[390,844],[390,430],[767,844],[768,844],[1024,768],[1440,900],[2560,1440],[844,390]]) {
   test(`Carcassonne ${width}x${height}: compact meeple choices and fixed actions`, async ({page},info) => {
     await page.setViewportSize({width,height});
-    await page.goto(statePreviewPath('carcassonne','place_meeple'));
+    if(process.env.PLAYWRIGHT_PRODUCTION==='1'){
+      const transport=await installCompositionGame(page,'carcassonne',{playSnapshot:meepleState});
+      transport.startPlay();await page.goto(`/game/carcassonne/match?roomID=${transport.roomID}`);
+    }else await page.goto(statePreviewPath('carcassonne','place_meeple'));
     const cards=page.locator('.cc-claim-options > button');
     await expect(cards).toHaveCount(3);await page.evaluate(()=>document.fonts.ready);
     const measurements=await page.locator('.cc-claim-options').evaluate(element=>({
