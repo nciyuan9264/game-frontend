@@ -7,6 +7,7 @@
 - 复用 `GameMatchViewport`、typed `GameMatchTopbar`、`GameMatchLayout`、`GameScrollRegion`、`ActionButton`、游戏头像。
 - 移动主行动放入视口的固定 `actions` 槽位；保留当前域内预览卡，不新增另一套页面或 fixed 底栏。
 - 轮末不重复玩家条，计分卡直接提供全部玩家身份、前后分数、上墙与地板分项。
+- 玩家姓名使用可访问按钮，保留点击查看墙面的原有能力。
 - `azul-round-review` 是轮末唯一纵向 owner，逐行明细与作品折叠内容没有第二层滚动。顶栏和下一轮按钮不随它移动。
 - 末轮回看使用 `azul-final-wall`；进行中的来源/棋盘为 `azul-tile-sources`、`azul-placement-board` 或 PC `azul-table`。body、`.az-play`、`.az-play-grid` 不滚动。
 - PC 保留并列的 `azul-actions-1` 操作模块，主操作卡 sticky；计分区域独立浏览。
