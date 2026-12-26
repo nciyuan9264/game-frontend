@@ -40,7 +40,11 @@ for (const state of ['play', 'roll'] as const) for (const count of [1, 2, 3, 4])
     await expect(page.getByRole('button', { name: '下一组玩家', exact: true })).toHaveCount(0);
     if (count <= 2) {
       const widths = await rail.locator(':scope>button').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().width));
-      expect(widths.reduce((sum, width) => sum + width, 0) + (count - 1) * 8).toBeCloseTo(365, 0);
+      const available = await rail.evaluate(node => {
+        const style = getComputedStyle(node);
+        return node.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      });
+      expect(widths.reduce((sum, width) => sum + width, 0) + (count - 1) * 8).toBeCloseTo(available, 0);
     } else {
       expect(await rail.evaluate(node => node.scrollWidth - node.clientWidth)).toBeGreaterThan(0);
     }
@@ -51,12 +55,12 @@ for (const state of ['play', 'roll'] as const) for (const count of [1, 2, 3, 4])
       await expect(rows.last()).toBeInViewport({ ratio: 1 });
       expect((await rows.first().boundingBox())!.height).toBeGreaterThanOrEqual(48);
       const spacing = await page.evaluate(() => {
-        const tab = document.querySelector<HTMLElement>('.yz-score-tabs [aria-selected=true]')!;
+        const tab = document.querySelector<HTMLElement>('.yz-score-tabs [role=tablist]')!;
         const pill = getComputedStyle(tab, '::before'), rect = tab.getBoundingClientRect();
         const top = parseFloat(pill.top), bottom = parseFloat(pill.bottom);
         const first = document.querySelector<HTMLElement>('.yz-score-mobile .yz-scorecard>button')!;
         const heading = document.querySelector<HTMLElement>('.yz-sheet-heading h2')!.getBoundingClientRect();
-        return { painted: rect.height - top - bottom, target: rect.height,
+        return { painted: rect.height - top - bottom, target: tab.querySelector('[role=tab]')!.getBoundingClientRect().height,
           gap: first.getBoundingClientRect().top - rect.bottom + bottom,
           headingGap: rect.top + top - heading.bottom,
           rowGap: parseFloat(getComputedStyle(first.parentElement!).rowGap) };
@@ -182,7 +186,7 @@ test('B small text stays readable on lavender cards, dice stage and selected tab
   await open(page, 'roll', 2, 393, 695);
   const ratios = await page.evaluate(() => {
     const samples = [['.yz-player-top em', '.yz-current'], ['.yz-player-acting', '.yz-current'], ['.yz-dice-tip', '.yz-dice-pane'],
-      ['.yz-score-tabs [aria-selected=true]', '.yz-score-tabs [aria-selected=true]', '::before'], ['[data-testid=confirm-score]', '[data-testid=confirm-score]']];
+      ['.yz-score-tabs [aria-selected=true]', '.yz-score-tabs [role=tablist]', '::after'], ['[data-testid=confirm-score]', '[data-testid=confirm-score]']];
     const channels = (color: string) => color.match(/[\d.]+/g)!.slice(0, 3).map(Number);
     const luminance = (values: number[]) => values.map(value => { const n = value / 255; return n <= .04045 ? n / 12.92 : ((n + .055) / 1.055) ** 2.4; }).reduce((sum, n, index) => sum + n * [.2126, .7152, .0722][index], 0);
     return samples.flatMap(([text, surface, pseudo]) => {

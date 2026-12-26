@@ -20,7 +20,7 @@ export function ScoreOptions({ player, options, selected, section, disabled, sho
   const shared = { layout: 'cards' as const, player, options, selected, onSelect, disabled, showUnavailable };
   return <div className="yz-score-scroll" ref={area.ref} style={{ '--yz-score-card-height': `${height}px` } as CSSProperties}
     data-game-score-options data-game-scroll-region="yahtzee-score-options" tabIndex={0} aria-label="计分选项">
-    <div className="yz-score-mobile"><Scorecard {...shared} section={section} /></div>
+    <div className="yz-score-mobile yz-score-section-fade" key={section}><Scorecard {...shared} section={section} /></div>
     <div className="yz-score-desktop"><Scorecard {...shared} /></div>
   </div>;
 }
