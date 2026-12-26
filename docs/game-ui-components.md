@@ -192,3 +192,11 @@ import {
 - `GameMatchLayout.actionsSizing="fill"` 供主要计分/行动模块填满分配高度，移除默认移动 300px 上限；默认仍为 `bounded`。采用 fill 的游戏必须声明内部唯一滚动 owner，不能让外层行动区和选项列表同时滚动。
 
 回归入口为 `e2e/room-terminal-score.spec.ts` 和 `e2e/game-keyboard-layout.spec.ts`：从完整游戏目录枚举准备栏、接管状态和输入视口；Yahtzee 按实际计分列表高度分配 44–64px 行高，保留骰盘、掷骰与确认。
+
+## 顶栏间距、SVG 按压与玩法速查
+
+GameMatchViewport 的 topbar 行在 Mobile 后留出常规14px / Compact10px；领域 data-game-play-content 根的顶部padding归零，不能再次补同一段留白。PC 继续由原领域内容padding决定与顶栏的距离。间距从受控舞台高度扣除，不增加页面滚动。
+
+公共按压 transform/transition 不作用于 SVG role=button，避免覆盖地图坐标；图形控件保留原生指针、键盘和辅助技术激活能力。
+
+GameRulesSummary 接收 items（id/title/content）和可选 note。用于弹窗内的简短编号规则：序号独立列、标题/正文对齐、正常正文14px；ResponsiveDialog 继续拥有外框padding、正文滚动和固定footer。当前卡卡颂速查已接入，其他旧玩法正文保持各自迁移状态。

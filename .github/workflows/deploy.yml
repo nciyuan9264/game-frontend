@@ -52,15 +52,15 @@ jobs:
         working-directory: game/game-frontend
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Verify room settings and Carcassonne board before publishing
+      - name: Verify shared layout and Carcassonne interactions before publishing
         working-directory: game/game-frontend
-        run: pnpm exec playwright test e2e/room-settings-c.spec.ts e2e/carcassonne-board-fit.spec.ts --workers=4
+        run: pnpm exec playwright test e2e/room-settings-c.spec.ts e2e/carcassonne-board-fit.spec.ts e2e/carcassonne-map-interaction.spec.ts e2e/game-match-spacing.spec.ts e2e/svg-board-press.spec.ts e2e/game-ui-contract.spec.ts --workers=4
 
-      - name: Preserve room settings evidence
+      - name: Preserve game UI regression evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: room-settings-c
+          name: game-ui-regression
           path: |
             game/game-frontend/playwright-report
             game/game-frontend/test-results

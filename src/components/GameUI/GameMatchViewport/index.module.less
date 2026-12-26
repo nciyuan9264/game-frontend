@@ -8,3 +8,9 @@
 
 .viewport:has([data-game-match-topbar]) :global([data-game-desktop-topbar]) {display:none!important;}
 .stage :global(.battle-surface) {height:100%!important;max-height:100%!important;min-height:0!important;}
+
+/* The match frame owns the gap; domain content must not add it a second time. */
+@media (max-width: 767px) {
+ .viewport > [data-game-match-topbar-row] { margin-bottom:var(--game-mobile-section-gap,14px); }
+ .stage > :global([data-game-play-content]) { padding-top:0!important; }
+}

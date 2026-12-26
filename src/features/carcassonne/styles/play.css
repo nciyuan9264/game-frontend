@@ -13,7 +13,7 @@
 .cc-player-strip strong { font-size: 20px; text-align: right; }
 .cc-turn-line { display: flex; align-items: center; gap: 12px; font-size: 12px; }
 .cc-turn-line > span { color: var(--cc-muted); }
-.cc-turn-line > [role=timer] { margin-left: auto; }
+.cc-turn-line > .cc-deck-count { margin-left:auto; flex:none; white-space:nowrap; }
 .cc-play-grid { display: grid; grid-template-columns: minmax(0,1fr) 330px; gap: 18px; min-height: min(65dvh,760px); }
 .cc-map { display: flex; flex-direction: column; min-width: 0; min-height: 300px; overflow: hidden; border: 1px solid #d6ddc9; border-radius: 8px; background: #e9ecde; }
 .cc-map-toolbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #d6ddc9; color: #66735f; font-size: 11px; }
@@ -133,7 +133,7 @@
  .cc-play[data-game-play-content] .cc-current-tile > svg { width:44px; height:44px; }
 }
 @media(max-width:767px) and (max-height:500px) {
- .cc-play[data-game-play-content] .cc-play-grid { grid-template-rows:minmax(118px,.85fr) minmax(140px,1fr); gap:10px; }
+ .cc-play[data-game-play-content] .cc-play-grid { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); gap:8px; }
 }
 
 .cc-tile-action-controls { display:grid; gap:8px; }
@@ -162,4 +162,14 @@
  .cc-action-content { gap:8px; }
  .cc-action-content > small,.cc-action-content > h2,.cc-current-tile p,.cc-map-legend { display:none; }
  .cc-action-footer { margin-top:8px; padding-top:8px; }
+}
+
+@media(max-width:767px) {
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(160px,1fr) minmax(0,260px); }
+}
+@media(max-width:767px) and (max-height:640px) {
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(160px,1fr) minmax(140px,.65fr); }
+}
+@media(max-width:767px) and (max-height:500px) {
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); }
 }

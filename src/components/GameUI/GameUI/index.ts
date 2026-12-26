@@ -24,3 +24,6 @@ export * from '../GameGuideControls';
 export { GameIconLabel } from '../GameIconLabel';
 export { GameResultBreakdown } from '../GameResultBreakdown';
 export { GameSessionTerminal } from '../GameSessionTerminal';
+
+export { GameRulesSummary } from '../GameRulesSummary';
+export type { GameRulesSummaryItem } from '../GameRulesSummary';
