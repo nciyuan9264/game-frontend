@@ -9,6 +9,20 @@ function data(player = 'other', turn = 1, actionID?: number, actor = 'other'): G
     lastAction: actionID == null ? undefined : { id: actionID, playerID: actor, round: 1 } } } as unknown as GameSnapshot;
 }
 describe('Azul opponent watch', () => {
+  it('stays closed when disabled and immediately follows the current turn after opting in', () => {
+    const { result, rerender } = renderHook(({ view, enabled, blocked }) => useOpponentWatch(view, enabled, blocked), { initialProps: { view: data(), enabled: false, blocked: false } });
+    expect(result.current.playerID).toBeUndefined();
+    rerender({ view: data('third', 2, 1), enabled: false, blocked: false });
+    expect(result.current.playerID).toBeUndefined();
+    rerender({ view: data('third', 2, 1), enabled: true, blocked: true });
+    expect(result.current.playerID).toBeUndefined();
+    rerender({ view: data('third', 2, 1), enabled: true, blocked: false });
+    expect(result.current.playerID).toBe('third');
+    rerender({ view: data('third', 2, 1), enabled: false, blocked: false });
+    expect(result.current.playerID).toBeUndefined();
+    rerender({ view: data('other', 3, 2, 'third'), enabled: false, blocked: false });
+    expect(result.current.playerID).toBeUndefined();
+  });
   it('opens on the opponent turn and remembers dismissal across ordinary syncs', () => {
     const { result, rerender } = renderHook(({ view }) => useOpponentWatch(view, true, false), { initialProps: { view: data() } });
     expect(result.current.playerID).toBe('other');

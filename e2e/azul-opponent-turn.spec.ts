@@ -5,6 +5,7 @@ import type { GameSnapshot } from '../src/features/azul/model/session';
 type Packet = { schemaVersion: number; type: string; roomID: string; matchID: string; seq: number; view: { azul: GameSnapshot } };
 const fixtures = JSON.parse(readFileSync(new URL('./fixtures/azul-observer.json', import.meta.url), 'utf8')) as Record<string, Packet>;
 async function scene(page: Page, key = '4_initial') {
+  await page.addInitScript(() => localStorage.setItem('azul-auto-observe', '1'));
   let socket: { send: (data: string) => void } | undefined;
   await page.route('**/pam-api/**', route => {
     const p = fixtures[key]; const v = p.view.azul;
@@ -30,7 +31,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     send('4_move_1');
     const dialog = page.getByRole('dialog', { name: '阿禾的本回合' });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByText('阿禾正在选砖，确认后会在这里显示落位。')).toBeVisible();
+    await expect(dialog.getByRole('heading', { name: '正在选砖' })).toBeVisible();
     await expect(dialog.getByRole('region', { name: '本轮预计得分' })).toBeVisible();
     await expect(dialog.locator('.az-player-board')).toBeVisible();
     expect(await dialog.getAttribute('data-game-dialog-placement')).toBe('bottom');
@@ -38,7 +39,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.screenshot({ path: test.info().outputPath(`opponent-wait-${viewport.width}.png`) });
     send('4_move_2');
     const action = fixtures['4_move_2'].view.azul.roomData.lastAction!;
-    await expect(dialog.locator('.az-observed-action')).toContainText(`放入第 ${action.row + 1} 条花纹行`);
+    await expect(dialog.locator('.az-observed-action')).toContainText(`第 ${action.row + 1} 行`);
     await expect(dialog.locator('.az-board-row-observed')).toHaveCount(1);
     const score = fixtures['4_move_2'].view.azul.roomData.roundPreview![action.playerID];
     await expect(dialog.getByRole('region', { name: '本轮预计得分' }).locator('strong')).toHaveText(`${score.after - score.before > 0 ? '+' : ''}${score.after - score.before} 分`);
@@ -85,7 +86,7 @@ test('Azul two-player opponent placement is visible before the human turn resume
   const dialog = page.getByRole('dialog', { name: '阿禾的本回合' });
   await expect(dialog).toBeVisible();
   send('2_move_2');
-  await expect(dialog.locator('.az-observed-action')).toContainText('放入第 2 条花纹行');
+  await expect(dialog.locator('.az-observed-action')).toContainText('第 2 行');
   await expect(dialog.locator('.az-tile-recent')).toHaveCount(2);
   await expect(dialog).toHaveCount(0);
   await expect(page.locator('[data-game-match-topbar]').getByRole('timer')).toBeVisible();

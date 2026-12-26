@@ -1,0 +1,5 @@
+.root { position: relative; min-width: 0; }
+.rail { min-width: 0; }
+.rail[data-game-rail-scrollable='true'] { cursor: grab; touch-action: pan-x; }
+.rail[data-game-rail-scrollable='true']:active { cursor: grabbing; }
+.fade { position: absolute; inset: 0 0 6px auto; width: 14px; pointer-events: none; background: linear-gradient(90deg, transparent, var(--game-bg)); }

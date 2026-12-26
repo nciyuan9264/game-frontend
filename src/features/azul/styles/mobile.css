@@ -7,11 +7,6 @@
   .az-play { --az-play-gutter: 8px; display: flex; height: 100%; min-height: 0; flex-direction: column; padding: 0; overflow: hidden; }
   .az-in-match.az-hide-header { overflow: hidden; }
   .az-play-heading { display: none; }
-  .az-player-strip { flex: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 8px var(--az-play-gutter); }
-  .az-player-strip > button { min-height: 42px; padding: 6px 8px; gap: 7px; }
-  .az-player-strip > button > span { font-size: 12px; line-height: 1.4; }
-  .az-player-strip small { font-size: 12px; }
-  .az-player-strip b { font-size: 12px; }
   .az-play-grid { display: flex; min-height: 0; flex: 1; flex-direction: column; overflow: hidden; padding: 0 var(--az-play-gutter) 8px; }
   .az-play-grid > aside { display: none; }
   .az-workspace { min-height: 0; flex: 1; }
@@ -71,8 +66,6 @@
   .az-mobile-action .az-action-panel > header { margin-bottom: 4px; }
   .az-mobile-action .az-action-panel > button { margin-top: 6px; }
   .az-play-selecting .az-player-board > header, .az-play-selecting .az-board-labels { display: none; }
-  .az-play-selecting .az-player-strip small { display: none; }
-  .az-play-selecting .az-player-strip > button { min-height: var(--game-mobile-compact-control-min-height); padding-block: 4px; }
   .az-player-board > header { min-height: 24px; margin-bottom: 4px; }
   .az-player-board > header small { display: none; }
   .az-player-board > header > strong { font-size: 20px; }
@@ -83,10 +76,4 @@
   .az-floor { padding-block: 3px; }
   .az-floor > span { gap: 2px; }
   .az-floor .az-tile { width: 22px; height: 22px; }
-  .az-play-selecting[data-player-count='3'] .az-player-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .az-play-selecting[data-player-count='4'] .az-player-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .az-play-selecting[data-player-count='3'] .az-player-strip > button,
-  .az-play-selecting[data-player-count='4'] .az-player-strip > button { display: flex; min-height: var(--game-mobile-compact-control-min-height); justify-content: center; gap: 4px; padding: 4px; }
-  .az-play-selecting[data-player-count='3'] .az-player-strip b,
-  .az-play-selecting[data-player-count='4'] .az-player-strip b { margin-left: 0; font-size: 10px; }
 }

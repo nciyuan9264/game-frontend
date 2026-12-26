@@ -6,6 +6,7 @@ export { GameMatchTopbar } from '../GameMatchTopbar';
 export type { GameMatchAction } from '../GameMatchTopbar';
 export { GameMatchViewport } from '../GameMatchViewport';
 export { GameScrollRegion } from '../GameScrollRegion';
+export { GameHorizontalRail } from '../GameHorizontalRail';
 export { GameAppShell } from '../GameAppShell';
 export { ResponsiveDialog } from '../ResponsiveDialog';
 export { gameUIRegistry, getGameUIConfig } from '@/features/game-core/ui/registry';

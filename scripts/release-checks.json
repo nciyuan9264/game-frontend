@@ -1,13 +1,39 @@
 {
-  "requiredChecks": ["lint", "unit", "build", "ui-baseline", "release-artifact-tests", "browser", "production"],
-  "browserSpecs": [
-    "e2e/room-settings-c.spec.ts", "e2e/carcassonne-board-fit.spec.ts",
-    "e2e/carcassonne-map-interaction.spec.ts", "e2e/carcassonne-meeple-compact.spec.ts",
-    "e2e/game-match-spacing.spec.ts", "e2e/svg-board-press.spec.ts",
-    "e2e/game-ui-contract.spec.ts", "e2e/game-match-spacing-system.spec.ts",
-    "e2e/catan-stable-layout.spec.ts", "e2e/catan-board-height.spec.ts",
-    "e2e/sevenwonders-result-layout.spec.ts", "e2e/yahtzee-live.spec.ts",
-    "e2e/azul-motion.spec.ts", "e2e/acquire-play-motion.spec.ts"
+  "requiredChecks": [
+    "lint",
+    "unit",
+    "build",
+    "ui-baseline",
+    "release-artifact-tests",
+    "browser",
+    "production"
   ],
-  "productionSpecs": ["e2e/sevenwonders-result-layout.spec.ts", "e2e/yahtzee-motion.spec.ts", "e2e/yahtzee-scheme-b.spec.ts", "e2e/azul-motion.spec.ts", "e2e/acquire-play-motion.spec.ts"]
+  "browserSpecs": [
+    "e2e/room-settings-c.spec.ts",
+    "e2e/carcassonne-board-fit.spec.ts",
+    "e2e/carcassonne-map-interaction.spec.ts",
+    "e2e/carcassonne-meeple-compact.spec.ts",
+    "e2e/game-match-spacing.spec.ts",
+    "e2e/svg-board-press.spec.ts",
+    "e2e/game-ui-contract.spec.ts",
+    "e2e/game-match-spacing-system.spec.ts",
+    "e2e/catan-stable-layout.spec.ts",
+    "e2e/catan-board-height.spec.ts",
+    "e2e/sevenwonders-result-layout.spec.ts",
+    "e2e/yahtzee-live.spec.ts",
+    "e2e/azul-motion.spec.ts",
+    "e2e/azul-compact-observer.spec.ts",
+    "e2e/azul-opponent-turn.spec.ts",
+    "e2e/azul-round-action.spec.ts",
+    "e2e/acquire-play-motion.spec.ts"
+  ],
+  "productionSpecs": [
+    "e2e/sevenwonders-result-layout.spec.ts",
+    "e2e/yahtzee-motion.spec.ts",
+    "e2e/yahtzee-scheme-b.spec.ts",
+    "e2e/azul-motion.spec.ts",
+    "e2e/azul-compact-observer.spec.ts",
+    "e2e/azul-opponent-turn.spec.ts",
+    "e2e/acquire-play-motion.spec.ts"
+  ]
 }

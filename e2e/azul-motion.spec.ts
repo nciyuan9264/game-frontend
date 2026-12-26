@@ -10,6 +10,7 @@ const packets = {
 } as Record<string, Packet>;
 
 async function install(page: Page, initial = '4_initial', origin = '') {
+  await page.addInitScript(() => localStorage.setItem('azul-auto-observe', '1'));
   const p = packets[initial], v = p.view.azul;
   let socket: { send: (message: string) => void } | undefined;
   const sent: string[] = [];
@@ -112,16 +113,14 @@ test('Azul initial synchronization does not replay historical moves', async ({ p
 });
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-  test(`Azul selected-table geometry matches the current live page at ${viewport.width}`, async ({ page, baseURL }) => {
+  test(`Azul selected-table geometry stays stable across choices at ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.route('**/hm.baidu.com/**', route => route.abort());
-    const measure = async (origin: string) => {
-      await install(page, '4_initial', origin);
-      if (viewport.width < 768) await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
-      await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).first().click();
-      await page.getByRole('button', { name: '放入第 2 行', exact: true }).click();
-      await expect(page.getByRole('button', { name: '确认拿砖 · 第 2 行' })).toBeEnabled();
-      await page.evaluate(() => document.fonts.ready);
+    await install(page);
+    if (viewport.width < 768) await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
+    await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).first().click();
+    await page.evaluate(() => document.fonts.ready);
+    const measure = async () => {
       return page.evaluate(() => {
         const result: Record<string, { x: number; y: number; width: number; height: number }> = {};
         for (const selector of ['.az-play-grid', '.az-player-strip', '.az-player-board', '.az-placement-summary', '.az-round-forecast', '.az-mobile-action', '.az-pattern-row']) {
@@ -131,12 +130,15 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
         return result;
       });
     };
-    const current = await measure('https://board.gamebus.online');
-    const updated = await measure(baseURL!);
-    await writeFile(test.info().outputPath('geometry-comparison.json'), JSON.stringify({ current, updated }, null, 2));
-    for (const [selector, before] of Object.entries(current)) for (const key of ['x', 'y', 'width', 'height'] as const) {
-      expect(Math.abs(updated[selector][key] - before[key]), `${selector} ${key}`).toBeLessThanOrEqual(.5);
+    const current = await measure(), samples = [];
+    for (const name of ['放入第 2 行', '放入第 4 行', '全部放入地板行', '放入第 1 行']) {
+      await page.getByRole('button', { name, exact: true }).click();
+      const updated = await measure(); samples.push(updated);
+      for (const [selector, before] of Object.entries(current)) for (const key of ['x', 'y', 'width', 'height'] as const) {
+        expect(Math.abs(updated[selector][key] - before[key]), `${selector} ${key}`).toBeLessThanOrEqual(.5);
+      }
     }
+    await writeFile(test.info().outputPath('geometry-comparison.json'), JSON.stringify({ current, samples }, null, 2));
   });
 }
 

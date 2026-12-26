@@ -20,6 +20,7 @@ export interface ResponsiveDialogProps {
   themeClassName?: string;
   placement?: 'adaptive' | 'bottom' | 'center';
   gameType?: GameUIID;
+  contentLayout?: 'default' | 'stack';
 }
 
 export function ResponsiveDialog({
@@ -34,6 +35,7 @@ export function ResponsiveDialog({
   themeClassName = '',
   placement = 'adaptive',
   gameType,
+  contentLayout = 'default',
 }: ResponsiveDialogProps) {
   const context = useGameUI();
   const viewport = useGameViewport();
@@ -56,7 +58,7 @@ export function ResponsiveDialog({
     };
   }, []);
 
-  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1} data-game-dialog data-game-dialog-placement={placement}
+  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1} data-game-dialog data-game-dialog-placement={placement} data-game-dialog-content-layout={contentLayout}
     style={{...config ? gameThemeStyle(config) : {}, ...viewportStyle(viewport)}}
     onClick={event => {
       if (!dismissible || event.target !== event.currentTarget) return;
@@ -78,7 +80,7 @@ export function ResponsiveDialog({
       {dismissible && <button type="button" aria-label="关闭面板"
         onClick={onClose}><X size={21} /></button>}
     </header>
-    <div className={styles.body} data-game-dialog-body>{children}</div>
+    <div className={styles.body} data-game-dialog-body data-game-dialog-content-layout={contentLayout}>{children}</div>
     {footer && <footer className={styles.footer} data-game-dialog-footer>{footer}</footer>}
     <ClickFeedback scopeRef={dialogRef} playSound={false} className={styles.feedbackLayer} />
   </dialog>;

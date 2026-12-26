@@ -91,6 +91,10 @@
 
 `GameScrollRegion` 声明 `axis`、模块名称、可访问标题和浏览方式。横向 owner 隐藏滚动条；纵向 owner 只在分配的空间内滚动。不要全局隐藏 scrollbar 或创建多层 scroll chain。
 
+`GameHorizontalRail` 复用具名横向 owner，提供触摸/鼠标拖拽、滚轮、左右键和当前玩家定位；接收 activeID、itemIDs、卡片定位属性与游戏专属卡片。Azul 与 Yahtzee 共用浏览模板，各自保留卡片内容和主题尺寸。
+
+`ResponsiveDialog.contentLayout="stack"` 用于堆叠作品/摘要类内容：正文 padding 与区块 gap 使用同一 section-gap token，标题与 footer 的水平 inset 同步对齐。默认内容布局保持兼容，不允许游戏另外覆盖 dialog body 的结构尺寸。
+
 每个游戏提供：最小可辨识棋盘/目标尺寸、可用宽高约束、Tall/Regular/Compact 模块优先级、主要行动及可用性。核心模块不可被装饰、secondary 模块或全局 nav 挤出视口。
 
 ### 稳定棋盘与操作区：GameBoardActionLayout / GameActionPanel
