@@ -154,3 +154,45 @@
     text-align: center;
   }
 }
+
+.page[data-game-final-result-presentation='standard'] {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%; height: 100%; min-height: 0; max-height: 100%;
+  flex-direction: column; gap: 20px; overflow: hidden;
+  .hero { width: 100%; max-width: 1370px; margin-inline: auto; padding: 0; }
+  .content { align-items: start; gap: 20px; }
+  .standings, .summary { padding: 20px; border: 1px solid var(--game-line); border-radius: 8px; background: var(--game-panel); }
+  .actions { flex: none; margin: 0; }
+  .actions > button { min-height: 44px; white-space: normal; line-height: 1.4; }
+}
+.standardScroll { flex: 1; min-width: 0; min-height: 0; }
+.standardBody { box-sizing: border-box; display: flex; min-height: 100%; flex-direction: column; justify-content: center; gap: 20px; }
+.heroLayout { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; column-gap: 14px; row-gap: 12px; }
+.heroMark { display: grid; width: 44px; height: 44px; place-items: center; color: var(--game-accent); > svg { max-width: 100%; max-height: 100%; } }
+.heroCopy { display: contents; > small { grid-column: 2; grid-row: 1; align-self: center; color: var(--game-accent); font-size: 12px; line-height: 1.5; } > h1 { grid-column: 1 / -1; margin: 0; font-size: 32px; line-height: 1.3; color: var(--game-text); text-wrap: balance; } }
+.heroLayout > p { grid-column: 1 / -1; margin: 0; color: var(--game-muted); font-size: 14px; line-height: 1.5; }
+.playerStandings > h2 { margin: 0 0 14px; color: var(--game-text); font-size: 20px; line-height: 1.4; }
+.playerList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.playerRow { display: grid; min-width: 0; min-height: 64px; grid-template-columns: max-content 36px minmax(0, 1fr) max-content; align-items: center; gap: 10px; padding: 10px; border: 1px solid var(--game-line); border-radius: 6px; }
+.playerRow[data-self] { border-color: var(--game-accent); }
+.playerRank { color: var(--game-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.playerName { display: flex; min-width: 0; align-items: baseline; gap: 6px; > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; } > small { flex: none; color: var(--game-accent); font-size: 12px; } }
+.playerValue { display: inline-flex; align-items: baseline; gap: 4px; color: var(--game-accent); font-size: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; > small { color: var(--game-muted); font-size: 12px; } }
+@media (max-width: 767px) {
+  .page[data-game-final-result-presentation='standard'] { gap: var(--game-mobile-section-gap, 14px); overflow: hidden;
+    .standings, .summary { padding: var(--game-mobile-surface-padding, 18px); }
+    .actions { gap: 8px !important; }
+    .actions > button { min-height: 44px; padding: 8px 10px; font-size: 14px; }
+  }
+  .standardBody { justify-content: flex-start; gap: var(--game-mobile-section-gap, 14px); }
+  .page[data-game-final-result-presentation='standard'] .standardBody > .content { flex: 1 0 auto; }
+  .page[data-game-final-result-presentation='standard'] .summary { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .page[data-game-final-result-presentation='standard'] .summary [data-game-result-breakdown] { display: flex; flex: 1; flex-direction: column; }
+  .page[data-game-final-result-presentation='standard'] .summary [data-game-result-breakdown] > dl { flex: 1 0 auto; }
+  .heroLayout { column-gap: 10px; row-gap: 10px; }
+  .heroCopy > h1 { font-size: 26px; }
+  .playerStandings > h2 { font-size: 18px; margin-bottom: 12px; }
+  .playerRow { gap: 8px; padding: 8px; }
+}
+@media (max-width: 767px) and (max-height: 640px) { .heroCopy > small, .heroMark { display: none; } }

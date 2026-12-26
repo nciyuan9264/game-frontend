@@ -3,18 +3,22 @@ name: Deploy to Aliyun OSS
 on:
   workflow_dispatch:
     inputs:
+      release_tag:
+        description: Draft release containing the locally validated frontend build
+        type: string
+        required: true
       notify:
         description: Send deployment notification
         type: boolean
         required: false
         default: false
-  push:
-    branches:
-      - main # 推送到 master 分支时自动部署
 
 concurrency:
   group: game-frontend-production-deploy
   cancel-in-progress: false
+
+permissions:
+  contents: write # Read the private draft build artifact; no release is published here.
 
 jobs:
   deploy:
@@ -26,45 +30,24 @@ jobs:
         with:
           path: game/game-frontend
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 9
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Install dependencies
-        working-directory: game/game-frontend
-        run: pnpm install --frozen-lockfile
-
-      - name: Run quality gates
-        working-directory: game/game-frontend
+      - name: Download locally validated build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          pnpm lint
-          pnpm test
-          pnpm build
-          pnpm check:ui-baseline
+          mkdir -p staged
+          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --dir staged --pattern frontend-dist.tar.gz --pattern release-manifest.json
 
-      - name: Install settings regression browser
-        working-directory: game/game-frontend
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Verify shared layout and Carcassonne interactions before publishing
-        working-directory: game/game-frontend
-        run: pnpm exec playwright test e2e/room-settings-c.spec.ts e2e/carcassonne-board-fit.spec.ts e2e/carcassonne-map-interaction.spec.ts e2e/carcassonne-meeple-compact.spec.ts e2e/game-match-spacing.spec.ts e2e/svg-board-press.spec.ts e2e/game-ui-contract.spec.ts e2e/game-match-spacing-system.spec.ts e2e/catan-stable-layout.spec.ts e2e/catan-board-height.spec.ts --workers=4
-
-      - name: Preserve game UI regression evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: game-ui-regression
-          path: |
-            game/game-frontend/playwright-report
-            game/game-frontend/test-results
-          retention-days: 14
+      - name: Verify build identity and unpack
+        run: |
+          source_tree="$(git -C game/game-frontend rev-parse HEAD^{tree})"
+          python3 game/game-frontend/scripts/verify-release-artifact.py \
+            --archive staged/frontend-dist.tar.gz \
+            --manifest staged/release-manifest.json \
+            --expected-commit "${GITHUB_SHA}" \
+            --expected-tree "${source_tree}" \
+            --config game/game-frontend/scripts/release-checks.json \
+            --destination game/game-frontend/dist
 
       - name: Setup ossutil
         run: |
@@ -112,7 +95,7 @@ jobs:
           aliyun cdn RefreshObjectCaches --profile default --ObjectPath "https://board.gamebus.online/" --ObjectType "Directory"
 
       - name: Send notification to Feishu
-        if: success() && (github.event_name == 'push' || inputs.notify)
+        if: success() && inputs.notify
         run: |
           curl -X POST \
             ${{ secrets.FEISHU_WEBHOOK_URL }} \

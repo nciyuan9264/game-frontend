@@ -14,7 +14,9 @@
     "test:e2e:production": "PLAYWRIGHT_PRODUCTION=1 playwright test",
     "check:ui-baseline": "node scripts/check-ui-baseline.mjs",
     "test:e2e:ui-baseline": "node scripts/run-ui-baseline.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "verify:release": "node scripts/verify-release.mjs",
+    "release:stage": "node scripts/stage-release.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",

@@ -132,6 +132,7 @@ export function GameAppShell({
     inMatch ? classes.inMatch : '',
     hideRail ? classes.hideRail : '',
     effectiveHideHeader ? classes.hideHeader : '',
+    effectiveHideHeader ? layoutStyles.noHeader : '',
     compactMobileFooter ? layoutStyles.compactMobileShell : '',
   ].filter(Boolean).join(' ');
   const showRail = !hideRail && (!inMatch || !config && showRailInMatch);

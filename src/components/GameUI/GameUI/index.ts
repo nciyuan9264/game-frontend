@@ -29,3 +29,5 @@ export { GameRulesSummary } from '../GameRulesSummary';
 export type { GameRulesSummaryItem } from '../GameRulesSummary';
 
 export * from '../GameBoardActionLayout';
+
+export * from '../GameFinalResult';
