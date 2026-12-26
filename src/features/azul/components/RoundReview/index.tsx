@@ -6,10 +6,11 @@ import { playerName } from '../../model/session';
 import { PlayerAvatar } from '../AppShell';
 import { PlayerBoard } from '../PlayerBoard';
 
-export function RoundReview({ data, initialBoardOpen, labels, finalReview = false }: {
+export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, finalReview = false }: {
   data: GameSnapshot;
   initialBoardOpen: boolean;
   labels: boolean;
+  onInspectPlayer: (id: string) => void;
   finalReview?: boolean;
 }) {
   const [boardOpen, setBoardOpen] = useState(initialBoardOpen);
@@ -26,7 +27,7 @@ export function RoundReview({ data, initialBoardOpen, labels, finalReview = fals
         const name = playerName(id, d.players);
         return <article className={`az-round-card ${id === data.playerId ? 'az-round-self' : ''}`} key={id} aria-label={`${name}的本轮计分`}>
           <header><PlayerAvatar name={name} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={30} />
-            <h3>{name}{id === data.playerId && <small> · 你</small>}</h3>
+            <h3><button type="button" className="az-round-inspect" aria-label={`查看${name}的墙面`} onClick={() => onInspectPlayer(id)}>{name}{id === data.playerId && <small> · 你</small>}</button></h3>
             <div className="az-round-score" aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong>{result.after}<small> 分</small></strong></div>
           </header>
           <dl className="az-round-totals"><div><dt>上墙</dt><dd>+{result.gain}<small> 分</small></dd></div><div><dt>地板</dt><dd className={result.penalty > 0 ? 'az-round-deduction' : ''}>−{result.penalty}<small> 分</small></dd></div>

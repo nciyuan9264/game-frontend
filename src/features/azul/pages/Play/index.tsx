@@ -85,7 +85,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       <span title={playerName(id, d.players)}>{compactPlacement && d.playerOrder.length >= 3 && id === data.playerId ? '你' : <>{playerName(id, d.players)}{id === data.playerId && ' · 你'}</>}<small>{id === d.currentPlayer ? '正在构思' : '同桌工匠'}</small></span><b>{data.playerData[id]?.score} 分</b></button>)}</div>}
     <GameMatchLayout variant="board-with-sidebar" preserve><div className="az-play-grid">
       <div className="az-workspace" ref={scrollRef} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
-        {reviewPhase ? <RoundReview key={`${d.round}-${d.gameStatus}`} data={data} labels={labels} finalReview={d.gameStatus === 'end'} initialBoardOpen={!isMobile || viewport.height >= 761} />
+        {reviewPhase ? <RoundReview key={`${d.round}-${d.gameStatus}`} data={data} labels={labels} finalReview={d.gameStatus === 'end'} initialBoardOpen={!isMobile || viewport.height >= 761} onInspectPlayer={id => { setOpponent(id); setPanel('opponent'); }} />
           : <GameScrollRegion name={isMobile ? selection ? 'azul-placement-board' : 'azul-tile-sources' : 'azul-table'} aria-label={selection ? '花纹行与地板操作区' : '牌桌操作区'} className="az-table-scroll"><div className="az-table-content">
             {(!isMobile || !selection && d.gameStatus === 'drafting') && <FactoryOffer factories={d.factories} center={d.center} firstAvailable={d.firstAvailable} selection={selection} enabled={myTurn} mobile={isMobile} onPick={pick} onInspect={index => { setSource(index); setPanel('source'); }} />}
             {d.gameStatus === 'waiting' && <AzulLoading title="工匠们正在入场。" description="正在同步这一局的花砖与棋盘" />}
