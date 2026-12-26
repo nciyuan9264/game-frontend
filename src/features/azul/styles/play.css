@@ -208,3 +208,5 @@
 
 .az-round-summary > header{margin-bottom:var(--game-match-control-gap,8px)}
 .az-round-artwork[open] > summary{margin-bottom:var(--game-match-control-gap,8px)}
+
+[data-game-match-viewport] .az-action-panel[data-azul-final-action] > button { margin-top: 0; }

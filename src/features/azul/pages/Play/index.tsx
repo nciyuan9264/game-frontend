@@ -61,9 +61,9 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   };
   const selectRow = (target: number) => { if (myTurn && options.some(move => move.row === target)) setRow(target); };
   if (d.gameStatus === 'end' && !review) return <Results data={data} enabled={enabled} rematchPending={startNextMatchPending} onExit={onLeave} onReview={() => setReview(true)} onRematch={onStartNextMatch} />;
-  const action = <section className={`az-action-panel ${selection ? "az-action-selected" : ""}`} aria-label="当前操作预览"><small>YOUR NEXT MOVE</small>
+  const action = <section className={`az-action-panel ${selection ? "az-action-selected" : ""}`} data-azul-final-action={d.gameStatus === 'end' || undefined} aria-label={d.gameStatus === 'end' ? '结算入口' : '当前操作预览'}>{d.gameStatus !== 'end' && <small>YOUR NEXT MOVE</small>}
     {d.gameStatus === 'round_result' ? <><p className="az-round-hint">下一轮由{playerName(d.nextStarter, d.players)}先选。</p><ActionButton variant="primary" disabled={!enabled} onClick={() => session.submit('game_next_round')}>开始下一轮</ActionButton></>
-      : d.gameStatus === 'end' ? <><h2>作品已完成。</h2><ActionButton variant="primary" onClick={() => setReview(false)}>返回结算</ActionButton></>
+      : d.gameStatus === 'end' ? <ActionButton variant="primary" onClick={() => setReview(false)}>返回结算</ActionButton>
         : d.gameStatus === 'waiting' ? <><h2>工匠们正在入场。</h2><ActionButton disabled>等待同桌进入</ActionButton></>
       : !myTurn ? <><h2>等待{playerName(d.currentPlayer, d.players)}拿砖</h2><p>你可以查看同桌的墙面与牌桌动态。</p><ActionButton disabled>等待下一手</ActionButton></>
         : !selection ? <><h2>从工坊或中央区选择一种颜色</h2><p>拿走同一来源的全部同色花砖，再选择花纹行。</p><ActionButton disabled>先选择一组花砖</ActionButton></>
