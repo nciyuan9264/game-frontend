@@ -175,3 +175,37 @@
 }
 
 .cc-play[data-game-play-content] .cc-current-tile .cc-tile-hint { display:block; margin-top:2px; font-size:12px; line-height:1.4; }
+
+/* Role choices retain readable type and touch targets while using the row width. */
+.cc-claim-options > button { display:grid; grid-template-columns:22px minmax(0,1fr); column-gap:12px; row-gap:5px; }
+.cc-claim-name { display:contents; }
+.cc-claim-name > svg { grid-column:1; grid-row:1 / span 2; align-self:center; }
+.cc-claim-name > b { grid-column:2; grid-row:1; }
+.cc-claim-options .cc-claim-details { grid-column:2; grid-row:2; margin:0; }
+@media(max-width:767px) {
+ .cc-claim-options { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+ .cc-claim-options > button { display:flex; min-height:68px; flex-direction:column; justify-content:center; align-items:stretch; gap:2px; padding:6px; text-align:center; }
+ .cc-claim-name { display:flex; align-items:center; justify-content:center; gap:6px; }
+ .cc-claim-name > b { font-size:13px; line-height:1.4; }
+ .cc-claim-options .cc-claim-details { font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
+ .cc-claim-details > span { display:block; }
+ .cc-claim-hint { display:none; }
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'] { grid-template-rows:minmax(160px,1fr) minmax(0,200px); }
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='2'] { grid-template-rows:minmax(160px,1fr) minmax(0,272px); }
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='3'] { grid-template-rows:minmax(160px,1fr) minmax(0,352px); }
+}
+@media(max-width:767px) and (max-height:640px) {
+ .cc-play-grid[data-carcassonne-phase='place_meeple'] .cc-action-footer { margin-top:6px; padding-top:6px; }
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'] { grid-template-rows:minmax(132px,1fr) 160px; }
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='2'] { grid-template-rows:minmax(132px,1fr) 236px; }
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='3'] { grid-template-rows:minmax(132px,1fr) 252px; }
+ .cc-play-grid[data-carcassonne-claim-rows='3'] .cc-claim-options > button { min-height:50px; padding:4px 6px; }
+ .cc-play-grid[data-carcassonne-claim-rows='3'] .cc-claim-details > .cc-claim-terrain { display:none; }
+}
+@media(max-width:767px) and (max-height:500px) {
+ .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'] { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); }
+ .cc-claim-options > button { min-height:50px; padding:4px 6px; }
+ .cc-claim-details > .cc-claim-terrain { display:none; }
+}
+
+.cc-claim-options > button:focus-visible { outline-offset:-3px; }

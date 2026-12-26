@@ -107,3 +107,5 @@ pnpm test:e2e:ui-baseline
 - 卡卡颂 Mobile 不显示外部候选列表，棋盘提供全部合法落点和44px触控范围；待抽数量与倒计时分别在回合行和顶栏。
 - 规则摘要的标题/正文对齐，编号独立列，正文14px，正文滚动不移动返回行动。
 - 发布门禁包含 game-match-spacing、svg-board-press、carcassonne-map-interaction 与原有全目录 geometry 检查。
+
+移动随从选择采用三列短卡，字号保持13px/12px，点击区域至少44px；常见三选项须完全可见，选择农夫后也不增加正文滚动。carcassonne-meeple-compact 从真实插件驻守视图验证十种窗口尺寸，并纳入发布门禁。
