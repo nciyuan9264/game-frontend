@@ -22,6 +22,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     }
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: test.info().outputPath(`round-overview-${viewport.width}.png`) });
+    const inspect = review.getByRole('button', { name: /查看.*的墙面/ }).first();
+    await inspect.click();
+    const dialog = page.getByRole('dialog', { name: '同桌的作品', exact: true });
+    await expect(dialog.locator('.az-player-board')).toBeVisible();
+    await dialog.getByRole('button', { name: '关闭面板', exact: true }).click();
+    await expect(review).toBeVisible();
     const topbar = page.locator('[data-game-match-topbar]');
     await expect(topbar).toBeVisible();
     const next = page.getByRole('button', { name: '开始下一轮', exact: true });
