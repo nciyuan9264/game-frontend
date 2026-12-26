@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { statePreviewPath } from '../src/features/dev-preview/config';
 
 test.describe.configure({ mode:'parallel' });
+const lastTile=JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json',import.meta.url),'utf8')).carcassonne.find((s:{key:string})=>s.key==='place_meeple').view.view.carcassonne.roomData.lastTile as {x:number;y:number};
 for (const [width,height] of [[320,568],[360,800],[390,844],[390,430],[767,844],[768,844],[1024,768],[1440,900],[2560,1440],[844,390]]) {
   test(`Carcassonne ${width}x${height}: compact meeple choices and fixed actions`, async ({page},info) => {
     await page.setViewportSize({width,height});
@@ -19,6 +21,10 @@ for (const [width,height] of [[320,568],[360,800],[390,844],[390,430],[767,844],
     if(width<768){
       for(const card of await cards.all())await expect(card).toBeInViewport({ratio:1});
       expect(await body.evaluate(e=>e.scrollHeight-e.clientHeight)).toBeLessThanOrEqual(1);
+      await expect.poll(()=>page.locator('.cc-map-viewport > svg > g').evaluate((g,tile)=>{
+        const point=new DOMPoint(tile.x*72+36,tile.y*72+36).matrixTransform((g as SVGGraphicsElement).getScreenCTM()!);
+        const r=g.closest('svg')!.getBoundingClientRect();return Math.max(Math.abs(point.x-r.x-r.width/2),Math.abs(point.y-r.y-r.height/2));
+      },lastTile)).toBeLessThan(1);
     }
     await page.screenshot({path:info.outputPath(`meeple-choices-${width}-${height}.png`)});
     await page.getByRole('button',{name:/^选择农夫/}).first().click();
