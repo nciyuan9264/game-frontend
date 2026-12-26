@@ -26,7 +26,7 @@ for (const [width, height] of [[320, 568], [360, 800], [390, 844], [390, 640], [
       expect(geometry.pageWidth).toBeLessThanOrEqual(width + 1);
       if (width < 768) {
         expect(geometry.command!.bottom).toBeLessThanOrEqual(height);
-        expect(geometry.command!.top - geometry.board.bottom).toBeLessThanOrEqual(9);
+        expect(geometry.command!.top - geometry.board.bottom).toBeCloseTo(height <= 640 ? 10 : 14, 0);
       }
       if (phase !== 'action') {
         await page.getByRole('button', { name: '选择候选 A', exact: true }).click();
