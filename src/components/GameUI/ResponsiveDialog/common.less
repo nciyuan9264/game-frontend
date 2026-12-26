@@ -38,6 +38,16 @@
   > p { line-height: 1.8; }
   > p + p, > h3 + p, > p + h3 { margin-top: 12px; }
 }
+.dialog[data-game-dialog-content-layout='stack'] {
+  --game-dialog-content-gap: var(--game-match-section-gap, var(--game-mobile-section-gap, 14px));
+}
+.dialog.dialog .body[data-game-dialog-content-layout='stack'] {
+  display: flex; flex-direction: column; gap: var(--game-dialog-content-gap);
+  padding: var(--game-dialog-content-gap);
+}
+.dialog.dialog[data-game-dialog-content-layout='stack'] .header { padding-inline: var(--game-dialog-content-gap); }
+.dialog.dialog[data-game-dialog-content-layout='stack'] .header button { right: var(--game-dialog-content-gap); }
+.dialog.dialog[data-game-dialog-content-layout='stack'] .footer { padding: var(--game-dialog-content-gap); padding-bottom: max(var(--game-dialog-content-gap), env(safe-area-inset-bottom)); }
 .dialog .footer {
   display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px;
   padding: 18px 28px 21px; border-top: 1px solid var(--game-dialog-line, #3b515c80);

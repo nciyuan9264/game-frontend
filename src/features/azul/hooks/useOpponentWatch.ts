@@ -6,6 +6,7 @@ export function useOpponentWatch(data: GameSnapshot, enabled: boolean, blocked: 
   const [playerID, setPlayerID] = useState<string>();
   const seenTurn = useRef('');
   const seenAction = useRef<string>();
+  const wasEnabled = useRef(enabled), activation = useRef(false);
   const d = data.roomData;
   const opponentTurn = d.gameStatus === 'drafting' && d.currentPlayer !== data.playerId;
   const turnKey = opponentTurn ? `${data.matchID}:${d.round}:${d.turnNumber}:${d.currentPlayer}` : '';
@@ -13,15 +14,22 @@ export function useOpponentWatch(data: GameSnapshot, enabled: boolean, blocked: 
   const actionKey = action ? `${data.matchID}:${action.round}:${action.id}:${action.playerID}` : '';
 
   useEffect(() => {
+    if (enabled && !wasEnabled.current) activation.current = true;
+    wasEnabled.current = enabled;
     const initial = seenAction.current == null;
     const newAction = !initial && actionKey !== seenAction.current;
     seenAction.current = actionKey;
     if (!enabled || d.gameStatus !== 'drafting' || blocked) {
+      if (!enabled || d.gameStatus !== 'drafting') activation.current = false;
       seenTurn.current = turnKey;
       setPlayerID(undefined);
       return;
     }
-    if (newAction && action && action.playerID !== data.playerId) {
+    if (activation.current && opponentTurn) {
+      activation.current = false;
+      seenTurn.current = turnKey;
+      setPlayerID(d.currentPlayer);
+    } else if (newAction && action && action.playerID !== data.playerId) {
       // A new currentPlayer may already be assigned when this move arrives.
       seenTurn.current = turnKey;
       setPlayerID(action.playerID);
@@ -29,7 +37,7 @@ export function useOpponentWatch(data: GameSnapshot, enabled: boolean, blocked: 
       seenTurn.current = turnKey;
       setPlayerID(d.currentPlayer);
     }
-  }, [enabled, blocked, turnKey, actionKey, action, d.gameStatus, d.currentPlayer, data.playerId]);
+  }, [enabled, blocked, turnKey, actionKey, action, d.gameStatus, d.currentPlayer, data.playerId, opponentTurn]);
 
   useEffect(() => {
     if (!playerID || d.currentPlayer !== data.playerId) return;
