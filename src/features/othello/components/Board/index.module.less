@@ -1,7 +1,7 @@
 .frame {
   position:relative;
   z-index:1;
-  width:478px;
+  width:min(478px,var(--othello-board-size,478px));
   max-width:100%;
   aspect-ratio:1;
   flex:none;
@@ -160,7 +160,7 @@
 .justFlipped .boardDisc>span { animation:flip .5s cubic-bezier(.24,.62,.25,1); }
 @keyframes flip { from { transform:rotateY(90deg); } }
 @media(max-width:767px) {
-  .frame { width:100%; padding:3px; border-radius:3px; box-shadow:0 2px 5px #3b4f342a,inset 0 0 0 2px #49695166; }
+  .frame { width:min(100%,var(--othello-board-size,100%)); padding:3px; border-radius:3px; box-shadow:0 2px 5px #3b4f342a,inset 0 0 0 2px #49695166; }
   .coordinateBoard { grid-template-columns:13px minmax(0,1fr) 13px; grid-template-rows:13px minmax(0,1fr) 13px; }
   .coordinates { font-size:8px; }
   .boardDisc { width:77%; height:77%; }

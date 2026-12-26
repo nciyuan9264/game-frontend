@@ -1,5 +1,7 @@
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { useGameElementSize, useGameSurfaceViewport } from '@/components/GameUI/GameViewport';
+import type { CSSProperties, ReactNode } from 'react';
 import { ArrowRight, ChevronRight, Clock3, Flag, History, Info, Lightbulb, Maximize2, ShieldCheck, SkipForward, Trophy, Users } from 'lucide-react';
 import TurnCountdown from '@/components/TurnCountdown';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -21,6 +23,17 @@ import {
 import { playerLabel, playerName, type GameSnapshot } from '../../model/session';
 import { Results } from '../Results';
 import styles from './index.module.less';
+
+function FittedBoardStage({ children }: { children: ReactNode }) {
+  const stage = useGameElementSize<HTMLDivElement>();
+  const edge = stage.size ? Math.max(0, Math.min(stage.size.width - 1, stage.size.height - 1, 478)) : undefined;
+  return <div ref={stage.ref} className={styles.boardStage} data-othello-board-stage
+    style={edge != null ? { '--othello-board-size': `${edge}px` } as CSSProperties : undefined}>
+    <span className={styles.boardCorner}>O / 02<br /><i />THE QUIET<br />COLLECTION</span>
+    {children}
+    <span className={styles.boardEdition}><strong>64</strong> 方格之间<br /><i />EVERY MOVE<br />MATTERS</span>
+  </div>;
+}
 
 function PlayerCard({
   playerID,
@@ -47,12 +60,12 @@ function PlayerCard({
         name={playerName(playerID, data.roomData.players)}
         avatar={player?.avatar}
         ai={player?.ai}
-        size={compact ? 32 : 39}
+        size={compact ? 28 : 39}
       />
       <Disc side={side} />
     </span>
     <div className={styles.playerInfo}>
-      <strong>{playerLabel(playerID, data.roomData.players)}
+      <strong><span className={styles.playerName}>{playerLabel(playerID, data.roomData.players)}</span>
         {playerID === data.playerId && <em>你</em>}</strong>
       <span>{side === 'black' ? '执黑 · 先手' : '执白 · 后手'}
         {player?.ai ? ' · AI 棋手' : ''}</span>
@@ -110,6 +123,8 @@ export function Play({
   startNextMatchPending?: boolean;
 }) {
   const ui = useOthelloPlayUI(data);
+  const viewport = useGameSurfaceViewport();
+  const compact = viewport.width < 768 && viewport.height <= 640;
   const ended = data.roomData.gameStatus === 'end';
   const myTurn = data.roomData.currentPlayer === data.playerId;
   const playable = data.roomData.gameStatus === 'playing';
@@ -201,7 +216,8 @@ export function Play({
         backLabel="离开对局"
         kicker={`OTHELLO · 第 ${data.roomData.roundNo} 局`}
         title={data.roomID}
-        actions={(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ])} />}><div className={styles.play} data-game-play-content><div className={styles.live} role="status" aria-live="polite">
+        actions={(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ])} />} actions={!ended ? <div className={styles.mobileDock}>{hintButton}{actionButton}</div> : undefined}>
+    <div className={styles.play} data-game-play-content data-othello-density={compact ? 'compact' : 'regular'}><div className={styles.live} role="status" aria-live="polite">
       {session.pending ? '等待服务端确认…'
         : session.connection.status !== 'connected' ? '连接中断，棋盘保持只读'
           : phaseDescription}
@@ -211,7 +227,7 @@ export function Play({
           <h1>黑白之间，一步转机。</h1></div>
         <div><span><Users size={14} />双人策略</span><span><Clock3 size={14} />60 秒回合</span></div>
       </div>
-      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}>
+      <GameMatchLayout variant="board-with-sidebar" preserve><div className={styles.layout}>
         <section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <div className={styles.desktopPlayers}>
             {blackID && <PlayerCard playerID={blackID} data={data}
@@ -220,10 +236,14 @@ export function Play({
             {whiteID && <PlayerCard playerID={whiteID} data={data}
               active={data.roomData.currentPlayer === whiteID} />}
           </div>
-          <div className={styles.mobileOpponent} data-testid="mobile-opponent">
-            {data.roomData.playerOrder.filter(id => id !== data.playerId).map(id =>
-              <PlayerCard key={id} playerID={id} data={data}
-                active={data.roomData.currentPlayer === id} compact />)}
+          <div className={styles.mobilePlayers} data-testid="mobile-players">
+            <div className={styles.mobileOpponent} data-testid="mobile-opponent">
+              {data.roomData.playerOrder.filter(id => id !== data.playerId).map(id =>
+                <PlayerCard key={id} playerID={id} data={data} active={data.roomData.currentPlayer === id} compact />)}
+            </div>
+            <div className={styles.mobileSelf} data-testid="mobile-self">
+              <PlayerCard playerID={data.playerId} data={data} active={data.roomData.currentPlayer === data.playerId} compact />
+            </div>
           </div>
           <section className={styles.arena}>
             <header><span><i />经典棋盘 <small>· {
@@ -240,11 +260,7 @@ export function Play({
               analysis={ui.positionAnalysis}
               stale={data.roomData.analysis?.status !== 'ready'}
             />
-            <div className={styles.boardStage}>
-              <span className={styles.boardCorner}>O / 02<br /><i />THE QUIET<br />COLLECTION</span>
-              {board()}
-              <span className={styles.boardEdition}><strong>64</strong> 方格之间<br /><i />EVERY MOVE<br />MATTERS</span>
-            </div>
+            <FittedBoardStage>{board()}</FittedBoardStage>
             <footer><span><i />可落位置 <em />上一步</span>
               <span>{ui.preview
                 ? `预览 ${coordinate(ui.preview.index)} · 将翻转 ${ui.preview.flips.length} 枚`
@@ -253,10 +269,6 @@ export function Play({
                   : `${sideName(data.roomData.currentSide)}行棋 · 从中心开始`}</span>
               <span>8 × 8 · CLASSIC</span></footer>
           </section>
-          <div className={styles.mobileSelf} data-testid="mobile-self">
-            <PlayerCard playerID={data.playerId} data={data}
-              active={data.roomData.currentPlayer === data.playerId} compact />
-          </div>
           <div className={styles.footnote}><ShieldCheck size={13} />
             <span>合法落点、翻转与计分均由服务端验证 · 超时自动代下</span></div>
         </section>
@@ -305,10 +317,7 @@ export function Play({
             <strong>角落，是不会被翻转的底气。</strong><p>留意四个角，而不只是眼前的子数。</p></div></div>
         </aside>
       </div></GameMatchLayout>
-    </main>{!ended && <div className={styles.mobileDock}>
-      {hintButton}
-      {actionButton}
-    </div>}{ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
+    </main>{ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
       wide onClose={() => ui.setPanel(undefined)}><Journal data={data} full /></Dialog>}{ui.panel === 'rules' && <Dialog title="每一次翻转，都有章法。" eyebrow="THE OTHELLO HANDBOOK"
       wide onClose={() => ui.setPanel(undefined)}><div className={styles.rules}>
         {guideSections.map((section, index) => <article key={section[0]}>
@@ -327,6 +336,7 @@ export function Play({
         <Disc side={data.roomData.currentSide} /><strong>{phaseTitle}</strong>
         <span>黑 {data.result?.blackCount ?? data.playerData[blackID]?.discCount ?? 0}
           {' : '}{data.result?.whiteCount ?? data.playerData[whiteID]?.discCount ?? 0} 白</span></div>
+      {compact && <PositionAnalysis analysis={ui.positionAnalysis} stale={data.roomData.analysis?.status !== 'ready'} />}
       <div className={styles.zoomBoard}>{board(true)}</div>
       <p className={styles.zoomInstruction}>{phaseDescription}</p>
       <div className={styles.zoomActions}><ActionButton onClick={() => ui.setPanel(undefined)}>收起棋盘</ActionButton>

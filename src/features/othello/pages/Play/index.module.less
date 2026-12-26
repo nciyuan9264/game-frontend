@@ -1,4 +1,4 @@
-.play { min-height:100dvh; background:var(--paper); color:var(--ink); }
+.play {display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden;background:var(--paper);color:var(--ink);}
 .topbar {
   position:sticky;
   top:0;
@@ -46,7 +46,7 @@
   font-size:10px;
 }
 .live { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
-.content { width:min(1380px,100%); margin:auto; padding:22px 30px 34px; }
+.content {display:flex;flex:1;flex-direction:column;min-height:0;width:min(1380px,100%);margin:0 auto;padding:22px 30px 34px;}
 .matchHeading {
   display:flex;
   min-height:56px;
@@ -60,9 +60,9 @@
 .eyebrow { display:flex; align-items:center; gap:10px; color:#a1815b; font:8px/1.4 Georgia,serif; letter-spacing:2px;
   > i { width:22px; border-top:1px solid currentColor; }
 }
-.layout { display:grid; grid-template-columns:minmax(0,1fr) 302px; gap:25px; align-items:start; }
-.boardColumn { min-width:0; }
-.desktopPlayers { display:grid; grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr); align-items:center; margin-bottom:13px; }
+.layout {display:grid;flex:1;min-height:0;grid-template-columns:minmax(0,1fr) 302px;gap:25px;align-items:stretch;}
+.boardColumn {display:flex;flex-direction:column;min-width:0;min-height:0;}
+.desktopPlayers { flex:none;display:grid; grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr); align-items:center; margin-bottom:13px; }
 .playerCard {
   display:grid;
   position:relative;
@@ -103,8 +103,12 @@
 .versus { text-align:center; color:#b5a184; font:500 22px var(--serif);
   small { display:block; margin-top:4px; color:#af9a7b; font:8px sans-serif; }
 }
-.mobileOpponent,.mobileSelf { display:none; }
+.mobilePlayers {display:none;}
+.mobileOpponent,.mobileSelf {display:none;}
+.playerName {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.playerInfo em {flex:none;}
 .arena {
+  display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;flex:1;min-height:0;
   overflow:hidden;
   border:1px solid #dcccaf;
   border-radius:9px;
@@ -146,7 +150,7 @@
 .boardStage {
   display:flex;
   position:relative;
-  min-height:492px;
+  min-height:0;
   align-items:center;
   justify-content:center;
   padding:8px 14px;
@@ -158,7 +162,7 @@
   strong { display:block; color:#c1ad87; font:400 42px/.9 var(--serif); }
 }
 .footnote { display:flex; min-height:30px; align-items:center; gap:7px; padding:5px 3px; color:#a08f77; font-size:9px; }
-.sidebar { display:flex; flex-direction:column; gap:15px; }
+.sidebar {display:flex;min-height:0;flex-direction:column;gap:15px;overflow-y:auto;}
 .actionCard {
   padding:17px 20px 14px;
   border:1px solid #d8bac4;
@@ -301,7 +305,7 @@
   .playerCard { gap:9px; padding:10px 12px; }
 }
 @media(max-width:767px) {
-  .play { padding-bottom:calc(72px + env(safe-area-inset-bottom)); }
+  .play {padding:0;}
   .topbar {
     height:var(--game-mobile-header-height,57px);
     gap:8px;
@@ -323,10 +327,11 @@
     font-size:9px;
     svg { width:13px; height:13px; }
   }
-  .content { width:100%; max-width:470px; padding:10px 12px 8px; }
+  .content {width:100%;max-width:470px;padding:14px 14px 10px;}
   .matchHeading,.desktopPlayers,.strategyNote { display:none; }
-  .layout { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .layout {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:var(--game-mobile-section-gap,14px);}
   .boardColumn { display:contents; }
+  .mobilePlayers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;order:2;min-width:0;}
   .mobileOpponent,.mobileSelf {
     display:block;
     min-width:0;
@@ -340,11 +345,11 @@
     border-radius:7px;
     .avatarWrap>span:first-child { width:28px!important; height:28px!important; }
     .avatarWrap>span:last-child { width:11px; height:11px; padding:1px; }
-    .playerInfo strong { gap:4px; font-size:11px; }
+    .playerInfo strong {gap:4px;font-size:12px;}
     .playerInfo>span {
       overflow:hidden;
       margin-top:4px;
-      font-size:8px;
+      font-size:10px;
       line-height:1.3;
       text-overflow:ellipsis;
     }
@@ -360,16 +365,16 @@
     }
   }
   .arena { grid-column:1/-1; order:3; border-radius:7px; box-shadow:none;
-    > header { height:34px; margin:0 9px;
+    > header {height:44px;margin:0 9px;
       > span { gap:6px; font-size:10px; small { font-size:9px; } }
-      > div { gap:12px; }
-      button { padding:7px 0; b { display:none; } svg { width:14px; height:14px; } }
+      > div {gap:4px;}
+      button {width:44px;height:44px;justify-content:center;padding:0;b {display:none;}svg {width:14px;height:14px;}}
     }
     > footer { min-height:26px; padding:0 9px; font-size:8px;
       > span:last-child { display:none; }
     }
   }
-  .boardStage { min-height:0; aspect-ratio:1.025; padding:4px; }
+  .boardStage {min-height:0;aspect-ratio:auto;padding:4px;}
   .boardCorner,.boardEdition,.footnote { display:none; }
   .sidebar { display:contents; }
   .actionCard { display:flex; grid-column:1/-1; order:1; width:100%; min-height:78px; align-items:center; gap:10px; padding:10px 12px; border-color:#e7d2d9; border-radius:7px; background:#faf2f3;
@@ -405,14 +410,14 @@
   .goal,.journalCard { display:none; }
   .mobileDock {
     display:grid;
-    position:fixed;
-    inset:auto 0 0;
+    position:static;
+    inset:auto;
     z-index:50;
-    min-height:calc(68px + env(safe-area-inset-bottom));
+    min-height:calc(64px + env(safe-area-inset-bottom));
     align-items:start;
     grid-template-columns:minmax(0,.7fr) minmax(0,1.5fr);
     gap:8px;
-    padding:10px 15px env(safe-area-inset-bottom);
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));
     border-top:1px solid #e5d6bd;
     background:#faf6edf5;
     backdrop-filter:blur(12px);
@@ -424,4 +429,13 @@
   .rules { grid-template-columns:1fr; > p { grid-column:1; } }
   .zoomBoard { width:100%; }
   .zoomActions { > button:last-child { width:auto; flex:1; } }
+}
+
+@media(max-width:767px) {
+  .play[data-othello-density='compact'] .actionCard {min-height:62px;padding-block:7px;}
+  .play[data-othello-density='compact'] .turnCopy p {display:none;}
+  .play[data-othello-density='compact'] .compactPlayer {min-height:52px;padding-block:5px;}
+  .play[data-othello-density='compact'] .arena {grid-template-rows:auto minmax(0,1fr);}
+  .play[data-othello-density='compact'] .arena>:global([data-testid='othello-position-analysis']),
+  .play[data-othello-density='compact'] .arena>footer {display:none;}
 }

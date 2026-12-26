@@ -467,7 +467,9 @@
     .gallery-dialog-footer>a { display: flex; align-items: center; gap: 6px; min-height: 44px; color: #d4dec6; font-size: 14px; }
     .gallery-dialog-footer>.play-button { padding: 10px 16px; color: #202b16; background: var(--game-accent); }
     .community-content { text-align: center; }
-    .community-content p,.community-content>span,.community-content small { display: block; color: #bdc8b2; font-size: 14px; }
+    .community-content p,.community-content>span:not(.community-icon),.community-content small { display: block; color: #bdc8b2; font-size: 14px; }
+    .community-content>.community-icon {display:grid;place-items:center;}
+    .community-content>.community-icon>svg {display:block;}
     .community-content img { width: 230px; height: auto; margin: 22px auto 15px; border: 8px solid #fff; border-radius: 8px; }
     .community-content small { margin-top: 12px; font-size: 12px; }
     @media (max-width:1250px) {
