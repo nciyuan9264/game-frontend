@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import { gameCatalog } from '../src/features/home/model/gameCatalog';
 import { previewPath } from '../src/features/dev-preview/config';
 
+test.describe.configure({ mode: 'parallel' });
+
 // Every registered game uses a view produced by the actual backend plugin.
 // This suite checks presentation; these readonly fixtures do not simulate rules.
 const viewports = [[320, 568], [390, 844], [1440, 900], [2560, 1440]];

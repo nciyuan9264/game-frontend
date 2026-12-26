@@ -99,3 +99,11 @@ pnpm test:e2e:ui-baseline
 - 操作正文是独立滚动 owner，旋转/确认/随从/下一回合在固定 footer 中，滚动正文不移动主行动。
 - 五人条横向浏览，移动端不以两行玩家卡挤占棋盘；Compact隐藏重复标题/说明，保留当前地块与44px操作。
 - `carcassonne-board-fit.spec.ts` 使用真实插件初始和阶段 fixture，覆盖320/360/390、767/768、1024/1440/2560、横屏和更矮窗口。此检查与设置门禁一起在发布上传前执行。
+
+## 地图直接点选与公共留白
+
+- Mobile 顶栏后由共享视口留出14px / Compact10px，领域顶部padding不重复计算；从目录枚举21款游戏检查，另覆盖767/768与大屏。
+- SVG role/button 的公共按压反馈不能替代其定位 transform，按住和松手后位置都不变化；用正常动效设置测试。
+- 卡卡颂 Mobile 不显示外部候选列表，棋盘提供全部合法落点和44px触控范围；待抽数量与倒计时分别在回合行和顶栏。
+- 规则摘要的标题/正文对齐，编号独立列，正文14px，正文滚动不移动返回行动。
+- 发布门禁包含 game-match-spacing、svg-board-press、carcassonne-map-interaction 与原有全目录 geometry 检查。

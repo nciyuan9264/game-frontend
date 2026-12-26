@@ -30,8 +30,8 @@ for (const [width,height] of viewports) for (const state of ['initial','place_ti
     const scroll=page.getByRole('region',{name:'当前回合操作'});expect((await scroll.boundingBox())!.height).toBeGreaterThanOrEqual(44);await scroll.evaluate(e=>{e.scrollTop=e.scrollHeight});expect(await footer.boundingBox()).toEqual(before);
     if(state==='initial'){
       await scroll.evaluate(e=>{e.scrollTop=0});
-      for(let rot=0;rot<4&&!await page.getByRole('button',{name:'选择候选 A',exact:true}).count();rot++)await page.getByRole('button',{name:'顺时针旋转地块',exact:true}).click();
-      await page.getByRole('button',{name:'选择候选 A',exact:true}).click();
+      for(let rot=0;rot<4&&!await page.getByRole('button',{name:width<768?'地图候选 A':'选择候选 A',exact:true}).count();rot++)await page.getByRole('button',{name:'顺时针旋转地块',exact:true}).click();
+      await page.getByRole('button',{name:width<768?'地图候选 A':'选择候选 A',exact:true}).click();
       await expect(footer.getByRole('button',{name:'确认地块',exact:true})).toBeEnabled();
       await expect(footer).toBeInViewport({ratio:1});
     }
