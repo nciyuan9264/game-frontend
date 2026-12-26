@@ -22,6 +22,8 @@ import { PlayMobile } from './PlayMobile';
 import { Activity, Deadline, EndVoteControl, PhaseAction, PhaseBanner } from './parts';
 import { useMobilePlayFit } from './useMobilePlayFit';
 import styles from './index.module.less';
+import { usePlayMotion } from './motion/usePlayMotion';
+import { AcquireEffects } from './motion/Effects';
 
 export function Play({ data, session, interaction, onLeave, onStartNextMatch, startNextMatchPending = false }: {
   data: GameSnapshot;
@@ -38,6 +40,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
   const toastSequence = useRef(0);
   const finishPrompted = useRef('');
   const [endedKey, setEndedKey] = useState('');
+  const motion = usePlayMotion(data);
   const end = data.roomData.gameStatus === 'end';
   const endGame = endGameState(data);
   const showEndVote = endGame.eligible && !end;
@@ -73,7 +76,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
     pending={endVotePending} onToggle={submitEndVote} onHelp={openFinish} /> : undefined;
   const mobileEndVoteControl = showEndVote ? <EndVoteControl data={data} enabled={interaction.enabled}
     pending={endVotePending} onToggle={submitEndVote} onHelp={openFinish} variant="mobileTopbar" /> : undefined;
-  const mobileFit = useMobilePlayFit(isMobile && !(end && (panel === 'results' || panel === 'restart')));
+  const mobileFit = useMobilePlayFit(isMobile && !(end && (panel === 'results' || panel === 'restart') && !motion.finishing));
   const playFitClassName = [
     styles.playFitRoot,
     isMobile && mobileFit.fitLevel >= 1 ? styles.fitHideBoardHeading : '',
@@ -86,9 +89,9 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
   const props = { data, interaction, board, pending: !!session.pending, activity: session.activity,
     onCompany: (company: Company) => setPriceTier(companyPriceTiers[company]),
     onActivity: () => setPanel('activity'), onMarket: () => setPanel('market'), collapseMarket: mobileFit.fitLevel >= 4,
-    resultsAction: end ? <ActionButton variant="primary" aria-label="查看本局结算" onClick={() => setPanel('results')}><Trophy size={16} />查看结算</ActionButton> : undefined,
+    resultsAction: end ? <ActionButton variant="primary" aria-label="查看本局结算" onClick={() => { motion.finish(); setPanel('results'); }}><Trophy size={16} />查看结算</ActionButton> : undefined,
     boardTools: <div className={styles.boardTools}><button className={styles.zoomButton} onClick={() => setPanel('zoom')}><Maximize2 size={13} />放大棋盘</button></div> };
-  if (end && (panel === 'results' || panel === 'restart')) return <><Results data={data} enabled={interaction.enabled} onClose={() => setPanel(undefined)}
+  if (end && (panel === 'results' || panel === 'restart') && !motion.finishing) return <><Results data={data} enabled={interaction.enabled} onClose={() => setPanel(undefined)}
     onLeave={onLeave} restartPending={startNextMatchPending}
     canRestart={data.ownerID === data.playerId}
     onRestart={data.ownerID === data.playerId && onStartNextMatch ? () => setPanel('restart') : undefined} />
@@ -107,18 +110,18 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
         title={data.roomID}
         status={isMobile ? (!end && turnDeadline ? <Deadline deadline={turnDeadline} /> : undefined) : <>
           {!end && turnDeadline && <Deadline deadline={turnDeadline} />}
-          <span className={styles.cash} aria-label={`可用现金 ${money(data.playerData.money)}`}><Wallet size={18} /><b><AnimatedValue value={data.playerData.money} formatter={money} /></b></span>
+          <span className={styles.cash} data-acquire-cash aria-label={`可用现金 ${money(data.playerData.money)}`}><Wallet size={18} /><b><AnimatedValue value={data.playerData.money} formatter={money} /></b></span>
         </>}
         actions={isMobile ? [] : [
           { id: 'rules', label: '股价速查', icon: <BarChart3 size={22} />, onAction: () => setPriceTier(0) },
           { id: 'activity', label: '城市动态', onAction: () => setPanel('activity') },
-          ...(end ? [{ id: 'result' as const, label: '查看结算', onAction: () => setPanel('results') }] : []),
+          ...(end ? [{ id: 'result' as const, label: '查看结算', onAction: () => { motion.finish(); setPanel('results'); } }] : []),
         ]}
-        businessActions={isMobile ? mobileEndVoteControl : endVoteControl}/>} actions={isMobile && !end ? <div className={styles.mobilePrimary}><PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly /></div> : undefined}><div ref={mobileFit.containerRef} className={playFitClassName} data-game-play-content data-game-match-flow="column"><PhaseBanner data={data} interaction={interaction}
+        businessActions={isMobile ? mobileEndVoteControl : endVoteControl}/>} actions={isMobile && !end ? <div className={styles.mobilePrimary}><PhaseAction data={data} interaction={interaction} pending={!!session.pending} busy={motion.presentationBusy} onPlacement={motion.rememberPlacement} buttonOnly /></div> : undefined}><div ref={mobileFit.containerRef} className={playFitClassName} data-game-play-content data-game-match-flow="column"><PhaseBanner data={data} interaction={interaction}
         action={!end && !isMobile
-          ? <PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly />
+          ? <PhaseAction data={data} interaction={interaction} pending={!!session.pending} busy={motion.presentationBusy} onPlacement={motion.rememberPlacement} buttonOnly />
           : undefined} />{isMobile ? <PlayMobile {...props} /> : <PlayDesktop {...props} />}</div></GameMatchViewport>
-    <TradeDialog interaction={interaction} session={session} />
+    {!motion.presentationBusy && !motion.finishing && <TradeDialog interaction={interaction} session={session} />}
     {panel === 'zoom' && <ResponsiveDialog title="城市棋盘 · 放大查看" wide onClose={() => setPanel(undefined)} footer={<ActionButton onClick={() => setPanel(undefined)}>返回操作区确认</ActionButton>}>
       <Board {...boardProps} zoom />
     </ResponsiveDialog>}
@@ -128,7 +131,8 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
     {panel === 'activity'  && <ResponsiveDialog title="城市动态" onClose={() => setPanel(undefined)}><Activity items={session.activity} /></ResponsiveDialog>}
     {panel === 'finish' && showEndVote && <EndGameDialog data={data} enabled={interaction.enabled}
       pending={endVotePending} onClose={() => setPanel(undefined)} onVote={submitEndVote} />}
-    {priceTier != null && <StockPrices data={data} initialTier={priceTier} onClose={() => setPriceTier(undefined)} />}
+    {priceTier != null && !motion.finishing && <StockPrices data={data} initialTier={priceTier} onClose={() => setPriceTier(undefined)} />}
+    <AcquireEffects scope={mobileFit.containerRef} scene={motion.scene} selected={!end ? interaction.draft.tile : undefined} reduced={motion.reduced} intent={motion.intent} complete={motion.complete} />
     {toast && <div className={styles.toast} role="status" aria-live="polite"><span />{toast.text}</div>}
   </>;
 }

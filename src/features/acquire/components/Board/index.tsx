@@ -29,7 +29,7 @@ export function Board(props: Props) {
       const inert = !interactive;
       return <button type="button" key={key} className={`${styles.cell} ${owned ? styles.occupied : ''} ${tile?.belong === 'Blank' ? styles.neutral : ''} ${inHand && !owned ? styles.hand : ''} ${selectable ? styles.playable : ''} ${selected === key ? styles.selected : ''}`}
         style={color ? { '--co': color } as CSSProperties : undefined}
-        aria-label={`地块 ${key}${inHand ? '，我的手牌' : `，${description}`}`}
+        data-acquire-cell={key} aria-label={`地块 ${key}${inHand ? '，我的手牌' : `，${description}`}`}
         aria-pressed={selectable ? selected === key : undefined}
         aria-disabled={inert ? true : undefined}
         data-click-sound={selectable ? 'false' : undefined}
@@ -42,7 +42,7 @@ export function Board(props: Props) {
         <span>{key}</span>{landmark && <CompanyGlyph company={tile.belong as Company} size={24} />}<i />
       </button>;
   };
-  return <div className={`${styles.scroller} ${zoom ? styles.zoom : ''}`}><div className={styles.board}>
+  return <div className={`${styles.scroller} ${zoom ? styles.zoom : ''}`}><div className={styles.board} data-acquire-board>
     <div className={styles.grid} role="group" aria-label="12 列 9 行，共 108 块地">
       <span className={`${styles.axis} ${styles.corner}`} />
       {Array.from({ length: 12 }, (_, index) => <span className={styles.axis} key={`column-${index + 1}`}>{String(index + 1).padStart(2, '0')}</span>)}
