@@ -10,6 +10,7 @@
 - 玩家姓名使用可访问按钮，保留点击查看墙面的原有能力。
 - `azul-round-review` 是轮末唯一纵向 owner，逐行明细与作品折叠内容没有第二层滚动。顶栏和下一轮按钮不随它移动。
 - 末轮回看使用 `azul-final-wall`；进行中的来源/棋盘为 `azul-tile-sources`、`azul-placement-board` 或 PC `azul-table`。body、`.az-play`、`.az-play-grid` 不滚动。
+- 末轮回看的行动区只保留“返回结算”，移除重复的“作品已完成”和英文 eyebrow，以及标题遗留的按钮上方间距。移动高度只由44px按钮、共享控制留白、边框与安全区组成。正文作品和末轮计分表达已结束状态；轮末先手提示保留在已有专门位置。
 - PC 保留并列的 `azul-actions-1` 操作模块，主操作卡 sticky；计分区域独立浏览。
 
 ## 高度预算与优先级
