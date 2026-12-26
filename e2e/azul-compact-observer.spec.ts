@@ -4,7 +4,10 @@ import { writeFile } from 'node:fs/promises';
 import type { GameSnapshot } from '../src/features/azul/model/session';
 
 type Packet = { roomID: string; matchID: string; seq: number; view: { azul: GameSnapshot } };
-const fixtures = JSON.parse(readFileSync(new URL('./fixtures/azul-observer.json', import.meta.url), 'utf8')) as Record<string, Packet>;
+const fixtures = {
+  ...JSON.parse(readFileSync(new URL('./fixtures/azul-observer.json', import.meta.url), 'utf8')),
+  ...JSON.parse(readFileSync(new URL('./fixtures/azul-motion.json', import.meta.url), 'utf8')),
+} as Record<string, Packet>;
 async function install(page: Page, initial = '4_initial') {
   const p = fixtures[initial], v = p.view.azul;
   let socket: { send: (message: string) => void } | undefined;
@@ -137,3 +140,53 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await writeFile(test.info().outputPath('dialog-spacing.json'), JSON.stringify(geometry, null, 2));
   });
 }
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`Azul own artwork stays on the table and matches its dialog at ${viewport.width}`, async ({ page }) => {
+    await page.setViewportSize(viewport); await install(page, '4_next_round');
+    const data = fixtures['4_next_round'].view.azul, own = page.locator('.az-personal-board .az-player-board');
+    const source = page.locator('.az-source-panel'), topbar = page.locator('[data-game-match-topbar]');
+    const footer = page.locator(viewport.width < 768 ? '[data-game-match-actions]' : '.az-play-grid > aside');
+    const chrome = { topbar: await topbar.boundingBox(), footer: await footer.boundingBox() };
+    await expect(source).toBeVisible(); await expect(own).toHaveCount(1);
+    await expect(own.locator('header > strong')).toContainText(String(data.playerData[data.playerId].score));
+    if (viewport.width < 768) {
+      const sourceBox = (await source.boundingBox())!, ownBox = (await own.boundingBox())!;
+      expect(ownBox.y).toBeGreaterThan(sourceBox.y + sourceBox.height);
+    }
+    await own.scrollIntoViewIfNeeded();
+    await expect(own.getByRole('heading', { name: '你的作品' })).toBeInViewport();
+    await expect(own.locator('.az-floor')).toBeInViewport();
+    expect(await topbar.boundingBox()).toEqual(chrome.topbar); expect(await footer.boundingBox()).toEqual(chrome.footer);
+    const boardState = () => own.evaluate(node => ({ score: node.querySelector('header > strong')?.textContent,
+      tiles: [...node.querySelectorAll('.az-pattern-row .az-tile, .az-wall-row .az-tile, .az-floor .az-tile')].map(tile => tile.className) }));
+    const before = await boardState();
+    await page.screenshot({ path: test.info().outputPath(`inline-artwork-${viewport.width}.png`) });
+    await page.locator(`[data-azul-player="${data.playerId}"]`).click();
+    const dialog = page.getByRole('dialog', { name: '同桌的作品' }), modalBoard = dialog.locator('.az-player-board');
+    await expect(modalBoard).toBeVisible();
+    const modalState = await modalBoard.evaluate(node => ({ score: node.querySelector('header > strong')?.textContent,
+      tiles: [...node.querySelectorAll('.az-pattern-row .az-tile, .az-wall-row .az-tile, .az-floor .az-tile')].map(tile => tile.className) }));
+    expect(modalState).toEqual(before);
+    await dialog.getByRole('button', { name: '关闭面板' }).click();
+    await expect(own.getByRole('heading', { name: '你的作品' })).toBeInViewport();
+    expect(await boardState()).toEqual(before);
+    expect(await topbar.boundingBox()).toEqual(chrome.topbar); expect(await footer.boundingBox()).toEqual(chrome.footer);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+}
+
+test('Azul inline own artwork receives confirmed moves while browsing the factories', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); const send = await install(page);
+  const own = page.locator('.az-personal-board .az-player-board'); await expect(own).toHaveCount(1);
+  send('4_move_1');
+  const action = fixtures['4_move_1'].view.azul.roomData.lastAction!;
+  await expect(own.locator(`[data-azul-pattern-row="${action.row}"] .az-tile:not(.az-tile-blank)`)).toHaveCount(action.placed);
+  await expect(page.locator('.az-source-panel')).toBeVisible(); await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
+  send('4_move_2'); await expect(page.locator(`[data-azul-player="${fixtures['4_move_2'].view.azul.roomData.currentPlayer}"]`)).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await own.scrollIntoViewIfNeeded(); await expect(own.getByRole('heading', { name: '你的作品' })).toBeInViewport();
+  await expect(own.locator(`[data-azul-pattern-row="${action.row}"] .az-tile:not(.az-tile-blank)`)).toHaveCount(action.placed);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+});
