@@ -70,6 +70,8 @@ for (const [width, height] of [[320, 568], [393, 695], [390, 844], [1440, 900], 
     await page.evaluate(() => document.fonts.ready);
     const top = await page.locator('[data-game-match-topbar]').boundingBox(), body = await root.boundingBox();
     expect(top!.width).toBeCloseTo(body!.width, 0); expect(top!.x).toBeCloseTo(body!.x, 0);
+    const phase = await root.locator(':scope > *').first().boundingBox();
+    expect(phase!.y - top!.y - top!.height).toBeCloseTo(width < 768 ? height <= 640 ? 10 : 14 : 18, 0);
     const gutter = await root.evaluate(node => ({ left: parseFloat(getComputedStyle(node).paddingLeft), right: parseFloat(getComputedStyle(node).paddingRight) }));
     expect(gutter.left).toBe(width < 768 ? 14 : 32); expect(gutter.right).toBe(gutter.left);
     const grid = page.getByRole('group', { name: '12 列 9 行，共 108 块地' }); await expect(grid.getByRole('button')).toHaveCount(108);
