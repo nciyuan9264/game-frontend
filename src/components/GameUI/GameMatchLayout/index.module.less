@@ -1,4 +1,4 @@
-.layout.layout {min-width:0;min-height:0;}
+.layout.layout {min-width:0;min-height:0;flex:1;gap:var(--game-match-section-gap,14px);width:100%;padding:0;margin:0 auto;}
 .layout:not([data-game-layout-preserve]) {display:grid!important;gap:var(--game-layout-gap,14px);grid-template-columns:minmax(0,1fr) minmax(240px,320px);}
 .layout:not([data-game-layout-preserve])[data-game-layout-root='board-with-two-rails'] {grid-template-columns:minmax(190px,240px) minmax(0,1fr) minmax(240px,320px);}
 .layout> :global([data-game-layout-region]) {min-width:0;min-height:0;box-sizing:border-box;}

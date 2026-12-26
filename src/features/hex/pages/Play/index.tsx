@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
@@ -62,6 +63,7 @@ export function Play({
   onStartNextMatch?: () => Promise<boolean>;
   startNextMatchPending?: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const ui = useHexPlayUI(data);
   const { isMobile } = useHexViewport();
   const ended = data.roomData.gameStatus === 'end';
@@ -105,7 +107,15 @@ export function Play({
         : ui.selected ? `预选 ${coordinate(ui.selected)}`
           : isMobile ? '轻点空格预选' : '点击空格直接落子';
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (!ended && <div className="mobile-game-dock" data-testid="hex-mobile-dock">
+      <button type="button" className="dock-undo" aria-label="取消选择"
+        disabled={!ui.selected} onClick={ui.clearSelection}><X size={18} /></button>
+      <ActionButton variant="primary" disabled={!selectedLegal || !interactive}
+        onClick={() => ui.selected && commit(ui.selected)}>
+        {ui.selected ? `确认落子 ${coordinate(ui.selected)}` : status}
+        {selectedLegal && <Check size={17} />}
+      </ActionButton></div>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="返回大厅"
         kicker={`HEX · 第 ${data.roomData.roundNo} 局`}
@@ -113,7 +123,7 @@ export function Play({
         status={!ended && myTurn && data.roomData.turnDeadline
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-        actions={[ ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={20} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div className="playing-page" data-testid="game-page" data-game-play-content><div className="top-shell" data-game-desktop-topbar><header className="app-header">
+        actions={[ ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={20} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div className="playing-page" data-testid="game-page" data-game-play-content data-game-match-flow="column"><div className="top-shell" data-game-desktop-topbar><header className="app-header">
       <button className="icon-button back-button" aria-label="返回大厅"
         onClick={onLeave}><ArrowLeft size={20} /></button>
       <div className="header-context match-context"><strong>{data.roomID}</strong>
@@ -133,10 +143,10 @@ export function Play({
         name={playerName(data.playerId, data.roomData.players)}
         avatar={data.roomData.players[data.playerId]?.avatar}
         ai={data.roomData.players[data.playerId]?.ai} size={32} /></span>
-    </header></div><main className="game-main"><div className="game-head"><div>
+    </header></div><main className="game-main" data-game-match-body="stage"><div className="game-head"><div>
       <span className="eyebrow"><i />THE ART OF CONNECTION</span>
       <h1>落子之间，两岸相连。</h1></div></div>
-      <GameMatchLayout variant="board-with-sidebar"><div className="game-grid"><section className="board-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+      <GameMatchLayout variant="board-with-sidebar"><div className="game-grid"><section className="board-column" data-game-match-block data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
         <div className="desktop-matchup"><PlayerCard data={data} side="red" />
           <div className="versus"><span>×</span><small>先连两岸者胜</small></div>
           <PlayerCard data={data} side="teal" /></div>
@@ -173,14 +183,7 @@ export function Play({
           <button onClick={() => ui.setPanel('activity')}>全部<History size={14} /></button></div>
           <Journal data={data} /></section>
       </aside></div></GameMatchLayout>
-    </main>{!ended && <div className="mobile-game-dock" data-testid="hex-mobile-dock">
-      <button type="button" className="dock-undo" aria-label="取消选择"
-        disabled={!ui.selected} onClick={ui.clearSelection}><X size={18} /></button>
-      <ActionButton variant="primary" disabled={!selectedLegal || !interactive}
-        onClick={() => ui.selected && commit(ui.selected)}>
-        {ui.selected ? `确认落子 ${coordinate(ui.selected)}` : status}
-        {selectedLegal && <Check size={17} />}
-      </ActionButton></div>}{ui.panel === 'activity' && <Dialog title="行棋记录" eyebrow="THE PATH SO FAR"
+    </main>{ui.panel === 'activity' && <Dialog title="行棋记录" eyebrow="THE PATH SO FAR"
       onClose={() => ui.setPanel(undefined)}><Journal data={data} full /></Dialog>}{ui.panel === 'rules' && <Dialog title="玩法指南" eyebrow="A SMALL GUIDE TO HEX"
       onClose={() => ui.setPanel(undefined)}><div className="checks-list">
         {rules.map(([title, copy]) => <section key={title}>

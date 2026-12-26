@@ -187,3 +187,6 @@
  .yz-sheet-heading>h2 {font-size:16px;}
 }
 @media(prefers-reduced-motion:reduce) {.yz-play *,.yz-play *::before,.yz-play *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important;}}
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.yz-dice-pane{padding:var(--game-match-surface-padding,18px)}

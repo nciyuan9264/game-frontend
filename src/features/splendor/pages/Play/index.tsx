@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useMemo, useState } from 'react';
@@ -51,6 +52,7 @@ export function Play({
   onStartNextMatch?: () => Promise<boolean>;
   startNextMatchPending?: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const ui = useSplendorPlayUI(data);
   const [showResults, setShowResults] = useState(data.roomData.gameStatus === 'end');
   const playable = data.roomData.gameStatus === 'playing' || data.roomData.gameStatus === 'last_turn';
@@ -161,7 +163,14 @@ export function Play({
     bonuses={myDiscounts} selected={ui.selectedGems} interactive={interactive}
     selectionLocked={selectionLocked} onToggle={ui.toggleGem} />;
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (<div className={styles.mobileDock} data-testid="splendor-mobile-bank"><section>{resources}</section>
+      <div className={styles.mobileWalletHead}><button type="button" onClick={() => ui.openCollection(data.playerId)}>我的资源</button>
+        <span>筹码 <b>{tokenTotal(me)} / 10</b></span>
+        <button type="button" onClick={() => ui.openCollection(data.playerId)}><Bookmark size={12} />预留 {reserved.length}/3</button></div>
+      <div className={styles.mobileActions}><ActionButton disabled={!selectedGemCount || !interactive}
+        onClick={() => ui.setSelectedGems({})}><X size={14} />清空</ActionButton>
+        {actionButton}</div></div>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker={`SPLENDOR · ${playerIDs.length} 人 · ${roundTitle}`}
@@ -169,8 +178,8 @@ export function Play({
         status={data.roomData.turnDeadline && playable && myTurn
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-        actions={[ ...[ { id: 'activity' as const, label: "商会动态", onAction: () => ui.openPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => ui.openPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(data.roomData.gameStatus === 'end' ? [ { id: 'result' as const, label: "查看结算", onAction: () => setShowResults(true), icon: <><Eye size={16} /></> } ] : []) ]} />}><div className={styles.play} data-game-play-content><span className={styles.live} role="status" aria-live="polite">{roundDescription}。{phaseDescription}</span><main className={styles.content}>
-      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}><div className={styles.tableColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+        actions={[ ...[ { id: 'activity' as const, label: "商会动态", onAction: () => ui.openPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => ui.openPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(data.roomData.gameStatus === 'end' ? [ { id: 'result' as const, label: "查看结算", onAction: () => setShowResults(true), icon: <><Eye size={16} /></> } ] : []) ]} />}><div className={styles.play} data-game-play-content data-game-match-flow="column"><span className={styles.live} role="status" aria-live="polite">{roundDescription}。{phaseDescription}</span><main className={styles.content} data-game-match-body="stage">
+      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}><div className={styles.tableColumn} data-game-match-block data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <section className={styles.players} aria-label="玩家概览"
         data-player-count={Math.max(0, playerIDs.length - 1)}>
         {playerIDs.map(id => {
@@ -245,13 +254,7 @@ export function Play({
           <button type="button" onClick={() => ui.openPanel('activity')}>全部</button></header>
           <p>{ui.activities[0]?.text || '本次连接还没有新的动作记录。'}</p></section>
       </aside></div></GameMatchLayout>
-    </main><div className={styles.mobileDock} data-testid="splendor-mobile-bank"><section>{resources}</section>
-      <div className={styles.mobileWalletHead}><button type="button" onClick={() => ui.openCollection(data.playerId)}>我的资源</button>
-        <span>筹码 <b>{tokenTotal(me)} / 10</b></span>
-        <button type="button" onClick={() => ui.openCollection(data.playerId)}><Bookmark size={12} />预留 {reserved.length}/3</button></div>
-      <div className={styles.mobileActions}><ActionButton disabled={!selectedGemCount || !interactive}
-        onClick={() => ui.setSelectedGems({})}><X size={14} />清空</ActionButton>
-        {actionButton}</div></div>{ui.panel?.type === 'card' && selectedCard && <CardActionDialog card={selectedCard} player={me}
+    </main>{ui.panel?.type === 'card' && selectedCard && <CardActionDialog card={selectedCard} player={me}
       goldAvailable={(data.roomData.gems.Gold ?? 0) > 0} fromReserve={selectedFromReserve}
       interactive={interactive && !selectedOwned} reserveAllowed={canReserve(data, data.playerId)}
       onClose={closeCard} onBuy={submitBuy} onReserve={submitReserve} />}{ui.panel?.type === 'return' && ui.pendingAction && <ReturnTokensDialog wallet={takeWallet}

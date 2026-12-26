@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { ArrowDown, ArrowRight, ArrowUp, BookOpen, ChevronRight, CircleHelp, Flag, History, Maximize2, Repeat2, ShieldCheck, Trophy, X } from 'lucide-react';
@@ -164,6 +165,7 @@ export function Play({
   onStartNextMatch?: () => Promise<boolean>;
   startNextMatchPending?: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const ui = useOnitamaPlayUI(data);
   const ended = data.roomData.gameStatus === 'end';
   const view = viewerSide(data);
@@ -336,7 +338,21 @@ export function Play({
                   ? '棋子已选，再选一张手中招式。'
                   : '先选招式或棋子，再选择服务端标出的落点。';
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (<div className="mobile-action-wrap">
+        <div className="action-caption" aria-live="polite">
+          {pendingMove
+            ? <><span className="badge">{pendingMove.winning ? '胜利预览' : '落子预览'}</span>
+              <strong>{coordinate(selectedPiece?.cell)} → {coordinate(pendingMove.to)}</strong>
+              <button type="button" aria-label="取消落点"
+                onClick={ui.clearSelection}><X size={13} /></button></>
+            : <><i className="status-dot" /><span>{instruction}</span></>}
+        </div>
+        <button type="button" className="button primary action-submit"
+          disabled={!canCommit} onClick={commit}>
+          {actionLabelText}<ArrowRight size={17} />
+        </button>
+      </div>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="返回大厅"
         kicker={`ONITAMA · 第 ${data.roomData.roundNo} 局`}
@@ -350,7 +366,7 @@ export function Play({
     data-turns={data.roomData.moveLog.length}
     data-blue-pieces={piecesForSide(data, 'blue').length}
     data-red-pieces={piecesForSide(data, 'red').length}
-   data-game-play-content><div className="game-titlebar">
+   data-game-play-content data-game-match-flow="column"><div className="game-titlebar">
       <div><span className="eyebrow">THE ART OF THE NEXT MOVE</span>
         <h1>山门对弈 <span className="badge">权威在线局</span></h1></div>
       <div className="game-top-actions">
@@ -432,7 +448,7 @@ export function Play({
           </button>
         </div>
       </aside>
-    </div></GameMatchLayout><div className="mobile-game-table">
+    </div></GameMatchLayout><div className="mobile-game-table" data-game-match-body="stage">
       <div className="mobile-opponent"><span><i className={`side-dot ${opponent}`} />
         <strong>{playerLabel(playerForSide(data, opponent), data.roomData.players)}</strong>
         <small>{sideName(opponent)} · {piecesForSide(data, opponent).length} 枚</small></span>
@@ -459,20 +475,7 @@ export function Play({
           onClick={() => ui.inspectCard(ui.selectedCard ?? ownHand[0])}>
           向上为前方<ArrowUp size={12} /></button></div>
       <div className="your-hand">{hand(ownHand, view, true)}</div>
-      <div className="mobile-action-wrap">
-        <div className="action-caption" aria-live="polite">
-          {pendingMove
-            ? <><span className="badge">{pendingMove.winning ? '胜利预览' : '落子预览'}</span>
-              <strong>{coordinate(selectedPiece?.cell)} → {coordinate(pendingMove.to)}</strong>
-              <button type="button" aria-label="取消落点"
-                onClick={ui.clearSelection}><X size={13} /></button></>
-            : <><i className="status-dot" /><span>{instruction}</span></>}
-        </div>
-        <button type="button" className="button primary action-submit"
-          disabled={!canCommit} onClick={commit}>
-          {actionLabelText}<ArrowRight size={17} />
-        </button>
-      </div>
+
     </div>{ui.cardDetail && <CardDetailDialog
       id={ui.cardDetail.id}
       flipped={ui.cardDetail.flipped}

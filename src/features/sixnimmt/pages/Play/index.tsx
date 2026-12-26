@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { useEffect, useMemo, useState } from 'react';
@@ -292,6 +293,7 @@ export function Play({
   onStartNextMatch: () => void;
   startNextMatchPending: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const [selectedCard, setSelectedCard] = useState<number>();
   const [selectedRow, setSelectedRow] = useState<number>();
   const [panel, setPanel] = useState<'rules' | 'scores' | 'log'>();
@@ -348,7 +350,25 @@ export function Play({
     session.submit('game_choose_row', { rowIndex: selectedRow });
   };
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (<footer className="sn-mobile-dock"><div><b>{phaseText(data)}</b>
+      <small>{countdown ? `阶段剩余 ${countdown}` : '以服务端最新状态为准'}</small></div>
+      {phase === 'selecting' && self?.locked
+        ? <ActionButton disabled={!enabled} onClick={unlock}>
+          <RotateCcw size={14} />撤回</ActionButton>
+        : phase === 'selecting'
+          ? <ActionButton variant="primary"
+            disabled={!enabled || selectedCard == null} onClick={lock}>
+            {selectedCard == null ? '选择手牌' : `锁定 ${selectedCard}`}
+            <LockKeyhole size={14} /></ActionButton>
+          : isMyRowChoice(data)
+            ? <ActionButton variant="primary"
+              disabled={!enabled || selectedRow == null} onClick={chooseRow}>
+              {selectedRow == null ? '选择一行' : `确认 ${rowLetters[selectedRow]} 行`}
+              <ArrowRight size={14} /></ActionButton>
+            : <ActionButton onClick={() => setPanel('rules')}>
+              玩法速查<BookOpen size={14} /></ActionButton>}
+    </footer>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker="6 NIMMT! · 经典 66 分制"
@@ -356,7 +376,7 @@ export function Play({
         status={countdownActive && countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-        actions={[ ...[ { id: 'result' as const, label: "打开记分板", onAction: () => setPanel('scores'), icon: <><Trophy size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法速查", onAction: () => setPanel('rules'), icon: <><BookOpen size={18} /></> } ] ]} />}><div className="sn-play" data-testid="sixnimmt-play" data-game-play-content><header className="sn-game-header" data-game-desktop-topbar>
+        actions={[ ...[ { id: 'result' as const, label: "打开记分板", onAction: () => setPanel('scores'), icon: <><Trophy size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法速查", onAction: () => setPanel('rules'), icon: <><BookOpen size={18} /></> } ] ]} />}><div className="sn-play" data-testid="sixnimmt-play" data-game-play-content data-game-match-flow="column"><header className="sn-game-header" data-game-desktop-topbar>
       <button type="button" aria-label="离开对局" onClick={onLeave}>
         <ArrowLeft size={20} /></button>
       <div><small>A LITTLE BLUFF. A LOT OF FUN.</small>
@@ -371,7 +391,7 @@ export function Play({
     </header>{session.feedback && <div className="sn-game-toast" role="alert">{session.feedback}</div>}{(phase === 'roundEnd' || phase === 'end') && reviewing
       && <button className="sn-review-banner"
       type="button" onClick={() => setReviewing(false)}>
-      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}<GameMatchLayout variant="table" preserve><main className="sn-game-layout"><div className="sn-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+      正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}<GameMatchLayout variant="table" preserve><main className="sn-game-layout"><div className="sn-table-column" data-game-match-block data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <PlayerBar data={data} />
       <div className="sn-phase-track"><span className={phase === 'selecting' ? 'active' : ''}>
         <i>1</i>同时选牌</span><b />
@@ -424,24 +444,7 @@ export function Play({
           : <div className="sn-event-empty"><Bull size={25} />
             <p>牌桌还很安静。<br />所有人锁定后，故事就开始了。</p></div>}
       </section>
-    </aside></main></GameMatchLayout><footer className="sn-mobile-dock"><div><b>{phaseText(data)}</b>
-      <small>{countdown ? `阶段剩余 ${countdown}` : '以服务端最新状态为准'}</small></div>
-      {phase === 'selecting' && self?.locked
-        ? <ActionButton disabled={!enabled} onClick={unlock}>
-          <RotateCcw size={14} />撤回</ActionButton>
-        : phase === 'selecting'
-          ? <ActionButton variant="primary"
-            disabled={!enabled || selectedCard == null} onClick={lock}>
-            {selectedCard == null ? '选择手牌' : `锁定 ${selectedCard}`}
-            <LockKeyhole size={14} /></ActionButton>
-          : isMyRowChoice(data)
-            ? <ActionButton variant="primary"
-              disabled={!enabled || selectedRow == null} onClick={chooseRow}>
-              {selectedRow == null ? '选择一行' : `确认 ${rowLetters[selectedRow]} 行`}
-              <ArrowRight size={14} /></ActionButton>
-            : <ActionButton onClick={() => setPanel('rules')}>
-              玩法速查<BookOpen size={14} /></ActionButton>}
-    </footer>{phase === 'revealing'
+    </aside></main></GameMatchLayout>{phase === 'revealing'
       && <RevealDialog data={data} countdown={revealCountdown} />}{panel === 'scores' && <Dialog title="记分板 · 牛头越少越好"
       onClose={() => setPanel(undefined)}>
       <div className="sn-score-dialog">{[...data.roomData.playerOrder]

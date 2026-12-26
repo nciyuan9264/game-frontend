@@ -6,7 +6,7 @@ import { colorNames, penalties, wallColor, wallColumn, type Board, type MoveOpti
 
 export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean }) {
   const previewFloor = [...board.floor, ...(selection?.first ? [5] : []), ...Array<number>(selection?.overflow ?? 0).fill(selection?.color ?? 0)].slice(0, 7);
-  return <section className="az-player-board" aria-label={`${name}的花纹行与墙面`}>
+  return <section className="az-player-board" data-game-match-surface aria-label={`${name}的花纹行与墙面`}>
     <header><div><small>STANDARD COLOURED WALL</small><h2>{name}的作品</h2></div><strong>{board.score}<small> 分</small></strong></header>
     <div className="az-board-labels"><span>花纹行 · 填满才上墙</span><span>墙面 · 相邻就连分</span></div>
     {board.lines.map((line, row) => {

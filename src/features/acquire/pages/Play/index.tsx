@@ -114,7 +114,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
           { id: 'activity', label: '城市动态', onAction: () => setPanel('activity') },
           ...(end ? [{ id: 'result' as const, label: '查看结算', onAction: () => setPanel('results') }] : []),
         ]}
-        businessActions={isMobile ? mobileEndVoteControl : endVoteControl}/>} actions={isMobile && !end ? <div className={styles.mobilePrimary}><PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly /></div> : undefined}><div ref={mobileFit.containerRef} className={playFitClassName} data-game-play-content><PhaseBanner data={data} interaction={interaction}
+        businessActions={isMobile ? mobileEndVoteControl : endVoteControl}/>} actions={isMobile && !end ? <div className={styles.mobilePrimary}><PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly /></div> : undefined}><div ref={mobileFit.containerRef} className={playFitClassName} data-game-play-content data-game-match-flow="column"><PhaseBanner data={data} interaction={interaction}
         action={!end && !isMobile
           ? <PhaseAction data={data} interaction={interaction} pending={!!session.pending} buttonOnly />
           : undefined} />{isMobile ? <PlayMobile {...props} /> : <PlayDesktop {...props} />}</div></GameMatchViewport>

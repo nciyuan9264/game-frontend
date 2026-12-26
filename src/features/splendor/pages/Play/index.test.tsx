@@ -64,7 +64,7 @@ describe('Splendor turn countdown', () => {
       <Play session={session} data={snapshot('me')} onLeave={vi.fn()} />
     );
     expect(screen.getAllByText('30s')).toHaveLength(1);
-    expect(screen.getAllByRole('group', { name: '宝石银行与我的资源对照' })).toHaveLength(2);
+    expect(screen.getAllByRole('group', { name: '宝石银行与我的资源对照' })).toHaveLength(1);
 
     rerender(<Play session={session} data={snapshot('guest')} onLeave={vi.fn()} />);
     expect(screen.queryByText('30s')).toBeNull();

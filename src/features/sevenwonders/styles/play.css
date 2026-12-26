@@ -36,3 +36,6 @@
 [data-game-play-content].sw-play {display:flex;flex-direction:column;min-height:0;}
 [data-game-play-content].sw-play>.sw-player-strip,[data-game-play-content].sw-play>.sw-task {flex:none;}
 [data-game-play-content].sw-play>.sw-draft {flex:1;min-height:0;overflow-y:auto;}
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.sw-draft,.sw-action-panel{padding:var(--game-match-surface-padding,18px)}

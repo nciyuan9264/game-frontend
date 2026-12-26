@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { ArrowRight, BookOpen, Check, CheckCircle2, Clock3, Flag, History, Info, Maximize2, Minimize2, RotateCcw, ShieldCheck, Trophy, Users, X } from 'lucide-react';
@@ -82,6 +83,7 @@ export function Play({
   onStartNextMatch?: () => Promise<boolean>;
   startNextMatchPending?: boolean;
 }) {
+  const matchMobile = useMatchViewport().width < 768;
   const ui = useYinshPlayUI(data);
   const motionState = useYinshMotion(data);
   const boardData = motionState.motion?.before ?? data;
@@ -236,7 +238,12 @@ export function Play({
       onRestart={onStartNextMatch} restarting={startNextMatchPending} />;
   }
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchActionContent = (!ended && <div className={styles.mobileDock}
+      data-testid="yinsh-mobile-dock"><button type="button" aria-label="取消选择"
+      disabled={!ui.selectedRing} onClick={ui.clearSelection}><X size={18} /></button>
+      <ActionButton variant="primary" disabled={!actionEnabled}
+        aria-busy={motionState.busy} onClick={mainAction}>{actionLabel}</ActionButton></div>);
+  return <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker={`YINSH · ${currentRound}`}
@@ -244,15 +251,15 @@ export function Play({
         status={!ended && data.roomData.turnDeadline && myTurn
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
-        actions={[ ...[ { id: 'activity' as const, label: "查看棋谱", onAction: () => ui.setPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div data-testid="yinsh-play" className={styles.play} data-game-play-content><div className={styles.live} role="status" aria-live="polite">
+        actions={[ ...[ { id: 'activity' as const, label: "查看棋谱", onAction: () => ui.setPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "玩法指南", onAction: () => ui.setPanel('rules'), icon: <><BookOpen size={18} /></> } ], ...(!ended ? [ { id: 'resign' as const, label: "认输", onAction: () => ui.setPanel('resign'), icon: <><Flag size={19} /></> } ] : []), ...(ended ? [ { id: 'result' as const, label: "返回终局结算", onAction: () => ui.setShowResults(true), icon: <><Trophy size={17} /></> } ] : []) ]} />}><div data-testid="yinsh-play" className={styles.play} data-game-play-content data-game-match-flow="column"><div className={styles.live} role="status" aria-live="polite">
       {motionState.busy ? '服务端已确认，正在展示这一步'
         : session.pending ? '等待服务端确认…' : session.connection.status !== 'connected'
         ? '连接中断，棋盘保持只读'
         : ui.feedback?.text ?? motionState.receipt ?? phaseDescription}
-    </div><main className={styles.content}><div className={styles.matchHeading}>
+    </div><main className={styles.content} data-game-match-body="stage" data-game-match-group><div className={styles.matchHeading}>
       <div><span className={styles.eyebrow}>THE QUIET STRATEGY</span><h1>进退之间，胜负无声。</h1></div>
       <div><span><Users size={14} />双人策略</span><span><Clock3 size={14} />分阶段计时</span></div></div>
-      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}><section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout} data-game-match-group><section className={styles.boardColumn} data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘" data-game-match-group>
         <div className={styles.desktopPlayers}>
           {whiteID && <PlayerCard playerID={whiteID} data={boardData} active={boardData.roomData.currentPlayer === whiteID} />}
           <span className={styles.versus}>VS<small>先取三环</small></span>
@@ -340,11 +347,7 @@ export function Play({
       <section className={styles.journalCard}><header><h3>行棋记录</h3><button type="button" onClick={() => ui.setPanel('activity')}>全部 <ArrowRight size={13} /></button></header>
         <Journal data={boardData} /><footer><span>公共棋子池</span><strong>{boardData.roomData.markerPool}<small> / 51</small></strong></footer></section>
       </aside></div></GameMatchLayout>
-    </main>{!ended && <div className={styles.mobileDock}
-      data-testid="yinsh-mobile-dock"><button type="button" aria-label="取消选择"
-      disabled={!ui.selectedRing} onClick={ui.clearSelection}><X size={18} /></button>
-      <ActionButton variant="primary" disabled={!actionEnabled}
-        aria-busy={motionState.busy} onClick={mainAction}>{actionLabel}</ActionButton></div>}{ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
+    </main>{ui.panel === 'activity' && <Dialog title="这一局的每一步" eyebrow="THE GAME JOURNAL"
       onClose={() => ui.setPanel(undefined)}><Journal data={boardData} full /></Dialog>}{ui.panel === 'rules' && <Dialog title="每一次翻转，都有章法。" eyebrow="THE YINSH HANDBOOK" wide
       onClose={() => ui.setPanel(undefined)} footer={<ActionButton variant="primary" onClick={() => ui.setPanel(undefined)}>知道了</ActionButton>}>
       <div className={styles.rules}>{guideSections.map(([title, copy], index) => <article key={title}>

@@ -48,3 +48,5 @@
 - 对现有游戏的例外或未迁移项写明组件、原因和后续动作，不能把目标规范描述成已全部落地。
 - 当前完成范围与原主题/Acquire 保留约束见 `docs/game-ui-complete.md`；高度预算见 `docs/game-layout-budgets.md`。所有游戏的阶段与回放验证从真实插件 fixture 枚举，不伪造随机或计分。
 - 文档任务无需改造或部署游戏。实现、提交、发布按用户本轮授权执行；已授权的工作无需再次征求相同许可。
+
+- 所有游戏局内使用统一的 section-gap/gutter/surface-padding/control-gap 角色。间距只有一个所有者，纯布局 wrapper 不叠加 padding/margin，group/block 不同时使用；移动行动栏进入共享 actions slot，删除补偿高度。保留图形棋盘与卡牌格的领域几何，并枚举完整游戏目录实测。

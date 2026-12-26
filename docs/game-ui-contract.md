@@ -276,8 +276,28 @@ Tab 和公共按钮主体不移动/缩放，兄弟控件不跳动；按压可以
 
 ## 对局顶栏与 SVG 控件补充基线
 
-移动对局顶栏之后的常规14px / Compact10px间距由 GameMatchViewport 统一拥有，领域根不能重复顶部padding；此间距从窗口分配高度内扣除。PC 保留领域原有顶部留白。
+移动对局顶栏之后的常规14px / Compact10px间距由 GameMatchViewport 统一拥有，领域根不能重复顶部padding；此间距从窗口分配高度内扣除。PC 使用同一框架提供的 20px 顶栏间距与 22/32px gutter，不保留领域根的重复 padding。
 
 SVG 交互元素的定位 transform 不得被公共按压反馈覆盖，也不对定位 transform 添加公共过渡。移动二维地图如移除外部候选列表，必须保留全部合法落点、明确的浏览方式和可靠触控尺寸，不能沿用 PC 分页截取的数据。
 
 玩法弹窗的编号规则采用独立序号列，标题与正文左缘对齐；正文通常14px、正常行高，外框padding与固定行动仍由共享弹窗负责。
+
+## 局内页面的统一间距体系（所有游戏）
+
+同一层级使用同一间距角色，不由每款游戏独立叠加 gap、margin 和 padding。
+
+| 角色 | Mobile 常规 | Compact（≤640px） | PC |
+| --- | --- | --- | --- |
+| 顶栏到正文、同级区块 | 14px | 10px | 20px |
+| 页面横向 gutter | 14px | 14px | 32px；768–1199px 为 22px |
+| 文字 surface 四边 padding | 18px | 14px | 20px |
+| 控件/列表项内部 gap | 8px | 6px | 8px |
+| 密集图形与紧凑控件 | 4px 或明确领域尺寸 | 4px 或明确领域尺寸 | 明确领域尺寸 |
+
+`GameMatchViewport/spacing.module.less` 拥有这些语义变量。根正文只接收一次 gutter 和底部安全留白；顶栏分隔只有一个所有者。`GameMatchLayout` 与纯布局 body 不能继续加自己的 padding 或外部 margin；通过 group/block 标识表达同级排列，并且只能选一种间距方式。
+
+移动主行动放入 GameMatchViewport.actions 的正常布局流，使用统一控制留白与 safe area；不得保留 fixed dock 与 80–220px 等补偿 padding。Catan 等域内固定操作区继续使用自己的静态预算，区块间 gap 来自同一体系。
+
+图形棋盘、卡牌格、道路/棋子坐标保持领域几何。用于显示文本和操作的 surface 用统一 padding；未加框的控件区可使用 0，内部控制用 item/tight 角色。不能把棋盤格距强制改成页面区块 gap。
+
+验收枚举整个游戏目录，测量真实顶栏、根正文、布局包裹层、同级区域与行动栏，检查计算后的 gap/padding/margin 及关键操作可达性。测试包括 Compact/常规/中等PC/大屏、全部引擎阶段和已声明的同页稳定性；生产构建再次复测。

@@ -1898,3 +1898,6 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 }
 
 :global([data-game-shell="match"]) :global(.game-app) {height:100%;min-height:0;}
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.hand-panel{padding:var(--game-match-control-gap,8px)}

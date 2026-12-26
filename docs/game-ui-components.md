@@ -203,8 +203,16 @@ import {
 
 ## 顶栏间距、SVG 按压与玩法速查
 
-GameMatchViewport 的 topbar 行在 Mobile 后留出常规14px / Compact10px；领域 data-game-play-content 根的顶部padding归零，不能再次补同一段留白。PC 继续由原领域内容padding决定与顶栏的距离。间距从受控舞台高度扣除，不增加页面滚动。
+GameMatchViewport 的 topbar 行在 Mobile 后留出常规14px / Compact10px；领域 data-game-play-content 根的顶部padding归零，不能再次补同一段留白。PC 使用共享 20px section-gap 与 22/32px gutter；领域根不再额外添加 padding。间距从受控舞台高度扣除，不增加页面滚动。
 
 公共按压 transform/transition 不作用于 SVG role=button，避免覆盖地图坐标；图形控件保留原生指针、键盘和辅助技术激活能力。
 
 GameRulesSummary 接收 items（id/title/content）和可选 note。用于弹窗内的简短编号规则：序号独立列、标题/正文对齐、正常正文14px；ResponsiveDialog 继续拥有外框padding、正文滚动和固定footer。当前卡卡颂速查已接入，其他旧玩法正文保持各自迁移状态。
+
+## 局内间距所有权与迁移
+
+GameMatchViewport 提供 `--game-match-section-gap / gutter / surface-padding / control-gap / tight-gap`。GameMatchLayout 只拥有 peer gap 与排列；布局 wrapper 使用 `data-game-match-body` 清除旧的补偿留白。`data-game-match-group` 用已有 Flex/Grid 的 row-gap，`data-game-match-block` 用块流的相邻 margin，不能同时使用两者。`data-game-match-peer` 不再拥有外部 margin；`data-game-match-surface` 明确声明文字表面的四边 padding。
+
+actions slot 拥有正常流中的行动栏与安全区。游戏仅提供原有内容和回调，不能再 fixed 到页面底部或另算补偿高度。横向浏览的箭头避让、纸牌/棋子/格子的内侧几何保留领域规则。
+
+这次全部 21 款游戏接入统一间距上下文；11 款旧移动操作栏迁到 actions slot。Can’t Stop 给路线板和决策带分配明确高度，Compact 次要玩家/记录信息通过现有菜单可达；原主题与牌桌媒体不重绘。

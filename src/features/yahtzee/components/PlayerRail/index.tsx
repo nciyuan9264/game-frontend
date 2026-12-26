@@ -70,7 +70,7 @@ export function PlayerRail({ players, ownID, currentID, density, reduced, onOpen
   };
   const browsable = position.previous || position.next;
 
-  return <div ref={root} className="yz-player-section" data-yz-player-count={players.length}>
+  return <div ref={root} className="yz-player-section" data-game-match-body data-yz-player-count={players.length}>
     <div className="yz-player-rail-wrap">
       <GameScrollRegion name="yahtzee-players" axis="x" className="yz-players" data-yz-player-rail data-yz-player-count={players.length} data-yz-scrollable={browsable}
         aria-label="玩家列表，可左右滑动" onScroll={update}

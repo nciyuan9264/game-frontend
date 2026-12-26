@@ -209,3 +209,6 @@
 }
 
 .cc-claim-options > button:focus-visible { outline-offset:-3px; }
+
+/* Shared spacing role; board/card cells keep their domain geometry. */
+.cc-action-panel{padding:var(--game-match-surface-padding,18px)}

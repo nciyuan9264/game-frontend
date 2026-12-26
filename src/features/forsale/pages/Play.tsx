@@ -1,3 +1,4 @@
+import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { useEffect, useState } from 'react';
@@ -57,6 +58,7 @@ export const Play = ({
   onStartNextMatch: () => void;
   startNextMatchPending: boolean;
 }) => {
+  const matchMobile = useMatchViewport().width < 768;
   const interaction = useForSaleInteraction(session, data);
   const [panel, setPanel] = useState<Panel>();
   const [reviewing, setReviewing] = useState(false);
@@ -96,7 +98,44 @@ export const Play = ({
     id => !data.playerData[id]?.locked,
   );
 
-  return <GameMatchViewport topbar={<GameMatchTopbar
+  const matchLockedAction0 = (phase === 'sellSelect' && self?.locked && <footer><ShieldCheck size={14} />还有 {pendingSalePlayers.length} 位玩家未确认，
+            全部确认后自动揭晓。</footer>);
+  const matchLockedAction1 = (phase === 'sellLocked' && <footer><Sparkles size={14} />全部玩家已确认，正在自动揭晓。</footer>);
+  const matchActionContent = (phase === 'auction' && <section className="fs-bid-console">
+          <div><span><Wallet size={18} />可用金币
+            <b>{self?.coins ?? 0}<small>枚</small></b></span>
+            <p>当前最高 <b>{data.roomData.highestBid}</b>
+              <span>你已暂押 <b>{self?.bid ?? 0}</b></span>
+              <span>本次补 <b>{interaction.canBid
+                ? interaction.bid - (self?.bid ?? 0) : '—'}</b></span></p></div>
+          <div className="fs-bid-actions"><span className="fs-stepper">
+            <button type="button" aria-label="减少出价"
+              disabled={!myTurn || interaction.bid <= data.roomData.highestBid + 1}
+              onClick={() => interaction.setBid(Math.max(
+                data.roomData.highestBid + 1,
+                interaction.bid - 1,
+              ))}><Minus size={16} /></button>
+            <input type="number" aria-label="总出价金币"
+              value={interaction.bid} min={data.roomData.highestBid + 1}
+              max={maxBid} disabled={!myTurn}
+              onChange={event => interaction.setBid(Number(event.target.value))} />
+            <small>枚</small><button type="button" aria-label="增加出价"
+              disabled={!myTurn || interaction.bid >= maxBid}
+              onClick={() => interaction.setBid(Math.min(maxBid, interaction.bid + 1))}>
+              <Plus size={16} /></button></span>
+            <ActionButton disabled={!canPass} onClick={() => setPanel('pass')}>
+              退出本轮</ActionButton>
+            <ActionButton variant="primary" disabled={!interaction.canBid}
+              onClick={interaction.submitBid}><Gavel size={16} />
+              出价 {interaction.bid} 枚</ActionButton></div>
+          <footer>{myTurn ? <>现在退出：拿 <b>{
+            data.roomData.propertyMarket[0]} 号</b> · 退 <b>{
+            refund(self?.bid ?? 0)} 枚</b> · 实付 <b>{
+            (self?.bid ?? 0) - refund(self?.bid ?? 0)} 枚</b></>
+            : `等待 ${playerLabel(data.roomData.currentPlayer,
+              data.roomData.players)} 行动…`}</footer>
+        </section>);
+  return <GameMatchViewport actions={matchMobile ? (matchActionContent || matchLockedAction0 || matchLockedAction1) : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker={`THE SUNDAY AUCTION · ${data.roomData.playerOrder.length} 人经典局`}
@@ -104,7 +143,7 @@ export const Play = ({
         status={countdown
         ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown>
         : undefined}
-        actions={[ ...[ { id: 'activity' as const, label: "公开记录", onAction: () => setPanel('log'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "桌边规则", onAction: () => setPanel('rules'), icon: <><CircleHelp size={20} /></> } ] ]} />}><div className="fs-play" data-testid="forsale-play" data-game-play-content>{reviewing && phase === 'end' && <button type="button"
+        actions={[ ...[ { id: 'activity' as const, label: "公开记录", onAction: () => setPanel('log'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "桌边规则", onAction: () => setPanel('rules'), icon: <><CircleHelp size={20} /></> } ] ]} />}><div className="fs-play" data-testid="forsale-play" data-game-play-content data-game-match-flow="column">{reviewing && phase === 'end' && <button type="button"
       className="fs-review-banner" onClick={() => setReviewing(false)}>
       正在查看终局牌桌 · 返回结算<ArrowRight size={14} /></button>}{session.feedback && <div className="fs-game-toast" role="alert">
       {session.feedback}</div>}<div className="fs-phase-bar"><div><span className={
@@ -123,7 +162,7 @@ export const Play = ({
       <ActionButton variant="primary" disabled={!enabled}
         onClick={() => session.submit('game_start_selling')}>
         开始出售房产<ArrowRight size={16} /></ActionButton></section>
-      : <GameMatchLayout variant="table" preserve><main className="fs-table-layout"><section className="fs-board-panel">
+      : <GameMatchLayout variant="table" preserve><main className="fs-table-layout" data-game-match-body><section className="fs-board-panel">
         <header className={`fs-turn-banner ${phase.endsWith('Result')
           || phase === 'sellReveal' ? 'settled' : ''}`}><div>
           <small>{phase.startsWith('sell')
@@ -186,40 +225,7 @@ export const Play = ({
               <Cheque key={`${value}-${index}`} value={value}
                 best={index === data.roomData.chequeMarket.length - 1} />)}</div></>}
 
-        {phase === 'auction' && <section className="fs-bid-console">
-          <div><span><Wallet size={18} />可用金币
-            <b>{self?.coins ?? 0}<small>枚</small></b></span>
-            <p>当前最高 <b>{data.roomData.highestBid}</b>
-              <span>你已暂押 <b>{self?.bid ?? 0}</b></span>
-              <span>本次补 <b>{interaction.canBid
-                ? interaction.bid - (self?.bid ?? 0) : '—'}</b></span></p></div>
-          <div className="fs-bid-actions"><span className="fs-stepper">
-            <button type="button" aria-label="减少出价"
-              disabled={!myTurn || interaction.bid <= data.roomData.highestBid + 1}
-              onClick={() => interaction.setBid(Math.max(
-                data.roomData.highestBid + 1,
-                interaction.bid - 1,
-              ))}><Minus size={16} /></button>
-            <input type="number" aria-label="总出价金币"
-              value={interaction.bid} min={data.roomData.highestBid + 1}
-              max={maxBid} disabled={!myTurn}
-              onChange={event => interaction.setBid(Number(event.target.value))} />
-            <small>枚</small><button type="button" aria-label="增加出价"
-              disabled={!myTurn || interaction.bid >= maxBid}
-              onClick={() => interaction.setBid(Math.min(maxBid, interaction.bid + 1))}>
-              <Plus size={16} /></button></span>
-            <ActionButton disabled={!canPass} onClick={() => setPanel('pass')}>
-              退出本轮</ActionButton>
-            <ActionButton variant="primary" disabled={!interaction.canBid}
-              onClick={interaction.submitBid}><Gavel size={16} />
-              出价 {interaction.bid} 枚</ActionButton></div>
-          <footer>{myTurn ? <>现在退出：拿 <b>{
-            data.roomData.propertyMarket[0]} 号</b> · 退 <b>{
-            refund(self?.bid ?? 0)} 枚</b> · 实付 <b>{
-            (self?.bid ?? 0) - refund(self?.bid ?? 0)} 枚</b></>
-            : `等待 ${playerLabel(data.roomData.currentPlayer,
-              data.roomData.players)} 行动…`}</footer>
-        </section>}
+        {!matchMobile && matchActionContent}
 
         {phase === 'buyResult' && <section className="fs-round-outcome">
           <p><Check size={16} />你获得 <b>{self?.wonProperty ?? '—'} 号 · {
@@ -269,8 +275,7 @@ export const Play = ({
                 <small>{locked ? '已确认' : '待确认'}</small></p>
             </article>;
           })}</div>
-          <footer><ShieldCheck size={14} />还有 {pendingSalePlayers.length} 位玩家未确认，
-            全部确认后自动揭晓。</footer>
+          {!matchMobile && matchLockedAction0}
         </section>}
 
         {phase === 'sellLocked' && <section className="fs-locked">
@@ -284,7 +289,7 @@ export const Play = ({
                 id === data.playerId && data.playerData[id]?.lockedProperty
                   ? `你 · ${data.playerData[id].lockedProperty} 号`
                   : playerLabel(id, data.roomData.players)}</p></article>)}</div>
-          <footer><Sparkles size={14} />全部玩家已确认，正在自动揭晓。</footer>
+          {!matchMobile && matchLockedAction1}
         </section>}
 
         {phase === 'sellReveal' && <section className="fs-reveal">
