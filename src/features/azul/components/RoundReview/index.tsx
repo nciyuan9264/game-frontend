@@ -6,6 +6,7 @@ import { playerName } from '../../model/session';
 import { PlayerAvatar } from '../AppShell';
 import { PlayerBoard } from '../PlayerBoard';
 import { signedScore } from '../../model/roundScore';
+import { MotionNumber } from '../PlayMotion';
 
 export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, finalReview = false }: {
   data: GameSnapshot;
@@ -17,7 +18,7 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
   const [boardOpen, setBoardOpen] = useState(initialBoardOpen);
   const d = data.roomData;
   const board = data.playerData[data.playerId];
-  const artwork = board && <PlayerBoard board={board} name="你" moves={d.roundResults[data.playerId]?.moves} labels={labels} />;
+  const artwork = board && <PlayerBoard board={board} playerID={data.playerId} name="你" moves={d.roundResults[data.playerId]?.moves} labels={labels} />;
   return <GameScrollRegion name={finalReview ? 'azul-final-wall' : 'azul-round-review'} aria-label={finalReview ? '作品墙面与末轮计分' : '轮末上墙与计分'} className="az-round-review">
     {finalReview && artwork}
     <section className="az-round-summary" aria-label="本轮玩家计分">
@@ -29,7 +30,7 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
         return <article className={`az-round-card ${id === data.playerId ? 'az-round-self' : ''}`} key={id} aria-label={`${name}的本轮计分`}>
           <header><PlayerAvatar name={name} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={30} />
             <h3><button type="button" className="az-round-inspect" aria-label={`查看${name}的墙面`} onClick={() => onInspectPlayer(id)}>{name}{id === data.playerId && <small> · 你</small>}</button></h3>
-            <div className="az-round-score" aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong>{result.after}<small> 分</small></strong></div>
+            <div className="az-round-score" data-azul-score-player={id} aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong><MotionNumber value={result.after} identity={id} from={result.before} /><small> 分</small></strong></div>
           </header>
           <dl className="az-round-totals"><div><dt>上墙</dt><dd>+{result.gain}<small> 分</small></dd></div><div><dt>地板</dt><dd className={result.penalty > 0 ? 'az-round-deduction' : ''}>−{result.penalty}<small> 分</small></dd></div>
             <div><dt>本轮实际</dt><dd>{signedScore(result.after - result.before)}<small> 分</small></dd></div>

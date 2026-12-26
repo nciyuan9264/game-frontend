@@ -1,0 +1,16 @@
+/* Play-only presentation. No layout, state, navigation or interaction ownership. */
+.az-play-motion-canvas { position: fixed; inset: 0; z-index: 100; width: 100%; height: 100%; pointer-events: none; contain: strict; }
+.az-motion-modal-canvas { position: absolute; }
+.az-play.az-motion-enabled .az-motion-arriving { opacity: 0; }
+.az-play.az-motion-enabled .az-wall-cell:has(.az-motion-arriving) > b { visibility: hidden; }
+.az-play.az-motion-enabled .az-pattern-row { transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.az-play.az-motion-enabled .az-board-row-selected .az-tile-ghost { animation: az-placement-glaze 360ms ease-out both; }
+.az-play.az-motion-enabled .az-factory-circle:active { filter: brightness(1.08); }
+.az-play.az-motion-enabled .az-factory-tiles .az-tile:has(em),
+.az-play.az-motion-enabled .az-center-groups .az-tile:has(em) { animation: az-selected-glaze 360ms ease-out both; }
+.az-play.az-motion-enabled .az-tile-recent { animation: az-ceramic-glaze 440ms cubic-bezier(.2,.75,.3,1) both; }
+.az-play.az-motion-enabled .az-wall-highlight { transition: outline-color 180ms ease, box-shadow 180ms ease; }
+@keyframes az-placement-glaze { from { opacity: .12; filter: brightness(1.2); } to { opacity: .27; filter: brightness(1); } }
+@keyframes az-selected-glaze { 0% { filter: brightness(1); } 45% { filter: brightness(1.15); box-shadow: 0 0 14px #edc58570; } 100% { filter: brightness(1); } }
+@keyframes az-ceramic-glaze { 0% { filter: brightness(1.18); } 40% { filter: brightness(1.08); } 100% { filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce) { .az-play-motion-canvas { display: none; } .az-play .az-motion-arriving { opacity: 1; } }
