@@ -89,7 +89,8 @@
     "e2e/carcassonne-board-fit.spec.ts",
     "e2e/game-match-spacing.spec.ts",
     "e2e/svg-board-press.spec.ts",
-    "e2e/carcassonne-map-interaction.spec.ts"
+    "e2e/carcassonne-map-interaction.spec.ts",
+    "e2e/carcassonne-meeple-compact.spec.ts"
   ],
   "nativeSelectExceptions": {
     "src/features/othello/dev/Preview.tsx": 1,

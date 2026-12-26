@@ -8,9 +8,9 @@ import { tileFeatures } from '../../model/catalog';
 export interface BoardProps extends HTMLAttributes<HTMLElement> {
   tiles: Tile[]; claims: CarcassonneClaim[]; order: string[]; options?: Tile[];
   selected?: Tile; highlight?: CarcassonneRegion; onPick?: (tile: Tile) => void;
-  minTileSize?: number;
+  minTileSize?: number; focusTile?: Tile;
 }
-export function Board({ tiles, claims, order, options = [], selected, highlight, onPick, minTileSize = 0, className = '', ...props }: BoardProps) {
+export function Board({ tiles, claims, order, options = [], selected, highlight, onPick, minTileSize = 0, focusTile, className = '', ...props }: BoardProps) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 600, height: 400 });
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
@@ -24,8 +24,10 @@ export function Board({ tiles, claims, order, options = [], selected, highlight,
   const minimumScale = minTileSize / 72;
   const baseScale = Math.max(minimumScale, fitScale);
   const scale = Math.max(minimumScale, baseScale * camera.scale);
+  const focusKey = focusTile ? `${focusTile.x},${focusTile.y}` : '';
+  useEffect(() => { if (focusKey) setCamera({ x:0, y:0, scale:1 }); }, [focusKey]);
   // At touch scale, frame a legal location when the whole map cannot fit.
-  const center = fitScale < minimumScale && options[0]
+  const center = focusTile ? { x: focusTile.x * 72 + 36, y: focusTile.y * 72 + 36 } : fitScale < minimumScale && options[0]
     ? { x: options[0].x * 72 + 36, y: options[0].y * 72 + 36 } : boundsCenter;
   useEffect(() => { if (!container.current) return; const observer = new ResizeObserver(entries => { const rect = entries[0].contentRect; setSize({ width: Math.max(1, rect.width), height: Math.max(1, rect.height) }); }); observer.observe(container.current); return () => observer.disconnect(); }, []);
   const zoom = (factor: number) => setCamera(previous => ({ ...previous, scale: Math.max(.35, Math.min(4, previous.scale * factor)) }));
