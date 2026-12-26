@@ -40,7 +40,7 @@ describe('Azul play controls', () => {
     const input = props();
     const { container, rerender } = render(<Play {...input} />);
     const topbar = container.querySelector('[data-game-mobile-topbar]') as HTMLElement;
-    expect(within(topbar).getByRole('timer').textContent).toBe('30s');
+    expect(within(topbar).getByRole('timer').textContent).toBe('00:30');
     expect(topbar.textContent).not.toContain('轮到你');
     const dock = container.querySelector('.az-mobile-action') as HTMLElement;
     expect(within(dock).getByRole('heading', { name: '从工坊或中央区选择一种颜色' }).querySelector('br')).toBeNull();

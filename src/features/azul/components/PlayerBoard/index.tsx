@@ -27,7 +27,10 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
         })}</div>
       </div>;
     })}
-    <div className="az-floor-heading"><b>地板行</b><span>溢出会扣分 · 最高 −14</span></div>
+    <div className="az-floor-heading"><b>地板行</b><div className="az-floor-notes" role="status" aria-live="polite">
+      <span className={`az-floor-note ${selection && selection.overflow > 0 ? 'az-floor-risk' : ''}`}>{selection ? selection.overflow > 0 ? `溢出 ${selection.overflow} 块` : '无溢出' : '最多扣 14 分'}</span>
+      {selection?.first && <span title="先手标记占一格地板，下一轮由你先选">下轮先手</span>}
+    </div></div>
     <button type="button" className={`az-floor ${selection?.row === -1 ? 'az-floor-selected' : ''}`} disabled={!onRow} aria-label="全部放入地板行" aria-pressed={selection?.row === -1} onClick={() => onRow?.(-1)}>
       {penalties.map((cost, index) => <span key={index}><small>−{cost}</small><Tile color={previewFloor[index]} blank={previewFloor[index] === undefined} first={previewFloor[index] === 5} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} /></span>)}
     </button>
