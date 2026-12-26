@@ -8,7 +8,7 @@ import type { OthelloSession } from '../../hooks/useOthelloSession';
 
 import { othelloRoomInviteURL } from '../../model/adapters';
 import { playerName, type MatchSnapshot } from '../../model/session';
-import type { AIDifficulty, Visibility } from '../../model/types';
+import type { AIDifficulty } from '../../model/types';
 import rootStyles from '../../styles/root.module.less';
 
 import { RoomMobile } from './RoomMobile';
@@ -56,7 +56,7 @@ export function Room({
   const [target, setTarget] = useState('');
   const [targetSeat, setTargetSeat] = useState<number>();
   const [aiDifficulty, setAIDifficulty] = useState<AIDifficulty>('medium');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const [copyMessage, setCopyMessage] = useState('');
   const enabled = session.connection.status === 'connected' && !session.pending;
 
@@ -95,7 +95,6 @@ export function Room({
       setPanel('invite' as const);
     },
     onSettings: () => {
-      setVisibility(data.visibility);
       setPanel('settings' as const);
     },
   };
@@ -132,11 +131,10 @@ export function Room({
       size: number,
     ) => <PlayerAvatar name={player.name} avatar={player.avatar}
       ai={player.ai} size={size} />;
-    return <><RoomMobile {...roomProps} onLeave={onLeave} /><StandardGameRoomPageDialogs
+    return <><RoomMobile {...roomProps} onLeave={onLeave} /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel === 'ai' ? undefined : panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={id => playerName(id, data.players)}
@@ -151,12 +149,9 @@ export function Room({
         ]}
         startHint="黑方先行，落子后翻转所有被夹住的白子。双方都无合法落点时，棋子更多的一方获胜。"
         themeClassName={rootStyles.root}
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(inviteURL, '邀请链接已复制')}
-        onSaveSettings={() => {
-          if (session.submit('room_update_settings', { visibility })) close();
-        }}
+        onUpdateVisibility={visibility => session.submit('room_update_settings', { visibility })}
         onConfirmRemove={() => {
           if (session.submit('match_remove_player', { playerID: target })) close();
         }}

@@ -27,7 +27,7 @@ export function Room({
     'invite' | 'settings' | 'remove' | 'start'
   >();
   const [target, setTarget] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const [copyMessage, setCopyMessage] = useState('');
   const enabled = session.connection.status === 'connected' && !session.pending;
 
@@ -78,9 +78,7 @@ export function Room({
     size: number,
   ) => <PlayerAvatar name={player.name} avatar={player.avatar}
     ai={player.ai} size={size} />;
-  const saveSettings = () => {
-    if (session.submit('room_update_settings', { visibility })) close();
-  };
+  const saveSettings = (visibility: Visibility) => session.submit('room_update_settings', { visibility });
   const confirmRemove = () => {
     if (session.submit('match_remove_player', { playerID: target })) close();
   };
@@ -110,7 +108,6 @@ export function Room({
         media={<div className={styles.cipherPattern} aria-hidden="true" />}
         onLeave={onLeave}
         onSettings={() => {
-          setVisibility(data.visibility);
           setPanel('settings');
         }}
         onInvite={roomProps.onInvite}
@@ -118,17 +115,16 @@ export function Room({
         onRemove={roomProps.onRemove}
         onReady={roomProps.onReady}
         onStart={roomProps.onStart}
-      /><StandardGameRoomPageDialogs
+      /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={getPlayerName}
         renderAvatar={renderMobileAvatar}
         inviteTitle="给朋友留一个密码席位"
-        settingsHint={visibility === 'private'
+        settingsHint={data.visibility === 'private'
           ? '私密房间不会向其他玩家公开展示。'
           : '公开房间可以从大厅、房间号或邀请链接加入。'}
         startTitle="开始这场密码对决？"
@@ -139,10 +135,9 @@ export function Room({
         ]}
         startHint="开局后每位玩家获得 5 张密码牌。先揭开对手全部牌的一方获胜。"
         themeClassName={rootStyles.root}
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(inviteURL, '邀请链接已复制')}
-        onSaveSettings={saveSettings}
+        onUpdateVisibility={saveSettings}
         onConfirmRemove={confirmRemove}
         onConfirmStart={confirmStart}
         onClose={close}

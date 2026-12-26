@@ -48,6 +48,24 @@ jobs:
           pnpm build
           pnpm check:ui-baseline
 
+      - name: Install settings regression browser
+        working-directory: game/game-frontend
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Verify shared room settings before publishing
+        working-directory: game/game-frontend
+        run: pnpm exec playwright test e2e/room-settings-c.spec.ts --workers=4
+
+      - name: Preserve room settings evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: room-settings-c
+          path: |
+            game/game-frontend/playwright-report
+            game/game-frontend/test-results
+          retention-days: 14
+
       - name: Setup ossutil
         run: |
           wget http://gosspublic.alicdn.com/ossutil/1.7.15/ossutil64

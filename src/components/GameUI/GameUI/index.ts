@@ -12,6 +12,7 @@ export { gameUIRegistry, getGameUIConfig } from '@/features/game-core/ui/registr
 export * from '../GamePublicPages';
 export * from '../GameRoomCard';
 export * from '../GameRoomPage';
+export * from '../GameRoomSettingsDialog';
 export * from '../GameMatchLayout';
 export * from '../GameReplay';
 export * from '../GameViewport';

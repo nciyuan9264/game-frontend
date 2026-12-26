@@ -308,10 +308,10 @@ test('DaVinci preparation room fits a mobile viewport', async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole('button', { name: '房间设置' }).click();
-  await expect(page.getByRole('button', { name: /私密房间/ }))
-    .toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: /公开房间/ }).click();
-  await page.getByRole('button', { name: /保存设置/ }).click();
+  await expect(page.getByRole('switch', { name: '在大厅展示' }))
+    .toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('switch', { name: '在大厅展示' }).click();
+  await page.getByRole('button', { name: '完成', exact: true }).click();
   await expect.poll(() => commands.some(command =>
     command.includes('"roomSettings"')
     && command.includes('"visibility":"public"'))).toBe(true);

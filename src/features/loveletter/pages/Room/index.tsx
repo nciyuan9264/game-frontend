@@ -7,7 +7,6 @@ import { StandardGameRoomPage, StandardGameRoomPageDialogs } from '@/components/
 import { loveLetterRoomInviteURL } from '../../model/adapters';
 import { playerName, type MatchSnapshot } from '../../model/session';
 import type { LoveLetterSession } from '../../hooks/useLoveLetterSession';
-import type { Visibility } from '../../model/types';
 import { PlayerAvatar } from '../../components/AppShell';
 import { Seal } from '../../components/Card';
 
@@ -27,7 +26,7 @@ export function Room({
 
   const [panel, setPanel] = useState<Panel>();
   const [target, setTarget] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const [copyMessage, setCopyMessage] = useState('');
   const enabled = session.connection.status === 'connected' && !session.pending;
 
@@ -76,7 +75,6 @@ export function Room({
         media={<Seal />}
         onLeave={onLeave}
         onSettings={() => {
-          setVisibility(data.visibility);
           setPanel('settings');
         }}
         onInvite={() => {
@@ -95,11 +93,10 @@ export function Room({
           ready: !data.players[data.playerID]?.ready,
         })}
         onStart={() => setPanel('start')}
-      /><StandardGameRoomPageDialogs
+      /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={getPlayerName}
@@ -114,15 +111,12 @@ export function Room({
         ]}
         startHint="确认后由服务端随机首轮先手并完成洗牌。"
         themeClassName="loveletter-root"
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(
           loveLetterRoomInviteURL(data.roomID),
           '邀请链接已复制',
         )}
-        onSaveSettings={() => {
-          if (session.submit('room_update_settings', { visibility })) close();
-        }}
+        onUpdateVisibility={visibility => session.submit('room_update_settings', { visibility })}
         onConfirmRemove={() => {
           if (session.submit('match_remove_player', { playerID: target })) close();
         }}

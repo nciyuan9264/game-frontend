@@ -7,9 +7,9 @@ import { GameRoomPage } from './Room';
 import {
   GameMobileRoomInviteDialog,
   GameMobileRoomRemoveDialog,
-  GameMobileRoomSettingsDialog,
   GameMobileRoomStartDialog,
 } from '../GameRoomMobile/dialogs';
+import { GameRoomSettingsDialog } from '../GameRoomSettingsDialog';
 import type {
   GameMobileRoomFact,
   GameMobileRoomPlayer,
@@ -233,7 +233,6 @@ export interface StandardGameRoomPageDialogsProps<
   panel?: 'invite' | 'settings' | 'remove' | 'start';
   data: StandardRoomData<TPlayer>;
   targetID?: string;
-  visibility: 'public' | 'private';
   copyMessage?: ReactNode;
   enabled: boolean;
   getPlayerName: (playerID: string) => string;
@@ -241,14 +240,14 @@ export interface StandardGameRoomPageDialogsProps<
   inviteTitle?: string;
   settingsFields?: ReactNode;
   settingsHint: ReactNode;
+  settingsFeedback?: string;
   startTitle?: string;
   startFacts: readonly GameMobileRoomFact[];
   startHint: ReactNode;
   themeClassName?: string;
-  onVisibilityChange: (value: 'public' | 'private') => void;
+  onUpdateVisibility: (value: 'public' | 'private') => boolean;
   onCopyRoomID: () => void;
   onCopyInviteURL: () => void;
-  onSaveSettings: () => void;
   onConfirmRemove: () => void;
   onConfirmStart: () => void;
   onClose: () => void;
@@ -260,7 +259,6 @@ export function StandardGameRoomPageDialogs<
   panel,
   data,
   targetID,
-  visibility,
   copyMessage,
   enabled,
   getPlayerName,
@@ -268,14 +266,14 @@ export function StandardGameRoomPageDialogs<
   inviteTitle,
   settingsFields,
   settingsHint,
+  settingsFeedback,
   startTitle,
   startFacts,
   startHint,
   themeClassName,
-  onVisibilityChange,
+  onUpdateVisibility,
   onCopyRoomID,
   onCopyInviteURL,
-  onSaveSettings,
   onConfirmRemove,
   onConfirmStart,
   onClose,
@@ -298,15 +296,15 @@ export function StandardGameRoomPageDialogs<
     />;
   }
   if (panel === 'settings' && data.playerID === data.ownerID) {
-    return <GameMobileRoomSettingsDialog
+    return <GameRoomSettingsDialog
       roomID={data.roomID}
-      visibility={visibility}
-      onVisibilityChange={onVisibilityChange}
+      visibility={data.visibility}
+      onVisibilityChange={onUpdateVisibility}
       fields={settingsFields}
       hint={settingsHint}
+      feedback={settingsFeedback}
       enabled={enabled}
       themeClassName={themeClassName}
-      onSave={onSaveSettings}
       onClose={onClose}
     />;
   }

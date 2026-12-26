@@ -99,8 +99,9 @@ describe('YINSH room', () => {
     expect(submit).toHaveBeenCalledWith('match_remove_player', { playerID: 'guest' });
 
     fireEvent.click(screen.getByRole('button', { name: '房间设置' }));
-    fireEvent.click(screen.getByRole('button', { name: '保存设置' }));
-    expect(submit).toHaveBeenCalledWith('room_update_settings', { visibility: 'private' });
+    fireEvent.click(screen.getByRole('switch', { name: '在大厅展示' }));
+    expect(submit).toHaveBeenCalledWith('room_update_settings', { visibility: 'public' });
+    fireEvent.click(screen.getByRole('button', { name: '完成' }));
 
     fireEvent.click(screen.getByRole('button', { name: '开始对局' }));
     fireEvent.click(screen.getByRole('button', { name: '确认开局' }));

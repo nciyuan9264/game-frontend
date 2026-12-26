@@ -20,7 +20,7 @@ export function Room({ session, data, onLeave }: {
 
   const [panel, setPanel] = useState<'invite' | 'settings' | 'remove' | 'start'>();
   const [target, setTarget] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const [copyMessage, setCopyMessage] = useState('');
   const enabled = session.connection.status === 'connected' && !session.pending;
 
@@ -46,9 +46,7 @@ export function Room({ session, data, onLeave }: {
     size: number,
   ) => <PlayerAvatar name={player.name} avatar={player.avatar}
     ai={player.ai} size={size} />;
-  const saveSettings = () => {
-    if (session.submit('room_update_settings', { visibility })) close();
-  };
+  const saveSettings = (visibility: Visibility) => session.submit('room_update_settings', { visibility });
   const confirmRemove = () => {
     if (session.submit('match_remove_player', { playerID: target })) close();
   };
@@ -78,7 +76,6 @@ export function Room({ session, data, onLeave }: {
           ] }}
         onLeave={onLeave}
         onSettings={() => {
-          setVisibility(data.visibility);
           setPanel('settings');
         }}
         onInvite={() => {
@@ -97,11 +94,10 @@ export function Room({ session, data, onLeave }: {
           ready: !data.players[data.playerID]?.ready,
         })}
         onStart={() => setPanel('start')}
-      /><StandardGameRoomPageDialogs
+      /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={getPlayerName}
@@ -115,10 +111,9 @@ export function Room({ session, data, onLeave }: {
           { icon: <ShieldCheck />, label: '终局', value: '15 声望' },
         ]}
         startHint="每回合选择拿宝石、购买发展卡或预留卡牌。任一玩家达到 15 声望后进入最后一轮。"
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(inviteURL, '邀请链接已复制')}
-        onSaveSettings={saveSettings}
+        onUpdateVisibility={saveSettings}
         onConfirmRemove={confirmRemove}
         onConfirmStart={confirmStart}
         onClose={close}

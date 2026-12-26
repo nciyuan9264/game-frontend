@@ -10,7 +10,6 @@ import { playerName, type MatchSnapshot } from '../model/session';
 import {
   roundsFor,
   startingCoins,
-  type Visibility,
 } from '../model/types';
 import type { ForSaleSession } from '../hooks/useForSaleSession';
 import { PlayerAvatar } from '../components/GamePieces';
@@ -29,7 +28,7 @@ export const Room = ({
 
   const [panel, setPanel] = useState<Panel>();
   const [target, setTarget] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>(data.visibility);
+
   const [copyMessage, setCopyMessage] = useState('');
   const enabled = session.connection.status === 'connected' && !session.pending;
 
@@ -89,7 +88,6 @@ export const Room = ({
         }}
         onLeave={onLeave}
         onSettings={() => {
-          setVisibility(data.visibility);
           setPanel('settings');
         }}
         onInvite={() => {
@@ -108,11 +106,10 @@ export const Room = ({
           ready: !data.players[data.playerID]?.ready,
         })}
         onStart={() => setPanel('start')}
-      /><StandardGameRoomPageDialogs
+      /><StandardGameRoomPageDialogs settingsFeedback={session.feedback}
         panel={panel}
         data={data}
         targetID={target}
-        visibility={visibility}
         copyMessage={copyMessage}
         enabled={enabled}
         getPlayerName={getPlayerName}
@@ -127,15 +124,12 @@ export const Room = ({
         ]}
         startHint="确认后由服务端洗牌并随机决定首位买家。"
         themeClassName="forsale-root"
-        onVisibilityChange={setVisibility}
         onCopyRoomID={() => void copy(data.roomID, '房间号已复制')}
         onCopyInviteURL={() => void copy(
           forSaleRoomInviteURL(data.roomID),
           '邀请链接已复制',
         )}
-        onSaveSettings={() => {
-          if (session.submit('room_update_settings', { visibility })) close();
-        }}
+        onUpdateVisibility={visibility => session.submit('room_update_settings', { visibility })}
         onConfirmRemove={() => {
           if (session.submit('match_remove_player', { playerID: target })) close();
         }}
