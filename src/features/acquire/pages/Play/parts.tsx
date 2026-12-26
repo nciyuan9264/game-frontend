@@ -91,7 +91,7 @@ export function PhaseBanner({ data, interaction, action }: { data: GameSnapshot;
           : data.roomData.gameStatus === 'setTile' ? '点棋盘选地'
             : data.roomData.gameStatus === 'buyStock' ? '每回合最多 3 股' : '完成公司处理';
   return <div className={`${styles.phase} ${mine ? styles.myTurn : ''} ${ended ? styles.neutralPhase : ''}`}><div className={styles.phaseSummary}>
-    <span className={styles.phaseIcon} aria-label={phasePlayer ? `当前行动玩家：${playerLabel(phasePlayerID, players)}` : undefined}>
+    <span className={styles.phaseIcon} data-acquire-phase-player aria-label={phasePlayer ? `当前行动玩家：${playerLabel(phasePlayerID, players)}` : undefined}>
       {phasePlayer ? <PlayerAvatar name={playerName(phasePlayerID, players)} avatar={phasePlayer.avatar} ai={phasePlayer.ai} size={30} /> : <Clock size={20} />}
     </span><span>
       <strong>{headline}</strong>
@@ -99,7 +99,7 @@ export function PhaseBanner({ data, interaction, action }: { data: GameSnapshot;
     </span>
   </div>
   <div className={styles.mobilePhase} role="status">
-    <span className={styles.mobilePhaseAvatar} aria-hidden="true">
+    <span className={styles.mobilePhaseAvatar} data-acquire-phase-player aria-hidden="true">
       {phasePlayer ? <PlayerAvatar name={playerName(phasePlayerID, players)} avatar={phasePlayer.avatar} ai={phasePlayer.ai} size={30} /> : <Clock size={17} />}
     </span>
     <span className={styles.mobilePhaseCopy}><strong>{compactTitle}</strong>
@@ -111,14 +111,14 @@ export function PhaseBanner({ data, interaction, action }: { data: GameSnapshot;
     <span className={index === step ? styles.activeStep : index < step ? styles.doneStep : ''} key={label}><i>{index < step ? <Check size={10} /> : index + 1}</i>{label}</span>)}</div>}
   {action && <div className={styles.phaseCommand}>{action}</div>}</div>;
 }
-export function PhaseAction({ data, interaction, pending, buttonOnly = false }: { data: GameSnapshot; interaction: AcquireInteraction; pending: boolean; buttonOnly?: boolean }) {
+export function PhaseAction({ data, interaction, pending, buttonOnly = false, busy = false, onPlacement }: { data: GameSnapshot; interaction: AcquireInteraction; pending: boolean; buttonOnly?: boolean; busy?: boolean; onPlacement?: (tile:string, element:HTMLElement)=>void }) {
   const tile = interaction.draft.tile, placing = canPlace(data);
   const autoSkipping = interaction.autoSkippingBuy;
   const preview = tile ? tilePreview(data, tile) : undefined;
   const labels = { buy: '继续购买股票', merge: '继续处理合并', 'merge-wait': '查看处理进度', found: '选择新公司', survivor: '选择存续公司' };
   const panel = interaction.eligiblePanel;
-  const button = <ActionButton variant="primary" pending={pending} disabled={autoSkipping || !interaction.enabled || (placing ? !tile || !preview?.valid : !panel)}
-    data-click-sound={placing ? 'tile-place' : undefined} onClick={placing ? interaction.place : interaction.open}>
+  const button = <ActionButton variant="primary" data-acquire-primary-action pending={pending || busy} disabled={busy || autoSkipping || !interaction.enabled || (placing ? !tile || !preview?.valid : !panel)}
+    data-click-sound={placing ? 'tile-place' : undefined} onClick={placing ? event => { if (tile) onPlacement?.(tile,event.currentTarget); interaction.place(); } : interaction.open}>
     {autoSkipping ? '正在跳过购买' : placing ? tile ? `确认落地 ${tile}` : '先选择一块地' : panel ? labels[panel] : '等待回合'}<ArrowRight size={16} />
   </ActionButton>;
   if (buttonOnly) return button;
@@ -128,8 +128,8 @@ export function PhaseAction({ data, interaction, pending, buttonOnly = false }: 
 }
 export function Portfolio({ data }: { data: DisplaySnapshot }) {
   const value = companyKeys.reduce((total, key) => total + (data.playerData.stocks[key] ?? 0) * data.roomData.companyInfo[key].stockPrice, 0);
-  return <section className={styles.portfolio}><small>YOUR PORTFOLIO</small><h3>我的持股</h3>
-    {companyKeys.filter(key => data.playerData.stocks[key] > 0).map(key => <div key={key}><span style={{ color: companyColors[key] }}><CompanyGlyph company={key} size={16} />{key}</span><b><AnimatedValue value={data.playerData.stocks[key]} /><small>股</small></b></div>)}
+  return <section className={styles.portfolio} data-acquire-portfolio><small>YOUR PORTFOLIO</small><h3>我的持股</h3>
+    {companyKeys.filter(key => data.playerData.stocks[key] > 0).map(key => <div key={key}><span style={{ color: companyColors[key] }}><CompanyGlyph company={key} size={16} />{key}</span><b data-acquire-stock={key}><AnimatedValue value={data.playerData.stocks[key]} /><small>股</small></b></div>)}
     {!companyKeys.some(key => data.playerData.stocks[key] > 0) && <p>还没有持股，落地后可在买股阶段开始投资。</p>}
     <footer><span>持股参考价值</span><b><AnimatedValue value={value} formatter={money} /></b></footer></section>;
 }
@@ -143,7 +143,7 @@ export function MobileMarket({ data, onCompany, onActivity, collapsed = false, o
   const activeCount = companyKeys.filter(key => data.roomData.companyInfo[key].tiles > 0).length;
   return <section className={styles.mobileMarket} data-market-collapsed={collapsed || undefined} aria-label="常驻公司行情">
     <header className={styles.mobileMarketHeader}><h2><BarChart3 size={14} />{collapsed && onDetails ? <button type="button" onClick={onDetails} aria-label="查看完整公司行情">公司行情</button> : '公司行情'}<small>{activeCount} / 7</small></h2>
-      <div>{data.roomData.gameStatus !== 'end' && <span className={styles.mobileMarketCash}
+      <div>{data.roomData.gameStatus !== 'end' && <span className={styles.mobileMarketCash} data-acquire-cash
         aria-label={`可用现金 ${money(data.playerData.money)}`}><Wallet size={13} />
         <AnimatedValue value={data.playerData.money} formatter={money} /></span>}
         <button type="button" onClick={() => onCompany('Tower')}>股价速查</button>
@@ -156,14 +156,14 @@ export function MobileMarket({ data, onCompany, onActivity, collapsed = false, o
       <tbody>{companyKeys.map(key => {
     const company = data.roomData.companyInfo[key];
     const held = data.playerData.stocks[key] ?? 0;
-    return <tr key={key} className={`${company.tiles ? '' : styles.inactiveMarketCompany} ${held ? styles.hasMarketHoldings : ''}`}>
+    return <tr key={key} data-acquire-company={key} className={`${company.tiles ? '' : styles.inactiveMarketCompany} ${held ? styles.hasMarketHoldings : ''}`}>
       <th scope="row"><span className={styles.compactCompany} style={{ '--co': companyColors[key] } as CSSProperties}>
         <CompanyGlyph company={key} size={14} /><span>{key}</span>{company.tiles >= 11 && <ShieldCheck size={10} aria-label="安全公司" />}
       </span></th>
       <td>{company.tiles || <span aria-label="尚未成立">—</span>}</td>
       <td>{company.tiles ? money(company.stockPrice) : '—'}</td>
       <td><AnimatedValue value={company.stockTotal} /></td>
-      <td className={styles.compactHolding}><b><AnimatedValue value={held} /></b></td>
+      <td className={styles.compactHolding} data-acquire-stock={key}><b><AnimatedValue value={held} /></b></td>
     </tr>;
   })}</tbody></table>}
   </section>;
