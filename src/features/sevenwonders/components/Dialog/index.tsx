@@ -10,6 +10,7 @@ export function Dialog({
   wide,
   className,
   placement = 'adaptive',
+  contentSizing,
 }: {
   title: string;
   eyebrow?: string;
@@ -19,6 +20,7 @@ export function Dialog({
   wide?: boolean;
   className?: string;
   placement?: 'adaptive' | 'center' | 'bottom';
+  contentSizing?: 'content' | 'stable';
 }) {
   return <ResponsiveDialog
     title={title}
@@ -26,6 +28,7 @@ export function Dialog({
     footer={footer}
     onClose={onClose}
     placement={placement}
+    contentSizing={contentSizing}
     wide={wide}
     className={className}
   >{children}</ResponsiveDialog>;

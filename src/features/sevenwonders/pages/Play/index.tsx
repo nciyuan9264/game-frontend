@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { BookOpen, Coins, Cog, Settings2, Shield, ZoomIn, Scan, ChevronRight } from 'lucide-react';
+import { BookOpen, Coins, Cog, Settings2, Shield, ZoomIn, Scan } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { GameActionPanel, GameBoardActionLayout } from '@/components/GameUI/GameBoardActionLayout';
+import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
 import type { SevenWondersSession } from '../../hooks/useSevenWondersSession';
 import type { CommandType, GameSnapshot } from '../../model/session';
@@ -19,7 +20,7 @@ import { Decision, type BuildingMode } from '../../components/Decision';
 import { Resources, ResourceDetails } from '../../components/Resources';
 import { CityPanel } from '../../components/CityPanel';
 import { Results } from '../Results';
-const ACTION_BUDGET = { normal: 232, compact: 128 };
+const ACTION_BUDGET = { normal: 128, compact: 128 };
 export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchPending, externalFeedback }: {
  session: SevenWondersSession; data: GameSnapshot; onLeave: () => void; onStartNextMatch: () => void; startNextMatchPending: boolean; externalFeedback?: string;
 }) {
@@ -32,13 +33,8 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
  const [cityID, setCityID] = useState('');
  const [showResults, setShowResults] = useState(true);
  const [zoomed, setZoomed] = useState(false);
- const [group, setGroup] = useState({ turn: r.turnNumber, index: 0 });
  const current = choice.turn === r.turnNumber ? choice : { ...choice, card: '', wonder: '', target: '' };
  const option = r.legalMoves.find(move => move.cardID === current.card && move.mode === current.mode && (current.mode !== 'wonder' || move.wonderID === current.wonder));
- const available = r.board.filter(slot => !slot.removed && slot.faceUp && slot.covers.every(index => r.board[index]?.removed));
- const groups = Math.max(1, Math.ceil(available.length / 3));
- const pageIndex = group.turn === r.turnNumber ? Math.min(group.index, groups - 1) : 0;
- const candidates = available.slice(pageIndex * 3, pageIndex * 3 + 3);
  const setCard = (id: string) => { if (session.pending) return; setChoice({ turn: r.turnNumber, card: id, mode: 'build', wonder: '', target: '' }); if (isMobile) setPanel('decision'); };
  const setMode = (mode: BuildingMode) => setChoice({ ...current, turn: r.turnNumber, mode });
  const setWonder = (wonder: string) => setChoice({ ...current, turn: r.turnNumber, wonder });
@@ -68,8 +64,9 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   actionBody = <p>牌桌保持只读，可以查看双方文明与对局记录。</p>;
   primary = <ActionButton onClick={() => setShowResults(true)}>返回结算</ActionButton>;
  } else {
-  actionBody = !isMobile && decision ? decision : <div className="sw-pick-actions"><div className="sw-candidate-row" aria-label="可取建筑">{candidates.map((slot, index) => <button type="button" key={slot.cardID} aria-label={`选择候选 ${String.fromCharCode(65 + pageIndex * 3 + index)}：${buildings[slot.cardID]?.name}`} aria-pressed={current.card === slot.cardID} disabled={!!session.pending} onClick={() => setCard(slot.cardID)}><b>{String.fromCharCode(65 + pageIndex * 3 + index)}</b><span>{buildings[slot.cardID]?.name}</span></button>)}{groups > 1 && <button type="button" className="sw-next-candidates" aria-label="下一组可取建筑" onClick={() => setGroup({ turn: r.turnNumber, index: (pageIndex + 1) % groups })}><ChevronRight size={18} /></button>}</div><div className="sw-action-secondary"><p>{turn ? '选择可取牌，预览费用后确认用途。' : `${playerName(r.currentPlayer, r.players)}正在行动，可查看双方文明。`}</p><div className="sw-progress-list" aria-label="可见进步标记">{r.progressTokens.map(id => <span key={id}>{tokens[id]?.name}</span>)}</div><button type="button" className="sw-city-link" onClick={() => setCityID(data.playerId)}>查看我的奇迹与建筑</button></div></div>;
-  primary = isMobile ? <ActionButton variant="primary" disabled={!!session.pending || !current.card} onClick={() => setPanel('decision')}>{session.pending ? '正在提交…' : current.card ? `查看${buildings[current.card]?.name}详情` : turn ? '请选择一张可取建筑' : '等待对方行动'}</ActionButton> : confirmBuilding;
+  const progress = <div className="sw-progress-summary" aria-label="可见进步标记"><span>进步</span><GameScrollRegion name="sevenwonders-progress-tokens" axis="x" aria-label="浏览可见进步标记" className="sw-progress-list">{r.progressTokens.map(id => <span key={id}>{tokens[id]?.name}</span>)}</GameScrollRegion></div>;
+  actionBody = !isMobile && decision ? decision : <div className="sw-action-secondary"><p>{turn ? '点击牌阵中的建筑，查看费用并选择用途。' : `${playerName(r.currentPlayer, r.players)}正在行动。`}</p>{!isMobile && progress}</div>;
+  primary = isMobile ? progress : current.card ? confirmBuilding : null;
  }
  const actions = <GameActionPanel name="sevenwonders-action-details" label={drafting ? '奇迹选秀' : '当前行动'} className="sw-action-panel" primary={primary}>{feedback}{actionBody}</GameActionPanel>;
  return <GameMatchViewport variant="table" topbar={<GameMatchTopbar onBack={onLeave} backLabel="离开当前牌桌" kicker="7 WONDERS DUEL · 房间号" title={data.roomID} deadline={r.gameStatus === 'end' ? undefined : r.turnDeadline} actions={[{ id: 'rules', label: '玩法速查', icon: <BookOpen size={22} />, onAction: () => setPanel('rules') }, { id: 'settings', label: '牌阵与记录', icon: <Settings2 size={22} />, onAction: () => setPanel('tools') }]} />}>
@@ -80,7 +77,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
    {!drafting && <section className="sw-military" aria-label="军事冲突轨道"><Shield size={16} /><span>军事 {r.military > 0 ? '+' : ''}{r.military}</span><div>{Array.from({ length: 19 }, (_, index) => <i key={index} className={index - 9 === r.military ? 'sw-pawn' : ''} title={`${index - 9}`} />)}</div></section>}
    {drafting ? <div className="sw-draft-stage">{actions}</div> : <GameBoardActionLayout variant="sidebar" actionBudget={ACTION_BUDGET} className="sw-board-action" label="公共牌阵与当前行动" board={<section className="sw-table"><header><h2>公共牌阵</h2><span className="sw-board-tools"><button type="button" aria-label="完整牌阵" aria-pressed={!zoomed} onClick={() => setZoomed(false)}><Scan size={18} /></button><button type="button" aria-label="放大牌阵" aria-pressed={zoomed} onClick={() => setZoomed(true)}><ZoomIn size={18} /></button></span></header><Board slots={r.board} age={r.age} fit zoomed={zoomed} selected={current.card} onSelect={setCard} /></section>} actions={actions} />}
   </div>
-  {isMobile && panel === 'decision' && current.card && <Dialog title={buildings[current.card]?.name ?? '建筑详情'} onClose={() => setPanel(undefined)} footer={<><ActionButton onClick={cancel}>取消选择</ActionButton>{confirmBuilding}</>}>{decision}</Dialog>}
+  {isMobile && panel === 'decision' && current.card && <Dialog title={buildings[current.card]?.name ?? '建筑详情'} contentSizing="stable" onClose={() => setPanel(undefined)} footer={<><ActionButton onClick={cancel}>取消选择</ActionButton>{confirmBuilding}</>}>{decision}</Dialog>}
   {cityID && <Dialog title={`${playerName(cityID, r.players)}的文明`} wide placement="center" onClose={() => setCityID('')}><CityPanel city={data.playerData[cityID]} /></Dialog>}
   {panel === 'resources' && <Dialog title="我的每回合资源产能" placement="center" onClose={() => setPanel(undefined)}><ResourceDetails board={me} /></Dialog>}
   {panel === 'tools' && <Dialog title="牌阵与记录" placement="center" onClose={() => setPanel(undefined)}><div className="sw-tools-panel"><ActionButton onClick={() => { setZoomed(false); setPanel(undefined); }}><Scan size={18} />完整牌阵</ActionButton><ActionButton onClick={() => { setZoomed(true); setPanel(undefined); }}><ZoomIn size={18} />放大牌阵</ActionButton><ActionButton onClick={() => setPanel('activity')}>查看对局记录</ActionButton><p>放大后在牌阵内部浏览，使用方向键或触摸滚动。</p></div></Dialog>}
