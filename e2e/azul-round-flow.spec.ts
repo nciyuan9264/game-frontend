@@ -69,10 +69,24 @@ test('Azul last AI placement precedes the wall-first round review', async ({ pag
   await page.setViewportSize({ width: 390, height: 844 }); const stream = await install(page, 'ai_before_settlement');
   const action = fixtures.ai_settled.view.azul.roomData.lastAction!, name = fixtures.ai_settled.view.azul.roomData.players[action.playerID].displayName;
   const dialog = page.getByRole('dialog', { name: `${name}的本回合` }); await expect(dialog).toBeVisible();
-  const sheet = (await dialog.elementHandle())!; stream.send('ai_settled');
-  await expect(dialog.locator('[data-azul-take-stage]')).toHaveAttribute('data-azul-take-stage', 'selected');
-  await expect(dialog.locator('[data-azul-take-stage]')).toHaveAttribute('data-azul-take-stage', 'placing');
-  expect(await sheet.evaluate(node => node.isConnected)).toBe(true);
+  // Record short-lived stages in the browser; interval polling can miss placement.
+  await dialog.evaluate(sheet=>{
+    const state={stages:[] as string[],connectedDuringPlacement:false};
+    (window as unknown as {azulRoundStages:typeof state}).azulRoundStages=state;
+    const capture=()=>{
+      const stage=sheet.querySelector('[data-azul-take-stage]')?.getAttribute('data-azul-take-stage');
+      if(stage&&state.stages.at(-1)!==stage)state.stages.push(stage);
+      if(stage==='placing')state.connectedDuringPlacement=sheet.isConnected;
+    };
+    capture();const observer=new MutationObserver(capture);
+    observer.observe(sheet,{subtree:true,childList:true,attributes:true,attributeFilter:['data-azul-take-stage']});
+  });
+  stream.send('ai_settled');
+  const readStages=()=>page.evaluate(()=>(window as unknown as {azulRoundStages:{stages:string[],connectedDuringPlacement:boolean}}).azulRoundStages);
+  await expect.poll(async()=>(await readStages()).stages).toContain('placing');
+  const observed=await readStages();expect(observed.stages.indexOf('selected')).toBeGreaterThanOrEqual(0);
+  expect(observed.stages.indexOf('placing')).toBeGreaterThan(observed.stages.indexOf('selected'));
+  expect(observed.connectedDuringPlacement).toBe(true);
   await expect(dialog).toHaveCount(0);
   const review = page.getByRole('region', { name: '轮末上墙与计分', exact: true }); await expect(review).toBeVisible();
   const artwork = review.locator('.az-round-artwork'), cards = review.locator('.az-round-summary');
