@@ -9,6 +9,7 @@
     "production"
   ],
   "browserSpecs": [
+    "e2e/carcassonne-stable-board.spec.ts",
     "e2e/room-settings-c.spec.ts",
     "e2e/carcassonne-board-fit.spec.ts",
     "e2e/carcassonne-map-interaction.spec.ts",
@@ -35,6 +36,8 @@
     "e2e/game-session-terminal.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/carcassonne-stable-board.spec.ts",
+    "e2e/carcassonne-meeple-compact.spec.ts",
     "e2e/sevenwonders-result-layout.spec.ts",
     "e2e/yahtzee-motion.spec.ts",
     "e2e/yahtzee-scheme-b.spec.ts",

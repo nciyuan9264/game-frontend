@@ -26,6 +26,7 @@ for (const [width,height] of [[320,568],[360,800],[390,844],[390,430],[767,844],
     if(width<768){
       for(const card of await cards.all())await expect(card).toBeInViewport({ratio:1});
       expect(await body.evaluate(e=>e.scrollHeight-e.clientHeight)).toBeLessThanOrEqual(1);
+      await page.getByRole('button',{name:'适应地图',exact:true}).click();
       await expect.poll(()=>page.locator('.cc-map-viewport > svg > g').evaluate((g,tile)=>{
         const point=new DOMPoint(tile.x*72+36,tile.y*72+36).matrixTransform((g as SVGGraphicsElement).getScreenCTM()!);
         const r=g.closest('svg')!.getBoundingClientRect();return Math.max(Math.abs(point.x-r.x-r.width/2),Math.abs(point.y-r.y-r.height/2));
