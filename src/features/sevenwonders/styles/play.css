@@ -39,7 +39,7 @@
 .sw-board-zoomed::-webkit-scrollbar { display: none; }
 .sw-board-canvas { position: relative; flex: none; min-width: 0; min-height: 0; }
 .sw-slot { position: absolute; padding: 0; border: 0; border-radius: 5px; color: inherit; background: none; text-align: left; cursor: pointer; }
-.sw-slot:disabled { cursor: default; }
+.sw-board .sw-slot:disabled { cursor: default; opacity: 1; }
 .sw-slot > .sw-building { width: 100%; height: 100%; }
 .sw-accessible { box-shadow: 0 0 0 2px #dfc18499; }
 .sw-selected { box-shadow: 0 0 0 3px #acd0af; }
