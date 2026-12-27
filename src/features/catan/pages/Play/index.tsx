@@ -50,7 +50,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const pages = Math.max(1, Math.ceil(options.length / 6)), candidates = options.slice((page % pages) * 6, (page % pages + 1) * 6);
   const choice = candidates.find(option => option.target === selected);
   const clear = () => { setBuilding(undefined); setSelected(undefined); setPage(0); };
-  const submitBuild = () => { if (!active || !choice) return; session.submit(mode === 'robber' ? 'game_move_robber' : 'game_build', mode === 'robber' ? { target: choice.target } : { building: choice.kind, target: choice.target }); };
+  const submitBuild = () => { if (!active || !choice) return; session.submit(mode === 'robber' ? 'game_move_robber' : 'game_build', mode === 'robber' ? { target: choice.target } : { building: choice.kind, target: choice.target }, { onAccepted: clear }); };
   if (d.gameStatus === 'end' && !review) return <Results data={data} enabled={connected} rematchPending={startNextMatchPending} onExit={onLeave} onReview={() => setReview(true)} onRematch={onStartNextMatch} />;
   const rollEvent = d.activityLog.filter(event => event.kind === 'roll').at(-1);
   const diceValues = d.gameStatus === 'roll' ? [0, 0] : d.dice;

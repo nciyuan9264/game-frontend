@@ -81,4 +81,32 @@ describe('Catan dialog completion and information persistence',()=>{
   const next=structuredClone(input.data);next.seq++;next.roomData.phaseVersion++;rerender(<Play {...input} data={next}/>);expect(screen.queryByRole('dialog')).toBeNull();
   next.roomData.turnNumber++;rerender(<Play {...input} data={next}/>);dialog=screen.getByRole('dialog');expect(dialog).toBeTruthy();
  });
+ for(const kind of ['road','settlement','city']){
+  it('restores the normal toolbar after accepted '+kind+' without a phase change',()=>{
+   const {input,sent}=setup();input.data.self!.resources=[5,5,5,5,5];
+   const board=input.data.roomData.board;
+   const target=kind==='road'?board.edges.find(e=>!e.owner)!.id:kind==='city'?board.vertices.find(v=>v.owner===input.data.playerId&&v.level===1)!.id:board.vertices.find(v=>!v.owner)!.id;
+   input.data.roomData.legalBuilds=[{kind,target,cost:kind==='city'?[0,0,0,2,3]:kind==='settlement'?[1,1,1,1,0]:[1,1,0,0,0]}];
+   const {container,rerender}=render(<Play {...input}/>);
+   fireEvent.click(screen.getByRole('button',{name:'建造'+(kind==='road'?'道路':kind==='settlement'?'村庄':'城市')}));
+   fireEvent.click(screen.getByRole('button',{name:'选择候选 A'}));
+   const confirm=kind==='city'?'确认升级城市':'确认建造'+(kind==='road'?'道路':'村庄');
+   fireEvent.click(screen.getByRole('button',{name:confirm}));expect(screen.getByRole('button',{name:confirm})).toBeTruthy();
+   const next=structuredClone(input.data);next.seq++;next.roomData.legalBuilds=[];next.self!.resources=[0,0,0,0,0];
+   act(()=>sent[0].options!.onAccepted!());rerender(<Play {...input} data={next}/>);
+   expect(next.roomData.phaseVersion).toBe(input.data.roomData.phaseVersion);
+   expect(container.querySelector('.ct-command-top')).toBeTruthy();expect(screen.queryByRole('button',{name:confirm})).toBeNull();
+   expect(screen.getByRole('button',{name:'结束回合'})).toBeTruthy();
+  });
+ }
+ it('keeps a rejected build selected and leaves unrelated information open after acceptance',()=>{
+  const {input,sent}=setup();const target=input.data.roomData.board.edges.find(e=>!e.owner)!.id;
+  input.data.roomData.legalBuilds=[{kind:'road',target,cost:[1,1,0,0,0]}];
+  const {rerender}=render(<Play {...input}/>);fireEvent.click(screen.getByRole('button',{name:'建造道路'}));fireEvent.click(screen.getByRole('button',{name:'选择候选 A'}));
+  fireEvent.click(screen.getByRole('button',{name:'确认建造道路'}));input.session.feedback='资源不足';rerender(<Play {...input}/>);
+  expect(screen.getByRole('button',{name:'确认建造道路'})).toBeTruthy();expect(screen.queryByRole('button',{name:'结束回合'})).toBeNull();
+  viewSelf();const dialog=screen.getByRole('dialog',{name:'我的公开信息'});act(()=>sent[0].options!.onAccepted!());
+  expect(screen.getByRole('dialog',{name:'我的公开信息'})).toBe(dialog);
+ });
+
 });
