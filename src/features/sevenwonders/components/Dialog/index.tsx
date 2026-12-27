@@ -9,6 +9,7 @@ export function Dialog({
   onClose = () => {},
   wide,
   className,
+  placement = 'adaptive',
 }: {
   title: string;
   eyebrow?: string;
@@ -17,12 +18,14 @@ export function Dialog({
   onClose?: () => void;
   wide?: boolean;
   className?: string;
+  placement?: 'adaptive' | 'center' | 'bottom';
 }) {
   return <ResponsiveDialog
     title={title}
     eyebrow={eyebrow}
     footer={footer}
     onClose={onClose}
+    placement={placement}
     wide={wide}
     className={className}
   >{children}</ResponsiveDialog>;

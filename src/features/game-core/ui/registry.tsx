@@ -282,6 +282,8 @@ const capabilities: Record<GameUIID, GameUIConfig['play']['capabilities']> = {
     "result"
   ],
   "sevenwonders": [
+    "settings",
+    "activity",
     "rules"
   ],
   "sixnimmt": [
@@ -322,9 +324,9 @@ export const gameUIRegistry = Object.fromEntries(gameCatalog.map(game => {
    layout: game.key === 'acquire' ? 'board-with-two-rails' : tableGames.has(game.key) ? 'table' : 'board-with-sidebar',
    capabilities: capabilities[game.key],
    heightPriority: {
-    essential: ['board', 'current-task', 'primary-action'], secondary: ['player-details', 'activity', 'quick-reference'],
+    essential: game.key === 'sevenwonders' ? ['board', 'resource-production', 'current-task', 'primary-action'] : ['board', 'current-task', 'primary-action'], secondary: ['player-details', 'activity', 'quick-reference'],
     decorative: ['caption', 'large-artwork', 'legend'],
-    compact: game.key === 'acquire' ? '合并行情与玩家摘要，隐藏装饰说明，使用棋盘可用宽高' : game.key === 'yahtzee' ? '保留骰盘与确认区，计分类别内部滚动' : game.key === 'carcassonne' || game.key === 'catan' || game.key === 'tickettoride' ? '地图局部视口，操作明细内部滚动，保留确认行动' : '隐藏装饰与重复说明，次要信息进入固定能力面板',
+    compact: game.key === 'sevenwonders' ? '固定保留玩家、五种产能与行动；完整奇迹/日志进入弹窗，牌阵按可用宽高适配并可局部放大' : game.key === 'acquire' ? '合并行情与玩家摘要，隐藏装饰说明，使用棋盘可用宽高' : game.key === 'yahtzee' ? '保留骰盘与确认区，计分类别内部滚动' : game.key === 'carcassonne' || game.key === 'catan' || game.key === 'tickettoride' ? '地图局部视口，操作明细内部滚动，保留确认行动' : '隐藏装饰与重复说明，次要信息进入固定能力面板',
    },
   },
  };
