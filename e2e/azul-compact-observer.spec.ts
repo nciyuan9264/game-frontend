@@ -7,6 +7,7 @@ type Packet = { roomID: string; matchID: string; seq: number; view: { azul: Game
 const fixtures = {
   ...JSON.parse(readFileSync(new URL('./fixtures/azul-observer.json', import.meta.url), 'utf8')),
   ...JSON.parse(readFileSync(new URL('./fixtures/azul-motion.json', import.meta.url), 'utf8')),
+  ...JSON.parse(readFileSync(new URL('./fixtures/azul-round-flow.json', import.meta.url), 'utf8')),
 } as Record<string, Packet>;
 async function install(page: Page, initial = '4_initial') {
   const p = fixtures[initial], v = p.view.azul;
@@ -14,7 +15,7 @@ async function install(page: Page, initial = '4_initial') {
   await page.route('**/pam-api/**', route => {
     const data = route.request().url().includes('/auth/profile')
       ? { user_id: v.playerId, display_name: '你', avatar: '', roles: ['player'] }
-      : { roomID: p.roomID, gameType: 'azul', ownerPlayerID: v.playerId, maxPlayers: 4, status: 'playing', visibility: 'private', currentMatchID: p.matchID,
+      : { roomID: p.roomID, gameType: 'azul', ownerPlayerID: v.ownerID, maxPlayers: 4, status: 'playing', visibility: 'private', currentMatchID: p.matchID,
         players: Object.values(v.roomData.players), metrics: { azul: { progressCurrent: 0, progressTotal: 0 } } };
     return route.fulfill({ json: { status_code: 0, message: 'ok', data } });
   });
@@ -152,7 +153,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(own.locator('header > strong')).toContainText(String(data.playerData[data.playerId].score));
     if (viewport.width < 768) {
       const sourceBox = (await source.boundingBox())!, ownBox = (await own.boundingBox())!;
-      expect(ownBox.y).toBeGreaterThan(sourceBox.y + sourceBox.height);
+      expect(sourceBox.y).toBeGreaterThan(ownBox.y + ownBox.height);
     }
     await own.scrollIntoViewIfNeeded();
     await expect(own.getByRole('heading', { name: '你的作品' })).toBeInViewport();

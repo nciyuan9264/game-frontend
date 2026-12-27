@@ -792,7 +792,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:28Z",
+          "turnDeadline": "2026-12-26T12:01:00.028Z",
           "turnNumber": 17,
           "turnTimeoutMs": 60000
         },
@@ -807,7 +807,7 @@
     "matchID": "preview-azul-r1",
     "roomID": "PREVIEW-AZUL",
     "schemaVersion": 2,
-    "seq": 30,
+    "seq": 33,
     "type": "ROOM_SYNC",
     "view": {
       "azul": {
@@ -1492,12 +1492,12 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:30Z",
+          "turnDeadline": "2026-12-26T12:01:00.033Z",
           "turnNumber": 18,
           "turnTimeoutMs": 60000
         },
         "roomID": "PREVIEW-AZUL",
-        "seq": 30,
+        "seq": 33,
         "type": "ROOM_SYNC",
         "visibility": "public"
       }

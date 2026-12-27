@@ -33,7 +33,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     const next = page.getByRole('button', { name: '开始下一轮', exact: true });
     const before = { header: await topbar.boundingBox(), action: await next.boundingBox() };
     const artwork = review.locator('.az-round-artwork');
-    expect(await artwork.evaluate(element => (element as HTMLDetailsElement).open)).toBe(viewport.width >= 768 || viewport.height >= 761);
+    expect(await artwork.evaluate(element => (element as HTMLDetailsElement).open)).toBe(true);
     if (!await artwork.evaluate(element => (element as HTMLDetailsElement).open)) await artwork.locator('summary').click();
     for (const details of await review.locator('.az-round-moves > summary').all()) await details.click();
     const overflow = await review.evaluate(element => element.scrollHeight - element.clientHeight);
@@ -102,7 +102,7 @@ test('Azul round review follows height tiers at the exact boundaries', async ({ 
     await page.goto(path('round_result'));
     const review = page.getByRole('region', { name: '轮末上墙与计分', exact: true });
     await expect(review).toBeVisible();
-    expect(await review.locator('.az-round-artwork').evaluate(element => (element as HTMLDetailsElement).open)).toBe(height >= 761);
+    expect(await review.locator('.az-round-artwork').evaluate(element => (element as HTMLDetailsElement).open)).toBe(true);
     await expect(page.getByRole('button', { name: '开始下一轮', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
   }

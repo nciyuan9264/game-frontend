@@ -5,7 +5,7 @@ import { Tile } from '../Artwork';
 import { colorNames, penalties, wallColor, wallColumn, type Board, type MoveOption } from '../../model/types';
 import { MotionNumber, useWallEntrance } from '../PlayMotion';
 
-export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false, observedAction, playerID, motionMoves }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean; observedAction?: AzulAction; playerID?: string; motionMoves?: AzulWallMove[] }) {
+export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false, observedAction, playerID, motionMoves, takePhase, floorStart }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean; observedAction?: AzulAction; playerID?: string; motionMoves?: AzulWallMove[]; takePhase?: 'selected' | 'placing' | 'landed'; floorStart?: number }) {
   const ref = useRef<HTMLElement>(null);
   useWallEntrance(ref, playerID, motionMoves ?? moves);
   const previewFloor = [...board.floor, ...(selection?.first ? [5] : []), ...Array<number>(selection?.overflow ?? 0).fill(selection?.color ?? 0)].slice(0, 7);
@@ -20,7 +20,8 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
             const full = index >= row + 1 - line.count;
             const ghost = picked && !full && index >= row + 1 - line.count - selection.placed;
             const recent = observedAction?.row === row && full && index < row + 1 - line.count + observedAction.placed;
-            return <Tile key={index} color={full ? line.color : selection?.color} blank={!full && !ghost} ghost={ghost} label={labels} recent={recent} />;
+            const staged = recent && takePhase && takePhase !== 'landed';
+            return <Tile key={index} color={full ? line.color : selection?.color} blank={!full && !ghost || staged && takePhase === 'selected'} ghost={ghost} label={labels} recent={recent && takePhase !== 'selected'} arriving={!!staged && takePhase === 'placing'} />;
           })}</span>
         </button><ChevronRight size={15} /><div className="az-wall-row">{board.wall[row].map((full, col) => {
           const pending = picked && selection.complete && wallColumn(row, selection.color) === col;
@@ -36,7 +37,10 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
       {selection?.first && <span title="先手标记占一格地板，下一轮由你先选">下轮先手</span>}
     </div></div>
     <button type="button" className={`az-floor ${selection?.row === -1 ? 'az-floor-selected' : ''} ${observedAction && (observedAction.row < 0 || observedAction.overflow > 0) ? 'az-floor-observed' : ''}`} disabled={!onRow} aria-label="全部放入地板行" aria-pressed={selection?.row === -1} onClick={() => onRow?.(-1)}>
-      {penalties.map((cost, index) => <span key={index}><small>−{cost}</small><Tile color={previewFloor[index]} blank={previewFloor[index] === undefined} first={previewFloor[index] === 5} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} /></span>)}
+      {penalties.map((cost, index) => {
+        const staged = takePhase && takePhase !== 'landed' && floorStart != null && index >= floorStart && index < board.floor.length;
+        return <span key={index}><small>−{cost}</small><Tile color={previewFloor[index]} blank={previewFloor[index] === undefined || !!staged && takePhase === 'selected'} first={previewFloor[index] === 5 && !(staged && takePhase === 'selected')} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} arriving={!!staged && takePhase === 'placing'} /></span>;
+      })}
     </button>
   </section>;
 }

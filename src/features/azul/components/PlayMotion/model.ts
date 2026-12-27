@@ -1,5 +1,6 @@
 import type { AzulAction, AzulWallMove } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
+import type { Board } from '../../model/types';
 
 export interface Point { x: number; y: number; size: number }
 export interface Anchor { selector?: string; fallback: Point }
@@ -17,6 +18,17 @@ export interface Scene {
   boardPlayer?: string;
   origin?: Point;
   geometry: Map<string, Point>;
+  pickDelay?: number;
+  roundEnding?: boolean;
+  visualBoard?: Board;
+}
+
+// A visual pre-wall frame using only a previously public board and the confirmed
+// placement counts. It neither decides legality nor calculates a score.
+export function beforeWallBoard(board: Board, action: AzulAction): Board {
+  const lines = board.lines.map(line => ({ ...line }));
+  if (action.row >= 0 && action.placed > 0) lines[action.row] = { color: action.color, count: lines[action.row].count + action.placed };
+  return { ...board, lines, wall: board.wall.map(row => [...row]), floor: [...board.floor, ...(action.first ? [5] : []), ...Array<number>(action.overflow).fill(action.color)].slice(0, 7) };
 }
 
 const escapeID = (id: string) => typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(id) : id.replace(/["\\]/g, '\\$&');
@@ -83,6 +95,7 @@ export function buildPlan(scene: Scene, root: HTMLElement, mobile: boolean): Pla
   const anchor = (selector: string, fallback?: Point): Anchor => ({ selector, fallback: visiblePoint(root, selector) ?? scene.geometry.get(selector) ?? fallback ?? { x: innerWidth / 2, y: innerHeight / 2, size: 28 } });
   const gold = getComputedStyle(root).getPropertyValue('--game-accent').trim() || '#edc585';
   if (scene.kind === 'take' && scene.action) {
+    const pickDelay = scene.pickDelay ?? 0;
     const a = scene.action, id = a.playerID;
     const board = scene.before.playerData[id];
     if (!board || !root.querySelector(boardSelector(id))) return plan;
@@ -97,17 +110,17 @@ export function buildPlan(scene: Scene, root: HTMLElement, mobile: boolean): Pla
       const selector = floor ? floorSelector(id, slot) : patternSelector(id, a.row, slot);
       if (!visiblePoint(root, selector)) continue;
       const target = anchor(selector);
-      const delay = i * (count > 8 ? 24 : 44), duration = mobile ? 460 : 540;
+      const delay = pickDelay + i * (count > 8 ? 24 : 44), duration = mobile ? 460 : 540;
       plan.flights.push({ from: { fallback: { ...origin, x: origin.x + (i % 3 - 1) * 5 } }, to: target, color: a.color, delay, duration, arc: floor ? 30 : mobile ? 42 : 90, fade: floor && firstFloor + i - a.placed >= 7 });
       plan.sparks.push({ anchor: target, delay: delay + duration, color: floor ? '#e2af78' : gold, count: mobile ? 12 : 20, floor });
       plan.duration = Math.max(plan.duration, delay + duration + 560);
     }
     if (a.first && board.floor.length < 7) {
       const target = anchor(floorSelector(id, board.floor.length));
-      plan.flights.push({ from: { fallback: origin }, to: target, color: 5, delay: 60, duration: 420, arc: 30 });
+      plan.flights.push({ from: { fallback: origin }, to: target, color: 5, delay: pickDelay + 60, duration: 420, arc: 30 });
     }
     const label = a.row < 0 ? floorSelector(id, Math.min(6, board.floor.length)) : patternSelector(id, a.row, a.row);
-    if (visiblePoint(root, label)) plan.labels.push({ anchor: anchor(label), delay: 540, text: a.row < 0 ? `地板 ${a.count} 块` : `放入 ${a.placed} 块` });
+    if (visiblePoint(root, label)) plan.labels.push({ anchor: anchor(label), delay: pickDelay + 540, text: a.row < 0 ? `地板 ${a.count} 块` : `放入 ${a.placed} 块` });
     // Only draw the unchosen colors if the real center is visible on this table.
     if (a.source >= 0) scene.before.roomData.factories[a.source].filter(color => color !== a.color).forEach((color, index) => {
       const to = `.az-center-groups [data-azul-color="${color}"] .az-tile`;

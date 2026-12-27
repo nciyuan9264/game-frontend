@@ -13,6 +13,7 @@
   &[open] { display: flex; flex-direction: column; animation: dialogIn .18s ease both; }
   &::backdrop { background: var(--game-dialog-backdrop, #030a11b8); backdrop-filter: blur(7px); }
 }
+.dialog.dialog[data-game-dialog-sizing='stable'] { height: var(--game-dialog-stable-height, fit-content); }
 .dialog .header {
   position: relative; padding: 25px 28px 21px;
   border-bottom: 1px solid var(--game-dialog-line, #3b515c80); flex-shrink: 0;

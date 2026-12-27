@@ -21,6 +21,8 @@ export interface ResponsiveDialogProps {
   placement?: 'adaptive' | 'bottom' | 'center';
   gameType?: GameUIID;
   contentLayout?: 'default' | 'stack';
+  contentSizing?: 'content' | 'stable';
+  contentKey?: string;
 }
 
 export function ResponsiveDialog({
@@ -36,6 +38,8 @@ export function ResponsiveDialog({
   placement = 'adaptive',
   gameType,
   contentLayout = 'default',
+  contentSizing = 'content',
+  contentKey,
 }: ResponsiveDialogProps) {
   const context = useGameUI();
   const viewport = useGameViewport();
@@ -58,7 +62,22 @@ export function ResponsiveDialog({
     };
   }, []);
 
-  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1} data-game-dialog data-game-dialog-placement={placement} data-game-dialog-content-layout={contentLayout}
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || contentSizing !== 'stable') return;
+    dialog.style.removeProperty('--game-dialog-stable-height');
+    const height = dialog.getBoundingClientRect().height;
+    if (height > 0) dialog.style.setProperty('--game-dialog-stable-height', `${height}px`);
+  }, [contentSizing, viewport.width, viewport.height]);
+
+  useLayoutEffect(() => {
+    if (contentKey) {
+      const body = dialogRef.current?.querySelector<HTMLElement>('[data-game-dialog-body]');
+      if (body) body.scrollTop = 0;
+    }
+  }, [contentKey]);
+
+  return <dialog ref={dialogRef} aria-labelledby={titleId} tabIndex={-1} data-game-dialog data-game-dialog-placement={placement} data-game-dialog-content-layout={contentLayout} data-game-dialog-sizing={contentSizing}
     style={{...config ? gameThemeStyle(config) : {}, ...viewportStyle(viewport)}}
     onClick={event => {
       if (!dismissible || event.target !== event.currentTarget) return;

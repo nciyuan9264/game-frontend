@@ -230,3 +230,5 @@ GameFinalResult.presentation="standard" 提供完整的标题/排名/分项/行�
 GameFinalResultHero 接收 mark/kicker/title/description；GameFinalResultStandings 接收 title 与玩家的 id/rank/name/avatar/value/unit/self。共享层拥有图标、姓名和分数轨道；游戏只传真实数据、主题和图形。不能只接外框后留下未排版的 Hero 或 inline 排名行。
 
 Seven Wonders 已迁移；其他游戏仍使用默认 legacy presentation 及原有主题排版，本次未改造其领域结算。新游戏优先 standard，新组件从 GameUI 公共入口导出。发布门禁和构建的归属见 [前端发布](frontend-release.md)，禁止在上传 CI 重复执行。
+
+`ResponsiveDialog.contentSizing="stable"` 在本次打开期间保持外框高度，视口变化时重新适配；`contentKey` 更新只重置正文滚动，不重建原生 modal。Azul 观察/作品弹窗使用该组合，默认弹窗仍随内容排版。
