@@ -1,6 +1,6 @@
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
-import { ArrowLeft, CircleAlert, RefreshCw } from 'lucide-react';
+import { CircleAlert, RefreshCw } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { getProfile } from '@/features/game-core/api/auth';
 import { lookupGameRoom } from '@/features/game-core/api/room';
@@ -24,10 +24,7 @@ import { Room } from '../Room';
 import styles from './index.module.less';
 
 function ExitState({ title, message, onLeave }: { title: string; message: string; onLeave: () => void }) {
-  return <GameSessionTerminal><div className={styles.exit}><section role="alert" aria-labelledby="davinci-exit-title">
-    <CircleAlert size={25} /><small>SESSION CLOSED</small><h1 id="davinci-exit-title">{title}</h1><p>{message}</p>
-    <ActionButton variant="primary" onClick={onLeave}><ArrowLeft size={16} />返回大厅</ActionButton>
-  </section></div></GameSessionTerminal>;
+  return <GameSessionTerminal title={title} message={message} onLeave={onLeave} icon={CircleAlert} />;
 }
 
 function Session({ roomID }: { roomID: string }) {

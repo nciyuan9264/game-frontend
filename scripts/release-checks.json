@@ -31,7 +31,8 @@
     "e2e/sevenwonders-layout.spec.ts",
     "e2e/sevenwonders-shared-regression.spec.ts",
     "e2e/sevenwonders-live.spec.ts",
-    "e2e/tickettoride-ticket-choice.spec.ts"
+    "e2e/tickettoride-ticket-choice.spec.ts",
+    "e2e/game-session-terminal.spec.ts"
   ],
   "productionSpecs": [
     "e2e/sevenwonders-result-layout.spec.ts",
@@ -45,6 +46,7 @@
     "e2e/game-room-card.spec.ts",
     "e2e/yahtzee-audio.spec.ts",
     "e2e/sevenwonders-layout.spec.ts",
-    "e2e/tickettoride-ticket-choice.spec.ts"
+    "e2e/tickettoride-ticket-choice.spec.ts",
+    "e2e/game-session-terminal.spec.ts"
   ]
 }

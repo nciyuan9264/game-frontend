@@ -1,6 +1,6 @@
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
-import { ArrowLeft, RefreshCw, Route } from 'lucide-react';
+import { RefreshCw, Route } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
@@ -34,12 +34,7 @@ const ExitState = ({
   message: string;
   onLeave: () => void;
   onRetry?: () => void;
-}) => <GameSessionTerminal><div className="fs-session-exit" role="alert"><Route size={34} />
-  <span className="fs-eyebrow">SESSION CLOSED</span><h1>{title}</h1>
-  <p>{message}</p><div>{onRetry && <ActionButton onClick={onRetry}>
-    <RefreshCw size={14} />重新验证</ActionButton>}
-    <ActionButton variant="primary" onClick={onLeave}>
-      <ArrowLeft size={15} />返回大厅</ActionButton></div></div></GameSessionTerminal>;
+}) => <GameSessionTerminal title={title} message={message} onLeave={onLeave} onRetry={onRetry} icon={Route} />;
 
 const Session = ({ roomID }: { roomID: string }) => {
   const loadTarget = useCallback(async () => {

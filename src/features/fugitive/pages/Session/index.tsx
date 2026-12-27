@@ -1,8 +1,6 @@
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import {
-  ArrowLeft,
-  RefreshCw,
   Route,
 } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
@@ -37,14 +35,7 @@ function ExitState({
   onLeave: () => void;
   onRetry?: () => void;
 }) {
-  return <GameSessionTerminal><main className="page-content"><div className="empty-state" role="alert">
-    <Route size={34} /><span className="eyebrow">SESSION CLOSED</span>
-    <h1>{title}</h1><p>{message}</p>
-    <div>{onRetry && <button className="button secondary" type="button" onClick={onRetry}>
-      <RefreshCw size={14} />重新连接</button>}
-      <button className="button primary" type="button" onClick={onLeave}>
-        <ArrowLeft size={15} />返回大厅</button></div>
-  </div></main></GameSessionTerminal>;
+  return <GameSessionTerminal title={title} message={message} onLeave={onLeave} onRetry={onRetry} icon={Route} />;
 }
 
 function Session({ roomID }: { roomID: string }) {
