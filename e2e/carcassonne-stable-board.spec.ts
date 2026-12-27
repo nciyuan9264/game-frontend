@@ -122,6 +122,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       await expect.poll(() => svg.evaluate(e => Math.max(Math.abs((e as SVGSVGElement).viewBox.baseVal.width - e.getBoundingClientRect().width), Math.abs((e as SVGSVGElement).viewBox.baseVal.height - e.getBoundingClientRect().height)))).toBeLessThanOrEqual(1);
       await page.setViewportSize({ width, height }); camera = (await measure()).camera;
       await expect.poll(async () => (await measure()).board.height).toBe(original.board.height);
+      await expect.poll(() => svg.evaluate(e => Math.max(Math.abs((e as SVGSVGElement).viewBox.baseVal.width - e.getBoundingClientRect().width), Math.abs((e as SVGSVGElement).viewBox.baseVal.height - e.getBoundingClientRect().height)))).toBeLessThanOrEqual(1);
       camera = (await measure()).camera; await stable('viewport restored');
       await page.screenshot({ path: info.outputPath('village.png') });
       await info.attach('stable-board.json', { body: JSON.stringify({ painted, original, samples, idleUnique: new Set(idle).size }, null, 2), contentType: 'application/json' });

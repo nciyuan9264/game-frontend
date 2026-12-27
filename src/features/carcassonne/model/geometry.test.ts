@@ -37,4 +37,7 @@ describe('Carcassonne catalogue geometry', () => {
     expect(containsFeature(band, { id: 'field:0', kind: 'field' }, { x: 90, y: 50 })).toBe(true);
     expect(containsFeature(band, { id: 'field:1', kind: 'field' }, { x: 10, y: 50 })).toBe(true);
   });
+  it('does not extend a city wall past its SVG flat endpoint into the farm', () => {
+    expect(containsFeature({ type: 'M', rot: 2, x: 0, y: 0 }, { id: 'field:0', kind: 'field' }, { x: 91.5, y: 75.5 })).toBe(true);
+  });
 });

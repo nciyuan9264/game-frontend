@@ -78,7 +78,7 @@ export function FeatureTint({ tile, feature, color = '#3e7359', ...props }: { ti
         <defs><mask id={`field${uid}`} maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style={{ maskType: 'luminance' }}>
           <path d={field.zone.path} fill="white" />
           {field.holes.map((shape, index) => <path key={`hole${index}`} d={shape.path} fill="black" />)}
-          {geometry.cities.map((shape, index) => <path key={`city${index}`} d={shape.path} transform={rotation(shape.rotation)} fill="black" />)}
+          {geometry.cities.map((shape, index) => <g key={`city${index}`} transform={rotation(shape.rotation)}><path d={shape.path} fill="black" /><path d={shape.wall} fill="none" stroke="black" strokeWidth="4.3" /></g>)}
           {geometry.roads.map((shape, index) => <path key={`road${index}`} d={shape.path} fill="none" stroke="black" strokeWidth={ROAD_WIDTH} />)}
           {geometry.obstacles.map((shape, index) => <path key={`obstacle${index}`} d={shape.path} fill="black" />)}
         </mask></defs>
