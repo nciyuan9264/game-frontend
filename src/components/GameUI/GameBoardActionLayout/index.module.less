@@ -10,6 +10,13 @@
 .panel.panel { display: grid; min-width: 0; min-height: 0; grid-template-rows: minmax(0, 1fr) auto; gap: var(--game-action-panel-gap, 8px); }
 .body { min-height: 0; padding: 0 1px; }
 .primary { min-width: 0; min-height: 44px; display: flex; align-items: stretch; > * { width: 100%; min-height: 44px; } }
+@media (min-width: 768px) {
+  .layout.layout[data-game-board-action-variant='sidebar'] {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .layout[data-game-board-action-variant='sidebar'] .actions > * { height: 100%; min-height: 0; }
+}
 @media (max-width: 767px) {
   .layout.layout {
     grid-template-rows: minmax(0, 1fr) minmax(0, min(var(--game-board-action-normal, 248px), 60%));
