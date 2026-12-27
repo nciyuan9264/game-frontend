@@ -11,5 +11,6 @@
 .tr-own-tickets h3 { margin:0; font-size:15px; }
 
 .tr-ticket-choice-footer{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--game-match-control-gap,8px)}.tr-ticket-choice-footer>span{grid-column:1/-1;font-size:12px;font-variant-numeric:tabular-nums}.tr-ticket-choice-footer>button{min-width:0;min-height:44px;padding:8px;font-size:12px}.tr-ticket-choice-footer>button>span{gap:6px}
+.tr-pending-ticket-cue{font-size:12px}
 
 .tr-owned-ticket-list .tr-ticket-card{color:#30473e}.tr-owned-ticket-list .tr-ticket-card small{color:#596947}.tr-map-top .tr-map-identity{min-width:0;flex:1}.tr-map-identity b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tr-map-scale{flex:none}

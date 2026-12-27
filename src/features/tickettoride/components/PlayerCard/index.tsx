@@ -27,7 +27,7 @@ export function PlayerCard({ player, stats, name, own, current, mobile, ticketCo
       {mobile ? <>
         <span>{stats?.trains ?? '—'} 车厢</span>
         <span>{stats?.handCount ?? '—'} 牌</span>
-        {own ? <span className="tr-ticket-cue"><GameIconLabel icon={<Ticket size={11} />}>{ticketSelectionMinimum!=null?'继续选票':`票夹 ${ticketCount}`}</GameIconLabel><ChevronRight size={11} /></span>
+        {own ? <span className={`tr-ticket-cue ${ticketSelectionMinimum!=null?'tr-pending-ticket-cue':''}`}><GameIconLabel icon={<Ticket size={11} />}>{ticketSelectionMinimum!=null?'继续选票':`票夹 ${ticketCount}`}</GameIconLabel><ChevronRight size={11} /></span>
           : <span>{stats?.ticketCount ?? '—'} 票</span>}
       </> : <>{stats?.trains ?? '—'} 节车厢 · {stats?.handCount ?? '—'} 张牌</>}
     </span>
