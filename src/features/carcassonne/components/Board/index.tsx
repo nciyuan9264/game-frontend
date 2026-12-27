@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
+import { useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
 import type { CarcassonneClaim, CarcassonneRegion } from '@/api/generated/game-platform';
 import { TileArt, Meeple, FeatureTint, featurePosition } from '../Artwork';
@@ -12,38 +12,48 @@ export interface BoardProps extends HTMLAttributes<HTMLElement> {
 }
 export function Board({ tiles, claims, order, options = [], selected, highlight, onPick, minTileSize = 0, focusTile, className = '', ...props }: BoardProps) {
   const container = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 600, height: 400 });
-  const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const [camera, setCamera] = useState<{ x:number; y:number; scale:number }>();
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const drag = useRef({ moved: false, distance: 0 });
   const all = tiles.concat(options, selected ? [selected] : []);
-  const minX = Math.min(...all.map(tile => tile.x), -1); const maxX = Math.max(...all.map(tile => tile.x), 1);
-  const minY = Math.min(...all.map(tile => tile.y), -1); const maxY = Math.max(...all.map(tile => tile.y), 1);
-  const boundsCenter = { x: (minX + maxX + 1) * 36, y: (minY + maxY + 1) * 36 };
-  const fitScale = Math.max(.01, Math.min(Math.max(1, size.width - 32) / ((maxX - minX + 1) * 72), Math.max(1, size.height - 32) / ((maxY - minY + 1) * 72), 1.8));
+  const minX = Math.min(...all.map(tile => tile.x), -1), maxX = Math.max(...all.map(tile => tile.x), 1);
+  const minY = Math.min(...all.map(tile => tile.y), -1), maxY = Math.max(...all.map(tile => tile.y), 1);
   const minimumScale = minTileSize / 72;
-  const baseScale = Math.max(minimumScale, fitScale);
-  const scale = Math.max(minimumScale, baseScale * camera.scale);
-  const focusKey = focusTile ? `${focusTile.x},${focusTile.y}` : '';
-  useEffect(() => { if (focusKey) setCamera({ x:0, y:0, scale:1 }); }, [focusKey]);
-  // At touch scale, frame a legal location when the whole map cannot fit.
-  const center = focusTile ? { x: focusTile.x * 72 + 36, y: focusTile.y * 72 + 36 } : fitScale < minimumScale && options[0]
-    ? { x: options[0].x * 72 + 36, y: options[0].y * 72 + 36 } : boundsCenter;
-  useEffect(() => { if (!container.current) return; const observer = new ResizeObserver(entries => { const rect = entries[0].contentRect; setSize({ width: Math.max(1, rect.width), height: Math.max(1, rect.height) }); }); observer.observe(container.current); return () => observer.disconnect(); }, []);
-  const zoom = (factor: number) => setCamera(previous => ({ ...previous, scale: Math.max(.35, Math.min(4, previous.scale * factor)) }));
+  const fitScale = Math.max(.01, minimumScale, Math.min(Math.max(1,size.width-32)/((maxX-minX+1)*72), Math.max(1,size.height-32)/((maxY-minY+1)*72),1.8));
+  const fit = { x:(minX+maxX+1)*36, y:(minY+maxY+1)*36, scale:fitScale };
+  if(focusTile){fit.x=focusTile.x*72+36;fit.y=focusTile.y*72+36;}
+  else if(fitScale===minimumScale&&options[0]){fit.x=options[0].x*72+36;fit.y=options[0].y*72+36;}
+  const view = camera ?? fit;
+  const {x:fitX,y:fitY,scale:fitZoom}=fit;
+  // A new viewport may move the screen center; game updates keep the world camera.
+  useLayoutEffect(()=>{if(size.width&&size.height)setCamera(previous=>previous??{x:fitX,y:fitY,scale:fitZoom});},[size.width,size.height,fitX,fitY,fitZoom]);
+  useLayoutEffect(()=>{
+    const node=container.current;if(!node)return;
+    let frame=0;
+    const measure=()=>{frame=0;const r=node.getBoundingClientRect();if(r.width<1||r.height<1)return;
+      const next={width:Math.round(r.width*64)/64,height:Math.round(r.height*64)/64};
+      setSize(previous=>Math.abs(previous.width-next.width)<.5&&Math.abs(previous.height-next.height)<.5?previous:next);
+    };
+    const schedule=()=>{if(!frame)frame=requestAnimationFrame(measure)};
+    measure();const observer=new ResizeObserver(schedule);observer.observe(node);window.addEventListener('resize',schedule);
+    return()=>{observer.disconnect();window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)};
+  },[]);
+  const zoom = (factor:number)=>setCamera(previous=>{const current=previous??fit;return{...current,scale:Math.max(Math.max(.1,minimumScale),Math.min(7,current.scale*factor))}});
+  const pan = (dx:number,dy:number)=>setCamera(previous=>{const current=previous??fit;return{...current,x:current.x-dx/current.scale,y:current.y-dy/current.scale}});
   const label = (index: number) => index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
-  return <section {...props} className={`cc-map ${className}`} aria-label={props['aria-label'] ?? '拼城地图'}><div className="cc-map-toolbar"><span>{tiles.length} 块地 · 拖动查看</span><nav><button type="button" aria-label="缩小地图" disabled={minTileSize > 0 && scale <= minimumScale + .001} onClick={() => zoom(.8)}><Minus size={17} /></button><button type="button" aria-label="适应地图" onClick={() => setCamera({ x: 0, y: 0, scale: 1 })}><Focus size={17} /></button><button type="button" aria-label="放大地图" onClick={() => zoom(1.25)}><Plus size={17} /></button></nav></div>
-    <div ref={container} className="cc-map-viewport"><svg viewBox={`0 0 ${size.width} ${size.height}`} aria-label="地图地块和可放置位置" role="img" onWheel={event => { event.preventDefault(); if (event.ctrlKey) zoom(event.deltaY < 0 ? 1.08 : .92); else setCamera(previous => ({ ...previous, x: previous.x - event.deltaX, y: previous.y - event.deltaY })); }}
+  return <section {...props} className={`cc-map ${className}`} aria-label={props['aria-label'] ?? '拼城地图'}><div className="cc-map-toolbar"><span>{tiles.length} 块地 · 拖动查看</span><nav><button type="button" aria-label="缩小地图" disabled={minTileSize > 0 && view.scale <= minimumScale + .001} onClick={() => zoom(.8)}><Minus size={17} /></button><button type="button" aria-label="适应地图" onClick={() => setCamera(fit)}><Focus size={17} /></button><button type="button" aria-label="放大地图" onClick={() => zoom(1.25)}><Plus size={17} /></button></nav></div>
+    <div ref={container} className="cc-map-viewport"><svg viewBox={`0 0 ${Math.max(1,size.width)} ${Math.max(1,size.height)}`} aria-label="地图地块和可放置位置" role="img" onWheel={event => { event.preventDefault(); if (event.ctrlKey) zoom(event.deltaY < 0 ? 1.08 : .92); else pan(-event.deltaX,-event.deltaY); }}
       onPointerDown={event => { const point = { x: event.clientX, y: event.clientY }; if (!pointers.current.size) drag.current = { moved: false, distance: 0 }; pointers.current.set(event.pointerId, point); if (pointers.current.size > 1) drag.current.moved = true; event.currentTarget.setPointerCapture(event.pointerId); }}
-      onPointerMove={event => { const old = pointers.current.get(event.pointerId); if (!old) return; const next = { x: event.clientX, y: event.clientY }; const dx = next.x - old.x, dy = next.y - old.y; drag.current.distance += Math.hypot(dx, dy); if (drag.current.distance > 6) drag.current.moved = true; const other = [...pointers.current.entries()].find(([id]) => id !== event.pointerId)?.[1]; if (other) { drag.current.moved = true; const before = Math.hypot(old.x - other.x, old.y - other.y), after = Math.hypot(next.x - other.x, next.y - other.y); if (before > 0) zoom(after / before); } else setCamera(previous => ({ ...previous, x: previous.x + dx, y: previous.y + dy })); pointers.current.set(event.pointerId, next); }}
+      onPointerMove={event => { const old = pointers.current.get(event.pointerId); if (!old) return; const next = { x: event.clientX, y: event.clientY }; const dx = next.x - old.x, dy = next.y - old.y; drag.current.distance += Math.hypot(dx, dy); if (drag.current.distance > 6) drag.current.moved = true; const other = [...pointers.current.entries()].find(([id]) => id !== event.pointerId)?.[1]; if (other) { drag.current.moved = true; const before = Math.hypot(old.x - other.x, old.y - other.y), after = Math.hypot(next.x - other.x, next.y - other.y); if (before > 0) zoom(after / before); } else pan(dx,dy); pointers.current.set(event.pointerId, next); }}
       onPointerUp={event => { const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-map-candidate]'); const index = Number(target?.getAttribute('data-map-candidate')); if (pointers.current.has(event.pointerId) && target && !drag.current.moved && options[index]) onPick?.(options[index]); pointers.current.delete(event.pointerId); if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={event => pointers.current.delete(event.pointerId)}>
-      <g transform={`translate(${size.width / 2 + camera.x} ${size.height / 2 + camera.y}) scale(${scale}) translate(${-center.x} ${-center.y})`}>
-        {tiles.map(tile => <g key={`${tile.x},${tile.y}`} transform={`translate(${tile.x * 72} ${tile.y * 72})`}><foreignObject x={1} y={1} width={70} height={70}><TileArt type={tile.type} rot={tile.rot} /></foreignObject></g>)}
-        {highlight?.parts.map(part => <g key={part.key} transform={`translate(${part.tile.x * 72} ${part.tile.y * 72})`}><foreignObject x={1} y={1} width={70} height={70}><FeatureTint tile={part.tile} feature={part.feature} /></foreignObject></g>)}
+      {size.width>0&&size.height>0&&<g transform={`translate(${size.width/2} ${size.height/2}) scale(${view.scale}) translate(${-view.x} ${-view.y})`}>
+        {tiles.map(tile => <g key={`${tile.x},${tile.y}`} transform={`translate(${tile.x * 72} ${tile.y * 72})`}><TileArt x={1} y={1} width={70} height={70} type={tile.type} rot={tile.rot} /></g>)}
+        {highlight?.parts.map(part => <g key={part.key} transform={`translate(${part.tile.x * 72} ${part.tile.y * 72})`}><FeatureTint x={1} y={1} width={70} height={70} tile={part.tile} feature={part.feature} /></g>)}
         {options.map((tile, index) => <g key={`${tile.x},${tile.y}`} transform={`translate(${tile.x * 72} ${tile.y * 72})`} data-map-candidate={index} role="button" tabIndex={0} aria-label={`地图候选 ${label(index)}`} aria-pressed={selected?.x === tile.x && selected?.y === tile.y} onClick={event => { if (event.detail === 0) onPick?.(tile); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onPick?.(tile); } }} style={{ cursor: 'pointer' }}><rect x={3} y={3} width={66} height={66} rx={5} fill="#e4e9d9" fillOpacity={.7} stroke="#6f8a60" strokeWidth={1.4} strokeDasharray="4 4" /><circle cx={36} cy={36} r={17} fill="#fffef8" stroke="#6f8a60" /><text x={36} y={41} textAnchor="middle" fill="#365442" fontSize={15} fontWeight={600}>{label(index)}</text></g>)}
-        {selected && <g transform={`translate(${selected.x * 72} ${selected.y * 72})`} pointerEvents="none"><foreignObject x={1} y={1} width={70} height={70}><TileArt type={selected.type} rot={selected.rot} /></foreignObject><rect x={1} y={1} width={70} height={70} rx={4} fill="none" stroke="#b75c3d" strokeWidth={3} /></g>}
-        {claims.map(claim => { const tile = tiles.find(value => value.x === claim.x && value.y === claim.y); const feature = tile && tileFeatures(tile).find(value => value.id === claim.feature); if (!tile || !feature) return null; const position = featurePosition(tile, feature); const index = order.indexOf(claim.owner); return <g key={`${claim.x},${claim.y}|${claim.feature}`} transform={`translate(${tile.x * 72 + position.x * .72 - 9} ${tile.y * 72 + position.y * .72 - 10})`} pointerEvents="none"><foreignObject width={22} height={24}><Meeple size={18} color={COLORS[index]} number={index + 1} lying={feature.kind === 'field'} /></foreignObject></g>; })}
-      </g>
+        {selected && <g transform={`translate(${selected.x * 72} ${selected.y * 72})`} pointerEvents="none"><TileArt x={1} y={1} width={70} height={70} type={selected.type} rot={selected.rot} /><rect x={1} y={1} width={70} height={70} rx={4} fill="none" stroke="#b75c3d" strokeWidth={3} /></g>}
+        {claims.map(claim => { const tile = tiles.find(value => value.x === claim.x && value.y === claim.y); const feature = tile && tileFeatures(tile).find(value => value.id === claim.feature); if (!tile || !feature) return null; const position = featurePosition(tile, feature); const index = order.indexOf(claim.owner); return <g key={`${claim.x},${claim.y}|${claim.feature}`} transform={`translate(${tile.x * 72 + position.x * .72 - 9} ${tile.y * 72 + position.y * .72 - 10})`} pointerEvents="none"><g transform={feature.kind === 'field' ? 'rotate(90 11 12)' : undefined}><Meeple x={0} y={0} width={22} height={24} size={18} color={COLORS[index]} number={index + 1} /></g></g>; })}
+      </g>}
     </svg></div><footer className="cc-map-legend"><span>绿色空位 · 当前方向可放</span><span>陶土边框 · 待确认地块</span></footer>
   </section>;
 }

@@ -14,14 +14,13 @@
 .cc-turn-line { display: flex; align-items: center; gap: 12px; font-size: 12px; }
 .cc-turn-line > span { color: var(--cc-muted); }
 .cc-turn-line > .cc-deck-count { margin-left:auto; flex:none; white-space:nowrap; }
-.cc-play-grid { display: grid; grid-template-columns: minmax(0,1fr) 330px; gap: 18px; min-height: min(65dvh,760px); }
 .cc-map { display: flex; flex-direction: column; min-width: 0; min-height: 300px; overflow: hidden; border: 1px solid #d6ddc9; border-radius: 8px; background: #e9ecde; }
 .cc-map-toolbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #d6ddc9; color: #66735f; font-size: 11px; }
 .cc-map-toolbar nav { display: flex; gap: 6px; }
 .cc-map-toolbar button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #cbd4bc; border-radius: 6px; background: #fffef8; color: #365442; }
 .cc-map-viewport { flex: 1; min-height: 0; min-width: 0; position: relative; }
 .cc-map-viewport > svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; user-select: none; }
-.cc-map-viewport foreignObject > svg { display: block; width: 100%; height: 100%; }
+.cc-map-viewport .tile-art, .cc-map-viewport .feature-tint { display:block; }
 .cc-map-legend { display: flex; flex: none; justify-content: space-between; gap: 8px; padding: 9px 12px; color: #66735f; font-size: 10px; }
 .cc-action-panel { display: flex; min-width: 0; flex-direction: column; align-items: stretch; gap: 14px; padding: 18px; border: 1px solid var(--cc-line); border-radius: 8px; background: #fffef8; }
 .cc-action-content > small { font-size: 9px; letter-spacing: .1em; color: #8c7955; }
@@ -65,7 +64,7 @@
 .cc-replay-controls input { flex: 1; min-width: 40px; }
 .cc-replay-info { font-size: 12px; color: #66735f; }
 @media (min-width: 768px) { .cc-play, .cc-replay { max-width: 1700px; margin-inline: auto; } }
-@media (min-width: 768px) and (max-width: 1199px) { .cc-play-grid { grid-template-columns: minmax(0,1fr) 300px; gap: 14px; } .cc-play { padding-inline: 22px; } }
+@media (min-width: 768px) and (max-width: 1199px) { .cc-play { padding-inline: 22px; } }
 @media (max-width: 767px) {
  .cc-in-match.cc-hide-header .cc-main { height: 100dvh; min-height: 0; }
  .cc-in-match.cc-hide-header .cc-content { height: 100%; padding: 0; overflow: hidden; }
@@ -78,7 +77,6 @@
  .cc-player-strip small { font-size: 9px; }
  .cc-player-strip strong { font-size: 15px; }
  .cc-turn-line { flex: none; flex-wrap: wrap; margin-inline: var(--game-mobile-page-gutter); font-size: 11px; gap: 8px; }
- .cc-play-grid { display: flex; flex-direction: column; flex: 1; gap: var(--game-mobile-section-gap); min-height: min-content; padding-inline: var(--game-mobile-page-gutter); }
  .cc-map { flex: none; height: clamp(230px,35dvh,330px); min-height: 230px; }
  .cc-map-toolbar { padding: 6px 10px; }
  .cc-map-legend { font-size: 9px; padding: 8px 10px; }
@@ -120,20 +118,15 @@
  .cc-play[data-game-play-content] .cc-player-strip { display:flex; gap:6px; margin-inline:var(--game-mobile-page-gutter); }
  .cc-player-strip article { flex:0 0 calc((100% - 30px)/3); min-width:112px; min-height:48px; }
  .cc-player-strip strong { flex:none; }
- .cc-play[data-game-play-content] .cc-play-grid { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(180px,1.05fr) minmax(0,1fr); gap:var(--game-mobile-section-gap); }
  .cc-play[data-game-play-content] .cc-action-panel { padding:14px; }
  .cc-action-content { gap:8px; }
  .cc-action-footer { margin-top:8px; padding-top:8px; }
 }
 @media(max-width:767px) and (max-height:640px) {
- .cc-play[data-game-play-content] .cc-play-grid { grid-template-rows:minmax(160px,1.05fr) minmax(0,1fr); }
  .cc-play[data-game-play-content] .cc-map-legend { display:none; }
  .cc-action-content > small,.cc-action-content > h2 { display:none; }
  .cc-play[data-game-play-content] .cc-current-tile { padding:6px; }
  .cc-play[data-game-play-content] .cc-current-tile > svg { width:44px; height:44px; }
-}
-@media(max-width:767px) and (max-height:500px) {
- .cc-play[data-game-play-content] .cc-play-grid { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); gap:8px; }
 }
 
 .cc-tile-action-controls { display:grid; gap:8px; }
@@ -164,15 +157,6 @@
  .cc-action-footer { margin-top:8px; padding-top:8px; }
 }
 
-@media(max-width:767px) {
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(160px,1fr) minmax(0,260px); }
-}
-@media(max-width:767px) and (max-height:640px) {
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(160px,1fr) minmax(140px,.65fr); }
-}
-@media(max-width:767px) and (max-height:500px) {
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_tile'] { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); }
-}
 
 .cc-play[data-game-play-content] .cc-current-tile .cc-tile-hint { display:block; margin-top:2px; font-size:12px; line-height:1.4; }
 
@@ -190,20 +174,12 @@
  .cc-claim-options .cc-claim-details { font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
  .cc-claim-details > span { display:block; }
  .cc-claim-hint { display:none; }
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'] { grid-template-rows:minmax(160px,1fr) minmax(0,208px); }
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='2'] { grid-template-rows:minmax(160px,1fr) minmax(0,280px); }
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='3'] { grid-template-rows:minmax(160px,1fr) minmax(0,360px); }
 }
 @media(max-width:767px) and (max-height:640px) {
- .cc-play-grid[data-carcassonne-phase='place_meeple'] .cc-action-footer { margin-top:6px; padding-top:6px; }
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'] { grid-template-rows:minmax(132px,1fr) 160px; }
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='2'] { grid-template-rows:minmax(132px,1fr) 236px; }
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'][data-carcassonne-claim-rows='3'] { grid-template-rows:minmax(132px,1fr) 252px; }
- .cc-play-grid[data-carcassonne-claim-rows='3'] .cc-claim-options > button { min-height:50px; padding:4px 6px; }
- .cc-play-grid[data-carcassonne-claim-rows='3'] .cc-claim-details > .cc-claim-terrain { display:none; }
+ .cc-action-panel[data-carcassonne-claim-rows='3'] .cc-claim-options > button { min-height:50px; padding:4px 6px; }
+ .cc-action-panel[data-carcassonne-claim-rows='3'] .cc-claim-details > .cc-claim-terrain { display:none; }
 }
 @media(max-width:767px) and (max-height:500px) {
- .cc-play[data-game-play-content] .cc-play-grid[data-carcassonne-phase='place_meeple'] { grid-template-rows:minmax(110px,.85fr) minmax(140px,1fr); }
  .cc-claim-options > button { min-height:50px; padding:4px 6px; }
  .cc-claim-details > .cc-claim-terrain { display:none; }
 }
@@ -212,3 +188,25 @@
 
 /* Shared spacing role; board/card cells keep their domain geometry. */
 .cc-action-panel{padding:var(--game-match-surface-padding,18px)}
+
+/* Static budgets come from the shared frame, never the current step or option count. */
+.cc-action-footer { display:flex; flex-direction:column; justify-content:flex-end; min-height:109px; box-sizing:border-box; }
+.cc-action-footer > * { flex-shrink:0; }
+@media(max-width:767px), (max-height:640px) { .cc-action-footer { min-height:61px; } }
+@media(max-width:767px) and (max-height:500px) {
+ .cc-play-grid { --game-board-action-compact:144px !important; }
+ .cc-action-footer { min-height:58px; margin-top:6px; padding-top:6px; }
+}
+@media(max-width:767px) and (max-height:380px) {
+ .cc-play[data-game-play-content] .cc-player-strip { display:none; }
+}
+@media(max-width:767px) {
+ .cc-tile-action-controls { grid-template-columns:44px minmax(0,1fr) 44px; }
+ .cc-tile-action-controls .cc-rotate { display:contents; }
+ .cc-tile-action-controls .cc-rotate > span,.cc-rotation-label { display:none; }
+ .cc-tile-action-controls .cc-rotate > button { padding:0; }
+ .cc-tile-action-controls .cc-rotate > button:first-child { grid-row:1;grid-column:1; }
+ .cc-tile-action-controls .cc-rotate > button:last-child { grid-row:1;grid-column:3; }
+ .cc-tile-action-controls .cc-confirm { grid-row:1;grid-column:2; }
+ .cc-tile-rotation { display:inline-block;margin-left:8px;color:var(--cc-muted);font-size:11px;font-weight:400; }
+}

@@ -10,6 +10,12 @@ const originalHitTest = Object.getOwnPropertyDescriptor(document, 'elementFromPo
 const hitTest = vi.fn();
 
 beforeEach(() => {
+  const bounds = HTMLElement.prototype.getBoundingClientRect;
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+    return this.classList.contains('cc-map-viewport')
+      ? new DOMRect(0, 0, 360, 300)
+      : bounds.call(this);
+  });
   class Pointer extends MouseEvent {
     pointerId: number;
     constructor(type: string, init: PointerEventInit = {}) {
@@ -25,7 +31,7 @@ beforeEach(() => {
   hitTest.mockReset();
 });
 afterEach(() => {
-  cleanup(); vi.unstubAllGlobals();
+  cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks();
   if (originalHitTest) Object.defineProperty(document, 'elementFromPoint', originalHitTest);
   else Reflect.deleteProperty(document, 'elementFromPoint');
   for (const method of ['setPointerCapture', 'releasePointerCapture', 'hasPointerCapture']) Reflect.deleteProperty(SVGElement.prototype, method);

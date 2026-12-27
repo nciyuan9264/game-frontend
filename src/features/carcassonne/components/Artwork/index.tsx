@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type SVGProps } from 'react';
 import type { Tile, Feature } from '../../model/types';
 import { TILES } from '../../model/catalog';
 import hero from '../../assets/hero.webp';
@@ -7,8 +7,8 @@ export { hero, explorer };
 const aliases: Record<string, string> = { A: 'monasteryroad', B: 'monastery', C: 'full', D: 'start', E: 'cap', F: 'band', G: 'band', H: 'double', I: 'doublecorner', J: 'caproad', K: 'caproad', L: 'junction', M: 'corner', N: 'corner', O: 'cornerroad', P: 'cornerroad', Q: 'tripleshield', R: 'triple', S: 'tripleroad', T: 'tripleroad', U: 'straight', V: 'curve', W: 'junction', X: 'cross' };
 
 
-export function Meeple({ color = '#b75c3d', size = 30, number, lying = false, className = '' }: { color?: string; size?: number; number?: number; lying?: boolean; className?: string }) {
-  return <svg aria-hidden="true" className={`meeple ${className}`} width={size} height={size * 1.1} viewBox="0 0 44 49" style={{ transform: lying ? 'rotate(90deg)' : undefined }}>
+export function Meeple({ color = '#b75c3d', size = 30, number, lying = false, className = '', ...props }: { color?: string; size?: number; number?: number; lying?: boolean } & SVGProps<SVGSVGElement>) {
+  return <svg aria-hidden="true" className={`meeple ${className}`} width={size} height={size * 1.1} viewBox="0 0 44 49" {...props} style={{ ...props.style, transform: lying ? 'rotate(90deg)' : props.style?.transform }}>
     <path d="M22 2C16 2 12 6 12 12c0 3 1 5 3 7L3 25c-4 2-3 7 1 8l9-3-4 13c-1 4 2 5 5 5l8-10 8 10c3 0 6-1 5-5l-4-13 9 3c4-1 5-6 1-8l-12-6c2-2 3-4 3-7 0-6-4-10-10-10Z" fill={color} stroke="rgba(255,255,255,.75)" strokeWidth="1.4"/>
     <path d="M18 6c-4 1-5 5-4 8M7 28l9-3M15 43l7-9" fill="none" stroke="white" strokeOpacity=".2" strokeWidth="2" strokeLinecap="round"/>
     {number !== undefined && <text x="22" y="32" fill="#fff9eb" fontSize="14" textAnchor="middle" fontWeight="700">{number}</text>}
@@ -60,7 +60,7 @@ export function featurePosition(tile: Tile, f: Feature): { x: number; y: number 
   }
   for (let r = 0; r < tile.rot; r++) [x,y] = [100-y,x]; return { x,y };
 }
-export function TileArt({ type = 'E', rot = 0, className = '', muted = false }: { type?: string; rot?: number; className?: string; muted?: boolean }) {
+export function TileArt({ type = 'E', rot = 0, className = '', muted = false, ...props }: { type?: string; rot?: number; muted?: boolean } & SVGProps<SVGSVGElement>) {
   const uid = useId().replace(/:/g,''); const t = TILES[type] || TILES.E; const artType = aliases[type];
   let shapes: { path: string; wall: string }[] = [];
   t.cities.forEach(s => {
@@ -82,7 +82,7 @@ export function TileArt({ type = 'E', rot = 0, className = '', muted = false }: 
     if (ports.length === 2) paths.push(`M${p[ports[0]].join(' ')}Q50 50 ${p[ports[1]].join(' ')}`);
     else paths.push(`M${p[ports[0]].join(' ')}L50 50`);
   });
-  return <svg viewBox="0 0 100 100" className={`tile-art ${className}`} aria-hidden="true" style={{ opacity:muted ? .5 : 1 }}>
+  return <svg viewBox="0 0 100 100" className={`tile-art ${className}`} aria-hidden="true" {...props} style={{ ...props.style, opacity:muted ? .5 : 1 }}>
     <defs>
       <linearGradient id={`grass${uid}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d1dcba"/><stop offset="1" stopColor="#b7c69b"/></linearGradient>
       <clipPath id={`clip${uid}`}><rect width="100" height="100" rx="3"/></clipPath>
@@ -111,7 +111,7 @@ export function TileStack({ farms = false }: { farms?: boolean }) {
   return <div className="tile-stack"><div className="stack-one"><TileArt type={farms ? 'V' : 'N'} rot={3}/></div><div className="stack-two"><TileArt type={farms ? 'B' : 'Q'}/></div><div className="stack-three"><TileArt type={farms ? 'U' : 'D'} rot={farms ? 1 : 0}/></div>{farms && <span className="stack-meeple"><Meeple color="#b75c3d" size={36} lying/></span>}</div>;
 }
 
-export function FeatureTint({ tile, feature, color = '#3e7359' }: { tile:Tile; feature:Feature; color?:string }) {
+export function FeatureTint({ tile, feature, color = '#3e7359', ...props }: { tile:Tile; feature:Feature; color?:string } & SVGProps<SVGSVGElement>) {
   const t = TILES[tile.type], i = Number(feature.id.split(':')[1]); const artType = aliases[tile.type]; let path = '';
   if (feature.kind === 'field') {
     if (artType === 'cap') path = 'M0 20Q50 45 100 20V100H0Z';
@@ -130,7 +130,7 @@ export function FeatureTint({ tile, feature, color = '#3e7359' }: { tile:Tile; f
     else { const ports = t.fields[i] || []; const points = [[25,0],[75,0],[100,25],[100,75],[75,100],[25,100],[0,75],[0,25]]; path = `M50 50${ports.map(p => `L${points[p][0]} ${points[p][1]}`).join('')}Z`; }
   } else if (feature.kind === 'city') {
     const s = t.cities[i];
-    if (s.length === 1) return <svg className="feature-tint" viewBox="0 0 100 100" aria-hidden><g transform={`rotate(${(tile.rot+s[0])*90} 50 50)`}><path d="M0 0H100L92 18Q50 43 8 18Z" fill={color} fillOpacity=".3" stroke={color} strokeWidth="2"/></g></svg>;
+    if (s.length === 1) return <svg className="feature-tint" viewBox="0 0 100 100" aria-hidden {...props}><g transform={`rotate(${(tile.rot+s[0])*90} 50 50)`}><path d="M0 0H100L92 18Q50 43 8 18Z" fill={color} fillOpacity=".3" stroke={color} strokeWidth="2"/></g></svg>;
     if (s.length === 4) path = 'M1 1H99V99H1Z';
     else if (s.length === 3) path = 'M0 0H100V100H0Q52 50 0 0Z';
     else if (artType === 'band') path = 'M0 0H100L73 34V66L100 100H0L27 66V34Z';
@@ -138,7 +138,7 @@ export function FeatureTint({ tile, feature, color = '#3e7359' }: { tile:Tile; f
   } else if (feature.kind === 'road') {
     const pts = t.roads[i].map(p => [[50,0],[100,50],[50,100],[0,50]][p]);
     path = pts.length === 2 ? `M${pts[0][0]} ${pts[0][1]}Q50 50 ${pts[1][0]} ${pts[1][1]}` : `M${pts[0][0]} ${pts[0][1]}L50 50`;
-    return <svg className="feature-tint" viewBox="0 0 100 100" aria-hidden><g transform={`rotate(${tile.rot*90} 50 50)`}><path d={path} fill="none" stroke={color} strokeOpacity=".45" strokeWidth="11"/></g></svg>;
+    return <svg className="feature-tint" viewBox="0 0 100 100" aria-hidden {...props}><g transform={`rotate(${tile.rot*90} 50 50)`}><path d={path} fill="none" stroke={color} strokeOpacity=".45" strokeWidth="11"/></g></svg>;
   } else path = 'M33 29H72V73H33Z';
-  return <svg className="feature-tint" viewBox="0 0 100 100" aria-hidden><g transform={`rotate(${tile.rot*90} 50 50)`}><path d={path} fillRule="evenodd" fill={color} fillOpacity=".3" stroke={color} strokeWidth="1.8"/></g></svg>;
+  return <svg className="feature-tint" viewBox="0 0 100 100" aria-hidden {...props}><g transform={`rotate(${tile.rot*90} 50 50)`}><path d={path} fillRule="evenodd" fill={color} fillOpacity=".3" stroke={color} strokeWidth="1.8"/></g></svg>;
 }
