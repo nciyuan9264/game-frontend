@@ -4,7 +4,7 @@ import buildings from '../../assets/buildings.webp';
 import one from '../../assets/wonders-one.webp';
 import two from '../../assets/wonders-two.webp';
 import extra from '../../assets/wonders-extra.jpg';
-import type { Building, Wonder } from '../../model/types';
+import { resourceNames, type Building, type Wonder } from '../../model/types';
 export const hero = coast;
 export const bird = one;
 export function TokenIcon({ id }: { id: string }) { const Icon = ({ agriculture:Sprout,architecture:Landmark,economy:Coins,law:Scale,masonry:Hammer,mathematics:Cog,philosophy:BookOpen,strategy:Shield,theology:Sun,urbanism:Building2 } as const)[id as 'law'] ?? Landmark; return <Icon size={20} aria-hidden />; }
@@ -23,7 +23,10 @@ export function Artwork({ index, wonder = false, wonderID }: { index: number; wo
  if (cell < 0) return <div className="sw-art sw-art-symbol"><Landmark size={32} /></div>;
  return <div className="sw-art" aria-hidden data-sw-artwork={wonderID ?? index}><svg className="sw-art-graphic" viewBox={`${(cell % columns) * cellAspect} ${Math.floor(cell / columns)} ${cellAspect} 1`} preserveAspectRatio="xMidYMid slice"><image href={source} x="0" y="0" width={columns * cellAspect} height="2" preserveAspectRatio="none" /></svg></div>;
 }
-export function Cost({ cost, coins = 0 }: { cost: number[]; coins?: number }) { return <span className="sw-cost">{coins > 0 && <span><Coins size={13} />{coins}</span>}{cost.map((n, i) => n > 0 && <span key={i}><ResourceIcon index={i} size={13} />{n}</span>)}{coins === 0 && cost.every(n => !n) && <span>免费</span>}</span>; }
+export function Cost({ cost, coins = 0, chainFree = false }: { cost: number[]; coins?: number; chainFree?: boolean }) {
+ const label = chainFree ? '连锁免费' : [coins > 0 && `${coins} 金币`, ...cost.map((n, i) => n > 0 && `${resourceNames[i]} ${n}`)].filter(Boolean).join(' · ') || '免费';
+ return <span className="sw-cost" aria-label={label} title={label} data-sw-cost>{chainFree ? <span><Link2 size={13} aria-hidden />免费</span> : <>{coins > 0 && <span><Coins size={13} aria-hidden />{coins}</span>}{cost.map((n, i) => n > 0 && <span key={i}><ResourceIcon index={i} size={13} />{n}</span>)}{coins === 0 && cost.every(n => !n) && <span>免费</span>}</>}</span>;
+}
 function CardEffect({ card }: { card: Building }) {
  if (card.science) return <ScienceIcon symbol={card.science} size={14} />;
  if (card.shields) return <><Shield size={14} /><b>{card.shields}</b></>;
@@ -36,8 +39,8 @@ function CardEffect({ card }: { card: Building }) {
  if (card.guild) return <Award size={14} />;
  return null;
 }
-export function BuildingCard({ card, age, back = false }: { card?: Building; age: number; back?: boolean }) {
+export function BuildingCard({ card, age, back = false, chainFree = false }: { card?: Building; age: number; back?: boolean; chainFree?: boolean }) {
  if (back || !card) return <div className="sw-building sw-card-back"><Landmark size={24} /><b>{['','I','II','III'][age]}</b><small>7 WONDERS DUEL</small></div>;
- return <div className={`sw-building sw-kind-${card.kind}`}><div className="sw-card-top"><Cost cost={card.cost} coins={card.coins} /><span className="sw-card-effect"><CardEffect card={card} /></span></div><Artwork index={card.art} /><div className="sw-card-caption"><strong>{card.name}</strong>{card.chain && <Link2 size={12} />}<small>{card.english}</small></div></div>;
+ return <div className={`sw-building sw-kind-${card.kind}`}><div className="sw-card-top"><Cost cost={card.cost} coins={card.coins} chainFree={chainFree} /><span className="sw-card-effect"><CardEffect card={card} /></span></div><Artwork index={card.art} /><div className="sw-card-caption"><strong>{card.name}</strong>{card.chain && <Link2 size={12} />}<small>{card.english}</small></div></div>;
 }
 export function WonderCard({ wonder, built = false }: { wonder: Wonder; built?: boolean }) { return <div className="sw-wonder"><Artwork index={wonder.art} wonder wonderID={wonder.id} /><div><b>{wonder.name}</b><span>{built ? '已建成' : wonderEffect(wonder)}</span></div></div>; }
