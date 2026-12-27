@@ -33,12 +33,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await expect(canvas).toHaveAttribute('data-painted', 'true');
     const action = fixtures.ai_move_2.view.azul.roomData.lastAction!;
     await expect(first.locator(`[data-azul-pattern-row="${action.row}"] .az-tile-recent`)).toHaveCount(0);
-    await page.screenshot({ path: test.info().outputPath(`ai-picked-${viewport.width}.png`) });
     await expect(summary).toHaveAttribute('data-azul-take-stage', 'placing');
     await expect(first.locator('.az-motion-arriving')).not.toHaveCount(0);
     await expect(summary).toHaveAttribute('data-azul-take-stage', 'landed');
     await expect(first.locator('.az-motion-arriving')).toHaveCount(0);
     await expect(canvas).toHaveCount(0);
+    await page.screenshot({ path: test.info().outputPath(`ai-picked-${viewport.width}.png`) });
     expect(await sheet.evaluate(node => node.isConnected)).toBe(true);
     stream.send('ai_move_3');
     const nextActor = fixtures.ai_move_3.view.azul.roomData.lastAction!.playerID;
