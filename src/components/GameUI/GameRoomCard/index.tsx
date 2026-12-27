@@ -49,10 +49,10 @@ export function GameRoomCard({
     : 0;
 
   return <article className={styles.card} data-game-mobile-room-card data-game-room-card aria-label={`房间 ${roomID}`}>
-    <div className={styles.cardHeading}>
+    <div className={styles.heading} data-game-room-card-heading>
       <div className={styles.identity}><small>房间号</small>
         <h3 title={roomID}>{roomID}</h3></div>
-      <span className={`${styles.status} ${typeof status === 'string' && /对局|结束/.test(status) ? styles.playing : ''}`}>{status}</span>
+      <span data-game-room-card-status className={`${styles.status} ${typeof status === 'string' && /对局|结束/.test(status) ? styles.playing : ''}`}>{status}</span>
     </div>
     <div className={styles.meta}>
       <div className={styles.host}>{ownerAvatar}
