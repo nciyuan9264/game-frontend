@@ -4,6 +4,7 @@ import type {
   SessionPendingCommand,
   SessionServerMessageBase,
   SessionSnapshotBase,
+  SessionSubmitOptions,
 } from '../model/session';
 
 interface AcceptedSnapshotContext<TSnapshot extends SessionSnapshotBase> {
@@ -98,13 +99,22 @@ export function useAuthoritativeSession<
     SessionPendingCommand<TSnapshot, TCommandType, TPayload>
   >();
   const [feedback, setFeedback] = useState('');
+  const acceptedCallback = useRef<{ commandID: string; run: () => void }>();
   const readyKeyRef = useRef('');
   const matchChangeRef = useRef('');
 
   const clearPending = useCallback(() => {
+    acceptedCallback.current = undefined;
     pendingRef.current = undefined;
     setPending(undefined);
   }, []);
+
+  const acceptPending = useCallback(() => {
+    const callback = acceptedCallback.current?.commandID === pendingRef.current?.commandID
+      ? acceptedCallback.current?.run : undefined;
+    clearPending();
+    return callback;
+  }, [clearPending]);
 
   const receive = useCallback((message: TMessage, epoch: number) => {
     if (message.type === 'ERROR') {
@@ -120,12 +130,14 @@ export function useAuthoritativeSession<
     if (message.type === 'COMMAND_RESULT') {
       const command = pendingRef.current;
       if (command && commandResultConfirms(command, message)) {
-        clearPending();
+        const onAccepted = message.accepted === false ? undefined : acceptPending();
         if (message.accepted === false) {
+          clearPending();
           setFeedback(message.message || '操作未完成，请根据当前状态重试');
         } else if (clearFeedbackOnCommandResult) {
           setFeedback('');
         }
+        onAccepted?.();
       }
       return;
     }
@@ -155,11 +167,12 @@ export function useAuthoritativeSession<
       ? confirmed
       : !epochChanged && confirmed;
 
+    let onAccepted: (() => void) | undefined;
     if (resynchronized) {
       clearPending();
       setFeedback('已恢复最新状态，请核对后继续操作');
     } else if (acceptedConfirmation) {
-      clearPending();
+      onAccepted = acceptPending();
       setFeedback('');
     }
 
@@ -172,8 +185,10 @@ export function useAuthoritativeSession<
     latestEpochRef.current = epoch;
     latestRef.current = next;
     setSnapshot(next);
+    onAccepted?.();
   }, [
     clearPending,
+    acceptPending,
     clearFeedbackOnCommandResult,
     commandResultConfirms,
     confirmationOrder,
@@ -198,7 +213,8 @@ export function useAuthoritativeSession<
 
   const submit = useCallback((
     type: TCommandType,
-    payload: TPayload = createEmptyPayload()
+    payload: TPayload = createEmptyPayload(),
+    options?: SessionSubmitOptions
   ) => {
     const before = latestRef.current;
     if (!before || pendingRef.current) return false;
@@ -221,6 +237,7 @@ export function useAuthoritativeSession<
       return false;
     }
     pendingRef.current = command;
+    acceptedCallback.current = options?.onAccepted ? { commandID, run: options.onAccepted } : undefined;
     setPending(command);
     setFeedback('');
     return true;

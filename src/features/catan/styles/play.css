@@ -55,3 +55,50 @@
 
 /* Shared spacing role; board/card cells keep their domain geometry. */
 .ct-play-aside .ct-action-panel,.ct-achievements,.ct-activity{padding:var(--game-match-surface-padding,20px)}
+
+/* Player pieces remain recognizable over the original terrain artwork. */
+.ct-road, .ct-building { filter:drop-shadow(0 1px 1px #0a2323); }
+/* Dice share Yahtzee's cube renderer; this game owns the compact two-die placement. */
+.ct-dice-roll {position:relative;isolation:isolate;}
+.ct-dice-canvas {position:absolute;inset:0;width:100%;pointer-events:none;z-index:1;}
+.ct-dice-pair {display:flex;flex:none;}
+.ct-die {display:grid;place-items:center;flex:none;border:1px solid #e6cf9c;border-radius:9px;background:#f0dcaf;color:#193230;}
+.ct-die>b {font-size:26px;line-height:1;}
+.ct-dice-roll[data-canvas-ready='true'] .ct-die {background:transparent;border-color:transparent;}
+.ct-dice-roll[data-canvas-ready='true'] .ct-die>b {visibility:hidden;}
+.ct-dice-total {display:flex;align-items:baseline;}
+.ct-dice-total>small {color:var(--ct-muted);}
+.ct-dice-total>output {color:var(--ct-gold);font-weight:700;min-width:32px;text-align:right;}
+
+/* The resource line is a permanent part of the board, not an action card. */
+.ct-board {display:flex;flex-direction:column;}
+.ct-board>svg {height:0;flex:1;min-height:0;}
+.ct-board-resources {display:flex;align-items:center;flex:none;height:20px;min-height:20px;padding:0 8px;border-top:1px solid #8db5a626;}
+.ct-board-resources .ct-resource-hand {display:flex;align-items:center;gap:12px;flex-wrap:nowrap;width:100%;height:18px;min-height:18px;margin:0;}
+.ct-board-resources .ct-resource-hand>div {display:flex;flex:none;height:18px;min-height:18px;padding:0;border:0;background:transparent;border-radius:0;gap:4px;}
+.ct-board-resources .ct-resource-hand>div>span {gap:4px;line-height:18px;}
+.ct-board-resources .ct-resource-hand b {display:inline-block;min-width:2ch;text-align:right;font-size:14px;line-height:18px;font-variant-numeric:tabular-nums;}
+.ct-board-resources .ct-resource-hand small {display:none;}
+.ct-resource-label {flex:none;color:var(--ct-muted);font-size:12px;line-height:18px;}
+.ct-command-top {display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;align-items:center;}
+.ct-command-top .ct-dice-roll {width:110px;height:84px;min-height:84px;padding:0;display:grid;grid-template-rows:56px 24px;gap:4px;}
+.ct-command-top .ct-dice-canvas {height:56px;}
+.ct-command-top .ct-dice-pair {gap:8px;justify-content:center;padding-top:8px;height:56px;}
+.ct-command-top .ct-die {width:48px;height:48px;}
+.ct-command-top .ct-dice-total {margin:0;justify-content:center;gap:6px;}
+.ct-command-top .ct-dice-total>small {font-size:11px;}
+.ct-command-top .ct-dice-total>output {font-size:20px;line-height:24px;}
+.ct-play [data-game-action-body] .ct-command-top>.ct-build-actions {grid-template-columns:repeat(2,minmax(44px,1fr));gap:6px;margin:0;}
+.ct-command-top .ct-build-actions button {min-height:44px;padding:4px;gap:0;}
+.ct-command-top .ct-build-actions b {font-size:13px;line-height:18px;text-wrap:balance;}
+.ct-command-top .ct-build-actions .ct-cost {display:none;}
+@media(min-width:380px) and (max-width:767px) {
+ .ct-play [data-game-action-body] .ct-command-top>.ct-build-actions {grid-template-columns:repeat(4,minmax(44px,1fr));align-self:start;margin-top:10px;}
+}
+@media(min-width:768px) {
+ .ct-workspace .ct-island[data-game-board-action-layout] {grid-template-rows:minmax(0,1fr);gap:0;}
+ .ct-island[data-game-board-action-layout]>[data-game-board-actions] {display:none;}
+}
+@media(min-width:768px) and (max-width:1100px) {
+ .ct-play [data-game-action-body] .ct-command-top>.ct-build-actions {grid-template-columns:minmax(44px,1fr);}
+}
