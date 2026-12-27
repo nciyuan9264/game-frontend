@@ -43,6 +43,7 @@ for(const [width,height] of [[320,568],[360,800],[390,844],[700,844],[767,844],[
   await emit(page,`age-${age}`);await page.waitForTimeout(80);
   const before=await geometry(page);
   await expect(page.locator('.sw-candidate-row,.sw-card-marker')).toHaveCount(0);
+  const backs=await page.locator('.sw-slot:disabled').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).opacity));expect(backs.length).toBeGreaterThan(0);expect(backs.every(opacity=>opacity==='1')).toBe(true);
   await expect(page.getByRole('button',{name:'请选择一张可取建筑',exact:true})).toHaveCount(0);
   const resourceLine=await page.locator('.sw-resource-bar>button').evaluate(n=>{const parts=[...n.children].map(c=>c.getBoundingClientRect());return Math.max(...parts.map(r=>r.top+r.height/2))-Math.min(...parts.map(r=>r.top+r.height/2))});
   expect(resourceLine).toBeLessThanOrEqual(2);
