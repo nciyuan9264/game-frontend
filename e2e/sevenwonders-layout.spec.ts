@@ -37,11 +37,15 @@ async function geometry(page: Page) {
  return page.evaluate(()=>Object.fromEntries(['[data-sw-board]','[data-game-board-area]','[data-game-board-actions]','[data-game-primary-action]'].map(selector=>{const r=document.querySelector(selector)!.getBoundingClientRect();return [selector,{x:r.x,y:r.y,w:r.width,h:r.height}]})));
 }
 function stable(before: Awaited<ReturnType<typeof geometry>>, after: Awaited<ReturnType<typeof geometry>>) {for(const name of Object.keys(before))for(const key of ['x','y','w','h'] as const)expect(Math.abs(before[name][key]-after[name][key]),`${name} ${key}`).toBeLessThanOrEqual(1)}
-for(const [width,height] of [[320,568],[360,800],[390,844],[700,844],[767,844],[768,844],[1024,768],[1440,900],[1920,1080],[2560,1440]])test(`Seven Wonders complete ages and stable decisions ${width}×${height}`,async({page})=>{
+for(const [width,height] of [[320,568],[320,800],[320,640],[320,641],[360,640],[360,641],[390,640],[390,641],[390,760],[390,761],[360,800],[390,844],[700,844],[767,844],[768,844],[1024,768],[1440,900],[1920,1080],[2560,1440]])test(`Seven Wonders complete ages and stable decisions ${width}×${height}`,async({page})=>{
  await open(page,width,height);
  for(const age of [1,2,3]){
   await emit(page,`age-${age}`);await page.waitForTimeout(80);
   const before=await geometry(page);
+  const cards=await page.locator('.sw-slot').evaluateAll(nodes=>nodes.map(n=>{const box=n.getBoundingClientRect(),card=n.querySelector('.sw-building')!;return {w:box.width,h:box.height,y:box.top,border:parseFloat(getComputedStyle(card).borderTopWidth),ring:getComputedStyle(n).boxShadow}}));
+  expect(cards.every(card=>card.border<=1&&card.ring==='none')).toBe(true);
+  if(width===390&&height===844){expect(cards[0].h/cards[0].w).toBeGreaterThan(1.6);const tops=[...new Set(cards.map(card=>Math.round(card.y*1000)/1000))].sort((a,b)=>a-b);expect((tops[1]-tops[0])/cards[0].w).toBeGreaterThan(.6)}
+  if(width===390&&height===844)await page.locator('.sw-table').screenshot({path:test.info().outputPath(`board-age-${age}-390.png`),animations:'disabled'});
   await expect(page.locator('.sw-candidate-row,.sw-card-marker')).toHaveCount(0);
   const backs=await page.locator('.sw-slot:disabled').evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).opacity));expect(backs.length).toBeGreaterThan(0);expect(backs.every(opacity=>opacity==='1')).toBe(true);
   await expect(page.getByRole('button',{name:'请选择一张可取建筑',exact:true})).toHaveCount(0);
