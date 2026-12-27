@@ -11,7 +11,7 @@ const hitTest = vi.fn();
 
 beforeEach(() => {
   const bounds = HTMLElement.prototype.getBoundingClientRect;
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
     return this.classList.contains('cc-map-viewport')
       ? new DOMRect(0, 0, 360, 300)
       : bounds.call(this);
