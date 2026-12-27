@@ -44,7 +44,7 @@
 .sw-accessible { box-shadow: 0 0 0 2px #dfc18499; }
 .sw-selected { box-shadow: 0 0 0 3px #acd0af; }
 .sw-covered { filter: saturate(.75); }
-.sw-building { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #e8d9b7; color: #172c34; aspect-ratio: .7; border-radius: 5px; border: 1px solid #6e624e; box-shadow: 0 3px 7px #08131833; }
+.sw-building { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #e8d9b7; color: #172c34; aspect-ratio: .7; border-radius: 5px; border: 1px solid #6e624e; box-shadow: 0 3px 7px #08131833; }
 .sw-card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 4px; min-height: 24px; background: #a08664; font-size: 12px; }
 .sw-card-effect, .sw-card-effect > span { display: flex; align-items: center; gap: 2px; flex: none; }
 .sw-kind-grey .sw-card-top { background: #b4b4aa; }.sw-kind-blue .sw-card-top { background: #89b4ca; }.sw-kind-red .sw-card-top { background: #cf907a; }.sw-kind-green .sw-card-top { background: #9ab59d; }.sw-kind-yellow .sw-card-top { background: #dfc184; }.sw-kind-purple .sw-card-top { background: #b0a3bd; }
@@ -58,8 +58,8 @@
 .sw-art-symbol { display: grid; place-items: center; background: linear-gradient(135deg,#496660,#22383e); color: #dfc184; }
 .sw-card-back { align-items: center; justify-content: center; gap: 8px; padding: 10px; background: repeating-linear-gradient(45deg,#25433e,#25433e 6px,#2f4943 6px,#2f4943 7px); color: #dfc184; border: 2px solid #ac966e; }
 .sw-card-back b { font-size: 20px; font-family: Georgia,serif; }.sw-card-back small { font-size: 9px; text-align: center; line-height: 1.4; }
-.sw-board-small .sw-card-top { min-height: 20px; justify-content: flex-end; padding: 3px; }
-.sw-board-small .sw-card-top .sw-cost, .sw-board-small .sw-card-effect b, .sw-board-small .sw-card-caption small, .sw-board-small .sw-card-caption > svg { display: none; }
+.sw-board-small .sw-card-top { display: block; flex: none; min-height: 16px; padding: 2px; }.sw-board-small .sw-card-top .sw-cost { display: flex; gap: 1px 2px; font-size: 9px; line-height: 11px; }.sw-board-small .sw-cost>span { gap: 1px; white-space: nowrap; }.sw-board-small .sw-cost svg { width: 9px; height: 9px; }.sw-board-small .sw-card-effect { position: absolute; right: 3px; bottom: 22px; z-index: 1; padding: 1px 2px; border-radius: 3px; background: #e8d9b7e6; font-size: 9px; line-height: 11px; }.sw-board-small .sw-card-effect svg { width: 10px; height: 10px; }.sw-board-small .sw-card-effect b { font-weight: 500; }.sw-board-tiny .sw-card-effect { display: none; }.sw-board-tiny .sw-card-top .sw-cost { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; font-size: 8px; line-height: 10px; }.sw-board-tiny .sw-cost>span { gap: .5px; }.sw-board-tiny .sw-cost>span:only-child { grid-column: 1 / -1; }.sw-board-tiny .sw-cost svg { width: 8px; height: 8px; }
+.sw-board-small .sw-card-caption small, .sw-board-small .sw-card-caption > svg { display: none; }
 .sw-board-small .sw-card-caption { padding: 3px; }
 .sw-board-small .sw-card-caption strong { display: block; white-space: nowrap; font-size: 9px; font-weight: 500; line-height: 13px; }
 .sw-board-small .sw-card-back { padding: 4px; gap: 3px; }.sw-board-small .sw-card-back > svg { width: 16px; height: 16px; }.sw-board-small .sw-card-back b { font-size: 14px; }.sw-board-small .sw-card-back small { display: none; }
@@ -108,7 +108,7 @@
 @media (prefers-reduced-motion:reduce) { .sevenwonders-root * { scroll-behavior: auto; transition: none !important; animation: none !important; } }
 
 .sw-tools-panel {display:flex;flex-direction:column;gap:14px;font-size:14px;}
-@media(max-width:767px){.sw-table {grid-template-rows:24px minmax(0,1fr);}.sw-board-tools {display:none}.sw-board-small .sw-card-top {min-height:16px;padding:1px 3px;}.sw-board-small .sw-card-effect svg {width:12px;height:12px}}
+@media(max-width:767px){.sw-table {grid-template-rows:24px minmax(0,1fr);}.sw-board-tools {display:none}.sw-board-small .sw-card-effect svg {width:12px;height:12px}}
 @media(max-width:767px) and (max-height:640px){.sw-table {grid-template-rows:minmax(0,1fr);gap:0}.sw-table>header {display:none}}
 
 @media(max-width:767px) {.sw-slot .sw-card-caption strong {font-size:9px;font-weight:500;line-height:13px;white-space:nowrap;}.sw-slot .sw-card-caption {padding:3px;gap:2px;}.sw-slot .sw-card-caption small,.sw-slot .sw-card-caption>svg {display:none;}.sw-action-secondary {font-size:13px;}.sw-action-panel [data-game-primary-action] .sw-progress-list>span {padding:5px 7px;font-size:11px;}}
