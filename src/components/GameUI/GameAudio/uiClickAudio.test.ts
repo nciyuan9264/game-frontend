@@ -38,6 +38,18 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('UI click buffer playback', () => {
+  it('can share one audio context across multiple game effects', async () => {
+    const shared = () => context as unknown as AudioContext;
+    const roll = createUiClickPlayer({ url: '/roll.wav', volume: 0.3 }, shared);
+    const land = createUiClickPlayer({ url: '/land.wav', volume: 0.3 }, shared);
+    await Promise.all([roll.preload(), land.preload()]);
+    expect(AudioContext).not.toHaveBeenCalled();
+    expect(context.createGain).toHaveBeenCalledTimes(2);
+    expect(context.decodeAudioData).toHaveBeenCalledTimes(2);
+    expect(roll.play()).toBe(true);
+    expect(land.play()).toBe(true);
+  });
+
   it('decodes once and starts each warmed click immediately at the existing volume', async () => {
     const player = createUiClickPlayer({ url: '/game-sounds/ui-click.wav', volume: 0.3 });
     await Promise.all([player.preload(), player.preload()]);

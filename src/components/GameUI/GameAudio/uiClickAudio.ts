@@ -3,7 +3,7 @@ interface UiClickDefinition {
   volume: number;
 }
 
-export function createUiClickPlayer(definition: UiClickDefinition) {
+export function createUiClickPlayer(definition: UiClickDefinition, sharedContext?: () => AudioContext | undefined) {
   let context: AudioContext | undefined;
   let gain: GainNode | undefined;
   let buffer: AudioBuffer | undefined;
@@ -17,7 +17,8 @@ export function createUiClickPlayer(definition: UiClickDefinition) {
       || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return Promise.resolve();
     try {
-      context = new AudioContextClass({ latencyHint: 'interactive' });
+      context = sharedContext ? sharedContext() : new AudioContextClass({ latencyHint: 'interactive' });
+      if (!context) return Promise.resolve();
       gain = context.createGain();
       gain.gain.value = definition.volume;
       gain.connect(context.destination);
@@ -43,10 +44,17 @@ export function createUiClickPlayer(definition: UiClickDefinition) {
     }
   };
 
+  const stop = () => {
+    const source = activeSource;
+    activeSource = undefined;
+    try { source?.stop(); } catch { /* The source may have already ended. */ }
+    source?.disconnect();
+  };
+
   const play = (): boolean => {
     if (!context || context.state !== 'running' || !buffer || !gain) return false;
     try {
-      activeSource?.stop();
+      stop();
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.connect(gain);
@@ -62,5 +70,5 @@ export function createUiClickPlayer(definition: UiClickDefinition) {
     }
   };
 
-  return { preload, unlock, play };
+  return { preload, unlock, play, stop };
 }

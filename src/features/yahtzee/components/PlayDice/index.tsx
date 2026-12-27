@@ -82,7 +82,7 @@ export function PlayDice(props: Props) {
   return <div className="yz-dice-row yz-play-dice" ref={root} data-canvas-ready={ready} data-dice-motion="idle">
     <canvas ref={canvas} className="yz-dice-canvas" aria-hidden="true" />
     {props.dice.map((value, index) => <div key={index} className={props.held[index] ? 'yz-die yz-held' : 'yz-die'}>
-      <button type="button" disabled={props.disabled} data-die-index={index} data-testid={`die-${index}`} aria-pressed={props.held[index]}
+      <button type="button" disabled={props.disabled} data-click-sound="false" data-die-index={index} data-testid={`die-${index}`} aria-pressed={props.held[index]}
         aria-label={`骰子 ${index + 1}，${value ? `${value} 点，${props.held[index] ? '已保留，点击松开' : props.settled ? '已落定' : '点击保留'}` : '尚未掷出'}`}
         onClick={() => props.onHold(index)}><span className="yz-dice-fallback" data-value={value}><DiceFace value={value} /></span>
         {props.held[index] && <span className="yz-held-check"><Check size={11} /></span>}

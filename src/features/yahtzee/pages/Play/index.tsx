@@ -6,6 +6,7 @@ import { useGameSurfaceViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { GameTabs } from '@/components/GameUI/GameTabs';
 import { ActionButton } from '@/components/GameUI/ActionButton';
+import { playGameSound } from '@/components/GameUI/GameAudio';
 import { Feedback } from '@/components/GameUI/Panel';
 import { PlayerAvatar } from '../../components/AppShell';
 import { PlayDice } from '../../components/PlayDice';
@@ -57,7 +58,8 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   useEffect(() => { setSelected(''); setDialog(current => current === 'zero' ? '' : current); }, [signature]);
   const submitScore = () => { if (interactive && option && session.submit('game_score', { category: option.category })) setDialog(''); };
   const confirm = () => { if (!interactive || !option) return; if (option.score === 0) setDialog('zero'); else submitScore(); };
-  const roll = () => { if (session.submit('game_roll_dice')) setRollEpoch(value => value + 1); };
+  const roll = () => { if (session.submit('game_roll_dice')) { feel.rollAudio(); setRollEpoch(value => value + 1); } };
+  const hold = (index: number) => { if (session.submit('game_hold_die', { index })) playGameSound('yahtzee-hold'); };
   const canRoll = interactive && d.rollCount < 3 && !d.held.every(Boolean);
   const openPlayer = (id: string) => { setDialogPlayerID(id); setDialog('player'); };
   const showCard = (id: string) => { setViewID(id); setSelected(''); setDialog(''); };
@@ -65,7 +67,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (dialog || !interactive || event.ctrlKey || event.metaKey || event.altKey || event.repeat || (event.target as HTMLElement).closest('input,textarea,select,[contenteditable=true]')) return;
-      if (/^[1-5]$/.test(event.key) && d.rollCount > 0 && d.rollCount < 3) { event.preventDefault(); session.submit('game_hold_die', { index: Number(event.key) - 1 }); }
+      if (/^[1-5]$/.test(event.key) && d.rollCount > 0 && d.rollCount < 3) { event.preventDefault(); hold(Number(event.key) - 1); }
       if (event.key.toLowerCase() === 'r' && canRoll) { event.preventDefault(); roll(); }
       if (event.key === 'Enter' && !(event.target as HTMLElement).closest('button,a') && option) { event.preventDefault(); confirm(); }
     };
@@ -97,7 +99,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
         <section className="yz-dice-pane" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="骰子舞台" aria-label="当前骰子" data-game-match-surface>
           <header className="yz-turn-heading"><h2>{d.gameStatus === 'waiting' ? '正在同步牌桌' : d.gameStatus === 'end' ? '本局已完成' : myTurn ? '轮到你了' : `${currentName}的回合`}</h2><span>第 <b>{round}</b> / 13 轮</span></header>
           <PlayDice dice={d.dice} held={d.held} rollCount={d.rollCount} turnKey={`${data.matchID}:${d.turnNumber}`} requestEpoch={rollEpoch} reduced={reduced} onLand={feel.onLand} disabled={!interactive || d.rollCount === 0 || d.rollCount >= 3}
-            onHold={index => session.submit('game_hold_die', { index })} settled={d.rollCount >= 3} />
+            onHold={hold} settled={d.rollCount >= 3} />
           <div className="yz-dice-tip"><span>{!myTurn ? '等待对方完成本轮' : d.rollCount === 0 ? '掷出五颗骰子，开始这一手' : d.rollCount >= 3 ? '骰子已落定，选择计分项' : '点击骰子保留'}</span>
             <span>{myTurn ? <>还可掷 <b>{3 - d.rollCount}</b> 次</> : '正在思考'}</span></div>
           {feel.moment && d.gameStatus === 'play' && <ScoreMoment event={feel.moment} />}
@@ -116,7 +118,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       {d.gameStatus === 'play' && <PlayParticles ref={feel.particles} reduced={reduced} />}
       {session.feedback && <div className="yz-play-feedback"><Feedback error>{session.feedback}</Feedback></div>}
       {dialog === 'zero' && <Dialog title={`将「${categoryName(selected)}」记为 0 分？`} onClose={() => setDialog('')}
-        footer={<><ActionButton onClick={() => setDialog('')}>再想一下</ActionButton><ActionButton variant="danger" disabled={!interactive} onClick={submitScore} data-testid="accept-zero">确认记 0 分</ActionButton></>}>
+        footer={<><ActionButton onClick={() => setDialog('')}>再想一下</ActionButton><ActionButton variant="danger" disabled={!interactive} onClick={submitScore} data-click-sound="false" data-testid="accept-zero">确认记 0 分</ActionButton></>}>
         <p>确认后这一栏不能改写，本手随即结束。你也可以取消，继续比较其他类别。</p>
       </Dialog>}
       {dialog === 'rules' && <Dialog title="十三项计分速查" onClose={() => setDialog('')}><div className="yz-quick-rules">{categories.map(category => <p key={category.id}><b>{category.label}</b><span>{category.rule}</span></p>)}

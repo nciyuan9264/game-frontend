@@ -30,9 +30,9 @@ export function MatchActions({ mode, density, option, rollCount, interactive, ca
             : <span>{rollCount === 0 ? '先掷骰，再选择计分项' : '选择计分项，或继续再掷'}</span>}
     </div>
     {mode === 'turn' ? <div className="yz-action-buttons">
-      <ActionButton disabled={!canRoll} pending={rolling} onClick={onRoll} data-testid="roll-dice"
+      <ActionButton disabled={!canRoll} pending={rolling} onClick={onRoll} data-click-sound="false" data-testid="roll-dice"
         aria-label={rollCount === 0 ? '掷骰' : `再掷，还剩 ${3 - rollCount} 次`}><RefreshCw size={16} />{rollCount === 0 ? '掷骰' : '再掷'}<small>· {3 - rollCount}次</small></ActionButton>
-      <ActionButton variant="primary" disabled={!interactive || !option} pending={scoring} onClick={onConfirm} data-testid="confirm-score">
+      <ActionButton variant="primary" disabled={!interactive || !option} pending={scoring} onClick={onConfirm} data-click-sound="false" data-testid="confirm-score">
         {option ? `确认 ${preview} 分` : '确认计分'}
       </ActionButton>
     </div> : <ActionButton className="yz-waiting-action" onClick={mode === 'review' ? onOwnCard : mode === 'ended' ? onCloseReview : onCurrentPlayer}>
