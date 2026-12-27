@@ -343,6 +343,7 @@ export function gameThemeStyle(config: GameUIConfig): GameThemeStyle {
  if (config.gameType !== 'acquire') Object.assign(vars, {
   '--game-room-card-background': 'var(--game-panel-gradient,var(--game-panel,' + (theme.panel ?? theme.background) + '))',
   '--game-room-card-border': 'var(--game-line,' + (theme.line ?? theme.muted) + ')',
+  '--game-room-card-hover-border': 'var(--game-accent,' + theme.accent + ')',
   '--game-room-card-title': 'var(--game-text,'+theme.text+')',
   '--game-room-card-owner': 'var(--game-text,'+theme.text+')',
   '--game-room-card-muted': 'var(--game-muted,'+theme.muted+')',
@@ -354,6 +355,8 @@ export function gameThemeStyle(config: GameUIConfig): GameThemeStyle {
   '--game-room-card-action-bg': 'var(--game-button-bg,'+(theme.panel ?? theme.background)+')',
   '--game-room-card-action-border': 'var(--game-button-border,'+(theme.line ?? theme.muted)+')',
   '--game-room-card-action-text': 'var(--game-button-text,'+theme.text+')',
+  '--game-room-card-action-hover-background': 'var(--game-button-hover-bg,var(--game-button-bg,'+(theme.panel ?? theme.background)+'))',
+  '--game-room-card-action-hover-border': 'var(--game-button-hover-border,var(--game-accent,'+theme.accent+'))',
  });
  if (config.gameType === 'acquire') Object.assign(vars, {
   '--game-public-hero-bg': '#10242d', '--game-public-hero-text': '#f2e8d6',
