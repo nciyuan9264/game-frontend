@@ -1,7 +1,8 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { cleanup, render } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import { buildings, wonders } from '../../model/catalog';
-import { BuildingCard, Cost, WonderCard } from './index';
+import { BuildingCard, Cost, WonderCard, wonderEffect } from './index';
+afterEach(cleanup);
 describe('complete wonder illustration set', () => {
  it('renders all twelve wonders and distinct cells for the four added illustrations', () => {
   const view=render(<>{Object.values(wonders).map(wonder=><WonderCard key={wonder.id} wonder={wonder}/>)}</>);
@@ -10,6 +11,10 @@ describe('complete wonder illustration set', () => {
   expect(extra.every(node=>node.querySelector('image')?.getAttribute('href')?.includes('wonders-extra'))).toBe(true);
   expect(new Set(extra.map(node=>node.querySelector('svg')?.getAttribute('viewBox'))).size).toBe(4);
  });
+});
+it('keeps construction requirements and effects on an already-built wonder', () => {
+ const wonder=wonders.sphinx,view=render(<WonderCard wonder={wonder} built/>);
+ expect(view.getByText('已建成')).toBeTruthy();expect(view.getByText('基础建造条件')).toBeTruthy();expect(view.getByText(wonderEffect(wonder))).toBeTruthy();expect(view.container.querySelector('[data-sw-wonder-cost] [data-sw-cost]')).toBeTruthy();
 });
 describe('building costs', () => {
  it('keeps printed resource and coin costs readable without opening a card', () => {
