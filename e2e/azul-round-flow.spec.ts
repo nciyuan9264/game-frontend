@@ -27,20 +27,33 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     const first = page.getByRole('dialog', { name: `${name}的本回合` }); await expect(first).toBeVisible();
     await first.evaluate(async node => { await Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => undefined))); });
     const sheet = (await first.elementHandle())!, before = (await first.boundingBox())!;
+    const clock = new Date();
+    await page.clock.install({ time: clock });
+    await page.clock.pauseAt(new Date(clock.getTime() + 1000));
     stream.send('ai_move_2');
     const summary = first.locator('[data-azul-take-stage]'), canvas = first.locator('canvas[data-azul-motion="take"]');
+    for (let frame = 0; frame < 60; frame++) {
+      await page.clock.runFor(16);
+      await page.waitForTimeout(10);
+      if (await canvas.count() === 1 && await canvas.getAttribute('data-painted') === 'true') break;
+    }
     await expect(summary).toHaveAttribute('data-azul-take-stage', 'selected');
     await expect(canvas).toHaveAttribute('data-painted', 'true');
     const action = fixtures.ai_move_2.view.azul.roomData.lastAction!;
     await expect(first.locator(`[data-azul-pattern-row="${action.row}"] .az-tile-recent`)).toHaveCount(0);
+    await page.clock.runFor(500);
     await expect(summary).toHaveAttribute('data-azul-take-stage', 'placing');
+    await page.clock.runFor(32);
     await expect(first.locator('.az-motion-arriving')).not.toHaveCount(0);
+    await page.clock.runFor(1000);
     await expect(summary).toHaveAttribute('data-azul-take-stage', 'landed');
     await expect(first.locator('.az-motion-arriving')).toHaveCount(0);
+    for (let frame = 0; frame < 90 && await canvas.count(); frame++) await page.clock.runFor(16);
     await expect(canvas).toHaveCount(0);
     await page.screenshot({ path: test.info().outputPath(`ai-picked-${viewport.width}.png`) });
     expect(await sheet.evaluate(node => node.isConnected)).toBe(true);
     stream.send('ai_move_3');
+    await page.clock.runFor(32);
     const nextActor = fixtures.ai_move_3.view.azul.roomData.lastAction!.playerID;
     const next = page.getByRole('dialog', { name: `${fixtures.ai_move_3.view.azul.roomData.players[nextActor].displayName}的本回合` });
     await expect(next).toBeVisible(); expect(await sheet.evaluate(node => node.isConnected)).toBe(true);
