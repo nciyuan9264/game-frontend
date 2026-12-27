@@ -7,17 +7,28 @@ export type MapGame = { claims: Record<string, number>; players: { name: string;
 import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
 function geometry(r:Route){const a=CITY[r.a],b=CITY[r.b],dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),nx=-dy/dist,ny=dx/dist;return {a:{x:a.x+nx*r.offset,y:a.y+ny*r.offset},b:{x:b.x+nx*r.offset,y:b.y+ny*r.offset},cx:(a.x+b.x)/2+nx*(r.bend*2+r.offset),cy:(a.y+b.y)/2+ny*(r.bend*2+r.offset),dist};}
 function routePoint(r:Route,t:number){const g=geometry(r);return {x:(1-t)**2*g.a.x+2*(1-t)*t*g.cx+t*t*g.b.x,y:(1-t)**2*g.a.y+2*(1-t)*t*g.cy+t*t*g.b.y,angle:Math.atan2(2*(1-t)*(g.cy-g.a.y)+2*t*(g.b.y-g.cy),2*(1-t)*(g.cx-g.a.x)+2*t*(g.b.x-g.cx))*180/Math.PI};}
+function ClaimedCar({width,color,symbol,ink}:{width:number,color:string,symbol:string,ink:string}){
+  return <g data-ttr-claimed-car aria-hidden="true">
+    <path d={`M ${-width/2-1.5} 0 H ${width/2+1.5}`} stroke="#102d30" strokeWidth={2}/>
+    <rect data-ttr-car-body x={-width/2} y={-5} width={width} height={9} rx={1.6} fill={color} stroke="#102d30" strokeWidth={2}/>
+    <rect x={-width/2+1.8} y={-3.2} width={width-3.6} height={5.4} rx={.7} fill="none" stroke="#f3e8cd" strokeWidth={.9}/>
+    {[-1,1].map(side=><circle key={side} cx={side*width*.27} cy={4.1} r={1.4} fill="#102d30" stroke="#f3e8cd" strokeWidth={.6}/>)}
+    <text data-ttr-owner-symbol y={-.4} textAnchor="middle" dominantBaseline="central" fontSize={7.2} fontWeight={700} fill={ink}>{symbol}</text>
+  </g>;
+}
 function Track({route:r,game,selected,highlight,onSelect,interactive,filter}:{route:Route,game?:MapGame,selected?:string,highlight:Set<string>,onSelect?:(r:Route)=>void,interactive:boolean,filter?:string|null}){
   const g=geometry(r),owner=game?.claims[r.id],claimed=owner!==undefined;const blocked=game?game.claims[r.id]!==undefined:false;
-  const col=claimed?PLAYER_COLORS[game!.players[owner!].colorIndex].hex:r.color==='gray'?'#9f9276':COLOR_INFO[r.color].hex;
-  const affordable=game&&!blocked&&game.legal.includes(r.id);const filtered=!!filter&&r.color!==filter&&r.color!=='gray';
+  const ownerPlayer=claimed?game?.players[owner]:undefined,ownerColor=ownerPlayer?PLAYER_COLORS[ownerPlayer.colorIndex]:undefined;
+  const col=ownerColor?.hex??(r.color==='gray'?'#9f9276':COLOR_INFO[r.color].hex);
+  const affordable=game&&!blocked&&game.legal.includes(r.id);const filtered=!claimed&&!!filter&&r.color!==filter&&r.color!=='gray';
   const label=`${CITY[r.a].name} — ${CITY[r.b].name} · ${r.color==='gray'?'灰色':COLOR_INFO[r.color].name} · ${r.len} 节`;
+  const accessibleLabel=claimed?`${label} · 已建成 · ${ownerPlayer?.name??'玩家'}的铁路`:label;
   const path=`M ${g.a.x} ${g.a.y} Q ${g.cx} ${g.cy} ${g.b.x} ${g.b.y}`;
-  return <g className={`tr-map-route ${claimed?'tr-claimed':''} ${selected===r.id?'tr-route-selected':''} ${highlight.has(r.id)?'tr-ticket-highlight':''} ${blocked&&!claimed?'tr-blocked':''} ${filtered?'tr-filtered':''} ${affordable?'tr-affordable':''}`} role={interactive?'button':undefined} aria-label={interactive?label:undefined} tabIndex={interactive?0:undefined} data-testid={`route-${r.id}`} onClick={interactive?()=>onSelect?.(r):undefined} onKeyDown={interactive?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect?.(r);}}:undefined}>
-    <title>{label}{claimed?` · ${game!.players[owner!].name}的铁路`:affordable?' · 手牌可支付':''}</title>
+  return <g className={`tr-map-route ${claimed?'tr-claimed':''} ${selected===r.id?'tr-route-selected':''} ${highlight.has(r.id)?'tr-ticket-highlight':''} ${blocked&&!claimed?'tr-blocked':''} ${filtered?'tr-filtered':''} ${affordable?'tr-affordable':''}`} role={interactive?'button':claimed?'img':undefined} aria-label={interactive||claimed?accessibleLabel:undefined} tabIndex={interactive?0:undefined} data-testid={`route-${r.id}`} data-route-state={claimed?'claimed':'unclaimed'} onClick={interactive?()=>onSelect?.(r):undefined} onKeyDown={interactive?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSelect?.(r);}}:undefined}>
+    <title>{accessibleLabel}{affordable?' · 手牌可支付':''}</title>
     <path className="tr-route-planning-glow" d={path} stroke={selected===r.id?'#1d6a61':'#d0a543'} strokeWidth={selected===r.id?23:18} opacity={selected===r.id?.22:.15} fill="none"/>
-    <path d={path} stroke="#9c8454" strokeWidth={1.3} fill="none" opacity=".4"/>
-    {Array.from({length:r.len},(_,i)=>{const p=routePoint(r,(i+1)/(r.len+1)),width=Math.min(38,Math.max(15,(g.dist-22)/(r.len+1)-5));return <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}><rect x={-width/2} y={-5.2} width={width} height={10.4} rx={2.6} fill={col} stroke={claimed?'#f2d99b':'#9d875b'} strokeWidth={claimed?1.3:1.4}/><rect x={-width/2+2} y={-3.1} width={width-4} height={6.2} rx={1.3} fill="none" stroke={claimed?'#fff9e9':'#6d7569'} strokeWidth=".6" opacity=".35"/>{claimed?<><path d={`M ${-width/2+5} -2 v4 M ${width/2-5} -2 v4`} stroke="#fff9e9" strokeWidth={2}/><circle r={1.2} fill="#fff9e9"/></>:<text textAnchor="middle" dominantBaseline="central" fontSize="6.3" fill={r.color==='white'||r.color==='gray'?'#5c613f':'#fff8e8'}>{r.color==='gray'?'—':COLOR_INFO[r.color].symbol}</text>}</g>;})}
+    {claimed?<><path className="tr-built-track" d={path} stroke="#102d30" strokeWidth={6} fill="none"/><path d={path} stroke={col} strokeWidth={3.8} fill="none"/></>:<path d={path} stroke="#9c8454" strokeWidth={1.3} fill="none" opacity=".4"/>}
+    {Array.from({length:r.len},(_,i)=>{const p=routePoint(r,(i+1)/(r.len+1)),width=Math.min(38,Math.max(15,(g.dist-22)/(r.len+1)-5));return <g key={i} transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}>{claimed?<ClaimedCar width={width} color={col} symbol={ownerColor?.symbol??'●'} ink={ownerPlayer?.colorIndex===1?'#102d30':'#f3e8cd'}/>:<><rect x={-width/2} y={-5.2} width={width} height={10.4} rx={2.6} fill={col} stroke="#9d875b" strokeWidth={1.4}/><rect x={-width/2+2} y={-3.1} width={width-4} height={6.2} rx={1.3} fill="none" stroke="#6d7569" strokeWidth=".6" opacity=".35"/><text textAnchor="middle" dominantBaseline="central" fontSize="6.3" fill={r.color==='white'||r.color==='gray'?'#5c613f':'#fff8e8'}>{r.color==='gray'?'—':COLOR_INFO[r.color].symbol}</text></>}</g>;})}
     <path className="tr-route-hit-area" d={path} stroke="transparent" strokeWidth={24} fill="none"/>
   </g>;
 }
@@ -36,6 +47,8 @@ export function Board({game,onSelect,selected,ticket,filter,preview=false,focusV
     return()=>cancelAnimationFrame(frame);
   },[ticket?.id,ticket?.a,ticket?.b,focusVersion,viewport.width,viewport.height,preview]);
   const path=ticket&&game?planTicket(game.claims,0,ticket,game.players.length):null,highlight=new Set(path?.ids??[]),endpoints=ticket?[ticket.a,ticket.b]:[];
+  // Built railways stay above empty tracks at crossings. City labels remain on top.
+  const tracks=[...ROUTES.filter(r=>game?.claims[r.id]===undefined),...ROUTES.filter(r=>game?.claims[r.id]!==undefined)];
   return <div className={`tr-map ${preview?'tr-preview-map':''}`} style={{'--own-route-color':game?PLAYER_COLORS[game.players[0].colorIndex].hex:'#286a61'} as CSSProperties}>
     {!preview&&<div className="tr-map-top"><div className="tr-map-identity">{ticket?<TicketIcon size={14}/>:<MapIcon size={14}/>}<b title={ticket?`${CITY[ticket.a].name} — ${CITY[ticket.b].name}`:undefined}>{ticket?`${CITY[ticket.a].name} — ${CITY[ticket.b].name}`:'北美铁路图'}</b><span>USA · CLASSIC</span></div><div className="tr-map-scale"><button aria-label="缩小地图" className="tr-icon-button" disabled={zoom<=1} onClick={()=>setZoom(z=>Math.max(1,z-.4))}><Minus size={15}/></button><span>{Math.round(zoom*100)}%</span><button aria-label="放大地图" className="tr-icon-button" disabled={zoom>=3} onClick={()=>setZoom(z=>Math.min(3,z+.4))}><Plus size={15}/></button><button aria-label={ticket&&onClearTicket?"清除目的地规划":"地图总览"} title={ticket&&onClearTicket?"清除目的地规划":"地图总览"} className="tr-icon-button" onClick={()=>{if(ticket&&onClearTicket){onClearTicket();return}setZoom(1);scroller.current?.scrollTo(0,0)}}>{ticket&&onClearTicket?<X size={15}/>:<Maximize2 size={15}/>}</button></div></div>}
     <div className="tr-map-scroll" ref={scroller} tabIndex={0} role="region" aria-label="铁路地图滚动区域" data-game-scroll-region="both" onPointerDown={e=>{if(e.pointerType==='mouse'&&!(e.target as Element).closest('[role="button"]')){const box=scroller.current!;drag.current={x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop};e.currentTarget.setPointerCapture(e.pointerId);}}} onPointerMove={e=>{if(drag.current&&scroller.current){scroller.current.scrollLeft=drag.current.left-(e.clientX-drag.current.x);scroller.current.scrollTop=drag.current.top-(e.clientY-drag.current.y);}}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null}>
@@ -52,11 +65,11 @@ export function Board({game,onSelect,selected,ticket,filter,preview=false,focusV
         <g fill="#5a7854" opacity=".35">{Array.from({length:19},(_,i)=><g key={i} transform={`translate(${164+(i%6)*23} ${103+Math.floor(i/6)*21})`}><path d="M -4 5 0 -6 4 5 Z M -5 10 0 0 5 10 Z"/><path d="M 0 6 v8" stroke="#5a7854"/></g>)}</g>
         <text className="tr-map-water-label" x="12" y="353" transform="rotate(-90 12 353)">PACIFIC OCEAN</text>
         <text className="tr-map-region-label" x="448" y="229">THE GREAT PLAINS</text><text className="tr-map-region-label" x="154" y="613">SOUTHWEST</text>
-        {ROUTES.map(r=><Track key={r.id} route={r} game={game} selected={selected??undefined} highlight={highlight} onSelect={onSelect} interactive={!preview&&!!onSelect} filter={filter}/>)}
+        {tracks.map(r=><Track key={r.id} route={r} game={game} selected={selected??undefined} highlight={highlight} onSelect={onSelect} interactive={!preview&&!!onSelect} filter={filter}/>)}
         {CITIES.map(c=><g key={c.id} className={`tr-map-city ${endpoints.includes(c.id)?'tr-endpoint':''}`}><title>{c.name} · {c.en}</title>{endpoints.includes(c.id)&&<circle cx={c.x} cy={c.y} r={14} fill="#bd923b" opacity=".24"/>}<circle cx={c.x} cy={c.y} r={6.3} fill="#f0ddb0" stroke={endpoints.includes(c.id)?'#97702c':'#506d52'} strokeWidth="1.8"/><circle cx={c.x} cy={c.y} r={2.3} fill={endpoints.includes(c.id)?'#97702c':'#506d52'}/><text x={c.x+(c.dx??0)} y={c.y+(c.dy??-16)} textAnchor={(c.dx??0)<-12?'end':(c.dx??0)>12?'start':'middle'}>{c.name}</text></g>)}
         <g transform="translate(71 600)" fill="none" stroke="#c4b47b" opacity=".75"><circle r={24} strokeWidth=".7"/><path d="M 0 -29 4 -5 29 0 4 5 0 29 -4 5 -29 0 -4 -5 Z" strokeWidth=".8"/><path d="M 0 -23 -3 0 0 -3 3 0 Z" fill="#c4b47b"/><text y={-34} textAnchor="middle" fontSize="9" fill="#c4b47b">N</text></g>
       </svg>
     </div>
-    {!preview&&<div className="tr-map-bottom"><span><MousePointer2 size={11}/>{mobile?'滑动探索 · 点击线路预览':'点击铁路查看费用 · 拖动探索地图'}</span><span className="tr-map-legend"><i/><span>你的铁路</span><b>◆</b><span>规划路线</span></span></div>}
+    {!preview&&<div className="tr-map-bottom"><span><MousePointer2 size={11}/>{mobile?(game&&Object.keys(game.claims).length?'车厢表示已建成 · 滑动探索':'滑动探索 · 点击线路预览'):'点击铁路查看费用 · 拖动探索地图'}</span><span className="tr-map-legend"><svg width="28" height="16" viewBox="-14 -8 28 16" aria-hidden="true"><ClaimedCar width={22} color={game?PLAYER_COLORS[game.players[0].colorIndex].hex:'#246b65'} symbol={game?PLAYER_COLORS[game.players[0].colorIndex].symbol:'●'} ink={game?.players[0].colorIndex===1?'#102d30':'#f3e8cd'}/></svg><span>你的铁路</span><b>◆</b><span>规划路线</span></span></div>}
   </div>;
 }
