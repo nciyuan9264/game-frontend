@@ -12,7 +12,7 @@ export function Resources({ board, onDetails }: { board?: Board; onDetails: () =
 }
 export function ResourceDetails({ board }: { board?: Board }) {
  const data = cityResources(board);
- return <div className="sw-resource-details"><p>资源是每回合可重复使用的产能，建造不会扣除这些数量。</p><dl>{resourceNames.map((name, i) => <div key={name}><dt><ResourceIcon index={i} />{name}</dt><dd>{data.fixed[i]} 份 / 回合</dd></div>)}</dl>
+ return <div className="sw-resource-details"><p className="sw-resource-explanation">每回合可重复使用，建造时不会扣除产能。</p><dl>{resourceNames.map((name, i) => <div key={name}><dt><ResourceIcon index={i} />{name}</dt><dd><strong>{data.fixed[i]}</strong><span>份 / 回合</span></dd></div>)}</dl>
   <section><h3>任选产能</h3>{data.flexible.length ? data.flexible.map(source => <p key={source.id}><b>{source.name}</b><span>每回合从 {source.resources.map(i => resourceNames[i]).join(' / ')} 中任选 1 份</span></p>) : <p>尚未建成提供任选资源的建筑或奇迹。</p>}</section>
   <section><h3>银行贸易优惠</h3><p>{data.discounts.length ? `${data.discounts.map(i => resourceNames[i]).join(' / ')}：购买价固定为 1 金币 / 份。` : '尚无固定价格优惠；缺少的资源按银行报价购买。'}</p></section>
  </div>;

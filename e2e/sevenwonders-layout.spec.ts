@@ -42,18 +42,28 @@ for(const [width,height] of [[320,568],[360,800],[390,844],[700,844],[767,844],[
  for(const age of [1,2,3]){
   await emit(page,`age-${age}`);await page.waitForTimeout(80);
   const before=await geometry(page);
+  await expect(page.locator('.sw-candidate-row,.sw-card-marker')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'请选择一张可取建筑',exact:true})).toHaveCount(0);
+  const resourceLine=await page.locator('.sw-resource-bar>button').evaluate(n=>{const parts=[...n.children].map(c=>c.getBoundingClientRect());return Math.max(...parts.map(r=>r.top+r.height/2))-Math.min(...parts.map(r=>r.top+r.height/2))});
+  expect(resourceLine).toBeLessThanOrEqual(2);
+  if(width<768){const names=await page.locator('.sw-slot.sw-accessible .sw-card-caption strong').evaluateAll(nodes=>nodes.map(n=>({size:parseFloat(getComputedStyle(n).fontSize),wrap:getComputedStyle(n).whiteSpace})));expect(names.every(n=>n.size<=10&&n.wrap==='nowrap')).toBe(true)}
   const bounds=await page.evaluate(()=>{const root=document.querySelector('[data-game-match-viewport]')!.getBoundingClientRect(),board=document.querySelector('[data-sw-board]')!.getBoundingClientRect();const slots=[...document.querySelectorAll('.sw-slot')].map(n=>n.getBoundingClientRect());return {root:{w:root.width,h:root.height,y:root.y},doc:document.documentElement.scrollHeight,slotCount:slots.length,contained:slots.every(r=>r.left>=board.left-1&&r.top>=board.top-1&&r.right<=board.right+1&&r.bottom<=board.bottom+1),resource:document.querySelector('[data-sw-resource-bar]')!.getBoundingClientRect().bottom,primary:document.querySelector('[data-game-primary-action]')!.getBoundingClientRect().bottom}});
   expect(bounds.root.w).toBeLessThanOrEqual(Math.min(width,1700)+1);expect(bounds.doc).toBeLessThanOrEqual(height+1);expect(bounds.slotCount).toBe(20);expect(bounds.contained).toBe(true);expect(bounds.primary).toBeLessThanOrEqual(height+1);expect(bounds.resource).toBeLessThan(height);
-  await page.locator('[data-game-action-body] .sw-candidate-row button').filter({hasText:''}).first().click();
+  await page.locator('.sw-slot.sw-accessible').first().click();
   if(width<768)await expect(page.getByRole('dialog')).toBeVisible();
   stable(before,await geometry(page));
   const scope=width<768?page.getByRole('dialog'):page.locator('[data-game-board-actions]');
+  if(width<768)await scope.evaluate(n=>Promise.all(n.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>{}))));
+  const footer=width<768?await scope.locator('[data-game-dialog-footer]').boundingBox():null;
+  await scope.getByRole('tab',{name:'修建奇迹',exact:true}).click();stable(before,await geometry(page));
+  if(footer){const after=await scope.locator('[data-game-dialog-footer]').boundingBox();for(const key of ['x','y','width','height'] as const)expect(Math.abs(footer[key]-after![key])).toBeLessThanOrEqual(1)}
   await scope.getByRole('tab',{name:'弃牌换币',exact:true}).click();stable(before,await geometry(page));
+  if(footer){const after=await scope.locator('[data-game-dialog-footer]').boundingBox();for(const key of ['x','y','width','height'] as const)expect(Math.abs(footer[key]-after![key])).toBeLessThanOrEqual(1)}
   await page.evaluate(()=>(window as unknown as {__swHold:boolean}).__swHold=true);
   await scope.getByRole('button',{name:/确认弃牌/}).click();stable(before,await geometry(page));
   await page.evaluate(()=>{const w=window as unknown as {__swSocket:WebSocket;__swCommand:{commandID:string};__swHold:boolean};w.__swHold=false;w.__swSocket.onmessage?.(new MessageEvent('message',{data:JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:'PREVIEW-SEVENWONDERS',matchID:'preview-sevenwonders-r1',seq:99,commandID:w.__swCommand.commandID,accepted:false,message:'布局测试未提交到真实房间'})}))});
   await emit(page,`age-${age}-after`);stable(before,await geometry(page));
-  if([320,390,1440].includes(width))await page.screenshot({path:`../.artifacts/sevenwonders/ui-fixes/age-${age}-${width}.png`});
+  if([320,390,1440].includes(width))await page.screenshot({path:test.info().outputPath(`age-${age}-${width}.png`)});
  }
 });
 test('city gallery, all wonder pictures, timer position and forced phases',async({page})=>{
@@ -61,7 +71,8 @@ test('city gallery, all wonder pictures, timer position and forced phases',async
  await expect(page.locator('[data-game-match-topbar] [data-game-turn-countdown]').first()).toBeVisible();await expect(page.locator('.sw-task [data-game-turn-countdown]')).toHaveCount(0);
  await page.locator('.sw-player-strip>button').first().click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator('.sw-city-panel')).toBeVisible();
  const spacing=await page.locator('.sw-city-panel').evaluate(n=>parseFloat(getComputedStyle(n).gap));expect(spacing).toBeGreaterThanOrEqual(20);
- await page.screenshot({path:'../.artifacts/sevenwonders/ui-fixes/city-390.png'});await page.getByRole('button',{name:'关闭面板',exact:true}).click();
+ const typography=await page.locator('.sw-resource-details').evaluate(n=>({body:getComputedStyle(n.querySelector('p')!).fontWeight,title:getComputedStyle(n.querySelector('h3')!).fontWeight,number:getComputedStyle(n.querySelector('dd strong')!).fontWeight}));expect(typography).toEqual({body:'400',title:'500',number:'600'});
+ await page.screenshot({path:test.info().outputPath('city-390.png')});await page.getByRole('button',{name:'关闭面板',exact:true}).click();
  const before=await geometry(page);
  for(const key of ['choose_progress','resolve_wonder','choose_starter']){await page.evaluate(view=>(window as unknown as {__swEmit:(v:unknown)=>void}).__swEmit(view),fixture[key]);stable(before,await geometry(page));await expect(page.locator('[data-game-primary-action] button')).toBeVisible()}
 });

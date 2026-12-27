@@ -26,16 +26,16 @@ export function Board({ slots, age, selected, onSelect, fit = false, zoomed = fa
  const cardHeight = CARD_HEIGHT * scale;
  const canvasHeight = PLOT_HEIGHT * scale + 8;
  const available = slots.filter(slot => !slot.removed && slot.faceUp && slot.covers.every(index => slots[index]?.removed));
- const labels = new Map(available.map((slot, index) => [slot.cardID, String.fromCharCode(65 + index)]));
+ const availableIDs = new Set(available.map(slot => slot.cardID));
  const rows = age === 3 ? 7 : 5;
  return <div ref={host} className={`sw-board ${fit ? 'sw-board-fit' : ''} ${zoomed ? 'sw-board-zoomed' : ''} ${cardWidth < 68 ? 'sw-board-small' : ''}`} aria-label={`时代 ${age} 公共牌阵`} tabIndex={0} data-sw-board
   onKeyDown={event => { const delta = { ArrowLeft: [-80, 0], ArrowRight: [80, 0], ArrowUp: [0, -80], ArrowDown: [0, 80] }[event.key]; if (zoomed && delta) { event.preventDefault(); host.current?.scrollBy(delta[0], delta[1]); } }}>
   <div className="sw-board-canvas" style={{ width: canvasWidth, height: canvasHeight } as CSSProperties}>
    {slots.filter(slot => !slot.removed).map(slot => {
-    const card = buildings[slot.cardID]; const label = labels.get(slot.cardID);
-    return <button type="button" key={slot.index} className={`sw-slot ${label ? 'sw-accessible' : 'sw-covered'} ${selected === slot.cardID ? 'sw-selected' : ''}`} style={{ left: 4 + scale * (slot.x * 50 + 3), top: 4 + scale * ((7 - rows) * ROW_STEP / 2 + slot.row * ROW_STEP), width: cardWidth, height: cardHeight, zIndex: slot.row + 1 } as CSSProperties}
-     disabled={!slot.faceUp || !onSelect} aria-label={slot.faceUp ? `${label ? `选择候选 ${label}：` : '查看'}${card?.name ?? '建筑'}` : `未翻面的时代 ${age} 建筑`} onClick={() => onSelect?.(slot.cardID)}>
-     <BuildingCard card={card} age={age} back={!slot.faceUp} />{label && <span className="sw-card-marker" aria-hidden>{label}</span>}
+    const card = buildings[slot.cardID]; const accessible = availableIDs.has(slot.cardID);
+    return <button type="button" key={slot.index} className={`sw-slot ${accessible ? 'sw-accessible' : 'sw-covered'} ${selected === slot.cardID ? 'sw-selected' : ''}`} style={{ left: 4 + scale * (slot.x * 50 + 3), top: 4 + scale * ((7 - rows) * ROW_STEP / 2 + slot.row * ROW_STEP), width: cardWidth, height: cardHeight, zIndex: slot.row + 1 } as CSSProperties}
+     disabled={!slot.faceUp || !onSelect} aria-label={slot.faceUp ? `${accessible ? '选择' : '查看'}${card?.name ?? '建筑'}` : `未翻面的时代 ${age} 建筑`} onClick={() => onSelect?.(slot.cardID)}>
+     <BuildingCard card={card} age={age} back={!slot.faceUp} />
     </button>;
    })}
   </div>

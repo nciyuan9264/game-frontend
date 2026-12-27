@@ -15,7 +15,7 @@ for (const [width,height] of [[1440,900],[390,844],[320,568]]) test(`Seven Wonde
  for(let index=0;index<3;index++){
   await expect.poll(()=>!!state&&state.roomData.currentPlayer===state.playerId&&state.roomData.gameStatus==='playing').toBe(true);
   const turn=state!.roomData.turnNumber;
-  await page.locator('[data-game-action-body] .sw-candidate-row>button').first().click();
+  await page.locator('.sw-slot.sw-accessible').first().click();
   const scope=width<768?page.getByRole('dialog'):page.locator('[data-game-board-actions]');
   await scope.getByRole('tab',{name:'弃牌换币',exact:true}).click();
   await scope.getByRole('button',{name:/确认弃牌/}).click();
@@ -24,5 +24,5 @@ for (const [width,height] of [[1440,900],[390,844],[320,568]]) test(`Seven Wonde
  await expect.poll(()=>!!state&&state.roomData.currentPlayer===state.playerId).toBe(true);
  expect(state!.roomData.activityLog.some(action=>action.playerID.startsWith('ai_'))).toBe(true);
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&document.documentElement.scrollHeight<=innerHeight)).toBe(true);
- await page.screenshot({path:`../.artifacts/sevenwonders/ui-fixes/real-engine-${width}.png`});
+ await page.screenshot({path:test.info().outputPath(`real-engine-${width}.png`)});
 });
