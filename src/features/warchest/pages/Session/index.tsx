@@ -1,6 +1,6 @@
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
-import { ArrowLeft, RefreshCw, Swords } from 'lucide-react';
+import { Swords } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { getProfile } from '@/features/game-core/api/auth';
 import { useStartNextMatch } from '@/features/game-core/hooks/useStartNextMatch';
@@ -29,13 +29,7 @@ function ExitState({
   onLeave: () => void;
   onRetry?: () => void;
 }) {
-  return <GameSessionTerminal><main className="page"><div className="empty-state" role="alert">
-    <Swords size={36} /><span className="eyebrow">SESSION CLOSED</span>
-    <h1>{title}</h1><p>{message}</p><div>
-      {onRetry && <button className="button secondary" type="button" onClick={onRetry}>
-        <RefreshCw size={14} />重新连接</button>}
-      <button className="button primary" type="button" onClick={onLeave}>
-        <ArrowLeft size={15} />返回大厅</button></div></div></main></GameSessionTerminal>;
+  return <GameSessionTerminal title={title} message={message} onLeave={onLeave} onRetry={onRetry} icon={Swords} />;
 }
 
 function Session({ roomID }: { roomID: string }) {
@@ -63,13 +57,13 @@ function Session({ roomID }: { roomID: string }) {
   if (initialLoading) return <div className="warchest-root">
     <Loading text="正在进入战争之匣。" />
   </div>;
-  if (!target.data) return <Shell title="对局验证失败" profile={profile}>
+  if (!target.data) return <Shell inMatch title="对局验证失败" profile={profile}>
     <ExitState title={targetFailure.title}
       message={targetFailure.message}
       onRetry={targetFailure.terminal ? undefined : target.retry}
       onLeave={leave.confirm} />
   </Shell>;
-  if (!roomID) return <Shell title="对局链接无效" profile={profile}>
+  if (!roomID) return <Shell inMatch title="对局链接无效" profile={profile}>
     <ExitState title="对局链接无效" message="链接缺少房间号，请返回大厅重新进入。"
       onLeave={leave.confirm} />
   </Shell>;
