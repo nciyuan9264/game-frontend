@@ -6,6 +6,7 @@ const bufferedPlayer = vi.hoisted(() => ({
   preload: vi.fn().mockResolvedValue(undefined),
   unlock: vi.fn(),
   play: vi.fn().mockReturnValue(false),
+  stop: vi.fn(),
 }));
 vi.mock('./uiClickAudio', () => ({ createUiClickPlayer: () => bufferedPlayer }));
 

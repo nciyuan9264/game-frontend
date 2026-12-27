@@ -17,7 +17,15 @@ export type GameSound =
   | 'tile-select'
   | 'tile-place'
   | 'create-company'
-  | 'stock-buy';
+  | 'stock-buy'
+  | 'yahtzee-roll-a'
+  | 'yahtzee-roll-b'
+  | 'yahtzee-land'
+  | 'yahtzee-hold'
+  | 'yahtzee-pattern'
+  | 'yahtzee-pattern-strong'
+  | 'yahtzee-five-kind'
+  | 'yahtzee-victory';
 
 interface SoundDefinition {
   url: string;
@@ -36,10 +44,38 @@ const soundDefinitions: Record<GameSound, SoundDefinition> = {
   'tile-place': { url: '/game-sounds/tile-place.mp3', volume: 0.5 },
   'create-company': { url: '/game-sounds/create-company.mp3', volume: 0.5 },
   'stock-buy': { url: '/game-sounds/stock-buy.mp3', volume: 0.5 },
+  'yahtzee-roll-a': { url: '/game-sounds/yahtzee/roll-a.wav', volume: 0.3 },
+  'yahtzee-roll-b': { url: '/game-sounds/yahtzee/roll-b.wav', volume: 0.3 },
+  'yahtzee-land': { url: '/game-sounds/yahtzee/land-full.wav', volume: 0.3 },
+  'yahtzee-hold': { url: '/game-sounds/yahtzee/hold.wav', volume: 0.3 },
+  'yahtzee-pattern': { url: '/game-sounds/yahtzee/pattern.wav', volume: 0.3 },
+  'yahtzee-pattern-strong': { url: '/game-sounds/yahtzee/pattern-strong.wav', volume: 0.3 },
+  'yahtzee-five-kind': { url: '/game-sounds/yahtzee/yahtzee.wav', volume: 0.3 },
+  'yahtzee-victory': { url: '/game-sounds/yahtzee/victory.wav', volume: 0.3 },
 };
 
 const audioCache = new Map<string, HTMLAudioElement>();
-const uiClickPlayer = createUiClickPlayer(soundDefinitions['ui-click']);
+let sharedContext: AudioContext | undefined;
+const getSharedContext = () => {
+  if (sharedContext && sharedContext.state !== 'closed') return sharedContext;
+  if (typeof window === 'undefined') return undefined;
+  const Constructor = window.AudioContext
+    || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (Constructor) sharedContext = new Constructor({ latencyHint: 'interactive' });
+  return sharedContext;
+};
+const bufferedPlayers = new Map<string, ReturnType<typeof createUiClickPlayer>>();
+const getBufferedPlayer = (definition: SoundDefinition) => {
+  let player = bufferedPlayers.get(definition.url);
+  if (!player) {
+    player = createUiClickPlayer(definition, getSharedContext);
+    bufferedPlayers.set(definition.url, player);
+  }
+  return player;
+};
+const uiClickPlayer = getBufferedPlayer(soundDefinitions['ui-click']);
+const isBufferedSound = (sound: string) => sound === 'ui-click' || sound.startsWith('yahtzee-');
+const defaultSounds = (Object.keys(soundDefinitions) as GameSound[]).filter(sound => !sound.startsWith('yahtzee-'));
 
 const canUseAudio = () => (
   typeof Audio !== 'undefined'
@@ -59,15 +95,15 @@ const getOrCreateAudio = (definition: SoundDefinition) => {
   return audio;
 };
 
-const preloadGameSounds = () => {
+export const preloadGameSounds = (sounds: readonly GameSound[] = defaultSounds) => {
   if (!canUseAudio()) return;
-  void uiClickPlayer.preload();
 
   const definitionsByUrl = new Map(
-    Object.values(soundDefinitions).map((definition) => [definition.url, definition]),
+    sounds.map(sound => [soundDefinitions[sound].url, { sound, definition: soundDefinitions[sound] }]),
   );
-  definitionsByUrl.forEach((definition) => {
+  definitionsByUrl.forEach(({ sound, definition }) => {
     try {
+      if (isBufferedSound(sound)) void getBufferedPlayer(definition).preload();
       getOrCreateAudio(definition);
     } catch {
       // A failed preload should not prevent the application from starting.
@@ -80,17 +116,18 @@ export const playGameSound: ClickSoundPlayer = (sound: ClickSound) => {
   const definition = soundDefinitions[sound as GameSound];
   if (!definition) return;
   try {
-    if (sound === 'ui-click') {
-      void uiClickPlayer.preload();
-      uiClickPlayer.unlock();
-      if (uiClickPlayer.play()) {
+    if (isBufferedSound(sound)) {
+      const player = getBufferedPlayer(definition);
+      void player.preload();
+      player.unlock();
+      if (player.play()) {
         const fallback = audioCache.get(definition.url);
         if (fallback && !fallback.paused) fallback.pause();
         return;
       }
     }
     const audio = getOrCreateAudio(definition);
-    if (sound === 'ui-click' && audio.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    if (isBufferedSound(sound) && audio.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
     audio.volume = definition.volume;
     audio.currentTime = 0;
     const result = audio.play();
@@ -98,6 +135,12 @@ export const playGameSound: ClickSoundPlayer = (sound: ClickSound) => {
   } catch {
     // Browsers can reject audio until the user has interacted with the page.
   }
+};
+
+export const stopGameSound = (sound: GameSound) => {
+  const definition = soundDefinitions[sound];
+  bufferedPlayers.get(definition.url)?.stop();
+  audioCache.get(definition.url)?.pause();
 };
 
 export function GameAudio({
