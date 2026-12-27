@@ -89,3 +89,31 @@ test('Catan required discard returns to the retained information panel',async({p
  await expect.poll(()=>channel.commands.length).toBe(1);channel.ack(channel.commands[0]);await expect(task).toHaveCount(0);
  await expect(page.getByRole('dialog',{name:name+'的公开信息'})).toBeVisible();
 });
+
+for(const kind of ['road','settlement','city'] as const)for(const confirmation of ['ack','snapshot'] as const){
+ test('Catan '+kind+' restores toolbar on '+confirmation+' with unchanged phase',async({page})=>{
+  await page.setViewportSize({width:390,height:844});const initial=frame(),view=initial.view.catan as unknown as CatanRoomView;
+  view.self!.resources=[5,5,5,5,5];
+  const board=view.roomData.board,target=kind==='road'?board.edges.find(e=>!e.owner)!.id:kind==='city'?board.vertices.find(v=>v.owner===view.playerId&&v.level===1)!.id:board.vertices.find(v=>!v.owner)!.id;
+  view.roomData.legalBuilds=[{kind,target,cost:kind==='city'?[0,0,0,2,3]:kind==='settlement'?[1,1,1,1,0]:[1,1,0,0,0]}];
+  const channel=await open(page,initial),before=await geometry(page);
+  await page.getByRole('button',{name:'建造'+(kind==='road'?'道路':kind==='settlement'?'村庄':'城市'),exact:true}).click();
+  await page.getByRole('button',{name:'选择候选 A',exact:true}).click();
+  const label=kind==='city'?'确认升级城市':'确认建造'+(kind==='road'?'道路':'村庄'),confirm=page.getByRole('button',{name:label,exact:true});
+  await confirm.click();await expect.poll(()=>channel.commands.length).toBe(1);await expect(confirm).toBeVisible();
+  if(confirmation==='ack'){
+   channel.ack(channel.commands[0],false);await expect(page.locator('.ct-action-panel')).toContainText('资源不足，请重新选择。');await expect(confirm).toBeVisible();
+   await confirm.click();await expect.poll(()=>channel.commands.length).toBe(2);
+  }
+  const next=structuredClone(initial);next.seq++;const after=next.view.catan as unknown as CatanRoomView;
+  after.roomData.legalBuilds=[];after.self!.resources=[0,0,0,0,0];
+  const last=after.roomData.activityLog.at(-1)?.id??0;after.roomData.activityLog.push({id:last+1,turnNumber:after.roomData.turnNumber,playerID:after.playerId,kind:'build_'+kind,target,message:'已完成建造'});
+  if(kind==='road')after.roomData.board.edges[target].owner=after.playerId;
+  else {after.roomData.board.vertices[target].owner=after.playerId;after.roomData.board.vertices[target].level=kind==='city'?2:1;}
+  if(confirmation==='ack')channel.ack(channel.commands.at(-1)!);
+  channel.publish(next);await expect(page.locator('.ct-command-top')).toBeVisible();await expect(confirm).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'结束回合',exact:true})).toBeEnabled();expect(after.roomData.phaseVersion).toBe(view.roomData.phaseVersion);
+  await stable(page,before);
+  channel.ack(channel.commands.at(-1)!);await expect(page.locator('.ct-command-top')).toBeVisible();
+ });
+}
