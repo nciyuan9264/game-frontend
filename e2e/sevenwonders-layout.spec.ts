@@ -2,9 +2,9 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 const views = JSON.parse(readFileSync(new URL('./fixtures/sevenwonders-layout.json', import.meta.url), 'utf8'));
 const fixture = views as unknown as Record<string, { playerId: string; roomData: { age: number; turnNumber: number; currentPlayer: string; legalMoves: {cardID:string;mode:string;affordable:boolean}[] } }>;
-async function open(page: Page, width: number, height: number) {
+async function open(page: Page, width: number, height: number, initialKey = 'age-1') {
  await page.setViewportSize({width,height});
- const initial=fixture['age-1'];
+ const initial=fixture[initialKey];
  await page.route('**/pam-api/**', route=>{
   const path=new URL(route.request().url()).pathname;
   const profile={user_id:initial.playerId,display_name:'预览玩家',email:'preview@gamebus.online',avatar:'',roles:['player']};
@@ -80,7 +80,43 @@ test('city gallery, all wonder pictures, timer position and forced phases',async
  await page.locator('.sw-player-strip>button').first().click();await expect(page.getByRole('dialog')).toBeVisible();await expect(page.locator('.sw-city-panel')).toBeVisible();
  const spacing=await page.locator('.sw-city-panel').evaluate(n=>parseFloat(getComputedStyle(n).gap));expect(spacing).toBeGreaterThanOrEqual(20);
  const typography=await page.locator('.sw-resource-details').evaluate(n=>({body:getComputedStyle(n.querySelector('p')!).fontWeight,title:getComputedStyle(n.querySelector('h3')!).fontWeight,number:getComputedStyle(n.querySelector('dd strong')!).fontWeight}));expect(typography).toEqual({body:'400',title:'500',number:'600'});
+ await expect(page.locator('.sw-city-progress')).toContainText('立即获得 6 金币与 4 分');
+ await expect(page.locator('.sw-city-wonders [data-sw-wonder-cost]')).toHaveCount(4);
+ await expect(page.locator('.sw-city-wonders .sw-wonder-effect')).toHaveCount(4);
+ await page.locator('.sw-progress-reference>summary').click();await expect(page.locator('.sw-progress-reference')).toContainText('未来建造红色建筑额外获得一面盾牌');
  await page.screenshot({path:test.info().outputPath('city-390.png')});await page.getByRole('button',{name:'关闭面板',exact:true}).click();
  const before=await geometry(page);
  for(const key of ['choose_progress','resolve_wonder','choose_starter']){await page.evaluate(view=>(window as unknown as {__swEmit:(v:unknown)=>void}).__swEmit(view),fixture[key]);stable(before,await geometry(page));await expect(page.locator('[data-game-primary-action] button')).toBeVisible()}
+});
+
+async function releaseCommand(page: Page) {
+ await page.evaluate(()=>{const w=window as unknown as {__swSocket:WebSocket;__swCommand:{commandID:string};__swHold:boolean};w.__swHold=false;w.__swSocket.onmessage?.(new MessageEvent('message',{data:JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:'PREVIEW-SEVENWONDERS',matchID:'preview-sevenwonders-r1',seq:99,commandID:w.__swCommand.commandID,accepted:false,message:'选择界面测试，不会提交到真实房间'})}))});
+}
+for(const [width,height] of [[320,568],[360,800],[390,844],[390,640],[390,641],[1440,900]])for(const phase of ['choose_progress','resolve_wonder','choose_starter'])test(`complete forced choices ${phase} ${width}×${height}`,async({page})=>{
+ await open(page,width,height,phase);
+ const mobile=width<768;
+ const scope=mobile?page.getByRole('dialog'):page.locator('[data-game-board-actions]');
+ await expect(scope.locator('[data-sw-forced-task]')).toBeVisible();
+ if(mobile)await scope.evaluate(n=>Promise.all(n.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
+ const before=await geometry(page),footer=mobile?await scope.locator('[data-game-dialog-footer]').boundingBox():null;
+ const choices=scope.locator('[data-sw-task-choice]');expect(await choices.count()).toBeGreaterThan(0);
+ for(let i=0;i<await choices.count();i++){
+  const choice=choices.nth(i);await choice.scrollIntoViewIfNeeded();
+  const bounds=await choice.evaluate(n=>{const r=n.getBoundingClientRect(),body=n.closest('[data-game-dialog-body],[data-game-action-body]')!.getBoundingClientRect();return {h:r.height,w:r.width,top:r.top-body.top,bottom:body.bottom-r.bottom}});
+  expect(bounds.h).toBeGreaterThanOrEqual(44);expect(bounds.w).toBeGreaterThanOrEqual(44);expect(bounds.top).toBeGreaterThanOrEqual(-1);expect(bounds.bottom).toBeGreaterThanOrEqual(-1);
+  await choice.click();await expect(choice).toHaveAttribute('aria-pressed','true');stable(before,await geometry(page));
+  if(footer){const after=await scope.locator('[data-game-dialog-footer]').boundingBox();for(const key of ['x','y','width','height'] as const)expect(Math.abs(after![key]-footer[key])).toBeLessThanOrEqual(1)}
+ }
+ if([320,390].includes(width))await scope.screenshot({path:test.info().outputPath(`${phase}-${width}.png`),animations:'disabled'});
+ const confirm=scope.locator(mobile?'[data-game-dialog-footer]>button':'[data-game-primary-action]>button');await expect(confirm).toBeEnabled();await page.evaluate(()=>(window as unknown as {__swHold:boolean}).__swHold=true);await confirm.click();await expect(confirm).toBeDisabled();
+ stable(before,await geometry(page));if(mobile)await expect(page.getByRole('dialog')).toBeVisible();
+ const command=await page.evaluate(()=>(window as unknown as {__swCommand:{type:string;payload:{sevenwonders:Record<string,Record<string,unknown>>}}}).__swCommand);
+ const action=phase==='choose_progress'?'chooseProgress':phase==='resolve_wonder'?'resolveWonder':'chooseStarter';
+ const field=phase==='choose_progress'?'tokenID':phase==='resolve_wonder'?'cardID':'playerID';
+ expect(command.type).toBe(phase==='choose_progress'?'game_choose_progress':phase==='resolve_wonder'?'game_resolve_wonder':'game_choose_starter');
+ expect(command.payload.sevenwonders[action][field]).toBe(await choices.last().getAttribute('data-sw-task-choice'));
+ expect(command.payload.sevenwonders[action].turnNumber).toBe(fixture[phase].roomData.turnNumber);
+ await releaseCommand(page);await expect(confirm).toBeEnabled();stable(before,await geometry(page));
+ if(footer){const after=await scope.locator('[data-game-dialog-footer]').boundingBox();for(const key of ['x','y','width','height'] as const)expect(Math.abs(after![key]-footer[key])).toBeLessThanOrEqual(1)}
+ if(mobile){await page.getByRole('button',{name:'关闭面板',exact:true}).click();stable(before,await geometry(page));await expect(page.getByRole('dialog')).toHaveCount(0);await page.locator('[data-game-primary-action] button').click();await expect(page.getByRole('dialog')).toBeVisible();stable(before,await geometry(page))}
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { BookOpen, Coins, Cog, Settings2, Shield, ZoomIn, Scan } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Feedback } from '@/components/GameUI/Panel';
@@ -13,12 +13,13 @@ import { playerName } from '../../model/session';
 import { buildings, tokens, wonders } from '../../model/catalog';
 import { phaseNames } from '../../model/types';
 import { PlayerAvatar } from '../../components/AppShell';
-import { Cost, TokenIcon, WonderCard } from '../../components/Artwork';
+import { WonderCard } from '../../components/Artwork';
 import { Board } from '../../components/Board';
 import { Dialog } from '../../components/Dialog';
 import { Decision, type BuildingMode } from '../../components/Decision';
 import { Resources, ResourceDetails } from '../../components/Resources';
 import { CityPanel } from '../../components/CityPanel';
+import { ForcedTaskContent, getForcedTask } from '../../components/ForcedTask';
 import { Results } from '../Results';
 const ACTION_BUDGET = { normal: 128, compact: 128 };
 export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchPending, externalFeedback }: {
@@ -29,10 +30,16 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
  const enabled = session.connection.status === 'connected' && !session.pending;
  const turn = r.currentPlayer === data.playerId;
  const [choice, setChoice] = useState({ turn: r.turnNumber, card: '', mode: 'build' as BuildingMode, wonder: '', target: '' });
- const [panel, setPanel] = useState<'decision' | 'resources' | 'rules' | 'activity' | 'tools'>();
+ const [panel, setPanel] = useState<'decision' | 'resources' | 'rules' | 'activity' | 'tools' | 'task'>();
  const [cityID, setCityID] = useState('');
  const [showResults, setShowResults] = useState(true);
  const [zoomed, setZoomed] = useState(false);
+ const task = getForcedTask(r, data.playerId);
+ const forcedPhase = task?.phase;
+ useLayoutEffect(() => {
+  if (isMobile && forcedPhase && turn) { setCityID(''); setPanel('task'); }
+  else setPanel(value => value === 'task' ? undefined : value);
+ }, [isMobile, forcedPhase, turn, r.turnNumber]);
  const current = choice.turn === r.turnNumber ? choice : { ...choice, card: '', wonder: '', target: '' };
  const option = r.legalMoves.find(move => move.cardID === current.card && move.mode === current.mode && (current.mode !== 'wonder' || move.wonderID === current.wonder));
  const setCard = (id: string) => { if (session.pending) return; setChoice({ turn: r.turnNumber, card: id, mode: 'build', wonder: '', target: '' }); if (isMobile) setPanel('decision'); };
@@ -40,26 +47,23 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
  const setWonder = (wonder: string) => setChoice({ ...current, turn: r.turnNumber, wonder });
  const setTarget = (target: string) => setChoice({ ...current, turn: r.turnNumber, target });
  const cancel = () => { setChoice({ ...current, card: '', wonder: '', target: '' }); setPanel(undefined); };
- const submit = (type: CommandType, payload: Record<string, unknown>) => { if (session.submit(type, { ...payload, turnNumber: r.turnNumber })) cancel(); };
+ const submit = (type: CommandType, payload: Record<string, unknown>) => { if (session.submit(type, { ...payload, turnNumber: r.turnNumber }) && !task) cancel(); };
  if (r.gameStatus === 'end' && showResults) return <Results data={data} onExit={onLeave} onReview={() => setShowResults(false)} onRematch={onStartNextMatch} enabled={enabled} rematchPending={startNextMatchPending} />;
  const drafting = r.gameStatus === 'draft_wonders' || r.gameStatus === 'waiting';
  const confirmBuilding = <ActionButton variant="primary" disabled={!enabled || !turn || !option?.affordable} onClick={() => submit('game_play_building', { cardID: current.card, mode: current.mode, ...(current.mode === 'wonder' ? { wonderID: current.wonder } : {}) })}>{current.mode === 'discard' ? `确认弃牌 · 获得 ${option?.gain ?? 0} 金币` : current.mode === 'wonder' ? `修建奇迹 · 支付 ${option?.quote.total ?? 0}` : `确认建造 · 支付 ${option?.quote.total ?? 0}`}</ActionButton>;
  const decision = current.card && me && <Decision cardID={current.card} age={r.age} city={me} mode={current.mode} wonderID={current.wonder} option={option} wonderCount={r.builtWonderCount} onMode={setMode} onWonder={setWonder} readonly={!turn || !enabled} />;
+ const selectedTaskOption = task?.options.find(option => option.id === current.target);
+ const taskPrimary = task && <ActionButton variant="primary" disabled={!enabled || !turn || !selectedTaskOption} onClick={() => submit(task.command, { [task.payloadKey]: current.target })}>{session.pending ? '正在提交…' : task.confirmLabel(selectedTaskOption?.name)}</ActionButton>;
+ const openTask = () => { setCityID(''); setPanel('task'); };
  const feedback = <>{session.feedback && <Feedback error>{session.feedback}</Feedback>}{externalFeedback && <Feedback error>{externalFeedback}</Feedback>}{session.connection.status !== 'connected' && <Feedback>正在恢复连接，当前牌桌保持只读。</Feedback>}</>;
  let actionBody;
  let primary;
  if (drafting) {
-  actionBody = <div className="sw-draft"><h2>挑选你的四座奇迹</h2><p>每组按 1–2–1 分配，第二组交换先选者。</p><div className="sw-draft-grid">{r.draftPool.map(id => <button type="button" key={id} aria-label={`选择${wonders[id].name}`} aria-pressed={current.target === id} disabled={!enabled || !turn} onClick={() => setTarget(id)}><WonderCard wonder={wonders[id]} /><Cost cost={wonders[id].cost} /></button>)}</div></div>;
+  actionBody = <div className="sw-draft"><h2>挑选你的四座奇迹</h2><p>每组按 1–2–1 分配，第二组交换先选者。</p><div className="sw-draft-grid">{r.draftPool.map(id => <button type="button" key={id} aria-label={`选择${wonders[id].name}`} aria-pressed={current.target === id} disabled={!enabled || !turn} onClick={() => setTarget(id)}><WonderCard wonder={wonders[id]} /></button>)}</div></div>;
   primary = <ActionButton variant="primary" disabled={!enabled || !turn || !r.draftPool.includes(current.target)} onClick={() => submit('game_draft_wonder', { wonderID: current.target })}>{session.pending ? '正在提交…' : turn ? `确认选择${wonders[current.target]?.name ?? '奇迹'}` : '等待对方选择'}</ActionButton>;
- } else if (r.gameStatus === 'choose_progress') {
-  actionBody = <div className="sw-forced-options"><h2>选择进步标记</h2>{!r.pendingOptions.length && <p>等待对方完成选择。</p>}{r.pendingOptions.map(id => <button type="button" key={id} aria-label={`选择进步${tokens[id]?.name}`} aria-pressed={current.target === id} onClick={() => setTarget(id)} disabled={!!session.pending}><span className="sw-medallion"><TokenIcon id={id} /></span><span><b>{tokens[id]?.name}</b><small>{tokens[id]?.description}</small></span></button>)}</div>;
-  primary = <ActionButton variant="primary" disabled={!enabled || !turn || !r.pendingOptions.includes(current.target)} onClick={() => submit('game_choose_progress', { tokenID: current.target })}>领取{tokens[current.target]?.name ?? '进步标记'}</ActionButton>;
- } else if (r.gameStatus === 'resolve_wonder') {
-  actionBody = <div className="sw-forced-options"><h2>完成奇迹效果</h2>{r.pendingOptions.map(id => <button type="button" key={id} aria-pressed={current.target === id} disabled={!!session.pending} onClick={() => setTarget(id)}>{buildings[id]?.name}</button>)}{!r.pendingOptions.length && <p>等待对方处理奇迹效果。</p>}</div>;
-  primary = <ActionButton variant="primary" disabled={!enabled || !turn || !r.pendingOptions.includes(current.target)} onClick={() => submit('game_resolve_wonder', { cardID: current.target })}>确认目标建筑</ActionButton>;
- } else if (r.gameStatus === 'choose_starter') {
-  actionBody = <div className="sw-forced-options"><h2>决定下个时代的先手</h2>{r.playerOrder.map(id => <button type="button" key={id} aria-pressed={current.target === id} onClick={() => setTarget(id)} disabled={!!session.pending}>{id === data.playerId ? '我先行动' : '对方先行动'}</button>)}</div>;
-  primary = <ActionButton variant="primary" disabled={!enabled || !turn || !r.playerOrder.includes(current.target)} onClick={() => submit('game_choose_starter', { playerID: current.target })}>确认先手</ActionButton>;
+ } else if (task) {
+  actionBody = isMobile ? <div className="sw-task-summary"><p>{turn ? '可先查看牌桌，再继续完成当前选择。' : `${playerName(r.currentPlayer, r.players)}正在处理当前选择。`}</p>{turn && selectedTaskOption && <p className="sw-task-selected">已选：{selectedTaskOption.name}，尚未确认</p>}</div> : turn ? <ForcedTaskContent task={task} selected={current.target} disabled={!enabled} showHeading onSelect={setTarget} /> : <p>等待{playerName(r.currentPlayer, r.players)}完成选择。</p>;
+  primary = isMobile ? <ActionButton variant="primary" disabled={!enabled || !turn} onClick={openTask}>{session.pending ? '正在提交…' : turn ? task.openLabel : '等待对方处理'}</ActionButton> : taskPrimary;
  } else if (r.gameStatus === 'end') {
   actionBody = <p>牌桌保持只读，可以查看双方文明与对局记录。</p>;
   primary = <ActionButton onClick={() => setShowResults(true)}>返回结算</ActionButton>;
@@ -78,6 +82,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
    {drafting ? <div className="sw-draft-stage">{actions}</div> : <GameBoardActionLayout variant="sidebar" actionBudget={ACTION_BUDGET} className="sw-board-action" label="公共牌阵与当前行动" board={<section className="sw-table"><header><h2>公共牌阵</h2><span className="sw-board-tools"><button type="button" aria-label="完整牌阵" aria-pressed={!zoomed} onClick={() => setZoomed(false)}><Scan size={18} /></button><button type="button" aria-label="放大牌阵" aria-pressed={zoomed} onClick={() => setZoomed(true)}><ZoomIn size={18} /></button></span></header><Board slots={r.board} age={r.age} moves={r.legalMoves} fit zoomed={zoomed} selected={current.card} onSelect={setCard} /></section>} actions={actions} />}
   </div>
   {isMobile && panel === 'decision' && current.card && <Dialog title={buildings[current.card]?.name ?? '建筑详情'} contentSizing="stable" onClose={() => setPanel(undefined)} footer={<><ActionButton onClick={cancel}>取消选择</ActionButton>{confirmBuilding}</>}>{decision}</Dialog>}
+  {isMobile && panel === 'task' && task && turn && <Dialog title={task.title} contentSizing="stable" contentKey={`${r.turnNumber}:${task.phase}:${session.feedback ?? ''}:${externalFeedback ?? ''}`} onClose={() => setPanel(undefined)} footer={taskPrimary}><div className="sw-task-dialog-content">{feedback}<ForcedTaskContent task={task} selected={current.target} disabled={!enabled} onSelect={setTarget} /></div></Dialog>}
   {cityID && <Dialog title={`${playerName(cityID, r.players)}的文明`} wide placement="center" onClose={() => setCityID('')}><CityPanel city={data.playerData[cityID]} /></Dialog>}
   {panel === 'resources' && <Dialog title="我的每回合资源产能" placement="center" onClose={() => setPanel(undefined)}><ResourceDetails board={me} /></Dialog>}
   {panel === 'tools' && <Dialog title="牌阵与记录" placement="center" onClose={() => setPanel(undefined)}><div className="sw-tools-panel"><ActionButton onClick={() => { setZoomed(false); setPanel(undefined); }}><Scan size={18} />完整牌阵</ActionButton><ActionButton onClick={() => { setZoomed(true); setPanel(undefined); }}><ZoomIn size={18} />放大牌阵</ActionButton><ActionButton onClick={() => setPanel('activity')}>查看对局记录</ActionButton><p>放大后在牌阵内部浏览，使用方向键或触摸滚动。</p></div></Dialog>}
