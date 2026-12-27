@@ -57,8 +57,17 @@ test('Seven Wonders large text keeps the detail owner and actions reachable',asy
     const text=[...document.querySelectorAll<HTMLElement>('[data-game-final-result] h1,[data-game-final-result] h2,[data-game-final-result] p,[data-game-final-result] b,[data-game-final-result] strong,[data-game-final-result] small,[data-game-final-result] dt,[data-game-final-result] dd,[data-game-final-result] button')].filter(e=>!e.closest('[data-game-avatar]'));
     const sizes=text.map(e=>parseFloat(getComputedStyle(e).fontSize));text.forEach((e,i)=>{e.style.fontSize=sizes[i]*2+'px';});
   });
-  const owner=page.locator('[data-game-scroll-region="final-result-body"]');await owner.focus();await page.keyboard.press('End');
-  await expect(page.locator('[data-game-result-score-total]')).toBeInViewport();
+  // Enlarging text can trigger another font/layout pass before native scrolling.
+  await page.evaluate(async()=>{
+    document.querySelector('[data-game-scroll-region="final-result-body"]')!.getBoundingClientRect();
+    await document.fonts.ready;
+    await new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())));
+  });
+  const owner=page.locator('[data-game-scroll-region="final-result-body"]');
+  await expect(async()=>{
+    await owner.focus();await expect(owner).toBeFocused();await page.keyboard.press('End');
+    await expect(page.locator('[data-game-result-score-total]')).toBeInViewport({timeout:1000});
+  }).toPass({timeout:15000,intervals:[100,250,500]});
   for(const button of await page.locator('[data-game-final-result-actions]').getByRole('button').all())await expect(button).toBeInViewport({ratio:1});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 });
