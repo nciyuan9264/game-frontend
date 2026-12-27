@@ -25,7 +25,8 @@
     "e2e/azul-compact-observer.spec.ts",
     "e2e/azul-opponent-turn.spec.ts",
     "e2e/azul-round-action.spec.ts",
-    "e2e/acquire-play-motion.spec.ts"
+    "e2e/acquire-play-motion.spec.ts",
+    "e2e/azul-round-flow.spec.ts"
   ],
   "productionSpecs": [
     "e2e/sevenwonders-result-layout.spec.ts",
@@ -34,6 +35,7 @@
     "e2e/azul-motion.spec.ts",
     "e2e/azul-compact-observer.spec.ts",
     "e2e/azul-opponent-turn.spec.ts",
-    "e2e/acquire-play-motion.spec.ts"
+    "e2e/acquire-play-motion.spec.ts",
+    "e2e/azul-round-flow.spec.ts"
   ]
 }

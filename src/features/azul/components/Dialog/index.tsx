@@ -11,6 +11,8 @@ export function Dialog({
   className,
   placement,
   contentLayout,
+  contentSizing,
+  contentKey,
 }: {
   title: string;
   eyebrow?: string;
@@ -21,6 +23,8 @@ export function Dialog({
   className?: string;
   placement?: 'adaptive' | 'bottom' | 'center';
   contentLayout?: 'default' | 'stack';
+  contentSizing?: 'content' | 'stable';
+  contentKey?: string;
 }) {
   return <ResponsiveDialog
     title={title}
@@ -31,5 +35,7 @@ export function Dialog({
     className={className}
     placement={placement}
     contentLayout={contentLayout}
+    contentSizing={contentSizing}
+    contentKey={contentKey}
   >{children}</ResponsiveDialog>;
 }

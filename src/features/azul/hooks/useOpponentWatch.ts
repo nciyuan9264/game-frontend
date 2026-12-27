@@ -46,5 +46,6 @@ export function useOpponentWatch(data: GameSnapshot, enabled: boolean, blocked: 
     return () => clearTimeout(timer);
   }, [playerID, d.currentPlayer, data.playerId]);
 
-  return { playerID, close: () => setPlayerID(undefined) };
+  const activated = enabled && !blocked && activation.current && opponentTurn ? d.currentPlayer : undefined;
+  return { playerID: activated ?? playerID, close: () => setPlayerID(undefined) };
 }

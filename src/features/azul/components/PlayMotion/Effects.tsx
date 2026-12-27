@@ -1,5 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 import { boardSelector, buildPlan, visiblePoint, type Anchor, type Point, type Scene } from './model';
+import type { TakePhase } from './index';
 
 const ease = (n: number) => n < .5 ? 4 * n * n * n : 1 - (-2 * n + 2) ** 3 / 2;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -11,7 +12,7 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, width: num
   ctx.arcTo(x + width, y + height, x, y + height, r); ctx.arcTo(x, y + height, x, y, r); ctx.arcTo(x, y, x + width, y, r); ctx.closePath();
 }
 
-export function PlayEffects({ scene, rootRef, enabled, onDone, onScore }: { scene?: Scene; rootRef: RefObject<HTMLDivElement>; enabled: boolean; onDone: (id: number) => void; onScore: (id: number, value: number) => void }) {
+export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeStage }: { scene?: Scene; rootRef: RefObject<HTMLDivElement>; enabled: boolean; onDone: (id: number) => void; onScore: (id: number, value: number) => void; onTakeStage: (id: number, phase: TakePhase) => void }) {
   useEffect(() => {
     if (!scene || !enabled) return;
     let raf = 0, disposed = false, canvas: HTMLCanvasElement | undefined;
@@ -52,7 +53,10 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore }: { scen
       const nodes = new Map<string, HTMLElement>();
       for (const flight of plan.flights) if (flight.to.selector && !flight.fade) {
         const node = [...root.querySelectorAll<HTMLElement>(flight.to.selector)].find(node => !modal || modal.contains(node));
-        if (node) { nodes.set(flight.to.selector, node); node.classList.add('az-motion-arriving'); hidden.add(node); }
+        if (node) {
+          nodes.set(flight.to.selector, node);
+          if (!scene.pickDelay) { node.classList.add('az-motion-arriving'); hidden.add(node); }
+        }
       }
       const landed = new Set<number>();
       const point = (anchor: Anchor, cache: Map<Anchor, Point>) => {
@@ -64,6 +68,8 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore }: { scen
       const result = scene.kind === 'wall' && scene.boardPlayer ? scene.after.roomData.roundResults[scene.boardPlayer] : undefined;
       const scoreMoves = result ? [...result.moves].sort((a, b) => a.row - b.row) : [];
       let scoreBeat = -1;
+      let stage: TakePhase | undefined;
+      const landedAt = Math.max(0, ...plan.flights.map(flight => flight.delay + flight.duration));
       const paint = (now: number) => {
         if (disposed || !canvas) return;
         if (document.hidden || (modal && !modal.open)) { finish(); return; }
@@ -73,6 +79,11 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore }: { scen
           modal = currentModal; modal.append(canvas); canvas.classList.add('az-motion-modal-canvas');
         }
         const bounds = canvas.getBoundingClientRect(), t = now - begin, cache = new Map<Anchor, Point>();
+        if (scene.kind === 'take') {
+          const next: TakePhase = t < (scene.pickDelay ?? 0) ? 'selected' : t < landedAt ? 'placing' : 'landed';
+          if (next !== stage) { stage = next; onTakeStage(scene.id, next); }
+          canvas.dataset.takeStage = next;
+        }
         if (result) {
           const floorAt = scoreMoves.length * 680 + 100;
           const beat = t >= floorAt ? scoreMoves.length + 1 : scoreMoves.filter((_, index) => t >= 520 + index * 680).length;
@@ -114,6 +125,8 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore }: { scen
             }
             return;
           }
+          const arriving = flight.to.selector && nodes.get(flight.to.selector);
+          if (arriving) { arriving.classList.add('az-motion-arriving'); hidden.add(arriving); }
           const x = mix(from.x, to.x, p), y = mix(from.y, to.y, p) - Math.sin(Math.PI * q) * flight.arc;
           const size = mix(Math.max(18, Math.min(from.size, 42)), to.size, p) * (1 + Math.sin(Math.PI * q) * .1);
           ctx.save(); ctx.globalAlpha = flight.fade ? 1 - p : 1;
@@ -167,6 +180,6 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore }: { scen
     const cancel = () => finish();
     document.addEventListener('visibilitychange', cancel); window.addEventListener('resize', cancel);
     return () => { stop(); document.removeEventListener('visibilitychange', cancel); window.removeEventListener('resize', cancel); };
-  }, [scene, enabled, rootRef, onDone, onScore]);
+  }, [scene, enabled, rootRef, onDone, onScore, onTakeStage]);
   return null;
 }

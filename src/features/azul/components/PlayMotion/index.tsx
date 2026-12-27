@@ -1,18 +1,21 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { AzulWallMove } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
-import { captureGeometry, visiblePoint, boardSelector, type Point, type Scene } from './model';
+import { beforeWallBoard, captureGeometry, visiblePoint, boardSelector, type Point, type Scene } from './model';
 
 interface ScoreFrame { sceneID: number; playerID: string; value: number }
-export const PlayMotionContext = createContext<{ enabled: boolean; roundKey: string; roundScene?: Scene; scoreFrame?: ScoreFrame; showBoard?: (playerID: string) => void } | undefined>(undefined);
-export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: boolean, rootRef: RefObject<HTMLDivElement>) {
+export type TakePhase = 'selected' | 'placing' | 'landed';
+export const PlayMotionContext = createContext<{ enabled: boolean; roundKey: string; roundScene?: Scene; scoreFrame?: ScoreFrame; scene?: Scene; takePhase?: TakePhase; showBoard?: (playerID: string) => void } | undefined>(undefined);
+export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: boolean, rootRef: RefObject<HTMLDivElement>, observing = true) {
   const [systemReduced, setSystemReduced] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [scene, setScene] = useState<Scene>();
   const [roundScene, setRoundScene] = useState<Scene>();
   const [scoreFrame, setScoreFrame] = useState<ScoreFrame>();
+  const [takePhase, setTakePhase] = useState<TakePhase>();
   const previous = useRef<GameSnapshot>();
   const geometry = useRef(new Map<string, Point>()), origin = useRef<Point>();
   const nextID = useRef(0), playedBoards = useRef(new Set<string>());
+  const pendingRound = useRef<Scene>();
   const enabled = connected && !reduced && !systemReduced;
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -22,17 +25,25 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
   }, []);
   useLayoutEffect(() => {
     const before = previous.current, root = rootRef.current; previous.current = data;
-    if (!enabled || !root || !before || before.matchID !== data.matchID || document.hidden) { setScene(undefined); setRoundScene(undefined); setScoreFrame(undefined); geometry.current.clear(); origin.current = undefined; playedBoards.current.clear(); }
-    else if (data.roomData.round !== before.roomData.round) { setScene(undefined); setRoundScene(undefined); setScoreFrame(undefined); playedBoards.current.clear(); origin.current = undefined; }
-    else if (data.roomData.gameStatus === 'round_result' && before.roomData.gameStatus === 'drafting') {
+    if (!enabled || !root || !before || before.matchID !== data.matchID || document.hidden) { setScene(undefined); setRoundScene(undefined); setScoreFrame(undefined); setTakePhase(undefined); pendingRound.current = undefined; geometry.current.clear(); origin.current = undefined; playedBoards.current.clear(); }
+    else if (data.roomData.round !== before.roomData.round) { setScene(undefined); setRoundScene(undefined); setScoreFrame(undefined); setTakePhase(undefined); pendingRound.current = undefined; playedBoards.current.clear(); origin.current = undefined; }
+    else if (['round_result', 'end'].includes(data.roomData.gameStatus) && before.roomData.gameStatus === 'drafting') {
       const round: Scene = { id: ++nextID.current, kind: 'round', before, after: data, geometry: new Map(geometry.current) };
-      setRoundScene(round); setScene(round);
+      const action = data.roomData.lastAction, board = action && before.playerData[action.playerID];
+      const ai = action && data.roomData.players[action.playerID]?.ai;
+      if (observing && ai && board && action.id === (before.roomData.lastAction?.id ?? 0) + 1) {
+        pendingRound.current = round;
+        setRoundScene(undefined); setTakePhase('selected');
+        setScene({ id: ++nextID.current, kind: 'take', before, after: data, action, geometry: new Map(geometry.current), pickDelay: 450, roundEnding: true, visualBoard: beforeWallBoard(board, action) });
+      } else { setRoundScene(round); setScene(round); setTakePhase(undefined); }
       setScoreFrame(undefined);
     } else {
       const action = data.roomData.lastAction, old = before.roomData.lastAction;
       const fresh = action && action.round === data.roomData.round && action.id !== old?.id && action.id === (old?.id ?? 0) + 1;
       if (fresh && data.roomData.gameStatus === 'drafting') {
-        setScene({ id: ++nextID.current, kind: 'take', before, after: data, action, origin: origin.current, geometry: new Map(geometry.current) });
+        const pickDelay = data.roomData.players[action.playerID]?.ai ? 450 : 0;
+        setScene({ id: ++nextID.current, kind: 'take', before, after: data, action, origin: origin.current, geometry: new Map(geometry.current), pickDelay });
+        setTakePhase(pickDelay ? 'selected' : 'placing');
         origin.current = undefined;
       }
     }
@@ -40,13 +51,23 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
   });
   const captureOrigin = useCallback(() => {
     const root = rootRef.current; if (!root) return;
-    origin.current = visiblePoint(root, '.az-placement-summary > header > .az-tile');
+    origin.current = visiblePoint(root, '.az-placement-summary > header > .az-tile') ?? origin.current;
+    geometry.current = captureGeometry(root, geometry.current);
+  }, [rootRef]);
+  const capturePick = useCallback((source: number, color: number) => {
+    const root = rootRef.current; if (!root) return;
+    origin.current = visiblePoint(root, `dialog[open] .az-tile-${color}`) ?? visiblePoint(root, source < 0 ? `.az-center-groups [data-azul-color="${color}"] .az-tile` : `[data-azul-factory="${source}"] .az-tile-${color}`);
     geometry.current = captureGeometry(root, geometry.current);
   }, [rootRef]);
   const finish = useCallback((id: number) => {
-    setScene(current => current?.id === id ? undefined : current);
+    if (id === nextID.current && pendingRound.current) {
+      const round = pendingRound.current; pendingRound.current = undefined;
+      setRoundScene(round); setScene(round);
+    } else setScene(current => current?.id === id ? undefined : current);
+    if (id === nextID.current) setTakePhase(undefined);
     setScoreFrame(current => current?.sceneID === id ? undefined : current);
   }, []);
+  const setTakeStage = useCallback((id: number, phase: TakePhase) => { if (id === nextID.current) setTakePhase(current => current === phase ? current : phase); }, []);
   const setVisualScore = useCallback((id: number, value: number) => setScoreFrame(current => current?.sceneID === id && current.value !== value ? { ...current, value } : current), []);
   const showBoard = useCallback((playerID: string) => {
     if (!enabled || !roundScene || data.roomData.gameStatus !== 'round_result') return;
@@ -58,7 +79,7 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
     const result = roundScene.after.roomData.roundResults[playerID];
     if (result) setScoreFrame({ sceneID: id, playerID, value: result.before });
   }, [enabled, roundScene, data.matchID, data.roomData.round, data.roomData.gameStatus]);
-  return { enabled, scene, roundScene, scoreFrame, setVisualScore, captureOrigin, finish, showBoard, ownLanding: enabled && scene?.kind === 'take' && scene.action?.playerID === data.playerId };
+  return { enabled, scene, roundScene, scoreFrame, takePhase, setTakeStage, setVisualScore, captureOrigin, capturePick, finish, showBoard, ownLanding: enabled && scene?.kind === 'take' && scene.action?.playerID === data.playerId };
 }
 
 export function MotionNumber({ value, identity = '', signed = false, from }: { value: number; identity?: string; signed?: boolean; from?: number }) {

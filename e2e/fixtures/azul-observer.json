@@ -1583,7 +1583,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:06Z",
+          "turnDeadline": "2026-12-26T12:01:00.006Z",
           "turnNumber": 1,
           "turnTimeoutMs": 60000
         },
@@ -1868,7 +1868,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:07Z",
+          "turnDeadline": "2026-12-26T12:01:00.007Z",
           "turnNumber": 2,
           "turnTimeoutMs": 60000
         },
@@ -3154,7 +3154,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:08Z",
+          "turnDeadline": "2026-12-26T12:01:00.008Z",
           "turnNumber": 3,
           "turnTimeoutMs": 60000
         },
@@ -6039,7 +6039,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:12Z",
+          "turnDeadline": "2026-12-26T12:01:00.012Z",
           "turnNumber": 1,
           "turnTimeoutMs": 60000
         },
@@ -6522,7 +6522,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:13Z",
+          "turnDeadline": "2026-12-26T12:01:00.013Z",
           "turnNumber": 2,
           "turnTimeoutMs": 60000
         },
@@ -7025,7 +7025,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:14Z",
+          "turnDeadline": "2026-12-26T12:01:00.014Z",
           "turnNumber": 3,
           "turnTimeoutMs": 60000
         },
@@ -7548,7 +7548,7 @@
           },
           "roundResults": {},
           "transitionDeadline": null,
-          "turnDeadline": "2026-12-26T12:01:15Z",
+          "turnDeadline": "2026-12-26T12:01:00.015Z",
           "turnNumber": 4,
           "turnTimeoutMs": 60000
         },
@@ -8111,7 +8111,7 @@
               "displayName": "诺拉",
               "online": true,
               "playerID": "preview-fourth",
-              "ready": true,
+              "ready": false,
               "seatIndex": 3,
               "userID": "preview-fourth"
             },
@@ -8121,7 +8121,7 @@
               "displayName": "你",
               "online": true,
               "playerID": "preview-player",
-              "ready": true,
+              "ready": false,
               "seatIndex": 0,
               "userID": "preview-player"
             },
@@ -8131,7 +8131,7 @@
               "displayName": "阿禾",
               "online": true,
               "playerID": "preview-rival",
-              "ready": true,
+              "ready": false,
               "seatIndex": 1,
               "userID": "preview-rival"
             },
@@ -8141,7 +8141,7 @@
               "displayName": "南风",
               "online": true,
               "playerID": "preview-third",
-              "ready": true,
+              "ready": false,
               "seatIndex": 2,
               "userID": "preview-third"
             }
@@ -8317,7 +8317,7 @@
               }
             }
           },
-          "transitionDeadline": "2026-12-26T12:00:41Z",
+          "transitionDeadline": null,
           "turnDeadline": null,
           "turnNumber": 18,
           "turnTimeoutMs": 60000

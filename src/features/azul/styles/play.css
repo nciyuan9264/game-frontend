@@ -252,3 +252,11 @@
   .az-player-strip { grid-auto-columns: calc((100% - var(--game-match-control-gap, 8px)) / 2); }
   .az-player-strip .az-player-score { font-size: 12px; }
 }
+
+@media (min-width: 1200px) {
+  .az-table-content > .az-personal-board { grid-column: 2; grid-row: 1; }
+  .az-table-content > .az-source-panel { grid-column: 1; grid-row: 1; }
+}
+.az-round-confirm-progress { margin-left: auto; color: var(--game-muted); font-size: 12px; white-space: nowrap; }
+.az-round-ready { flex: none; color: var(--game-muted); font-size: 12px; white-space: nowrap; }
+.az-round-ready-done { color: var(--game-accent); }

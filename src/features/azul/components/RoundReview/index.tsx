@@ -20,6 +20,9 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
   const board = data.playerData[data.playerId];
   const artwork = board && <PlayerBoard board={board} playerID={data.playerId} name="你" moves={d.roundResults[data.playerId]?.moves} labels={labels} />;
   return <GameScrollRegion name={finalReview ? 'azul-final-wall' : 'azul-round-review'} aria-label={finalReview ? '作品墙面与末轮计分' : '轮末上墙与计分'} className="az-round-review">
+    {!finalReview && artwork && <details className="az-round-artwork" open={boardOpen} onToggle={event => setBoardOpen(event.currentTarget.open)}>
+      <summary><span>轮末上墙 · 你的作品</span><span className="az-round-confirm-progress">真人确认 {d.playerOrder.filter(id => !d.players[id]?.ai && d.players[id]?.ready).length}/{d.playerOrder.filter(id => !d.players[id]?.ai).length}</span><ChevronDown size={16} aria-hidden="true" /></summary>{artwork}
+    </details>}
     {finalReview && artwork}
     <section className="az-round-summary" aria-label="本轮玩家计分">
       <header><h2><Layers3 size={18} aria-hidden="true" />{finalReview ? '末轮计分' : '轮末上墙'}</h2><span>{d.playerOrder.length} 位玩家</span></header>
@@ -30,6 +33,7 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
         return <article className={`az-round-card ${id === data.playerId ? 'az-round-self' : ''}`} key={id} aria-label={`${name}的本轮计分`}>
           <header><PlayerAvatar name={name} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={30} />
             <h3><button type="button" className="az-round-inspect" aria-label={`查看${name}的墙面`} onClick={() => onInspectPlayer(id)}>{name}{id === data.playerId && <small> · 你</small>}</button></h3>
+            {!finalReview && <span className={`az-round-ready ${d.players[id]?.ready ? 'az-round-ready-done' : ''}`}>{d.players[id]?.ai ? 'AI' : d.players[id]?.ready ? '已确认' : '待确认'}</span>}
             <div className="az-round-score" data-azul-score-player={id} aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong><MotionNumber value={result.after} identity={id} from={result.before} /><small> 分</small></strong></div>
           </header>
           <dl className="az-round-totals"><div><dt>上墙</dt><dd>+{result.gain}<small> 分</small></dd></div><div><dt>地板</dt><dd className={result.penalty > 0 ? 'az-round-deduction' : ''}>−{result.penalty}<small> 分</small></dd></div>
@@ -43,8 +47,5 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
         </article>;
       })}</div>
     </section>
-    {!finalReview && artwork && <details className="az-round-artwork" open={boardOpen} onToggle={event => setBoardOpen(event.currentTarget.open)}>
-      <summary><span>查看上墙后的作品</span><ChevronDown size={16} aria-hidden="true" /></summary>{artwork}
-    </details>}
   </GameScrollRegion>;
 }
