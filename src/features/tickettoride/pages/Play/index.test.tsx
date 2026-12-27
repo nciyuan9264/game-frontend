@@ -14,8 +14,8 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = vi.fn(function (this: HTMLDialogElement) { this.removeAttribute('open'); });
 });
 afterEach(cleanup);
-function props() {
-  const data = { ...structuredClone(fixtures.play), type: 'ROOM_SYNC', schemaVersion: 2 } as unknown as GameSnapshot;
+function props(scene: 'play' | 'initial' | 'tickets' = 'play') {
+  const data = { ...structuredClone(fixtures[scene]), type: 'ROOM_SYNC', schemaVersion: 2 } as unknown as GameSnapshot;
   return { data, session: { connection: { status: 'connected' }, submit: vi.fn() } as unknown as TicketToRideSession,
     onLeave: vi.fn(), onStartNextMatch: vi.fn(), startNextMatchPending: false };
 }
@@ -67,5 +67,72 @@ describe('Ticket to Ride personal ticket navigation', () => {
     expect(input.session.submit).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button',{name:'揭示新票 · 至少保留 1 张'}));
     expect(input.session.submit).toHaveBeenCalledWith('game_draw_tickets');
+  });
+});
+
+describe('Ticket to Ride dismissible ticket selection', () => {
+  it.each(['initial', 'tickets'] as const)('preserves the %s selection while inspecting the map and reopening from the own card', scene => {
+    const input = props(scene); render(app(input));
+    const ticket = input.data.self!.pendingTickets[0];
+    fireEvent.click(document.querySelector('.tr-ticket-options>button')!);
+    fireEvent.click(screen.getByRole('button', { name: '查看地图' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('map').getAttribute('data-ticket')).toBe(ticket.id);
+    const actions = document.querySelector('.tr-main-actions') as HTMLElement;
+    expect(within(actions).getAllByRole('button').every(button => (button as HTMLButtonElement).disabled)).toBe(true);
+    expect(input.session.submit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /继续选票，至少保留/ }));
+    expect(document.querySelector('.tr-ticket-options>button')?.getAttribute('aria-pressed')).toBe('true');
+    const confirm = screen.getByRole('button', { name: '确认保留车票' }) as HTMLButtonElement;
+    expect(confirm.disabled).toBe(scene === 'initial');
+    if (scene === 'initial') fireEvent.click(document.querySelectorAll('.tr-ticket-options>button')[1]);
+    fireEvent.click(confirm);
+    expect(input.session.submit).toHaveBeenCalledWith('game_keep_tickets', { ticketIDs: input.data.self!.pendingTickets.slice(0, scene === 'initial' ? 2 : 1).map(t => t.id) });
+  });
+
+  it('keeps the task closed and the draft intact across snapshot and connection updates', () => {
+    const input = props('initial'); const { rerender } = render(app(input));
+    fireEvent.click(document.querySelector('.tr-ticket-options>button')!);
+    fireEvent.click(screen.getByRole('button', { name: '关闭面板' }));
+    input.data = { ...input.data, seq: input.data.seq + 1, roomData: { ...input.data.roomData, phaseVersion: input.data.roomData.phaseVersion + 1 } };
+    input.session = { ...input.session, connection: { ...input.session.connection, status: 'disconnected' } };
+    rerender(app(input)); expect(screen.queryByRole('dialog')).toBeNull();
+    input.session = { ...input.session, connection: { ...input.session.connection, status: 'connected' } };
+    rerender(app(input)); expect(screen.queryByRole('dialog')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /继续选票，至少保留/ }));
+    expect(document.querySelector('.tr-ticket-options>button')?.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(input.session.submit).not.toHaveBeenCalled();
+  });
+
+  it('allows rules while the task is closed and prevents writes when disconnected or submitting', () => {
+    const input = props('tickets'); const { rerender } = render(app(input));
+    fireEvent.click(screen.getByRole('button', { name: '关闭面板' }));
+    fireEvent.click(screen.getByRole('button', { name: '玩法速查' }));
+    expect(screen.getByRole('dialog', { name: '玩法速查' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '关闭面板' }));
+    fireEvent.click(screen.getByRole('button', { name: /继续选票，至少保留/ }));
+    fireEvent.click(document.querySelector('.tr-ticket-options>button')!);
+    input.session = { ...input.session, connection: { ...input.session.connection, status: 'disconnected' } };
+    rerender(app(input));
+    expect((screen.getByRole('button', { name: '确认保留车票' }) as HTMLButtonElement).disabled).toBe(true);
+    input.session = { ...input.session, connection: { ...input.session.connection, status: 'connected' }, pending: {} as TicketToRideSession['pending'] };
+    rerender(app(input));
+    expect((screen.getByRole('button', { name: '确认保留车票' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(document.querySelector('.tr-ticket-options>button')?.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('returns to the owned tickets after completion and opens a new task with an empty draft', () => {
+    const input = props('initial'); const { rerender } = render(app(input));
+    fireEvent.click(document.querySelector('.tr-ticket-options>button')!);
+    fireEvent.click(screen.getByRole('button', { name: '查看地图' }));
+    input.data = props().data; rerender(app(input));
+    fireEvent.click(screen.getByRole('button', { name: /查看我的票夹/ }));
+    expect(screen.getByRole('dialog', { name: '我的票夹' })).toBeTruthy();
+    input.data = props('tickets').data; rerender(app(input));
+    expect(screen.getByRole('dialog', { name: '为下一程，保留新车票。' })).toBeTruthy();
+    expect(screen.getByText('已选 0 张 · 至少 1 张')).toBeTruthy();
+    expect(document.querySelectorAll('.tr-ticket-options>button[aria-pressed=true]')).toHaveLength(0);
   });
 });
