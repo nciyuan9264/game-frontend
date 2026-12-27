@@ -1,16 +1,29 @@
 import { useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { Focus, Minus, Plus } from 'lucide-react';
 import type { CarcassonneClaim, CarcassonneRegion } from '@/api/generated/game-platform';
-import { TileArt, Meeple, FeatureTint, featurePosition } from '../Artwork';
-import { COLORS, type Tile } from '../../model/types';
+import { TileArt, Meeple, FeatureTint } from '../Artwork';
+import { COLORS, type Tile, type Feature } from '../../model/types';
 import { tileFeatures } from '../../model/catalog';
+import { boardMeeplePlacement } from '../../model/geometry';
+
+function BoardMeeple({ tile, feature, owner, order, preview = false }: { tile: Tile; feature: Feature; owner: string; order: string[]; preview?: boolean }) {
+  const position = boardMeeplePlacement(tile, feature), index = Math.max(0, order.indexOf(owner));
+  return <g transform={`translate(${position.x} ${position.y})`} pointerEvents="none" opacity={preview ? .65 : 1}
+    data-board-meeple={feature.id} data-meeple-owner={owner} data-meeple-tile={`${tile.x},${tile.y}`} data-meeple-preview={preview || undefined}>
+    <g transform={feature.kind === 'field' ? 'rotate(90)' : undefined}>
+      <Meeple x={-position.width / 2} y={-position.height / 2} width={position.width} height={position.height} color={COLORS[index]} number={index + 1} />
+    </g>
+  </g>;
+}
 
 export interface BoardProps extends HTMLAttributes<HTMLElement> {
   tiles: Tile[]; claims: CarcassonneClaim[]; order: string[]; options?: Tile[];
   selected?: Tile; highlight?: CarcassonneRegion; onPick?: (tile: Tile) => void;
   minTileSize?: number; focusTile?: Tile;
+  previewClaim?: { tile: Tile; feature: Feature; owner: string };
+  interaction?: 'tile' | 'meeple' | 'readonly';
 }
-export function Board({ tiles, claims, order, options = [], selected, highlight, onPick, minTileSize = 0, focusTile, className = '', ...props }: BoardProps) {
+export function Board({ tiles, claims, order, options = [], selected, highlight, onPick, minTileSize = 0, focusTile, previewClaim, interaction = options.length ? 'tile' : 'readonly', className = '', ...props }: BoardProps) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<{ x:number; y:number; scale:number }>();
@@ -52,8 +65,9 @@ export function Board({ tiles, claims, order, options = [], selected, highlight,
         {highlight?.parts.map(part => <g key={part.key} transform={`translate(${part.tile.x * 72} ${part.tile.y * 72})`}><FeatureTint x={1} y={1} width={70} height={70} tile={part.tile} feature={part.feature} /></g>)}
         {options.map((tile, index) => <g key={`${tile.x},${tile.y}`} transform={`translate(${tile.x * 72} ${tile.y * 72})`} data-map-candidate={index} role="button" tabIndex={0} aria-label={`地图候选 ${label(index)}`} aria-pressed={selected?.x === tile.x && selected?.y === tile.y} onClick={event => { if (event.detail === 0) onPick?.(tile); }} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onPick?.(tile); } }} style={{ cursor: 'pointer' }}><rect x={3} y={3} width={66} height={66} rx={5} fill="#e4e9d9" fillOpacity={.7} stroke="#6f8a60" strokeWidth={1.4} strokeDasharray="4 4" /><circle cx={36} cy={36} r={17} fill="#fffef8" stroke="#6f8a60" /><text x={36} y={41} textAnchor="middle" fill="#365442" fontSize={15} fontWeight={600}>{label(index)}</text></g>)}
         {selected && <g transform={`translate(${selected.x * 72} ${selected.y * 72})`} pointerEvents="none"><TileArt x={1} y={1} width={70} height={70} type={selected.type} rot={selected.rot} /><rect x={1} y={1} width={70} height={70} rx={4} fill="none" stroke="#b75c3d" strokeWidth={3} /></g>}
-        {claims.map(claim => { const tile = tiles.find(value => value.x === claim.x && value.y === claim.y); const feature = tile && tileFeatures(tile).find(value => value.id === claim.feature); if (!tile || !feature) return null; const position = featurePosition(tile, feature); const index = order.indexOf(claim.owner); return <g key={`${claim.x},${claim.y}|${claim.feature}`} transform={`translate(${tile.x * 72 + position.x * .72 - 9} ${tile.y * 72 + position.y * .72 - 10})`} pointerEvents="none"><g transform={feature.kind === 'field' ? 'rotate(90 11 12)' : undefined}><Meeple x={0} y={0} width={22} height={24} size={18} color={COLORS[index]} number={index + 1} /></g></g>; })}
+        {claims.map(claim => { const tile = tiles.find(value => value.x === claim.x && value.y === claim.y); const feature = tile && tileFeatures(tile).find(value => value.id === claim.feature); return tile && feature && <BoardMeeple key={`${claim.x},${claim.y}|${claim.feature}`} tile={tile} feature={feature} owner={claim.owner} order={order} />; })}
+        {previewClaim && <BoardMeeple {...previewClaim} order={order} preview />}
       </g>}
-    </svg></div><footer className="cc-map-legend"><span>绿色空位 · 当前方向可放</span><span>陶土边框 · 待确认地块</span></footer>
+    </svg></div><footer className="cc-map-legend"><span>{interaction === 'meeple' ? '绿色区域 · 当前驻守选择' : interaction === 'tile' ? '绿色空位 · 当前方向可放' : '拖动或缩放 · 查看地图'}</span><span>{interaction === 'meeple' ? '半透明随从 · 确认后驻守' : interaction === 'tile' ? '陶土边框 · 待确认地块' : '随从位置 · 已确认驻守'}</span></footer>
   </section>;
 }
