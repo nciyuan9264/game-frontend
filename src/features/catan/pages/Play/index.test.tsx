@@ -64,10 +64,12 @@ describe('Catan dialog completion and information persistence',()=>{
  });
  for(const kind of ['end','purchase']){
   it('closes '+kind+' confirmation after acceptance',()=>{
-   const {input,sent}=setup();render(<Play {...input}/>);
+   const {input,sent}=setup();const {rerender}=render(<Play {...input}/>);
    fireEvent.click(screen.getByRole('button',{name:kind==='end'?'结束回合':'购买发展卡'}));
    const dialog=screen.getByRole('dialog');fireEvent.click(within(dialog).getByRole('button',{name:kind==='end'?'确认结束回合':'确认购买发展卡'}));
-   expect(screen.getByRole('dialog')).toBe(dialog);act(()=>sent[0].options!.onAccepted!());expect(screen.queryByRole('dialog')).toBeNull();
+   expect(screen.getByRole('dialog')).toBe(dialog);
+   input.session.feedback='操作未完成，请重试';rerender(<Play {...input}/>);expect(within(dialog).getByText('操作未完成，请重试')).toBeTruthy();
+   input.session.feedback='';rerender(<Play {...input}/>);act(()=>sent[0].options!.onAccepted!());expect(screen.queryByRole('dialog')).toBeNull();
   });
  }
  it('completes only this turn discard task and does not reopen it on a stale peer update',()=>{
