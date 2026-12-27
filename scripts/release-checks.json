@@ -9,6 +9,8 @@
     "production"
   ],
   "browserSpecs": [
+    "e2e/carcassonne-feature-geometry.spec.ts",
+    "e2e/carcassonne-feature-live.spec.ts",
     "e2e/carcassonne-stable-board.spec.ts",
     "e2e/room-settings-c.spec.ts",
     "e2e/carcassonne-board-fit.spec.ts",
@@ -37,6 +39,7 @@
     "e2e/catan-play-feedback.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/carcassonne-feature-geometry.spec.ts",
     "e2e/carcassonne-stable-board.spec.ts",
     "e2e/carcassonne-meeple-compact.spec.ts",
     "e2e/sevenwonders-result-layout.spec.ts",

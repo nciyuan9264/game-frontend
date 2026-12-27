@@ -76,6 +76,8 @@
     "[data-game-mobile-lobby-facts] > span"
   ],
   "regressionSpecs": [
+    "e2e/carcassonne-feature-geometry.spec.ts",
+    "e2e/carcassonne-feature-live.spec.ts",
     "e2e/carcassonne-stable-board.spec.ts",
     "e2e/ui-style-baseline.spec.ts",
     "e2e/six-game-audit.spec.ts",
