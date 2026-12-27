@@ -40,16 +40,17 @@ for (const [width, height] of [[320, 568], [360, 800], [390, 844], [390, 640], [
     await page.evaluate(() => document.fonts.ready);
     const measure = () => page.evaluate(() => {
       const rect = (selector: string) => { const e = document.querySelector(selector)!; const r = e.getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height, bottom: r.bottom }; };
-      return { board: rect('.ct-board'), actionRegion: rect('[data-game-board-actions]'), primary: rect('[data-game-primary-action]'), viewport: rect('[data-game-match-viewport]'), pageHeight: document.documentElement.scrollHeight, pageWidth: document.documentElement.scrollWidth };
+      return { board: rect('.ct-board'), map: rect('.ct-board>svg'), actionRegion: rect('[data-game-board-actions]'), primary: rect('[data-game-primary-action]'), viewport: rect('[data-game-match-viewport]'), pageHeight: document.documentElement.scrollHeight, pageWidth: document.documentElement.scrollWidth };
     });
     const original = await measure(), samples: unknown[] = [];
     const stable = async (name: string) => {
       const current = await measure(); samples.push({ name, ...current });
-      for (const region of ['board', 'actionRegion', 'primary'] as const) for (const property of ['top', 'left', 'height', 'width'] as const) expect(Math.abs(current[region][property] - original[region][property]), `${name}: ${region}.${property}`).toBeLessThanOrEqual(1);
+      for (const region of ['board', 'map', 'actionRegion', 'primary'] as const) for (const property of ['top', 'left', 'height', 'width'] as const) expect(Math.abs(current[region][property] - original[region][property]), `${name}: ${region}.${property}`).toBeLessThanOrEqual(1);
       expect(current.pageHeight).toBeLessThanOrEqual(height + 1); expect(current.pageWidth).toBeLessThanOrEqual(width + 1);
       expect(current.primary.bottom).toBeLessThanOrEqual(height); expect(current.primary.height).toBeGreaterThanOrEqual(44);
     };
     expect(original.board.height).toBeGreaterThanOrEqual(height <= 640 ? 150 : height <= 720 ? 200 : 250);
+    expect(original.map.height).toBeGreaterThanOrEqual(height <= 640 ? 150 : height <= 720 ? 200 : 250);
     let camera: string | null = null;
     if (height > 640) { await page.getByRole('button', { name: '放大棋盘', exact: true }).click(); camera = await page.locator('.ct-board svg > g').getAttribute('transform'); await stable('zoom view'); }
     await page.getByRole('button', { name: '选择候选 A', exact: true }).click(); await stable('selected settlement');

@@ -237,4 +237,32 @@ describe('useAuthoritativeSession', () => {
     receive({ ...snapshot(0), matchID: 'match-2' });
     expect(hook.result.current.snapshot?.matchID).toBe('match-2');
   });
+  it('runs a completion callback once for the matching accepted command', () => {
+    const done = vi.fn(), hook = renderHook(() => useTestSession()); receive(snapshot());
+    act(() => { hook.result.current.submit('act', {}, { onAccepted: done }); });
+    const id = hook.result.current.pending!.commandID;
+    receive(result('other')); expect(done).not.toHaveBeenCalled();
+    receive(result(id)); receive(result(id)); expect(done).toHaveBeenCalledTimes(1);
+  });
+  it('does not complete a rejected or resynchronized command', () => {
+    const done = vi.fn(), hook = renderHook(() => useTestSession()); receive(snapshot());
+    act(() => { hook.result.current.submit('act', {}, { onAccepted: done }); });
+    receive(result(hook.result.current.pending!.commandID, false)); expect(done).not.toHaveBeenCalled();
+    act(() => { hook.result.current.submit('act', {}, { onAccepted: done }); });
+    transport.epoch.current = 2; receive(snapshot(2)); expect(done).not.toHaveBeenCalled();
+  });
+  it('completes an authoritative snapshot once and ignores its later acknowledgement', () => {
+    const done = vi.fn(), hook = renderHook(() => useTestSession()); receive(snapshot());
+    act(() => { hook.result.current.submit('act', {}, { onAccepted: done }); });
+    const id = hook.result.current.pending!.commandID; receive(snapshot(2)); receive(result(id));
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+  it('discards a completion callback when the command fails with an error', () => {
+    const done = vi.fn(), hook = renderHook(() => useTestSession()); receive(snapshot());
+    act(() => { hook.result.current.submit('act', {}, { onAccepted: done }); });
+    const id = hook.result.current.pending!.commandID;
+    receive({ ...result(id), type: 'ERROR', message: 'failed' }); receive(result(id));
+    expect(done).not.toHaveBeenCalled();
+  });
+
 });

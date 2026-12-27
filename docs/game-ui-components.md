@@ -232,3 +232,9 @@ GameFinalResultHero 接收 mark/kicker/title/description；GameFinalResultStandi
 Seven Wonders 已迁移；其他游戏仍使用默认 legacy presentation 及原有主题排版，本次未改造其领域结算。新游戏优先 standard，新组件从 GameUI 公共入口导出。发布门禁和构建的归属见 [前端发布](frontend-release.md)，禁止在上传 CI 重复执行。
 
 `ResponsiveDialog.contentSizing="stable"` 在本次打开期间保持外框高度，视口变化时重新适配；`contentKey` 更新只重置正文滚动，不重建原生 modal。Azul 观察/作品弹窗使用该组合，默认弹窗仍随内容排版。
+
+## 对应命令完成与骰子渲染复用
+
+useAuthoritativeSession.submit(type,payload,{onAccepted})支持一次性完成回调。只有匹配pending commandID的成功结果或域内confirmsCommand识别的权威快照才执行；拒绝、错误、重同步和迟到的无关回执不会执行，回调不进入传输payload。Catan操作弹窗绑定自身代次，信息弹窗保留直到用户关闭；其他旧游戏按实际任务逐步采用。
+
+GameDice/cube提供drawDiceCube、骰子静止/翻滚姿态与时间常量。Yahtzee保留其五骰、保留按钮和原渲染颜色，Catan复用图形核心实现两颗只读骰子；游戏自行提供颜色和空间，图形动画不替代服务端随机结果。

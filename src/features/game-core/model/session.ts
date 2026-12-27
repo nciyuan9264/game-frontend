@@ -41,3 +41,8 @@ export interface SessionConnection {
   send: (message: unknown) => boolean;
   retry: () => void;
 }
+
+export interface SessionSubmitOptions {
+  /** Called once when this command is accepted by its result or authoritative snapshot. */
+  onAccepted?: () => void;
+}

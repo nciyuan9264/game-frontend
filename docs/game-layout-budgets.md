@@ -40,4 +40,4 @@ PC `PlayDesktop` 测量 city 区域，先预留标题、图例、坐标/刻印�
 
 ## 局内间距预算
 
-所有游戏统一扣除 topbar/section gap：Mobile 常规14px、Compact10px、PC20px。根正文只拥有一次 gutter（Mobile14px，PC22/32px）和底部留白；共享 layout 和纯 wrapper 不再重复扣除 padding/margin。11 款旧移动行动栏进入正常流的 actions slot，其真实高度参与剩余舞台分配，不再在正文预留 80–220px 补偿。Catan 保留静态操作区正常240px/Compact228px；阶段、候选数与当前玩家不重算棋盘高度。
+所有游戏统一扣除 topbar/section gap：Mobile 常规14px、Compact10px、PC20px。根正文只拥有一次 gutter（Mobile14px，PC22/32px）和底部留白；共享 layout 和纯 wrapper 不再重复扣除 padding/margin。11 款旧移动行动栏进入正常流的 actions slot，其真实高度参与剩余舞台分配，不再在正文预留 80–220px 补偿。Catan 保留静态操作区正常220px/Compact208px，并在棋盘内部固定预留20px资源底栏；阶段、候选数与当前玩家不重算棋盘高度。

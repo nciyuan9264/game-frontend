@@ -33,7 +33,8 @@
     "e2e/sevenwonders-shared-regression.spec.ts",
     "e2e/sevenwonders-live.spec.ts",
     "e2e/tickettoride-ticket-choice.spec.ts",
-    "e2e/game-session-terminal.spec.ts"
+    "e2e/game-session-terminal.spec.ts",
+    "e2e/catan-play-feedback.spec.ts"
   ],
   "productionSpecs": [
     "e2e/carcassonne-stable-board.spec.ts",
@@ -50,6 +51,7 @@
     "e2e/yahtzee-audio.spec.ts",
     "e2e/sevenwonders-layout.spec.ts",
     "e2e/tickettoride-ticket-choice.spec.ts",
-    "e2e/game-session-terminal.spec.ts"
+    "e2e/game-session-terminal.spec.ts",
+    "e2e/catan-play-feedback.spec.ts"
   ]
 }

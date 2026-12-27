@@ -6,6 +6,7 @@ import {
   createClientCommand,
   createGameWebSocketURL,
 } from '@/features/game-core/model/realtime';
+import type { SessionSubmitOptions } from '@/features/game-core/model/session';
 import { confirmsCommand } from '../model/selectors';
 import {
   parseServerMessage,
@@ -55,7 +56,7 @@ export function useCatanSession(
   });
   const originalSubmit = session.submit;
   const snapshot = session.snapshot;
-  const submit = useCallback((type: CommandType, payload: Record<string, unknown> = {}) => originalSubmit(type, type.startsWith('game_') && type !== 'game_ready' && snapshot?.type === 'ROOM_SYNC' ? { ...payload, turnNumber: snapshot.roomData.turnNumber, phaseVersion: snapshot.roomData.phaseVersion } : payload), [originalSubmit, snapshot]);
+  const submit = useCallback((type: CommandType, payload: Record<string, unknown> = {}, options?: SessionSubmitOptions) => originalSubmit(type, type.startsWith('game_') && type !== 'game_ready' && snapshot?.type === 'ROOM_SYNC' ? { ...payload, turnNumber: snapshot.roomData.turnNumber, phaseVersion: snapshot.roomData.phaseVersion } : payload, options), [originalSubmit, snapshot]);
   return { ...session, submit };
 }
 
