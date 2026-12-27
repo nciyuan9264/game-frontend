@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { LocateFixed, Minus, Plus } from 'lucide-react';
 import type { CatanBoard, CatanBuildOption } from '@/api/generated/game-platform';
 import atlas from '../../assets/terrain-atlas.webp';
@@ -9,8 +9,8 @@ export function optionPoint(board: CatanBoard, option: Pick<CatanBuildOption, 'k
   const edge = board.edges[option.target], a = vertexPoint(board.vertices[edge.a]), b = vertexPoint(board.vertices[edge.b]);
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
-export function Board({ board, robber, players, candidates = [], selected, onSelect, enabled = false, robberMode = false, onInspect }: {
-  board: CatanBoard; robber: number; players: string[]; candidates?: CatanBuildOption[]; selected?: number; onSelect?: (target: number) => void; enabled?: boolean; robberMode?: boolean; onInspect?: (message: string) => void;
+export function Board({ board, robber, players, playerNames = {}, footer, candidates = [], selected, onSelect, enabled = false, robberMode = false, onInspect }: {
+  board: CatanBoard; robber: number; players: string[]; playerNames?: Record<string, string>; footer?: ReactNode; candidates?: CatanBuildOption[]; selected?: number; onSelect?: (target: number) => void; enabled?: boolean; robberMode?: boolean; onInspect?: (message: string) => void;
 }) {
   const id = useId().replace(/:/g, '');
   const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
@@ -19,6 +19,7 @@ export function Board({ board, robber, players, candidates = [], selected, onSel
   const origin = useRef({ x: 0, y: 0, moved: false });
   const pinch = useRef<{ distance: number; zoom: number }>();
   const color = (owner: string) => playerColors[Math.max(0, players.indexOf(owner)) % 4];
+  const ownerName = (owner: string) => playerNames[owner] || '玩家 ' + (Math.max(0, players.indexOf(owner)) + 1);
   const point = (option: CatanBuildOption) => robberMode ? { x: (2 * board.tiles[option.target].q + board.tiles[option.target].r) * 24 * Math.sqrt(3), y: board.tiles[option.target].r * 72 } : optionPoint(board, option);
   const zoom = (change: number) => setView(value => ({ ...value, zoom: Math.max(1, Math.min(2.5, value.zoom + change)), ...(value.zoom + change <= 1 ? { x: 0, y: 0 } : {}) }));
   const reset = () => setView({ x: 0, y: 0, zoom: 1 });
@@ -48,16 +49,33 @@ export function Board({ board, robber, players, candidates = [], selected, onSel
         {board.tiles.map(tile => {
           const x = (2 * tile.q + tile.r) * 24 * Math.sqrt(3), y = tile.r * 72;
           const polygon = tile.vertices.map(v => { const p = vertexPoint(board.vertices[v]); return `${p.x},${p.y}`; }).join(' ');
-          return <g key={tile.id}><polygon points={polygon} fill={`url(#${id}-terrain-${tile.resource})`} stroke="#eedcba" strokeWidth="1.7" />
+          return <g key={tile.id}><polygon points={polygon} fill={`url(#${id}-terrain-${tile.resource})`} stroke="#eedcba" strokeWidth="1.7" /><polygon points={polygon} fill="#163d37" opacity=".16" pointerEvents="none" />
             {tile.id === robber ? <g transform={`translate(${x} ${y})`}><circle r="14" fill="#193230" stroke="#eedcba" /><circle cy="-5" r="4" fill="#eedcba" /><path d="M-7 8-4 0h8l3 8Z" fill="#eedcba" /></g> : tile.number > 0 && <g className="ct-number-token" transform={`translate(${x} ${y})`}><circle r="15" fill="#f0dcaf" stroke="#cfba87" strokeWidth="1" /><text y="5" textAnchor="middle" fill={tile.number === 6 || tile.number === 8 ? '#a54d32' : '#2f4137'} fontSize="14" fontWeight="700">{tile.number}</text><text y="24" textAnchor="middle" fill={tile.number === 6 || tile.number === 8 ? '#a54d32' : '#536452'} fontSize="6" letterSpacing="1">{'•'.repeat(6 - Math.abs(7 - tile.number))}</text></g>}
             <title>{tile.resource < 0 ? '沙漠' : `${resources[tile.resource]} ${tile.number}`}{tile.id === robber ? ' · 强盗阻断产出' : ''}</title>
           </g>;
         })}
         {board.ports.map((port, index) => { const a = vertexPoint(board.vertices[port.a]), b = vertexPoint(board.vertices[port.b]), x = (a.x + b.x) * .6, y = (a.y + b.y) * .6; const label = port.resource < 0 ? '通用港口' : `${resources[port.resource]}专用港口`; return <g key={index} role="button" tabIndex={0} aria-label={`查看${label} ${port.ratio}:1`} onPointerDown={event => event.stopPropagation()} onPointerUp={event => event.stopPropagation()} onClick={() => onInspect?.(`${label} · ${port.ratio}:1。只有在港口对应交叉点拥有村庄或城市，才取得兑换资格。`)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onInspect?.(`${label} · ${port.ratio}:1。需要在对应交叉点拥有建筑。`); } }}><path d={`M${(a.x + b.x) / 2} ${(a.y + b.y) / 2} ${x} ${y}`} stroke="#8db5a6" strokeWidth="1" /><circle cx={x} cy={y} r="14" fill="#315448" stroke="#8db5a680" /><text x={x} y={y + 3} fontSize="9" fill="#eedcba" textAnchor="middle">{port.ratio}:1</text></g>; })}
-        {board.edges.filter(edge => edge.owner).map(edge => { const a = vertexPoint(board.vertices[edge.a]), b = vertexPoint(board.vertices[edge.b]); return <line key={edge.id} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color(edge.owner)} strokeWidth="5.5" strokeLinecap="round" />; })}
-        {board.vertices.filter(vertex => vertex.owner).map(vertex => { const p = vertexPoint(vertex); return <g key={vertex.id} transform={`translate(${p.x} ${p.y})`}><path d={vertex.level === 2 ? 'M-9 7V-3l5-5 5 5V0l5-4 5 4v11Z' : 'M-7 7V-2l7-6 7 6v9Z'} fill={color(vertex.owner)} stroke="#fff0ce" strokeWidth="1.3" /><title>{vertex.level === 2 ? '城市' : '村庄'}</title></g>; })}
+        {board.edges.filter(edge => edge.owner).map(edge => {
+          const a = vertexPoint(board.vertices[edge.a]), b = vertexPoint(board.vertices[edge.b]);
+          return <g key={edge.id} className="ct-road" data-catan-piece="road" role="img" aria-label={ownerName(edge.owner) + '的道路'}>
+            <title>{ownerName(edge.owner)}的道路</title>
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#102a28" strokeWidth="11" strokeLinecap="round" />
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#fff0ce" strokeWidth="8" strokeLinecap="round" />
+            <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={color(edge.owner)} strokeWidth="5.5" strokeLinecap="round" />
+          </g>;
+        })}
+        {board.vertices.filter(vertex => vertex.owner).map(vertex => {
+          const p = vertexPoint(vertex), kind = vertex.level === 2 ? '城市' : '村庄';
+          const shape = vertex.level === 2 ? 'M-11 9V-4l6-6 6 6V0l5-5 6 5v9Z' : 'M-9 9V-2l9-8 9 8v11Z';
+          return <g key={vertex.id} transform={'translate(' + p.x + ' ' + p.y + ')'} className="ct-building" data-catan-piece={vertex.level === 2 ? 'city' : 'settlement'} role="img" aria-label={ownerName(vertex.owner) + '的' + kind}>
+            <path d={shape} fill={color(vertex.owner)} stroke="#102a28" strokeWidth="5" strokeLinejoin="round" />
+            <path d={shape} fill={color(vertex.owner)} stroke="#fff0ce" strokeWidth="2" strokeLinejoin="round" />
+            <path d={vertex.level === 2 ? 'M-7 9V1h4v8Z M4 2h4v4H4Z' : 'M-2 9V2h4v7Z'} fill="#18312e" />
+            <title>{ownerName(vertex.owner)}的{kind}</title>
+          </g>;
+        })}
         {candidates.map((option, index) => { const p = point(option); return <g key={option.target} role="button" tabIndex={enabled ? 0 : -1} aria-label={`棋盘候选 ${String.fromCharCode(65 + index)}`} onKeyDown={event => { if (enabled && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onSelect?.(option.target); } }}><circle cx={p.x} cy={p.y} r="12" fill={selected === option.target ? '#b95833' : '#d9b47a'} stroke="#fff0ce" strokeWidth="2" /><text x={p.x} y={p.y + 4} textAnchor="middle" fill={selected === option.target ? '#fff0ce' : '#193230'} fontSize="11" fontWeight="700">{String.fromCharCode(65 + index)}</text></g>; })}
       </g>
-    </svg>
+    </svg>{footer && <footer className="ct-board-resources">{footer}</footer>}
   </section>;
 }

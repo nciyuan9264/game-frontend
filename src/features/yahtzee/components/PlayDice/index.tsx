@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Check, LockKeyhole } from 'lucide-react';
 import { DiceFace } from '../Dice';
-import { drawDiceCube } from './cube';
+import { drawDiceCube, diceRollPose, diceRestPose, DICE_ROLL_DURATION, DICE_ROLL_STEP, DICE_ROLL_STAGGER } from './cube';
 
 type Props = {
   dice: number[]; held: boolean[]; rollCount: number; turnKey: string; requestEpoch: number;
   disabled: boolean; settled: boolean; reduced: boolean; onHold: (index: number) => void;
   onLand: (index: number) => void;
 };
-const ROLL_TIME = 930;
+const ROLL_TIME = DICE_ROLL_DURATION;
 export function PlayDice(props: Props) {
   const root = useRef<HTMLDivElement>(null), canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef(props); latest.current = props;
@@ -31,15 +31,10 @@ export function PlayDice(props: Props) {
       const box = button.getBoundingClientRect(), cx = box.left - bounds.left + box.width / 2 + 12, cy = box.top - bounds.top + box.height / 2 + 24;
       const size = box.width * .9;
       const rolling = a.active && !a.baseline[index] && !p.held[index] && !p.reduced;
-      const progress = Math.max(0, Math.min(1, (now - a.start - index * 42) / 710));
-      let lift = 0, rx = -.13, ry = -.13, rz = index % 2 ? -.014 : .014, scale = 1;
+      const progress = Math.max(0, Math.min(1, (now - a.start - index * DICE_ROLL_STAGGER) / DICE_ROLL_STEP));
+      let { lift, rx, ry, rz, scale } = diceRestPose(index);
       if (rolling) {
-        const decay = (1 - progress) ** 2;
-        lift = Math.sin(progress * Math.PI) * 8;
-        rx += Math.sin(progress * Math.PI * 2.5) * 4.2 * decay;
-        ry += Math.sin(progress * Math.PI * 2.8) * 4.8 * decay;
-        rz += Math.sin(progress * Math.PI * 3.5) * (index % 2 ? -1 : 1) * 1.5 * (1 - progress);
-        scale += Math.sin(progress * Math.PI) * .045;
+        ({ lift, rx, ry, rz, scale } = diceRollPose(progress, index));
         if (progress < 1) moving = true;
         else if (!a.landed.has(index)) { a.landed.add(index); p.onLand(index); }
       }

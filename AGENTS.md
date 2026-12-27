@@ -54,3 +54,5 @@
 - 所有游戏局内使用统一的 section-gap/gutter/surface-padding/control-gap 角色。间距只有一个所有者，纯布局 wrapper 不叠加 padding/margin，group/block 不同时使用；移动行动栏进入共享 actions slot，删除补偿高度。保留图形棋盘与卡牌格的领域几何，并枚举完整游戏目录实测。
 
 - 发布门禁、生产构建与浏览器验收只在本地执行，使用 pnpm verify:release / release:stage；CI 只上传已经验收且源码树匹配的产物并刷新 CDN。不得把 lint/test/build/Playwright 重新加入上传 CI。流程见 [前端发布](docs/frontend-release.md)。
+
+- 信息弹窗不因对手快照/回合/阶段变化关闭；对应操作弹窗在自己的命令权威确认后收起，失败保留输入，迟到回执不能关闭新弹窗。强制任务与独立结束场景分别处理。
