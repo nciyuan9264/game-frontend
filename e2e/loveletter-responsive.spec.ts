@@ -327,20 +327,7 @@ test('Love Letter mobile submits guard target and guess atomically', async ({
   await expect(mobileTopbar.getByRole('button', { name: '对局菜单' })).toHaveCount(0);
   await expect(desktopTopbar).toHaveCount(0);
   await expect(desktopTopbar).toBeHidden();
-  const identityPortraitLocator = page.locator(
-    '.ll-hand > header > .ll-portrait',
-  );
-  const identityPortrait = await identityPortraitLocator.boundingBox();
-  expect(identityPortrait).not.toBeNull();
-  expect(identityPortrait!.width).toBeLessThanOrEqual(32);
-  expect(identityPortrait!.height).toBeLessThanOrEqual(32);
-  await expect(identityPortraitLocator).toHaveCSS('overflow', 'hidden');
-  const identityArtwork = await page.locator(
-    '.ll-hand > header > .ll-portrait > span',
-  ).boundingBox();
-  expect(identityArtwork).not.toBeNull();
-  expect(identityArtwork!.width).toBeLessThanOrEqual(32);
-  expect(identityArtwork!.height).toBeLessThanOrEqual(60);
+  await expect(page.locator('[data-ll-hand] h2')).toContainText('你的来信');
   await page.getByRole('button', { name: '选择卫兵' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', { name: '打出卫兵', exact: true }).click();

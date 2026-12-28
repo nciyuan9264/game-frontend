@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { Heart, Shield } from 'lucide-react';
-import { PlayingCard } from '../../components/Card';
+import { GardenCard as PlayingCard } from '../../components/GardenCard';
 import type { LetterMotion } from './presentation';
 import styles from './index.module.less';
 
 type Point = { x: number; y: number };
 type Positioned = LetterMotion & { from: Point; to: Point };
-type Particle = Point & { vx: number; vy: number; age: number; life: number; size: number; angle: number; color: string; heart: boolean };
-const palette = ['#c96343', '#d6a055', '#8ba378', '#e8a4a0', '#f3cd73'];
+type Particle = Point & { vx: number; vy: number; age: number; life: number; size: number; angle: number; color: string; shape: number };
+const palette = ['#e88665', '#eabf58', '#94b394', '#f0aeae', '#fff9e1'];
 
 export function Effects({ motions, root, self }: { motions: LetterMotion[]; root: RefObject<HTMLDivElement>; self: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -49,16 +49,16 @@ export function Effects({ motions, root, self }: { motions: LetterMotion[]; root
     const draw = (time: number) => {
       if (document.hidden) { clear(); return; }
       const dt = Math.min(last ? time - last : 16, 40); last = time; elapsed += dt;
-      if (!burst && elapsed >= 220) {
+      if (!burst && elapsed >= 560) {
         burst = true;
         for (const item of positioned.filter(item => item.kind !== 'miss' && item.kind !== 'out')) {
           const center = item.kind === 'favor' || item.kind === 'protect' ? item.from : item.to;
-          const count = item.kind === 'favor' ? 36 : item.kind === 'hit' ? 24 : 12;
+          const count = item.kind === 'favor' ? 40 : item.kind === 'hit' ? 24 : 18;
           for (let i = 0; i < count && particles.length < 96; i++) {
             const angle = Math.random() * Math.PI * 2, speed = 30 + Math.random() * 105;
             particles.push({ ...center, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 30,
-              age: 0, life: 600 + Math.random() * 550, size: 2 + Math.random() * 3,
-              angle, color: palette[i % palette.length], heart: i % 3 === 0 });
+              age: 0, life: 450 + Math.random() * 500, size: 2 + Math.random() * 4,
+              angle, color: palette[i % palette.length], shape: i % 3 });
           }
         }
       }
@@ -70,14 +70,15 @@ export function Effects({ motions, root, self }: { motions: LetterMotion[]; root
         ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
         ctx.globalAlpha = Math.min(1, (p.life - p.age) / 250); ctx.fillStyle = p.color;
         const z = p.size; ctx.beginPath();
-        if (p.heart) {
+        if (p.shape === 0) {
           ctx.moveTo(0, z); ctx.bezierCurveTo(-2 * z, 0, -z, -1.8 * z, 0, -.6 * z);
           ctx.bezierCurveTo(z, -1.8 * z, 2 * z, 0, 0, z);
-        } else ctx.rect(-z / 2, -z, z, 2 * z);
+        } else if (p.shape === 1) ctx.ellipse(0, 0, z, z * 1.6, .45, 0, Math.PI * 2);
+        else { for (let k=0;k<8;k++) { const angle=k*Math.PI/4; const radius=k%2 ? z*.35 : z*1.4; const x=Math.cos(angle)*radius,y=Math.sin(angle)*radius; if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y); } ctx.closePath(); }
         ctx.fill(); ctx.restore();
       }
       el.dataset.llParticleCount = String(particles.length);
-      if (elapsed < 1400) frame = requestAnimationFrame(draw); else clear();
+      if (elapsed < 1550) frame = requestAnimationFrame(draw); else clear();
     };
     const clear = () => { cancelAnimationFrame(frame); ctx.clearRect(0, 0, el.width, el.height); el.dataset.llParticleCount = '0'; };
     const visibility = () => { if (document.hidden) { clear(); setPositioned([]); } };
@@ -85,8 +86,12 @@ export function Effects({ motions, root, self }: { motions: LetterMotion[]; root
     return () => { clear(); observer.disconnect(); document.removeEventListener('visibilitychange', visibility); };
   }, [positioned, reduced]);
 
+  const feedback = positioned.find(item => item.kind === 'hit' || item.kind === 'miss');
   return <div className={styles.effects} aria-hidden="true" data-ll-effects>
     <canvas ref={canvas} data-ll-particles data-ll-particle-count="0" />
+    {!reduced && feedback && <motion.div key={feedback.id} className={styles.publicFeedback} data-ll-public-feedback
+      initial={{ opacity: 0, y: 8 }} animate={{ opacity: [0,1,1,0], y: 0 }} transition={{ duration: 1.45, times: [0,.15,.8,1] }}>
+      <Heart size={17} />{feedback.kind === 'hit' ? '猜中了，心事揭晓' : '这次没猜中，留意新的线索'}</motion.div>}
     {!reduced && positioned.map(item => item.kind === 'draw' || item.kind === 'play'
       ? <motion.div className={styles.flying} key={item.id} data-ll-flight={item.kind}
         initial={{ x: item.from.x, y: item.from.y, opacity: 0, rotate: -8 }}

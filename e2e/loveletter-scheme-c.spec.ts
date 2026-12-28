@@ -19,17 +19,17 @@ async function viewport(page: Page) {
   }));
   expect(state.height).toBeLessThanOrEqual(state.h);
   expect(state.width).toBeLessThanOrEqual(state.w);
-  await expect(page.locator('[data-game-primary-action] > button')).toBeInViewport();
-  const button = await page.locator('[data-game-primary-action] > button').boundingBox();
+  await expect(page.locator('[data-game-primary-action] button').last()).toBeInViewport();
+  const button = await page.locator('[data-game-primary-action] button').last().boundingBox();
   expect(button!.height).toBeGreaterThanOrEqual(44);
   for (const selector of ['[data-ll-table]', '[data-ll-hand]', '[data-game-board-actions]']) {
     const r = await page.locator(selector).boundingBox();
     expect(r!.height).toBeGreaterThan(40);
     expect(r!.y + r!.height).toBeLessThanOrEqual(state.h);
   }
-  for (const card of await page.locator('[data-ll-hand] .ll-playing-card').all()) {
+  for (const card of await page.locator('[data-ll-hand] [data-ll-card]').all()) {
     await expect(card).toBeInViewport({ ratio: 1 });
-    const font = await card.locator('.ll-card-copy > span').evaluate(n => parseFloat(getComputedStyle(n).fontSize));
+    const font = await card.locator('[data-ll-card-description]').evaluate(n => parseFloat(getComputedStyle(n).fontSize));
     expect(font).toBeGreaterThanOrEqual(12);
   }
 }
@@ -96,7 +96,7 @@ test('private reveal survives opponents updates and closes without advancing the
   Object.assign(next.view.loveletter.privateData,{effect:{effectID:'priest-private',kind:'priest',targetPlayerID:ai.playerID,targetRank:4,summary:'秘密查看了目标手牌。'}});
   next.view.loveletter.roomData.currentPlayer=ai.playerID;runtime.send(next);
   const secret=page.getByRole('dialog',{name:'只给你看的秘密'});await expect(secret).toBeVisible();
-  await expect(secret.locator('.ll-playing-card')).toHaveAttribute('aria-label','4 侍女');
+  await expect(secret.locator('[data-ll-card]')).toHaveAttribute('aria-label','4 侍女');
   const metadata=structuredClone(next);metadata.seq++;runtime.send(metadata);await expect(secret).toBeVisible();
   await secret.getByRole('button',{name:/收起秘密/}).click();await expect(secret).toHaveCount(0);
   expect(runtime.commands.filter(c=>c.includes('game_'))).toHaveLength(0);
@@ -149,11 +149,49 @@ test('200 percent text keeps a reachable hand and confirmation without document 
     const sizes=elements.map(n=>({n,size:parseFloat(getComputedStyle(n).fontSize)}));
     for(const{n,size}of sizes)if(size>0)n.style.setProperty('font-size',`${size*2}px`,'important');
   });
-  await expect(page.locator('[data-game-primary-action] > button')).toBeInViewport({ratio:1});
+  await expect(page.locator('[data-game-primary-action] button').last()).toBeInViewport({ratio:1});
   await page.getByRole('button',{name:'选择卫兵',exact:true}).click();
   await page.getByRole('button',{name:'打出卫兵',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'写下你的选择'});await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button',{name:'确认打出卫兵',exact:true})).toBeInViewport({ratio:1});
   expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(568);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('C uses its actual garden illustrations for all ten roles',async({page},info)=>{
+  await page.setViewportSize({width:390,height:844});
+  const initial=gameSnapshot(),view=initial.view.loveletter;
+  view.privateData.hand=[{cardID:'guard-1',rank:1},{cardID:'priest-2',rank:2}];
+  view.privateData.legalCardIDs=['guard-1','priest-2'];
+  Object.assign(view.privateData.legalTargets,{'priest-2':[ai.playerID]});
+  view.roomData.roundNo=3;view.roomData.goal=5;view.roomData.deckCount=6;view.roomData.burnCards=[];
+  view.roomData.playerOrder.push('ai_3');
+  Object.assign(view.roomData.players,{[ai.playerID]:{...ai,displayName:'艾琳'},ai_3:{...ai,playerID:'ai_3',displayName:'奥利弗',seatIndex:2}});
+  Object.assign(view.playerData,{ai_3:{...view.playerData[ai.playerID],discards:[]}});
+  view.roomData.lastData={id:2,roundNo:3,kind:'draw',playerID:human.playerID,cardRank:2,automatic:false,private:false,summary:'艾琳的侍女保护已结束。'};
+  await letterSession(page,initial);await viewport(page);
+  await expect(page.locator('[data-ll-hand] [data-ll-art-source="garden-original"]')).toHaveCount(2);
+  await expect(page.getByText('新来信',{exact:true})).toBeVisible();
+  await page.screenshot({path:info.outputPath('c-three-player-mobile.png')});
+  await page.getByRole('button',{name:'角色速查',exact:true}).click();
+  const reference=page.getByRole('dialog');
+  const portraits=reference.locator('[data-ll-art]');await expect(portraits).toHaveCount(10);
+  for(const portrait of await portraits.all()){
+    const rank=Number(await portrait.getAttribute('data-ll-art'));
+    await expect(portrait).toHaveAttribute('data-ll-art-source',[1,2,9].includes(rank)?'garden-original':'garden-court');
+    const src=await portrait.locator('> span').evaluate(n=>getComputedStyle(n).backgroundImage.match(/url\("?(.*?)"?\)/)?.[1]??'');
+    expect(src).not.toContain('portraits.webp');expect((await page.request.get(src)).ok()).toBe(true);
+  }
+  await page.screenshot({path:info.outputPath('c-role-reference.png')});
+});
+
+test('C card follows a swipe and opens selection without playing prematurely',async({page})=>{
+  await page.setViewportSize({width:390,height:844});const runtime=await letterSession(page);
+  const card=page.getByRole('button',{name:'选择卫兵',exact:true}),before=await boxes(page);
+  const rect=await card.boundingBox();const x=rect!.x+rect!.width/2,y=rect!.y+rect!.height/2;
+  await page.mouse.move(x,y);await page.mouse.down();await page.mouse.move(x,y-75,{steps:8});
+  await expect.poll(async()=>Math.abs((await card.boundingBox())!.y-rect!.y)).toBeGreaterThan(2);
+  await page.mouse.up();await expect(page.getByRole('dialog',{name:'写下你的选择'})).toBeVisible();
+  expect(runtime.commands.filter(c=>c.includes('"game_play_card"'))).toHaveLength(0);
+  await stable(page,before);
 });

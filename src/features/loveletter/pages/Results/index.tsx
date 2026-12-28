@@ -6,9 +6,12 @@ import {
   GameFinalResult,
   GameFinalResultActions,
 } from '@/components/GameUI/GameFinalResult';
-import { Hearts, Portrait } from '../../components/Card';
+import { Hearts } from '../../components/Card';
+import { GardenPortrait } from '../../components/GardenCard';
+import { GameAvatar } from '@/components/GameUI/GameAvatar';
+import styles from './garden.module.less';
 import { playerLabel, type GameSnapshot } from '../../model/session';
-import stillLife from '../../assets/still-life.webp';
+
 
 export function Results({
   data,
@@ -35,8 +38,8 @@ export function Results({
   const won = winners.includes(data.playerId);
   const owner = data.ownerID === data.playerId;
   const title = final
-    ? won ? '你的信，送到了。' : '一场心意，有了答案。'
-    : won ? '这一轮，你的信抵达了。' : '心意有归处，下封再相逢。';
+    ? won ? '这封心意，送到了。' : '下一封信，会更近。'
+    : won ? '这封心意，送到了。' : '下一封信，会更近。';
 
   const topbar = <header data-game-result-topbar><button type="button" aria-label="返回大厅" onClick={onExit}>
       <ArrowLeft size={19} /></button>
@@ -66,7 +69,8 @@ export function Results({
         const rank = data.result?.finalRanks[id];
         return <article key={id} className={winners.includes(id) ? 'winner' : ''}>
           <span>{String(final ? rank ?? index + 1 : index + 1).padStart(2, '0')}</span>
-          <Portrait rank={revealed?.rank ?? index % 10} />
+          <GameAvatar name={playerLabel(id,data.roomData.players)} avatar={data.roomData.players[id]?.avatar} size={38}
+            renderFallback={() => <GardenPortrait rank={revealed?.rank ?? [1,2,9,3,4,5][index % 6]} />} />
           <div><b>{playerLabel(id, data.roomData.players)}
             {id === data.playerId && <em>你</em>}</b>
             <small>{winners.includes(id) ? final ? '整场胜者' : '本轮胜者'
@@ -79,16 +83,16 @@ export function Results({
         </article>;
       })}</>;
   const letter = <><small>{final ? 'THE LETTER FOUND ITS WAY' : 'THE FAVOR YOU EARNED'}</small>
-        <h2>{final ? `${winners.length} 位最终胜者` : won ? '+1 枚好感' : '下一封，继续。'}</h2>
+        <h2>{final ? `${winners.length} 位最终胜者` : won ? `+${Math.max(0,(round?.favorsAfter[data.playerId] ?? 0)-(round?.favorsBefore[data.playerId] ?? 0))} 枚好感` : '下一封，继续。'}</h2>
         <p>{round?.spyPlayerID
           ? `${playerLabel(round.spyPlayerID, data.roomData.players)} 通过唯一存活的密探额外获得 1 枚好感。`
           : '本轮没有符合条件的唯一密探奖励。'}</p>
         <span><Heart size={13} />{final
           ? `共完成 ${data.roomData.roundNo} 轮传信`
-          : round?.reason === 'last_player' ? '最后一位未出局者获胜' : '最高手牌者获得好感'}</span>
+          : ['last','last_player'].includes(round?.reason ?? '') ? '最后一位未出局者获胜' : '最高手牌者获得好感'}</span>
       </>;
 
-  if (final) return <div className="ll-results ll-final-results">
+  if (final) return <div className={`ll-results ll-final-results ${styles.results}`}>
     {topbar}
     <GameFinalResult
       mobileInset="self"
@@ -96,7 +100,6 @@ export function Results({
       contentClassName="ll-result-layout"
       standingsClassName="ll-result-players"
       summaryClassName="ll-result-letter"
-      summaryStyle={{ backgroundImage: `url(${stillLife})` }}
       actionsClassName="ll-result-actions"
       hero={hero}
       standings={players}
@@ -109,7 +112,7 @@ export function Results({
     />
   </div>;
 
-  return <div className="ll-results ll-round-results">{topbar}
+  return <div className={`ll-results ll-round-results ${styles.results}`}>{topbar}
     <GameFinalResult mobileInset="self" heroClassName="ll-result-hero" contentClassName="ll-result-layout"
       standingsClassName="ll-result-players" summaryClassName="ll-result-letter"
       actionsClassName="ll-result-actions" hero={hero} standings={players} summary={letter}
