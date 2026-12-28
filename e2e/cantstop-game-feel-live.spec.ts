@@ -48,31 +48,31 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
       socket.onClose(() => upstream.close());
     });
     try {
-    await page.goto(`/game/cantstop/match?roomID=${game.roomID}`);
-    const roll = page.getByTestId('cantstop-roll'); await expect(roll).toBeEnabled();
-    expect(gameSockets).toHaveLength(1);
-    await roll.click(); await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('choose');
-    await expect(page.locator('[data-cs-dice-motion]')).toHaveAttribute('data-cs-dice-motion', 'rolling');
-    await expect(page.getByTestId('cantstop-option-0')).toBeEnabled(); await page.getByTestId('cantstop-option-0').click();
-    await page.getByTestId('cantstop-advance').click();
-    await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('decide');
-    const gain = views.at(-1)!.roomData.turnGain, runners = { ...views.at(-1)!.roomData.runners };
-    expect(views.at(-1)!.playerData['preview-player'].savedStepCount).toBe(0);
-    await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'advance');
-    await page.screenshot({ path: info.outputPath('advance.png') });
-    await page.getByTestId('cantstop-bank').click();
-    await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('banked');
-    expect(views.at(-1)!.playerData['preview-player'].savedProgress).toEqual(runners);
-    expect(views.at(-1)!.playerData['preview-player'].savedStepCount).toBe(gain);
-    await expect(page.getByRole('button', { name: /下一位|交给|开始我的回合/ })).toHaveCount(0);
-    await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'bank');
-    await page.screenshot({ path: info.outputPath('bank.png') });
-    await expect.poll(() => { const d = views.at(-1)?.roomData; return d?.currentPlayer === 'preview-player' && d.turnNumber > 1 && d.gameStatus === 'roll'; }, { timeout: 90000 }).toBe(true);
-    expect(commands).toEqual(['game_roll_dice', 'game_advance', 'game_bank']);
-    expect(views.at(-1)!.roomData.activityLog.some(entry => entry.playerID !== 'preview-player' && entry.kind === 'advance')).toBe(true);
-    expect(views.at(-1)!.playerData['preview-player'].savedProgress).toEqual(runners);
-    expect(gameSockets).toHaveLength(1);
-    await page.screenshot({ path: info.outputPath('automatic-next.png') });
+      await page.goto(`/game/cantstop/match?roomID=${game.roomID}`);
+      const roll = page.getByTestId('cantstop-roll'); await expect(roll).toBeEnabled();
+      expect(gameSockets).toHaveLength(1);
+      await roll.click(); await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('choose');
+      await expect(page.locator('[data-cs-dice-motion]')).toHaveAttribute('data-cs-dice-motion', 'rolling');
+      await expect(page.getByTestId('cantstop-option-0')).toBeEnabled(); await page.getByTestId('cantstop-option-0').click();
+      await page.getByTestId('cantstop-advance').click();
+      await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('decide');
+      const gain = views.at(-1)!.roomData.turnGain, runners = { ...views.at(-1)!.roomData.runners };
+      expect(views.at(-1)!.playerData['preview-player'].savedStepCount).toBe(0);
+      await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'advance');
+      await page.screenshot({ path: info.outputPath('advance.png') });
+      await page.getByTestId('cantstop-bank').click();
+      await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('banked');
+      expect(views.at(-1)!.playerData['preview-player'].savedProgress).toEqual(runners);
+      expect(views.at(-1)!.playerData['preview-player'].savedStepCount).toBe(gain);
+      await expect(page.getByRole('button', { name: /下一位|交给|开始我的回合/ })).toHaveCount(0);
+      await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'bank');
+      await page.screenshot({ path: info.outputPath('bank.png') });
+      await expect.poll(() => { const d = views.at(-1)?.roomData; return d?.currentPlayer === 'preview-player' && d.turnNumber > 1 && d.gameStatus === 'roll'; }, { timeout: 90000 }).toBe(true);
+      expect(commands).toEqual(['game_roll_dice', 'game_advance', 'game_bank']);
+      expect(views.at(-1)!.roomData.activityLog.some(entry => entry.playerID !== 'preview-player' && entry.kind === 'advance')).toBe(true);
+      expect(views.at(-1)!.playerData['preview-player'].savedProgress).toEqual(runners);
+      expect(gameSockets).toHaveLength(1);
+      await page.screenshot({ path: info.outputPath('automatic-next.png') });
     } finally {
       await info.attach('real-engine-observations', { contentType: 'application/json', body: JSON.stringify({ gameSockets, otherSockets, commands,
         frames: views.map(view => ({ seq: view.seq, turn: view.roomData.turnNumber, player: view.roomData.currentPlayer, phase: view.roomData.gameStatus,
