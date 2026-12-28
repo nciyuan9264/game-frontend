@@ -14,7 +14,7 @@ function pawn(ctx: CanvasRenderingContext2D, point: Point, radius: number, color
   ctx.save(); ctx.globalAlpha = opacity; ctx.shadowColor = '#0c201980'; ctx.shadowBlur = 5; ctx.shadowOffsetY = 2;
   ctx.fillStyle = '#fff4db'; ctx.beginPath(); ctx.arc(point.x, point.y, radius, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
   ctx.fillStyle = color; ctx.beginPath(); ctx.arc(point.x, point.y, Math.max(1, radius - 1.5), 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#fff4db'; ctx.beginPath(); ctx.moveTo(point.x, point.y - radius * .6); ctx.lineTo(point.x + radius * .5, point.y + radius * .4); ctx.lineTo(point.x - radius * .5, point.y + radius * .4); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#fff4db80'; ctx.beginPath(); ctx.arc(point.x - radius * .18, point.y - radius * .2, Math.max(1.3, radius * .24), 0, Math.PI * 2); ctx.fill(); ctx.restore();
 }
 /** The prototype's impact shapes, placed on measured domain elements rather than a second board. */
 function sparks(ctx: CanvasRenderingContext2D, burst: Burst, now: number) {

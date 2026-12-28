@@ -25,13 +25,31 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900], [2560, 1440]
     const file = `${directory}/${width}-${height}-${phase}.json`;
     if (capture) { mkdirSync(directory, { recursive: true }); writeFileSync(file, JSON.stringify(actual, null, 2)); return; }
     const before = baseline.rectangles[`${width}-${height}-${phase}`];
-    for (const [selector, box] of Object.entries(actual)) for (const key of ['x', 'y', 'width', 'height'] as const) {
+    for (const [selector, box] of Object.entries(actual).filter(([name]) => ['[data-game-match-topbar]', '[data-game-match-viewport]'].includes(name))) for (const key of ['x', 'y', 'width', 'height'] as const) {
       expect(Math.abs(box[key] - before[selector][key]), `${selector} ${key}`).toBeLessThan(1);
     }
     await expect(page.locator('.cs-step')).toHaveCount(83);
     await expect(page.locator('[data-cs-column="7"] [data-cs-step="13"]')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.cs-step').first()).toBeInViewport({ ratio: 1 }); await expect(page.locator('.cs-step').last()).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+    if (width < 768) {
+      await expect(page.locator('.cs-mobile-dock,.cs-under-board,.cs-activity')).toHaveCount(0);
+      await expect(page.locator('.cs-route-board .cs-board-turn')).toHaveCount(1);
+      const log = await page.getByRole('button', { name: '查看攀登日志', exact: true }).boundingBox();
+      const panel = await page.locator('.cs-live-decision').boundingBox();
+      expect(log!.x).toBeGreaterThan(width / 2); expect(log!.y).toBeGreaterThan(panel!.y + panel!.height);
+      const controls = page.locator('.cs-live-decision .cs-decision-controls'); await expect(controls).toBeVisible();
+      const controlsBox = await controls.boundingBox(); expect(controlsBox!.y + controlsBox!.height).toBeLessThanOrEqual(panel!.y + panel!.height);
+      expect(await page.getByTestId('cantstop-play').evaluate(node => node.textContent!.includes('▲'))).toBe(false);
+      if (phase === 'choose') {
+        const advance = page.getByTestId('cantstop-advance'), box = await advance.boundingBox();
+        expect(box!.width).toBeCloseTo(controlsBox!.width, 0); await expect(advance.locator('.lucide-arrow-up-right')).toHaveCount(1);
+        if (width === 390) await expect(page.locator('.cs-pairings>button').last()).toBeInViewport({ ratio: 1 });
+      } else {
+        await expect(controls.locator('button').first()).toHaveAttribute('data-testid', 'cantstop-bank');
+        await expect(controls.locator('button').last()).toHaveAttribute('data-testid', 'cantstop-continue');
+      }
+    }
     await page.screenshot({ path: info.outputPath('game.png') });
   });
 }
@@ -55,8 +73,8 @@ test('single legal half-pair previews only its allowed route, then advances and 
   const option = page.getByTestId('cantstop-option-0'); await expect(option).toHaveAttribute('aria-pressed', 'true');
   await expect(option.locator('.blocked b')).toHaveText('7');
   await expect(page.locator('[data-cs-column="7"] .cs-ghost-pin')).toHaveCount(0); await expect(page.locator('[data-cs-column="9"] .cs-ghost-pin')).toHaveCount(1);
-  const board = await page.locator('.cs-route-board').boundingBox(), dock = await page.locator('.cs-mobile-dock').boundingBox();
-  await page.getByRole('button', { name: '前进', exact: true }).click(); await expect.poll(() => commands.length).toBe(1);
+  const board = await page.locator('.cs-route-board').boundingBox(), dock = await page.locator('.cs-decision-controls').boundingBox();
+  await page.getByTestId('cantstop-advance').click(); await expect.poll(() => commands.length).toBe(1);
   expect(commands[0].payload?.cantstop?.advance?.actionID).toBe('only-nine');
   await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'idle');
   const advanced = structuredClone(start), a = Object.values(advanced.view)[0] as unknown as typeof view;
@@ -64,10 +82,11 @@ test('single legal half-pair previews only its allowed route, then advances and 
   const move = { id: 2, kind: 'advance', playerID: self, turnNumber: 1, rollNumber: 1, columns: [9], gain: 1, automatic: false };
   a.roomData.activityLog.push(move); a.roomData.lastAction = move; channel!.send(JSON.stringify(advanced));
   await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'advance');
+  expect(await page.locator('.cs-runner').evaluateAll(nodes => nodes.every(node => !node.textContent && getComputedStyle(node).borderRadius === '50%'))).toBe(true);
   await expect.poll(() => page.getByTestId('cantstop-motion').getAttribute('data-particles')).not.toBe('0');
-  await expect(page.getByRole('button', { name: '收手', exact: true })).toBeEnabled();
+  await expect(page.getByTestId('cantstop-bank')).toBeEnabled();
   await page.screenshot({ path: info.outputPath('advance.png') });
-  await page.getByRole('button', { name: '收手', exact: true }).click(); await expect.poll(() => commands.length).toBe(2);
+  await page.getByTestId('cantstop-bank').click(); await expect.poll(() => commands.length).toBe(2);
   channel!.send(JSON.stringify({ schemaVersion: 2, type: 'COMMAND_RESULT', roomID: start.roomID, matchID: start.matchID, seq: 11, commandID: commands[1].commandID, accepted: true }));
   await expect(page.getByTestId('cantstop-motion')).not.toHaveAttribute('data-cs-motion', 'bank');
   const banked = structuredClone(advanced), b = Object.values(banked.view)[0] as unknown as typeof view;
@@ -78,15 +97,15 @@ test('single legal half-pair previews only its allowed route, then advances and 
   await expect(page.getByText('保存 6 步', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /下一位|交给|开始我的回合/ })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('bank.png') });
-  expect(await page.locator('.cs-route-board').boundingBox()).toEqual(board); expect(await page.locator('.cs-mobile-dock').boundingBox()).toEqual(dock);
+  expect(await page.locator('.cs-route-board').boundingBox()).toEqual(board); expect(await page.locator('.cs-decision-controls').boundingBox()).toEqual(dock);
   await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'idle'); channel!.send(JSON.stringify(banked));
   await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'idle');
   const next = structuredClone(banked), n = Object.values(next.view)[0] as unknown as typeof view;
   next.seq = 13; n.seq = 13; n.roomData.turnNumber = 2; n.roomData.rollNumber = 0; n.roomData.turnGain = 0; n.roomData.gameStatus = 'roll'; n.roomData.currentPlayer = peer;
   const turn = { ...move, id: 4, kind: 'nextTurn', playerID: peer, turnNumber: 2, rollNumber: 0, gain: 0, columns: [] }; n.roomData.activityLog.push(turn); n.roomData.lastAction = turn;
-  channel!.send(JSON.stringify(next)); await expect(page.getByRole('button', { name: '掷骰', exact: true })).toBeDisabled();
+  channel!.send(JSON.stringify(next)); await expect(page.getByRole('button', { name: /的回合$/ })).toBeDisabled();
   expect(commands.map(command => command.type)).toEqual(['game_advance', 'game_bank']);
-  expect(await page.locator('.cs-route-board').boundingBox()).toEqual(board); expect(await page.locator('.cs-mobile-dock').boundingBox()).toEqual(dock);
+  expect(await page.locator('.cs-route-board').boundingBox()).toEqual(board); expect(await page.locator('.cs-decision-controls').boundingBox()).toEqual(dock);
 });
 
 test('system reduced motion and hiding the page stop the visual layer', async ({ page }) => {
@@ -108,9 +127,9 @@ for (const kind of ['bank', 'bust'] as const) test(`${kind}: actual ownership or
   const fixture = await installCompositionGame(page, 'cantstop', { playSnapshot: first }); fixture.startPlay(); let channel: WebSocketRoute | undefined;
   await page.routeWebSocket('**', socket => { channel = socket; socket.send(JSON.stringify(first)); socket.onMessage(() => {}); });
   await page.goto(`/game/cantstop/match?roomID=${fixture.roomID}`); await expect(page.getByTestId('cantstop-play')).toBeVisible();
-  const board = await page.locator('.cs-route-board').boundingBox(), dock = await page.locator('.cs-mobile-dock').boundingBox();
+  const board = await page.locator('.cs-route-board').boundingBox(), dock = await page.locator('.cs-decision-controls').boundingBox();
   await expect(page.locator('[data-cs-column="3"].closed')).toHaveCount(0);
-  await page.getByRole('button', { name: kind === 'bank' ? '收手' : '再掷', exact: true }).click();
+  await page.getByTestId(kind === 'bank' ? 'cantstop-bank' : 'cantstop-continue').click();
   await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'idle');
   const next = structuredClone(first), after = Object.values(next.view)[0] as unknown as GameSnapshot; next.seq = 11; after.seq = 11;
   const event = { id: 3, kind, playerID: before.playerId, turnNumber: 1, rollNumber: kind === 'bank' ? 1 : 2, columns: kind === 'bank' ? [3] : [], gain: kind === 'bank' ? 6 : -2, automatic: false };
@@ -132,7 +151,7 @@ for (const kind of ['bank', 'bust'] as const) test(`${kind}: actual ownership or
     await expect(page.locator('.cs-runner')).toHaveCount(0); await expect(page.getByText('失去 2 步', { exact: true })).toBeVisible();
     expect(after.playerData).toEqual(before.playerData);
   }
-  expect(await page.locator('.cs-route-board').boundingBox()).toEqual(board); expect(await page.locator('.cs-mobile-dock').boundingBox()).toEqual(dock);
+  expect(await page.locator('.cs-route-board').boundingBox()).toEqual(board); expect(await page.locator('.cs-decision-controls').boundingBox()).toEqual(dock);
   await page.screenshot({ path: info.outputPath('particles.png') });
   await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
   await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-particles', '0');

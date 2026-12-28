@@ -10,6 +10,7 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   CircleHelp,
   Dices,
@@ -35,7 +36,6 @@ import {
   columnHeight,
   ownerAt,
   playerColor,
-  playerSymbol,
   progressAt,
   savedProgress,
   savedStepCount,
@@ -85,11 +85,11 @@ function PlayerBar({ data, event }: { data: GameSnapshot; event?: ClimbEvent }) 
         className={`cs-player-chip ${active ? 'current' : ''} ${self ? 'self' : ''}`}>
         <PlayerAvatar name={playerName(id, data.roomData.players)}
           avatar={player?.avatar} ai={player?.ai} size={32} />
-        <div className="cs-player-name"><b>{playerLabel(id, data.roomData.players)}</b>
+        <div className="cs-player-name"><b title={playerName(id, data.roomData.players)}>{playerName(id, data.roomData.players)}{player?.ai && <em>AI</em>}</b>
           <small>{data.result?.winnerID === id ? '本局登顶者'
             : active ? isTransition(data) ? '本轮已结束' : '本回合行动' : player?.online || player?.ai ? '等待回合' : '暂时离线'}</small></div>
         <span className="cs-flag-count" data-cs-credit={event?.kind === 'bank' && event.playerID === id && event.claims.length ? event.key : undefined}><Flag size={13} />
-          <b>{claimedCount(data, id)}</b><small>/{TARGET_COLUMNS}</small></span>
+          <b>{claimedCount(data, id)}</b><small>/{TARGET_COLUMNS}</small>{data.roomData.gameStatus !== 'end' && <span className="cs-flag-dots" aria-hidden="true">{[0,1,2].map(index => <i key={index} className={index < claimedCount(data,id) ? 'filled' : ''} />)}</span>}</span>
       </article>;
     })}
   </section>;
@@ -98,11 +98,11 @@ function PlayerBar({ data, event }: { data: GameSnapshot; event?: ClimbEvent }) 
 function Board({
   data,
   preview,
-  compact = false, event, flying = false,
+  compact = false, event, flying = false, mobile = false, onProgress,
 }: {
   data: GameSnapshot;
   preview?: Progress;
-  compact?: boolean; event?: ClimbEvent; flying?: boolean;
+  compact?: boolean; event?: ClimbEvent; flying?: boolean; mobile?: boolean; onProgress?: () => void;
 }) {
   const activeID = data.roomData.currentPlayer || data.playerId;
   const activePlayer = data.roomData.players[activeID];
@@ -112,8 +112,9 @@ function Board({
     data-cs-effect={event?.kind}
     role="img"
     aria-label={`十一条路线棋盘，当前玩家 ${playerLabel(activeID, data.roomData.players)}`}>
-    <header><span>THE ELEVEN TRAILS</span>
-      <span>率先占领 <b>{TARGET_COLUMNS}</b> 条路线</span></header>
+    <header>{mobile ? <><div><span>THE ELEVEN TRAILS</span><p>先占领 <b>{TARGET_COLUMNS}</b> 条路线获胜</p></div>
+      <button type="button" aria-label="查看棋盘进度" onClick={onProgress}><Flag size={16} /></button></>
+      : <><span>THE ELEVEN TRAILS</span><span>率先占领 <b>{TARGET_COLUMNS}</b> 条路线</span></>}</header>
     <div className="cs-mountain-lines" aria-hidden="true">
       <svg viewBox="0 0 950 420" preserveAspectRatio="none">
         {[0, 1, 2, 3, 4, 5, 6].map(index => <path key={index}
@@ -140,7 +141,7 @@ function Board({
         key={column} style={style} data-cs-column={column}>
         <div className="cs-column-cells"><div className="cs-summit">
           <Flag size={17} fill={owner ? 'currentColor' : 'none'} />
-          {owner && <span>{playerSymbol(ownerSeat)}</span>}</div>
+          </div>
           {Array.from({ length: columnHeight(column) }, (_, index) =>
             columnHeight(column) - index).map(step => {
             const temporary = hasRunner
@@ -158,41 +159,46 @@ function Board({
                 return progressAt(savedProgress(data.playerData[playerID]), column) === step
                   ? <i key={playerID}
                     title={`${playerLabel(playerID, data.roomData.players)}：${column}号 ${step}/${columnHeight(column)}`}
-                    style={{ background: playerColor(seat) }}>
-                    {playerSymbol(seat)}</i>
+                    style={{ background: playerColor(seat) }} />
                   : null;
               })}</span>
-              {runner === step && <span className="cs-runner" data-cs-flying={flying && event?.playerID === activeID && event.to[column] !== undefined ? 'true' : undefined} title="本回合临时进度，尚未保存">▲</span>}
-              {ghostStep && <span className="cs-ghost-pin">+</span>}
+              {runner === step && <span className="cs-runner" data-cs-flying={flying && event?.playerID === activeID && event.to[column] !== undefined ? 'true' : undefined} title="本回合临时进度，尚未保存" />}
+              {ghostStep && <span className="cs-ghost-pin" />}
             </div>;
           })}</div>
         <b>{column}</b><small>{owner ? '已占领' : `${columnHeight(column)} 阶`}</small>
       </div>;
     })}</div>
     <footer><span><i className="cs-legend-saved" />已保存</span>
-      <span><i className="cs-legend-runner">▲</i>本回合 · 未保存</span>
-      <span><i className="cs-legend-ghost">+</i>预选落点</span></footer>
+      <span><i className="cs-legend-runner" />本回合</span>
+      <span><i className="cs-legend-ghost" />下一步</span></footer>
+    {mobile && <div className="cs-board-turn"><RunnerSlots data={data} /><strong>{data.roomData.gameStatus === 'banked' ? data.roomData.lastAction?.gain ?? 0
+      : data.roomData.gameStatus === 'bust' ? data.roomData.lostGain : turnGain(data)}<small>{data.roomData.gameStatus === 'banked' ? ' 步已保存' : data.roomData.gameStatus === 'bust' ? ' 步归零' : ' 步未存'}</small></strong></div>}
   </section>;
 }
 
 function RunnerSlots({ data }: { data: GameSnapshot }) {
   const columns = Object.keys(data.roomData.runners).map(Number).sort((a, b) => a - b);
-  return <div className="cs-runner-slots"><span>本回合路线</span>
+  return <div className="cs-runner-slots"><span>本回合</span>
     {[0, 1, 2].map(index => {
       const column = columns[index];
       return <span key={index} className={column ? 'used' : ''}>
-        <b>▲</b>{column ? `${column} 号` : '空位'}</span>;
+        <i className="cs-slot-dot" />{column || '—'}</span>;
     })}</div>;
 }
 
 function ActivityStrip({
   data,
   onOpen,
+  compact = false,
 }: {
   data: GameSnapshot;
   onOpen: () => void;
+  compact?: boolean;
 }) {
   const last = data.roomData.lastAction;
+  if (compact) return <button className="cs-log-link" type="button" aria-label="查看攀登日志" onClick={onOpen}>
+    <History size={13} />攀登日志<ArrowUpRight size={13} /></button>;
   return <button className="cs-activity" type="button"
     aria-label="查看最近记录" onClick={onOpen}>
     <History size={15} /><span>{last
@@ -279,7 +285,7 @@ export function Play({
           onClick={roll} pending={session.pending?.type === 'game_roll_dice'}>再掷<Dices size={14} /></ActionButton></>}
       {isTransition(data) && <span className="cs-auto-next" role="status">自动轮换中<ArrowRight size={14} /></span>}
     </footer>);
-  return <GameMatchViewport className={phase !== 'end' ? 'cs-match-live' : undefined} actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
+  return <GameMatchViewport className={phase !== 'end' ? 'cs-match-live' : undefined} actions={matchMobile && phase === 'end' ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开牌桌"
         kicker={`CAN'T STOP · 第 ${data.roomData.turnNumber || 1} 回合`}
@@ -304,11 +310,11 @@ export function Play({
         <Settings2 size={18} /></button>
     </header>{session.feedback && <div className="cs-game-toast">{session.feedback}</div>}<GameMatchLayout variant="table"><main className="cs-game-layout"><section className="cs-board-side" data-game-match-group data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <PlayerBar data={data} event={feel.event} />
-      <Board data={data} preview={preview} event={feel.event} flying={feel.flying} />
-      <div className="cs-under-board"><RunnerSlots data={data} />
+      <Board data={data} preview={preview} event={feel.event} flying={feel.flying} mobile={matchMobile && phase !== 'end'} onProgress={() => setPanel('routes')} />
+      {!matchMobile && <><div className="cs-under-board"><RunnerSlots data={data} />
         <span>{isChoosing(data) ? '选择配对后，棋盘会预览落点'
           : isDeciding(data) ? `当前行动：${activeName}` : '服务端权威同步中'}</span></div>
-      <ActivityStrip data={data} onOpen={() => setPanel('log')} />
+      <ActivityStrip data={data} onOpen={() => setPanel('log')} /></>}
     </section>
     <aside className="cs-action-side" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" aria-label="当前行动">
       <PlayPanel data={data} enabled={enabled}
@@ -330,7 +336,7 @@ export function Play({
           : <div className="cs-event-empty"><CircleHelp size={18} />
             <p>行动记录会在第一掷之后出现。</p></div>}
       </section>
-    </aside></main></GameMatchLayout>{phase !== 'end' && <MotionCanvas ref={feel.canvas} root={feel.root} data={data} event={feel.event} reduced={reduced} onReady={feel.ready} onImpact={feel.impact} onDone={feel.done} />}{panel === 'scores' && <Dialog title="登顶进度" eyebrow="SCOREBOARD"
+    </aside></main></GameMatchLayout>{matchMobile && phase !== 'end' && <footer className="cs-game-tail"><span><i />我的脚印：{savedStepCount(data.playerData[data.playerId])} 步已保存</span><ActivityStrip data={data} onOpen={() => setPanel('log')} compact /></footer>}{phase !== 'end' && <MotionCanvas ref={feel.canvas} root={feel.root} data={data} event={feel.event} reduced={reduced} onReady={feel.ready} onImpact={feel.impact} onDone={feel.done} />}{panel === 'scores' && <Dialog title="登顶进度" eyebrow="SCOREBOARD"
       onClose={() => setPanel(undefined)}>
       <div className="cs-score-dialog cs-match-reference">{ranked.map(id => <div key={id}>
         <PlayerAvatar name={playerName(id, data.roomData.players)}
