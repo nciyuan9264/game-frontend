@@ -69,6 +69,8 @@ export type Log = {
   side: Side | null;
   text: string;
   automatic?: boolean;
+  /** Public, server-confirmed action metadata. Presentation never executes it. */
+  event?: import('@/api/generated/game-platform').WarChestActionEntry;
 };
 export type Maneuver = 'move' | 'attack' | 'control';
 export type Pending = {

@@ -3,8 +3,8 @@ import { useContext } from 'react';
 import { GameSurfaceViewportContext } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { useEffect, useMemo, useState, useRef, type ReactNode } from 'react';
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -23,6 +23,9 @@ import {
   Swords,
   Trophy,
   X,
+  Volume2,
+  VolumeX,
+  Crown,
 } from 'lucide-react';
 import { playerDisplayLabel } from '@/features/game-core/model/room';
 import TurnCountdown from '@/components/TurnCountdown';
@@ -41,6 +44,12 @@ import {
   type UnitId,
 } from '../../model';
 import { Board } from '../../components/Board';
+import { CourtBoard } from '../../components/court/CourtBoard';
+import { dispatchText } from '../../components/court/transitions';
+import { usePresentation } from '../../components/court/usePresentation';
+import { playEffectSound, stopEffectSounds } from '../../components/court/combat-audio';
+import { CEREMONIES, isCeremony } from '../../components/court/choreography';
+import '../../styles/court.css';
 import { Results } from '../Results';
 import {
   ACTION_GROUPS,
@@ -49,6 +58,7 @@ import {
   CommandAction,
   FactionPanel,
   HandCoins,
+  RollingNumber,
 } from '../../components/BattleHud';
 import {
   Brand,
@@ -120,7 +130,7 @@ function BattleContent({
   const myTurn = interactive
     && game.phase !== 'end'
     && game.currentPlayerID === self.playerID;
-  const canInput = myTurn && !commandPending && !connectionNotice;
+
   const [selectedCoin, setSelectedCoin] = useState<string>();
   const [action, setAction] = useState<Action>();
   const [scope, setScope] = useState<Plan[]>([]);
@@ -128,12 +138,39 @@ function BattleContent({
   const [plan, setPlan] = useState<Plan>();
   const [inspect, setInspect] = useState<UnitId>(self.roster[0] ?? 'sword');
   const [panel, setPanel] = useState<'unit' | 'bag' | 'enemy-bag' | 'pile' | 'log' | 'rules' | 'more' | 'recruit' | 'menu'>();
+  const inspectionLocked = useRef(false);
+  inspectionLocked.current = interactive && panel === 'unit';
   const [showResults, setShowResults] = useState(game.phase === 'end');
   const [pileSide, setPileSide] = useState<Side>(game.selfSide);
   const [notice, setNotice] = useState('');
   const [recruit, setRecruit] = useState<UnitId>();
   const [showCoordinates, setShowCoordinates] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const systemReduced = useReducedMotion();
+  const reduceEffects = reducedMotion || !!systemReduced;
+  const frame = usePresentation(game, interactive, reduceEffects, !!connectionNotice);
+  const resolving = !!frame.effect;
+  const canInput = myTurn && !commandPending && !connectionNotice && !resolving;
+  const [sound, setSound] = useState(false);
+  const audio = useRef<AudioContext>();
+  const sounded = useRef<number>();
+  useEffect(() => {
+    if (frame.effect && sounded.current !== frame.start) {
+      sounded.current = frame.start;
+      if (sound && audio.current) playEffectSound(audio.current, frame.effect, 1, reduceEffects);
+    }
+  }, [frame.effect, frame.start, sound, reduceEffects]);
+  useEffect(() => {
+    const pause = () => { if (document.hidden && audio.current) stopEffectSounds(audio.current); };
+    document.addEventListener('visibilitychange', pause);
+    return () => { document.removeEventListener('visibilitychange', pause); void audio.current?.close(); };
+  }, []);
+  const toggleSound = () => {
+    if (!sound) {
+      try { audio.current ??= new AudioContext(); void audio.current.resume(); setSound(true); }
+      catch { setNotice('当前浏览器暂不支持音效。'); }
+    } else { if (audio.current) stopEffectSounds(audio.current); setSound(false); }
+  };
   const pendingOwnDecision = game.pending?.playerID === self.playerID;
   const pendingOptions = pendingOwnDecision ? game.legalActions : [];
   const coinOptions = selectedCoin
@@ -166,12 +203,12 @@ function BattleContent({
     if (pendingOwnDecision) {
       setSelectedCoin(undefined);
       const nextType = game.pending?.unitType ?? game.legalActions[0]?.type;
-      if (nextType) setInspect(nextType);
+      if (nextType && !inspectionLocked.current) setInspect(nextType);
       return;
     }
     const first = self.hand.find(coin => game.legalActions.some(plan => plan.coinID === coin.id));
     setSelectedCoin(first?.id);
-    if (first?.type) setInspect(first.type === 'royal' && self.roster.includes('guard') ? 'guard' : first.type);
+    if (first?.type && !inspectionLocked.current) setInspect(first.type === 'royal' && self.roster.includes('guard') ? 'guard' : first.type);
   }, [game.actions, game.round, game.phase, game.pending?.kind, self.hand.map(value => value.id).join('|')]);
   useEffect(() => {
     if (!notice) return;
@@ -222,7 +259,7 @@ function BattleContent({
       return;
     }
     if (!targets.includes(key)) {
-      setNotice('请选择棋盘上高亮的服务端合法目标。');
+      setNotice('请选择棋盘上高亮的目标。');
       return;
     }
     const nextKeys = [...selectedKeys, key];
@@ -234,26 +271,33 @@ function BattleContent({
     else if (nextRemaining.length === 1) setPlan(nextRemaining[0]);
   };
   const submit = (selected: Plan | undefined = plan) => {
-    if (!selected || !canInput) return;
+    if (!selected || !canInput || !game.legalActions.some(value => value.actionID === selected.actionID)) return;
     if (onAction?.(selected.actionID) !== false) clearChoice();
   };
   const actionProps = (value: Action) => ({
     action: value,
     active: action === value,
     enabled: actions.has(value) && canInput,
-    reason: actions.has(value) ? ACTION_HINTS[value] : '当前权威快照没有这种合法行动。',
+    reason: actions.has(value) ? ACTION_HINTS[value] : '当前无法执行这种行动。',
     onChoose: chooseAction,
   });
-  const pendingCopy = game.pending?.description
-    || (game.pending?.kind === 'guard' ? '皇家卫队必须选择损失来源。'
-      : game.pending?.kind === 'priest' ? '立即使用战斗牧师新抽出的指令。'
-        : game.pending ? '完成当前追加调遣，或选择结束。' : '');
+  const pendingLabels: Record<string,string> = {
+    guard:'皇家卫队必须选择损失来源。', priest:'立即使用战斗牧师新抽出的军令。',
+    sword:'剑士可以在攻击后再移动一格，或结束追加调遣。',
+    berserker:'可以弃置一枚增援币继续调遣，或结束追加调遣。',
+    footman:'选择另一支步兵继续调遣，或结束追加调遣。',
+    mercenary:'雇佣兵可以立即调遣，或结束追加调遣。',
+  };
+  const pendingCopy = game.pending
+    ? /[\u3400-\u9fff]/.test(game.pending.description ?? '') ? game.pending.description!
+      : pendingLabels[game.pending.kind] ?? '完成当前追加调遣，或选择结束。'
+    : '';
   const latest = game.log[0];
   const unitInfo = UNITS[inspect];
   const end = game.phase === 'end';
   const playerScore = (side: Side) => score(game, side);
 
-  if (end && showResults) {
+  if (end && showResults && !resolving && frame.game === game) {
     return <div className="warchest-root">
       <Results game={game} matchID={matchID} readOnly={!interactive}
         onViewBoard={() => setShowResults(false)}
@@ -262,16 +306,16 @@ function BattleContent({
     </div>;
   }
 
-  return <MotionConfig reducedMotion={reducedMotion ? 'always' : 'never'}>
-    <GameMatchViewport topbar={mobileHeading ?? <GameMatchTopbar
+  return <MotionConfig reducedMotion={reduceEffects ? 'always' : 'user'}>
+    <GameMatchViewport className={interactive ? 'warchest-court-viewport' : ''} topbar={mobileHeading ?? <GameMatchTopbar
         onBack={() => onLeave?.()}
         backLabel="退出对局"
-        kicker={`房间 ${roomID} · ROUND ${game.round}`}
+        kicker={interactive ? 'WAR CHEST · 王庭对弈' : `房间 ${roomID} · ROUND ${game.round}`}
         title={roomName}
         status={!end && myTurn && game.turnDeadline
           ? <TurnCountdown bare secondsOnly deadline={game.turnDeadline} />
           : undefined}
-        actions={[ ...[ { id: 'rules' as const, label: "查看对局规则", onAction: () => setPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(end ? [ { id: 'result' as const, label: "打开终局结算", onAction: () => setShowResults(true), icon: <><Trophy size={19} /></> } ] : [ { id: 'settings' as const, label: "打开对局菜单", onAction: () => setPanel('menu'), icon: <><MoreHorizontal size={21} /></> } ]) ]} />}><div className={`warchest-root battle-app ${myTurn ? 'is-your-turn' : ''}`}
+        actions={[ ...[ { id: 'rules' as const, label: "查看对局规则", onAction: () => setPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(end ? [ { id: 'result' as const, label: "打开终局结算", onAction: () => setShowResults(true), icon: <><Trophy size={19} /></> } ] : [ { id: 'settings' as const, label: "打开对局菜单", onAction: () => setPanel('menu'), icon: <><MoreHorizontal size={21} /></> } ]) ]} />}><div className={`warchest-root battle-app ${myTurn ? 'is-your-turn' : ''} ${interactive ? 'court-battle' : ''} ${reduceEffects ? 'reduce-effects' : ''}`} data-resolving={resolving} data-fx={frame.effect?.kind ?? 'idle'}
       data-testid="warchest-battle" data-round={game.round} data-phase={game.phase} data-game-play-content data-game-match-flow="column"><div className="battle-atmosphere" aria-hidden="true" /><div className="battle-surface" data-game-match-body data-game-match-group data-testid="warchest-battle-surface">
       <header className="battle-header" data-game-desktop-topbar><button className="icon-button back-lobby" type="button"
         aria-label="退出对局" onClick={onLeave}><ArrowLeft size={20} /></button><Brand />
@@ -288,12 +332,17 @@ function BattleContent({
           {game.turnDeadline ? <TurnCountdown bare secondsOnly deadline={game.turnDeadline} /> : '--'}</span>}
       </header>
       {connectionNotice && <div className="battle-connection" role="status">{connectionNotice}</div>}
-      <div className="mobile-scoreboard"><div><Crest size={34} /><span>{playerDisplayLabel(game.players[0], game.players[0].playerID)}
+      {interactive ? <div className="court-match-header" aria-label="双方军团状态">{([game.selfSide, opponentSide] as Side[]).map((side, index) => <section key={side} data-side={side} className={`court-player ${index ? 'opponent' : 'self'} ${game.turn === side ? 'taking-turn' : ''}`}>
+        <Crest side={side} size={34} /><div className="court-player-body"><div className="court-player-name"><span title={game.players[side].name}>{game.players[side].name}</span><small>{side === game.selfSide ? '你' : game.players[side].ai ? 'AI' : '对手'}</small></div>
+          <div className="court-player-sub">{side === 0 ? '橡木军团' : '赤隼军团'}{game.initiative === side && <><Crown size={10}/>先手</>}</div>
+          <div className="court-pips" aria-label={`控制 ${playerScore(side)} 处据点`}>{Array.from({length:6},(_,i)=><i key={i} className={i<playerScore(side)?'filled':''}/>)}</div></div>
+        <strong className="court-player-score"><RollingNumber value={playerScore(side)}/><small>/ 6</small></strong></section>)}</div>
+        : <div className="mobile-scoreboard"><div><Crest size={34} /><span>{playerDisplayLabel(game.players[0], game.players[0].playerID)}
         <small>{game.players[0].playerID === self.playerID ? '你 · ' : ''}{game.initiative === 0 ? '先手' : '橡木军团'}</small></span>
         <b>{playerScore(0)}<small>/6</small></b></div><span className="score-vs">VS</span>
         <div><Crest side={1} size={34} /><span>{playerDisplayLabel(game.players[1], game.players[1].playerID)}
           <small>{game.players[1].playerID === self.playerID ? '你 · ' : ''}{game.initiative === 1 ? '先手' : '赤隼军团'}</small></span>
-          <b>{playerScore(1)}<small>/6</small></b></div></div>
+          <b>{playerScore(1)}<small>/6</small></b></div></div>}
       <GameMatchLayout variant="board-with-sidebar" preserve><div className="battle-grid"><aside className="battle-left" data-game-scroll-region="warchest-factions" aria-label="双方军团" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动"  ><Eyebrow>THE TWO BANNERS</Eyebrow>
         <FactionPanel game={game} side={opponentSide} onBag={() => setPanel('enemy-bag')}
           onPile={() => { setPileSide(opponentSide); setPanel('pile'); }} revealHand={revealHands} />
@@ -303,23 +352,24 @@ function BattleContent({
         <div className="last-dispatch"><div><ScrollText size={13} /><span>最近行动</span>
           <button type="button" aria-label="查看完整战报" onClick={() => setPanel('log')}>
             <ChevronRight size={13} /></button></div>
-          <p>{latest?.text || '双方已经就位，等待第一道指令。'}</p>
+          <p>{interactive ? dispatchText(latest) : latest?.text || '双方已经就位，等待第一道指令。'}</p>
           <small><Flag size={11} />控局，而非歼灭。六处据点即胜。</small></div></aside>
         <section className="arena" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘"><div className="arena-toolbar">
           <span className="round-label">ROUND <b>{game.round}</b></span>
           <span data-testid="warchest-turn-status" className={`turn-badge ${myTurn ? 'your-turn' : ''}`}>
-            <i />{commandPending ? '等待服务端确认' : end ? '对局结束' : myTurn ? '轮到你行动' : '等待对手指令'}</span>
+            <i />{resolving ? frame.effect?.kind === 'attack' ? '攻击演出中' : frame.effect && isCeremony(frame.effect.kind) ? CEREMONIES[frame.effect.kind].title : '军令执行中' : commandPending ? '等待确认' : end ? '对局结束' : myTurn ? '轮到你行动' : '等待对手指令'}</span>
           <button type="button" aria-label="打开战报" className="icon-button mobile-log-button"
             onClick={() => setPanel('log')}><ScrollText size={17} /></button>
           <span className={`arena-mode ${targets.length ? 'has-targets' : ''}`}>
-            {targets.length ? `${targets.length} 处合法目标` : '完整基础版 · 权威局面'}</span></div>
-          <div className="board-stage"><Board game={game} targets={canInput ? targets : []}
+            {interactive ? targets.length ? `${targets.length} 处可选目标` : '率先控制 6 处据点' : targets.length ? `${targets.length} 处合法目标` : '完整基础版 · 权威局面'}</span></div>
+          <div className="board-stage">{interactive ? <CourtBoard frame={frame} reduced={reduceEffects} game={game} targets={canInput ? targets : []}
             selected={selectedField} plan={preview} followups={action === 'attack' && selectedKeys.length ? targets : []}
             onCell={clickCell} onConfirm={() => submit()} showCoordinates={showCoordinates}
-            locked={commandPending || !interactive} /></div>
+            locked={commandPending || resolving} /> : <Board game={game} targets={[]} onCell={clickCell}
+              selected={selectedField} plan={preview} showCoordinates={showCoordinates} locked={true}/>}</div>
           <div className="board-legend"><span><i className="legend-own" />橡木</span>
             <span><i className="legend-enemy" />赤隼</span><span><Flag size={12} />据点</span>
-            <p>{plan ? '目标已锁定 · 确认前可取消' : action ? '点击高亮目标继续' : '移动 ≠ 控制 · 所有候选来自服务端'}</p></div>
+            <p>{plan ? '目标已锁定 · 确认前可取消' : action ? '点击高亮目标继续' : interactive ? '移动后另用军令控制据点' : '移动 ≠ 控制 · 所有候选来自服务端'}</p></div>
         </section>
         <aside className="battle-right" data-game-scroll-region="warchest-unit-info" aria-label="军团情报" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动"  ><div className="panel-tabs"><button className="active" type="button">军团情报</button>
           <button type="button" onClick={() => setPanel('log')}>战报<span>{game.log.length}</span></button></div>
@@ -336,11 +386,11 @@ function BattleContent({
               <Coin type={type} side={game.selfSide} size={38} /><span>{UNITS[type].name}<b>×{self.supply[type] || 0}</b></span></button>)}</div>
           </section></aside></div></GameMatchLayout>
 
-      {!end && interactive && <section className={`command-dock ${plan ? 'has-preview' : ''} ${pendingOwnDecision ? 'has-continuation' : ''} ${defensive ? 'guard-pending' : ''}`}
-        aria-label="指令操作区" data-game-scroll-region="warchest-commands" data-game-scroll-axis="y" tabIndex={0}><div className="hand-panel"><div className="small-heading">
-          <b>{pendingOwnDecision ? '追加决策' : '你的指令'} <span>{self.hand.length} / 3</span></b>
+      {(!end || resolving || frame.game !== game) && interactive && <section className={`command-dock ${plan ? 'has-preview' : ''} ${pendingOwnDecision ? 'has-continuation' : ''} ${defensive ? 'guard-pending' : ''}`}
+        aria-label="指令操作区" data-testid="warchest-command-dock"><div className="hand-panel"><div className="small-heading">
+          <b>{pendingOwnDecision ? '追加决策' : '你的军令'} <span>{self.hand.length} / 3</span></b>
           <button type="button" onClick={() => setPanel('bag')}><Backpack size={14} />{self.bagCount}<ChevronRight size={12} /></button></div>
-          {pendingOwnDecision ? <div className="continuation-card"><div><Layers size={15} /><b>{game.pending?.kind} · 后续决策</b></div>
+          {pendingOwnDecision ? <div className="continuation-card"><div><Layers size={15} /><b>{game.pending?.kind === 'guard' ? '防护选择' : game.pending?.kind === 'priest' ? '追加军令' : '追加调遣'}</b></div>
             <p>{pendingCopy}</p>{actions.has('finish') && <button className="text-button" type="button"
               disabled={!canInput} onClick={() => chooseAction('finish')}>结束追加调遣</button>}</div>
             : <div className="hand-coins"><HandCoins game={game} selected={selectedCoin} enabled={canInput}
@@ -359,35 +409,35 @@ function BattleContent({
             <div className="action-groups">{ACTION_GROUPS.map((group, index) => <div className="action-group" key={index}>
               <small>{['放置棋盘', '正面弃置 · 调遣', '背面弃置 · 调度'][index]}</small><div>
                 {group.map(value => <CommandAction key={value} {...actionProps(value)} />)}</div></div>)}</div></div>
-          <div className="mobile-action-panel">{(['deploy', 'move', 'attack', 'control', 'tactic'] as Action[])
-            .filter(value => actions.has(value)).slice(0, 4).map(value => <CommandAction key={value} {...actionProps(value)} compact />)}
+          <div className="mobile-action-panel">{([actions.has('deploy') ? 'deploy' : 'move', 'attack', 'control'] as Action[])
+            .map(value => <CommandAction key={value} {...actionProps(value)} compact />)}
             <button className={`action-button ${['bolster', 'recruit', 'initiative', 'pass'].includes(action || 'deploy') ? 'active' : ''}`}
               type="button" disabled={!currentType || !canInput} aria-label="更多行动" onClick={() => setPanel('more')}>
               <MoreHorizontal size={19} /><span>更多</span></button></div>
           <div className={`commit-panel ${plan ? 'ready' : ''}`}><div className="commit-copy" aria-live="polite">
-            <span className="commit-kicker">{commandPending ? '等待确认' : plan ? '行动预览' : !myTurn ? '等待指令' : action ? '选择目标' : '等待你的决策'}</span>
-            <p>{commandPending ? '服务端正在验证行动。' : plan ? planText(plan) : connectionNotice || (!myTurn
+            <span className="commit-kicker">{resolving ? '军令执行中' : commandPending ? '等待确认' : plan ? '行动预览' : !myTurn ? '等待指令' : action ? '选择目标' : '等待你的决策'}</span>
+            <p>{resolving ? dispatchText(game.log[0]) : commandPending ? '正在确认你的军令。' : plan ? planText(plan) : connectionNotice || (!myTurn
               ? '留意对手行动，再决定下一步。' : action ? ACTION_HINTS[action] : pendingCopy || '先选一枚币，再决定如何使用。')}</p>
-            {plan && <small>{plan.free ? '追加行动 · 不再消耗手牌' : '仅提交当前快照中的 actionID'}</small>}</div>
-            <div className="commit-buttons">{action && <button className="icon-button mobile-cancel" type="button"
+            {plan && <small>{plan.free ? '追加行动 · 不再消耗手牌' : '确认后使用这枚军令'}</small>}</div>
+            <div className="commit-buttons">{<button className="icon-button mobile-cancel" disabled={!action || !canInput} type="button"
               aria-label="取消行动选择" onClick={clearChoice}><RotateCcw size={17} /></button>}
               <button className="button primary commit-button" type="button" disabled={!plan || !canInput}
-                onClick={() => submit()}>{plan ? '确认行动' : '选择目标'}<ArrowRight size={16} /></button></div></div></>}
+                onClick={() => submit()}>{resolving ? '军令执行中' : commandPending ? '正在确认' : !myTurn ? '等待对手' : plan ? '确认行动' : '选择目标'}<ArrowRight size={16} /></button></div></div></>}
       </section>}
       </div><AnimatePresence>{notice && <motion.div className="toast battle-toast" role="status"
         initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
         <Info size={15} />{notice}</motion.div>}</AnimatePresence>{panel === 'more' && <Modal title="一枚币，还有这些可能。" eyebrow="COMMAND OPTIONS"
         onClose={() => setPanel(undefined)}><div className="more-actions">
-        {(['bolster', 'recruit', 'initiative', 'pass'] as Action[]).map(value => {
+        {([...new Set<Action>(['deploy','bolster','move','attack','control','tactic','recruit','initiative','pass',...(pendingOwnDecision ? ['finish' as Action] : [])])] as Action[]).map(value => {
           const Icon = ACTION_ICONS[value];
-          return <button key={value} type="button" disabled={!actions.has(value)} onClick={() => {
+          return <button key={value} type="button" disabled={!actions.has(value) || !canInput} onClick={() => {
             setPanel(undefined); chooseAction(value);
           }}><span><Icon size={21} /></span><div><b>{ACTION_NAMES[value]}</b>
-            <p>{actions.has(value) ? ACTION_HINTS[value] : '当前权威快照没有这种合法行动。'}</p></div>
+            <p>{actions.has(value) ? ACTION_HINTS[value] : '当前无法执行这种行动。'}</p></div>
             <ChevronRight size={18} /></button>;
         })}</div></Modal>}{panel === 'recruit' && <Modal title="为下一轮，招募援军。" eyebrow="RECRUIT A UNIT"
         onClose={() => { setPanel(undefined); clearChoice(); }} footer={<button className="button primary full"
-          type="button" disabled={!recruit} onClick={() => {
+          type="button" disabled={!recruit || !canInput} onClick={() => {
             const selected = scope.find(value => value.recruit === recruit);
             setPlan(selected); setPanel(undefined);
           }}>预览招募{recruit ? UNITS[recruit].name : ''}<ArrowRight size={17} /></button>}>
@@ -423,20 +473,21 @@ function BattleContent({
           <small>第 {entry.round} 轮 · {entry.side == null
             ? '系统'
             : playerDisplayLabel(game.players[entry.side], game.players[entry.side].playerID)}</small>
-          <p>{entry.text}</p></div>)}</div></Modal>}{panel === 'rules' && <Modal title="先控局，再言胜。" eyebrow="QUICK REFERENCE"
+          <p>{interactive ? dispatchText(entry) : entry.text}</p></div>)}</div></Modal>}{panel === 'rules' && <Modal title="先控局，再言胜。" eyebrow="QUICK REFERENCE"
         onClose={() => setPanel(undefined)}><div className="quick-rules">{[
           ['01', '每轮自动抽至多 3 枚币', '服务端抽币，双方轮流使用一枚，不是一次用完三枚。'],
-          ['02', '一枚币，一种用途', '放置棋盘、正面调遣或背面调度，最终均由 actionID 验证。'],
+          ['02', '一枚币，一种用途', '放置棋盘、正面调遣或背面调度，确认后消耗相应军令。'],
           ['03', '到达并不代表控制', '仍需使用对应指令执行控制，才能获得脚下据点。'],
           ['04', '放完 6 枚控制标记即胜', '无需消灭所有敌军，也不用等待本轮结束。'],
         ].map(([number, title, copy]) => <div key={number}><span>{number}</span><section>
           <h3>{title}</h3><p>{copy}</p></section></div>)}</div><SourceLink /></Modal>}{panel === 'menu' && <Modal title="战场设置" eyebrow="FIELD OPTIONS"
-        onClose={() => setPanel(undefined)}><div className="preference-row"><div><h3>显示棋盘坐标</h3>
+        onClose={() => setPanel(undefined)}>{interactive && <button className="button secondary full court-intelligence" type="button" onClick={() => setPanel('unit')}><Info size={18}/>查看选中兵种情报<ChevronRight size={16}/></button>}{interactive && <div className="preference-row"><div><h3>先手标记</h3><p>{playerDisplayLabel(game.players[game.initiative], game.players[game.initiative].playerID)} 持有</p></div><Crown size={20}/></div>}<div className="preference-row"><div><h3>显示棋盘坐标</h3>
           <p>便于识别目标与阅读战报</p></div><button role="switch" type="button" aria-checked={showCoordinates}
             className={`switch ${showCoordinates ? 'on' : ''}`} onClick={() => setShowCoordinates(value => !value)}><span /></button></div>
         <div className="preference-row"><div><h3>减少战场动效</h3><p>直接呈现服务端最新局面</p></div>
           <button role="switch" type="button" aria-checked={reducedMotion}
             className={`switch ${reducedMotion ? 'on' : ''}`} onClick={() => setReducedMotion(value => !value)}><span /></button></div>
+        {interactive && <div className="preference-row"><div><h3>战场音效</h3><p>兵器命中和军令到达的声音</p></div><button role="switch" type="button" aria-label="战场音效" aria-checked={sound} className={`switch ${sound ? 'on' : ''}`} onClick={toggleSound}>{sound ? <Volume2 size={16}/> : <VolumeX size={16}/>}</button></div>}
         {!end && interactive && onResign && <button className="button secondary full warchest-resign" type="button" disabled={!canInput}
           onClick={() => { if (onResign()) setPanel(undefined); }}>认输本局</button>}
       </Modal>}</div></GameMatchViewport>

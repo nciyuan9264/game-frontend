@@ -118,6 +118,8 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       await svg.dispatchEvent('pointerdown', { pointerId: 1, clientX: box!.x + 24, clientY: box!.y + 24 });
       await svg.dispatchEvent('pointermove', { pointerId: 1, clientX: box!.x + 54, clientY: box!.y + 44 });
       await svg.dispatchEvent('pointerup', { pointerId: 1, clientX: box!.x + 54, clientY: box!.y + 44 });
+      // The map coalesces pointer moves into RAF; capture the baseline after that paint.
+      await svg.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       await expect.poll(async () => (await measure()).camera).not.toBe(beforePan);
       camera = (await measure()).camera; await stable('user pan');
       const candidate = page.getByRole('button', { name: '地图候选 A', exact: true });
