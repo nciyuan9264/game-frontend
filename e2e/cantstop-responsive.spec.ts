@@ -392,7 +392,7 @@ test('Cant Stop mobile choose phase keeps pairing controls visible',
     await expect(page.getByTestId('cantstop-play')).toBeVisible();
     await expect(page.locator('[data-game-mobile-topbar]')).toBeVisible();
     await expect(page.locator('.cs-game-header')).toBeHidden();
-    await expect(page.locator('.cs-dice-tray')).toBeVisible();
+    await expect(page.locator('.cs-play-dice')).toBeVisible();
     await expect(page.locator('.cs-pairings button')).toHaveCount(2);
     await expect(page.getByRole('button', { name: '配对 1：7 和 3' })).toBeVisible();
     await expect(page.getByRole('button', { name: '查看最近记录' })).toBeVisible();
