@@ -1,5 +1,5 @@
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import type { CatanRoomView } from '../src/api/generated/game-platform';
 import { installCompositionGame, type CompositionSnapshot } from './helpers/game-composition';
 const states=JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json',import.meta.url),'utf8')).catan as {key:string;view:CompositionSnapshot}[];
@@ -26,7 +26,7 @@ async function open(page:Page,initial:CompositionSnapshot){
   ack:(command:typeof commands[number],accepted=true,seq=initial.seq+1)=>channel!.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:initial.roomID,matchID:initial.matchID,seq,commandID:command.commandID,accepted,message:accepted?'':'资源不足，请重新选择。'})),
  };
 }
-const geometry=(page:Page)=>page.evaluate(()=>Object.fromEntries(['.ct-board','[data-game-board-actions]','[data-game-primary-action]'].map(selector=>{const r=document.querySelector(selector)!.getBoundingClientRect();return[selector,{top:r.top,left:r.left,width:r.width,height:r.height}];})));
+const geometry=(page:Page)=>page.evaluate(()=>Object.fromEntries(['.ct-board','.ct-board>svg','[data-game-board-actions]','[data-game-primary-action]'].map(selector=>{const r=document.querySelector(selector)!.getBoundingClientRect();return[selector,{top:r.top,left:r.left,width:r.width,height:r.height}];})));
 async function stable(page:Page,before:Awaited<ReturnType<typeof geometry>>){
  const after=await geometry(page);for(const [selector,rect]of Object.entries(after))for(const key of ['top','left','width','height']as const)expect(Math.abs(rect[key]-before[selector][key]),selector+'.'+key).toBeLessThanOrEqual(1);
 }
@@ -180,3 +180,86 @@ for(const kind of ['road','settlement','city'] as const)for(const confirmation o
   channel.ack(channel.commands.at(-1)!);await expect(page.locator('.ct-command-top')).toBeVisible();
  });
 }
+
+for(const [width,height]of [[320,568],[360,800],[390,844],[1024,768],[1440,900],[2560,1440]]){
+ test('Catan balanced icon controls, purchase receipt and card purposes '+width+'×'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});const initial=frame(),channel=await open(page,initial),before=await geometry(page);
+  const buttons=page.locator('.ct-command-top>.ct-build-actions>button'),boxes=await buttons.evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};}));
+  expect(boxes).toHaveLength(4);expect(Math.abs(boxes[0].y-boxes[1].y)).toBeLessThanOrEqual(1);expect(Math.abs(boxes[2].y-boxes[3].y)).toBeLessThanOrEqual(1);
+  expect(boxes[2].y).toBeGreaterThanOrEqual(boxes[0].y+44);expect(Math.abs(boxes[0].x-boxes[2].x)).toBeLessThanOrEqual(1);
+  for(const button of await buttons.all()){await expect(button.locator(':scope>svg')).toHaveCount(1);await expect(button).toBeInViewport({ratio:1});expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);}
+  const dice=await page.locator('.ct-dice-roll').boundingBox(),menu=await page.locator('.ct-command-top>.ct-build-actions').boundingBox();
+  expect(dice!.x+dice!.width).toBeLessThanOrEqual(menu!.x-6);expect(Math.abs(dice!.y+dice!.height/2-menu!.y-menu!.height/2)).toBeLessThanOrEqual(1);
+  await page.getByRole('button',{name:'购买发展卡',exact:true}).click();const purchase=page.getByRole('dialog',{name:'购买一张发展卡？'});
+  await purchase.getByRole('button',{name:'确认购买发展卡',exact:true}).click();await expect.poll(()=>channel.commands.length).toBe(1);await expect(page.locator('.ct-purchase-success')).toHaveCount(0);
+  channel.ack(channel.commands[0],false);await expect(purchase).toContainText('资源不足，请重新选择。');await expect(page.locator('.ct-purchase-success')).toHaveCount(0);await stable(page,before);
+  await purchase.getByRole('button',{name:'确认购买发展卡',exact:true}).click();await expect.poll(()=>channel.commands.length).toBe(2);
+  const next=structuredClone(initial);next.seq++;const after=next.view.catan as unknown as CatanRoomView;after.roomData.deckCount--;after.self!.newDevelopment[0]++;
+  for(const resource of [2,3,4])after.self!.resources[resource]--;
+  after.roomData.activityLog.push({id:(after.roomData.activityLog.at(-1)?.id??0)+1,kind:'buy_development',playerID:after.playerId,target:0,turnNumber:after.roomData.turnNumber,message:'购买发展卡'});
+  channel.publish(next);channel.ack(channel.commands[1],true,next.seq);await expect(purchase).toHaveCount(0);await expect(page.locator('.ct-purchase-success')).toContainText('发展卡购买成功');
+  await stable(page,before);for(const button of await buttons.all())await expect(button).toBeInViewport({ratio:1});
+  await expect(page.locator('.ct-purchase-success')).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('purchase-and-controls.png')});
+  await page.getByRole('button',{name:width<768?'发展卡':'查看我的发展卡',exact:true}).click();const cards=page.getByRole('dialog',{name:'给手里，留一条暗线。'});
+  await expect(cards.locator('.ct-card-purpose')).toHaveCount(5);await expect(cards.locator('[data-catan-development-card="骑士"] .ct-card-purpose')).toContainText('随机拿取相邻对手');
+  const rail=cards.getByRole('region',{name:'我的发展卡',exact:true}),limits=await rail.evaluate(node=>({step:node.clientWidth,max:node.scrollWidth-node.clientWidth}));
+  await rail.focus();for(let step=1;step<=2&&limits.max>0;step++){await page.keyboard.press('ArrowRight');await expect.poll(()=>rail.evaluate(node=>node.scrollLeft)).toBeGreaterThanOrEqual(Math.min(step*limits.step,limits.max)-2);}
+  const victory=cards.locator('[data-catan-development-card="胜利点"] .ct-card-purpose');await expect(victory).toContainText('秘密计1分，无需打出');await expect(victory).toBeInViewport({ratio:1});
+  await page.screenshot({path:info.outputPath('development-purposes.png')});await cards.getByRole('button',{name:'关闭面板',exact:true}).click();await stable(page,before);
+ });
+}
+
+for(const width of [390,1440])for(const reduced of [false,true]){
+ test('Catan confirmed build, harvest and robber feedback '+width+' reduced='+reduced,async({page},info)=>{
+  await page.addInitScript(()=>{
+   const events:string[]=[];Object.assign(window,{catanMotionEvents:events});
+   document.addEventListener('animationstart',event=>{if(event.animationName.startsWith('ct-'))events.push(event.animationName);});
+  });
+  await page.emulateMedia({reducedMotion:reduced?'reduce':'no-preference'});await page.setViewportSize({width,height:width===390?844:900});let current=frame();const channel=await open(page,current),before=await geometry(page);
+  await page.evaluate(()=>{const samples:Record<string,{top:number;left:number;width:number;height:number}>[]=[];Object.assign(window,{catanMotionRects:samples,catanCaptureMotion:true});const tick=()=>{samples.push(Object.fromEntries(['.ct-board','.ct-board>svg','[data-game-board-actions]','[data-game-primary-action]'].map(selector=>{const r=document.querySelector(selector)!.getBoundingClientRect();return[selector,{top:r.top,left:r.left,width:r.width,height:r.height}];})));const events=(window as unknown as {catanMotionEvents:string[]}).catanMotionEvents;if(document.querySelector('.ct-robber')?.getAnimations().some(animation=>animation.id==='catan-robber-move')&&!events.includes('robber-transform'))events.push('robber-transform');if((window as unknown as {catanCaptureMotion:boolean}).catanCaptureMotion)requestAnimationFrame(tick);};requestAnimationFrame(tick);});
+  const events=()=>page.evaluate(()=>(window as unknown as {catanMotionEvents:string[]}).catanMotionEvents);
+  await expect(page.locator('[data-catan-built-road],[data-catan-built-building],[data-catan-harvest]')).toHaveCount(0);
+  const publish=(kind:string,target:number,update:(view:CatanRoomView)=>void)=>{const next=structuredClone(current);next.seq++;const view=next.view.catan as unknown as CatanRoomView;update(view);view.roomData.activityLog.push({id:(view.roomData.activityLog.at(-1)?.id??0)+1,kind,target,playerID:view.playerId,turnNumber:view.roomData.turnNumber,message:'操作已完成'});channel.publish(next);current=next;return view;};
+  const original=current.view.catan as unknown as CatanRoomView,road=original.roomData.board.edges.find(edge=>!edge.owner)!.id;
+  publish('build_road',road,view=>{view.roomData.board.edges[road].owner=view.playerId;view.self!.resources[0]--;view.self!.resources[1]--;});
+  await expect(page.locator('[data-catan-piece="road"]')).toHaveCount(original.roomData.board.edges.filter(edge=>edge.owner).length+1);
+  await expect(page.locator('[data-catan-built-road]')).toHaveCount(reduced?0:1);if(!reduced)await expect.poll(events).toContain('ct-road-draw');await stable(page,before);
+  const city=(current.view.catan as unknown as CatanRoomView).roomData.board.vertices.find(vertex=>vertex.owner===original.playerId&&vertex.level===1)!.id;
+  publish('build_city',city,view=>{view.roomData.board.vertices[city].level=2;view.playerData[view.playerId].score++;});
+  await expect(page.locator('[data-catan-piece="city"]')).toHaveCount(1);await expect(page.locator('[data-catan-built-building]')).toHaveCount(reduced?0:1);if(!reduced)await expect.poll(events).toContain('ct-piece-land');await stable(page,before);
+  const rolled=publish('roll',0,view=>{view.roomData.dice=[4,5];view.self!.resources[0]++;});
+  await expect(page.locator('.ct-dice-total output')).toHaveText('9');await expect(page.locator('[data-catan-harvest]')).toHaveCount(reduced?0:rolled.roomData.board.tiles.filter(tile=>tile.number===9&&tile.id!==rolled.roomData.robber).length);
+  await expect(page.locator('.ct-resource-change')).toHaveCount(reduced?0:1);if(!reduced)await expect.poll(events).toContain('ct-harvest');await stable(page,before);await page.screenshot({path:info.outputPath('confirmed-harvest.png')});
+  const nextRobber=rolled.roomData.board.tiles.find(tile=>tile.id!==rolled.roomData.robber)!.id;
+  publish('move_robber',nextRobber,view=>{view.roomData.robber=nextRobber;});await expect(page.locator('.ct-robber')).toHaveCount(1);
+  if(!reduced)await expect.poll(events).toContain('robber-transform');else await expect(page.locator('.ct-robber-moving')).toHaveCount(0);await stable(page,before);
+  await expect(page.locator('[data-catan-built-road],[data-catan-built-building],[data-catan-harvest],.ct-resource-change,.ct-robber-moving')).toHaveCount(0);
+  const catchup=structuredClone(current);catchup.seq+=2;const resumed=catchup.view.catan as unknown as CatanRoomView;
+  for(const kind of ['roll','end_turn'])resumed.roomData.activityLog.push({id:(resumed.roomData.activityLog.at(-1)?.id??0)+1,kind,playerID:resumed.playerId,target:0,turnNumber:resumed.roomData.turnNumber,message:'恢复状态'});
+  resumed.roomData.dice=[1,2];channel.publish(catchup);await expect(page.locator('.ct-dice-total output')).toHaveText('3');await expect(page.locator('.ct-dice-roll')).toHaveAttribute('data-dice-motion','idle');
+  await expect(page.locator('[data-catan-harvest],.ct-resource-change')).toHaveCount(0);await stable(page,before);
+  const captured=await page.evaluate(()=>{Object.assign(window,{catanCaptureMotion:false});return{events:(window as unknown as {catanMotionEvents:string[]}).catanMotionEvents,samples:(window as unknown as {catanMotionRects:Record<string,{top:number;left:number;width:number;height:number}>[]}).catanMotionRects};});
+  writeFileSync(info.outputPath('motion-frames.json'),JSON.stringify({before,...captured},null,2));
+  if(reduced)expect(captured.events).toEqual([]);expect(captured.samples.length).toBeGreaterThan(3);
+  for(const sample of captured.samples)for(const [selector,rect]of Object.entries(sample))for(const key of ['top','left','width','height']as const)expect(Math.abs(rect[key]-before[selector][key]),selector+'.'+key).toBeLessThanOrEqual(1);
+ });
+}
+
+test('Catan three-road junctions keep the owner color through every joint',async({page},info)=>{
+ await page.setViewportSize({width:390,height:844});const initial=frame(),view=initial.view.catan as unknown as CatanRoomView,board=view.roomData.board;
+ const joint=board.vertices.find(vertex=>board.edges.filter(edge=>edge.a===vertex.id||edge.b===vertex.id).length===3)!;
+ const edges=board.edges.filter(edge=>edge.a===joint.id||edge.b===joint.id);joint.owner='';for(const edge of edges)edge.owner=view.playerId;
+ await open(page,initial);await expect(page.locator('[data-catan-road-outline]')).toHaveCount(2);
+ const samples=await page.evaluate(async({joint,edges})=>{
+  const group=document.querySelector('.ct-road-network')!,lines=edges.map(edge=>[...group.querySelectorAll('line')].find(line=>{
+   const a={x:Number(line.getAttribute('x1')),y:Number(line.getAttribute('y1'))},b={x:Number(line.getAttribute('x2')),y:Number(line.getAttribute('y2'))};
+   const px=joint.x*24*Math.sqrt(3),py=joint.y*24;return Math.hypot(a.x-px,a.y-py)<.1&&Math.hypot(b.x-edge.other.x*24*Math.sqrt(3),b.y-edge.other.y*24)<.1||Math.hypot(b.x-px,b.y-py)<.1&&Math.hypot(a.x-edge.other.x*24*Math.sqrt(3),a.y-edge.other.y*24)<.1;
+  })!);
+  const x=joint.x*24*Math.sqrt(3),y=joint.y*24,svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('viewBox',(x-20)+' '+(y-20)+' 40 40');svg.setAttribute('width','320');svg.setAttribute('height','320');svg.append(group.cloneNode(true));
+  const canvas=document.createElement('canvas');canvas.width=320;canvas.height=320;const ctx=canvas.getContext('2d')!,image=new Image(),url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
+  await new Promise<void>((resolve,reject)=>{image.onload=()=>resolve();image.onerror=()=>reject(new Error('road rasterization'));image.src=url;});ctx.drawImage(image,0,0);URL.revokeObjectURL(url);
+  return lines.map((line,index)=>{const dx=edges[index].other.x*24*Math.sqrt(3)-x,dy=edges[index].other.y*24-y,length=Math.hypot(dx,dy);const pixel=Array.from(ctx.getImageData(Math.round((20+dx/length*3.5)*8),Math.round((20+dy/length*3.5)*8),1,1).data);return{pixel,color:line.getAttribute('stroke')!};});
+ },{joint:{x:joint.x,y:joint.y},edges:edges.map(edge=>({other:board.vertices[edge.a===joint.id?edge.b:edge.a]}))});
+ for(const {pixel,color}of samples){const expected=color.slice(1).match(/../g)!.map(part=>parseInt(part,16));for(let i=0;i<3;i++)expect(Math.abs(pixel[i]-expected[i])).toBeLessThanOrEqual(3);expect(pixel[3]).toBe(255);}
+ await page.screenshot({path:info.outputPath('connected-road-junction.png')});
+});

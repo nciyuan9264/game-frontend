@@ -28,6 +28,21 @@ function setup(){
 }
 const viewSelf=()=>fireEvent.click(screen.getByRole('button',{name:'查看我的公开信息'}));
 describe('Catan dialog completion and information persistence',()=>{
+ it('explains the use of every development card, including unavailable ones',()=>{
+  const {input}=setup();render(<Play {...input}/>);fireEvent.click(screen.getByRole('button',{name:'发展卡'}));
+  const dialog=screen.getByRole('dialog');
+  for(const [name,text]of [['骑士','随机拿取相邻对手'],['修路','免费修建最多2条道路'],['丰收','可以选择同一种类'],['垄断','取得所有对手'],['胜利点','无需打出']]){
+   expect(within(dialog).getByRole('heading',{name}).closest('article')!.textContent).toContain(text);
+  }
+ });
+ it('shows purchase success only after acceptance and preserves newly opened information',()=>{
+  const {input,sent}=setup();const {rerender}=render(<Play {...input}/>);
+  fireEvent.click(screen.getByRole('button',{name:'购买发展卡'}));fireEvent.click(screen.getByRole('button',{name:'确认购买发展卡'}));
+  expect(screen.queryByText('发展卡购买成功')).toBeNull();input.session.feedback='资源不足';rerender(<Play {...input}/>);
+  expect(screen.queryByText('发展卡购买成功')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'关闭面板'}));viewSelf();
+  const dialog=screen.getByRole('dialog',{name:'我的公开信息'});act(()=>sent[0].options!.onAccepted!());
+  expect(screen.getByText('发展卡购买成功')).toBeTruthy();expect(screen.getByRole('dialog',{name:'我的公开信息'})).toBe(dialog);
+ });
  it('keeps the same information dialog through another player and phase update',()=>{
   const {input}=setup();const {rerender}=render(<Play {...input}/>);viewSelf();
   expect(screen.getByRole('timer')).toBeTruthy();

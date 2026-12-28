@@ -57,7 +57,7 @@
 .ct-play-aside .ct-action-panel,.ct-achievements,.ct-activity{padding:var(--game-match-surface-padding,20px)}
 
 /* Player pieces remain recognizable over the original terrain artwork. */
-.ct-road, .ct-building { filter:drop-shadow(0 1px 1px #0a2323); }
+.ct-road-network, .ct-building { filter:drop-shadow(0 1px 1px #0a2323); }
 /* Dice share Yahtzee's cube renderer; this game owns the compact two-die placement. */
 .ct-dice-roll {position:relative;isolation:isolate;}
 .ct-dice-canvas {position:absolute;inset:0;width:100%;pointer-events:none;z-index:1;}
@@ -92,13 +92,41 @@
 .ct-command-top .ct-build-actions button {min-height:44px;padding:4px;gap:0;}
 .ct-command-top .ct-build-actions b {font-size:13px;line-height:18px;text-wrap:balance;}
 .ct-command-top .ct-build-actions .ct-cost {display:none;}
-@media(min-width:380px) and (max-width:767px) {
- .ct-play [data-game-action-body] .ct-command-top>.ct-build-actions {grid-template-columns:repeat(4,minmax(44px,1fr));align-self:start;margin-top:10px;}
-}
 @media(min-width:768px) {
  .ct-workspace .ct-island[data-game-board-action-layout] {grid-template-rows:minmax(0,1fr);gap:0;}
  .ct-island[data-game-board-action-layout]>[data-game-board-actions] {display:none;}
 }
-@media(min-width:768px) and (max-width:1100px) {
- .ct-play [data-game-action-body] .ct-command-top>.ct-build-actions {grid-template-columns:minmax(44px,1fr);}
+
+/* Two balanced rows beside the dice; controls keep their 44px targets. */
+.ct-play [data-game-action-body] .ct-command-top>.ct-build-actions {grid-template-columns:repeat(2,minmax(44px,1fr));align-self:center;margin:0;}
+.ct-command-top .ct-build-actions button {flex-direction:row;gap:5px;padding:4px 6px;}
+@media(min-width:768px) {
+ .ct-command-top .ct-build-actions button {flex-direction:column;gap:0;padding:4px 3px;}
+}
+.ct-purchase-success>p {display:flex;align-items:center;gap:6px;margin:0!important;padding:0;border:0;background:transparent;color:var(--ct-gold);font-size:12px;line-height:20px;animation:ct-notice-in 240ms ease-out;}
+.ct-development-cards article {gap:10px;}
+.ct-development-cards .ct-card-purpose {flex:1;margin:0;min-height:72px;text-align:left;color:var(--ct-text);font-size:12px;line-height:18px;}
+.ct-development-cards article>small {font-size:12px;line-height:18px;}
+.ct-card-purchased {animation:ct-card-receive 650ms ease-out;}
+
+/* Short feedback follows authoritative changes and leaves the layout untouched. */
+.ct-tile-harvest {opacity:0;animation:ct-harvest 1000ms ease-out;}
+.ct-road-built {opacity:0;stroke-dasharray:1;animation:ct-road-draw 700ms ease-out;filter:drop-shadow(0 0 3px #fff0ce);}
+.ct-building-land {transform-box:fill-box;transform-origin:center bottom;animation:ct-piece-land 420ms ease-out;}
+.ct-robber {transform-box:view-box;}
+.ct-board-resources .ct-resource-hand>div {position:relative;}
+.ct-resource-changed>span {animation:ct-resource-credit 900ms ease-out;}
+.ct-resource-change {position:absolute;left:50%;bottom:19px;pointer-events:none;font-size:12px;font-weight:600;line-height:18px;font-style:normal;white-space:nowrap;animation:ct-resource-rise 1000ms ease-out both;}
+.ct-score-gained {animation:ct-resource-credit 900ms ease-out;}
+@keyframes ct-harvest {0%{opacity:0}25%{opacity:.38}100%{opacity:0}}
+@keyframes ct-road-draw {0%{stroke-dashoffset:1;opacity:.8}60%{stroke-dashoffset:0;opacity:.7}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes ct-piece-land {0%{opacity:.25;transform:translateY(-5px) scale(.92)}65%{opacity:1;transform:translateY(0) scale(1.05)}100%{transform:none}}
+@keyframes ct-resource-credit {0%,100%{text-shadow:none}30%{text-shadow:0 0 9px currentColor}}
+@keyframes ct-resource-rise {0%{opacity:0;transform:translate(-50%,5px)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-12px)}}
+@keyframes ct-notice-in {from{opacity:0}to{opacity:1}}
+@keyframes ct-card-receive {0%{box-shadow:0 0 0 1px var(--ct-gold),0 0 18px #d9b47a55}100%{box-shadow:none}}
+@media(prefers-reduced-motion:reduce) {
+ .catan-root .ct-tile-harvest,.catan-root .ct-road-built,.catan-root .ct-resource-change {display:none;}
+ .catan-root .ct-building-land,.catan-root .ct-resource-changed>span,.catan-root .ct-score-gained,.catan-root .ct-purchase-success>p,.catan-root .ct-card-purchased {animation:none;}
+ .catan-root .ct-robber-moving {transition:none;}
 }
