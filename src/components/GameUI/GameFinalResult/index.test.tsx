@@ -100,4 +100,25 @@ describe('GameFinalResultActions', () => {
       name: '回到回放棋盘',
     }).disabled).toBe(false);
   });
+  it('keeps sharing in the header and the primary action first in quiet mode', () => {
+    const onRestart = vi.fn();
+    const { container } = render(<GameFinalResult
+      variant="quiet" mobileInset="self" heading="对局结算"
+      headerActions={<button type="button">分享战绩</button>}
+      hero="Hero" standings="Standings" summary="Summary"
+      actions={<GameFinalResultActions variant="quiet" mode="live"
+        share={{ gameType: 'quoridor', matchID: 'match-1' }}
+        onViewBoard={vi.fn()} viewBoardLabel="回看棋盘" onLeave={vi.fn()}
+        canRestart onRestart={onRestart} />}
+    />);
+
+    const readingRegion = container.querySelector('[data-game-scroll-region="final-result-content"]');
+    expect(readingRegion?.querySelector('[data-game-final-result-standings]')).not.toBeNull();
+    expect(readingRegion?.querySelector('[data-game-final-result-actions]')).toBeNull();
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+      '分享战绩', '再来一局', '回看棋盘', '回到大厅',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: '再来一局' }));
+    expect(onRestart).toHaveBeenCalledOnce();
+  });
 });
