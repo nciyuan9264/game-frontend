@@ -2,6 +2,8 @@ import { devices, expect, test as base } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { installCompositionGame, type CompositionSnapshot } from './helpers/game-composition';
 
+// Parallel Vite startup resolves a large module/font graph; production retains its 15-second scene readiness budget.
+const initialSceneTimeout = process.env.PLAYWRIGHT_PRODUCTION === '1' ? 15_000 : 30_000;
 const view = JSON.parse(readFileSync(new URL('../src/features/dev-preview/carcassonne-fixtures.json', import.meta.url), 'utf8')).play;
 const frame = { schemaVersion: 2, type: 'ROOM_SYNC', roomID: view.roomID, matchID: view.matchID, seq: view.seq, view: { carcassonne: view } };
 for (const browserName of ['chromium', 'webkit'] as const) {
@@ -17,7 +19,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frame as unknown as CompositionSnapshot }); transport.startPlay();
         const commands: string[] = [];
         await page.routeWebSocket('**', socket => { socket.send(JSON.stringify(frame)); socket.onMessage(data => { const command = JSON.parse(String(data)); if (command.type?.startsWith('game_')) commands.push(command.type); }); });
-        await page.goto(`/game/carcassonne/match?roomID=${frame.roomID}`); await expect(page.locator('[data-board-tile]')).toHaveCount(26); await page.evaluate(() => document.fonts.ready);
+        await page.goto(`/game/carcassonne/match?roomID=${frame.roomID}`); await expect(page.locator('[data-board-tile]')).toHaveCount(26, { timeout: initialSceneTimeout }); await page.evaluate(() => document.fonts.ready);
         const measure = () => page.evaluate(() => {
           const rect = (selector: string) => { const r = document.querySelector(selector)!.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
           return { board: rect('.cc-map'), actions: rect('[data-game-board-actions]'), footer: rect('[data-carcassonne-action-footer]') };

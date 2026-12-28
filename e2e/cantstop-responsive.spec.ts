@@ -392,10 +392,10 @@ test('Cant Stop mobile choose phase keeps pairing controls visible',
     await expect(page.getByTestId('cantstop-play')).toBeVisible();
     await expect(page.locator('[data-game-mobile-topbar]')).toBeVisible();
     await expect(page.locator('.cs-game-header')).toBeHidden();
-    await expect(page.locator('.cs-dice-tray')).toBeVisible();
+    await expect(page.locator('.cs-play-dice')).toBeVisible();
     await expect(page.locator('.cs-pairings button')).toHaveCount(2);
     await expect(page.getByRole('button', { name: '配对 1：7 和 3' })).toBeVisible();
-    await expect(page.getByRole('button', { name: '查看最近记录' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '查看攀登日志' })).toBeVisible();
 
     const mobileTopbar = page.locator('[data-game-mobile-topbar]');
     const timer = mobileTopbar.locator('[data-game-turn-countdown]');
@@ -416,8 +416,7 @@ test('Cant Stop mobile choose phase keeps pairing controls visible',
     expect(timerStyle).toEqual({ borderRadius: '6px', borderWidth: '1px' });
     await capture(page, info, 'topbar-mobile');
 
-    const dockAdvance = page.locator('.cs-mobile-dock')
-      .getByRole('button', { name: /前进/ });
+    const dockAdvance = page.getByTestId('cantstop-advance');
     await expect(dockAdvance).toBeDisabled();
     await page.getByRole('button', { name: '配对 1：7 和 3' }).click();
     await expect(dockAdvance).toBeEnabled();
@@ -426,7 +425,7 @@ test('Cant Stop mobile choose phase keeps pairing controls visible',
       command.includes('"game_advance"')
       && command.includes('"actionID":"pair-7-3"'))).toBe(true);
 
-    await page.getByRole('button', { name: '查看最近记录' }).click();
+    await page.getByRole('button', { name: '查看攀登日志' }).click();
     await expect(page.getByRole('dialog', { name: '回合记录' })).toBeVisible();
     await expectNoOverflow(page);
     await capture(page, info, 'choose-mobile');
