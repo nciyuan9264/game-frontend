@@ -97,6 +97,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       await svg.dispatchEvent('pointerdown', { pointerId: 1, clientX: box!.x + 24, clientY: box!.y + 24 });
       await svg.dispatchEvent('pointermove', { pointerId: 1, clientX: box!.x + 54, clientY: box!.y + 44 });
       await svg.dispatchEvent('pointerup', { pointerId: 1, clientX: box!.x + 54, clientY: box!.y + 44 });
+      await expect.poll(() => svg.locator(':scope > g').getAttribute('transform')).not.toBe(camera);
       camera = (await measure()).camera; await stable('user pan');
       const candidate = page.getByRole('button', { name: '地图候选 A', exact: true });
       for (let i = 0; i < 4 && !await candidate.count(); i++) { await page.getByRole('button', { name: '顺时针旋转地块', exact: true }).tap(); await stable('rotate'); }
