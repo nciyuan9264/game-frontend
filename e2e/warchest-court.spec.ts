@@ -13,6 +13,9 @@ async function measure(page: Page) {
       overflow:document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight};
   });
 }
+async function holdPresentation(page:Page) {
+  const time=Date.now();await page.clock.install({time:new Date(time)});await page.clock.pauseAt(new Date(time+10_000));
+}
 async function expectStable(page: Page, before: Awaited<ReturnType<typeof measure>>) {
   const after=await measure(page);
   for(const key of ['board','stage','dock'] as const)for(const prop of ['x','y','width','height'] as const)
@@ -49,15 +52,16 @@ for(const browserName of ['chromium','webkit'] as const){
         const room=moved.view.warchest.roomData;room.board.find(u=>u.unitID==='oak-sword')!.cell='0,1';
         room.currentPlayer='ai_2';room.currentSide='falcon';room.legalActions=[];
         room.activityLog.push({id:9,roundNo:4,playerID:'110',side:'oak',action:'move',unitType:'sword',to:'0,1',automatic:false,summary:'剑士移动至 D5',actorUnitID:'oak-sword',from:'-1,1',path:['0,1']} as typeof room.activityLog[number]);
+        await holdPresentation(page);
         transport.send(moved);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','move');await expectStable(page,original);
-        await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');await expectStable(page,original);
+        await page.clock.runFor(800);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');await expectStable(page,original);
         await page.getByRole('button',{name:'查看对局规则',exact:true}).click();const dialog=page.getByRole('dialog');await expect(dialog).toBeVisible();
         const opponent=structuredClone(moved);opponent.seq++;const enemy=opponent.view.warchest.roomData;
         enemy.board.find(u=>u.unitID==='falcon-lancer')!.cell='2,-1';enemy.currentPlayer='110';enemy.currentSide='oak';
         enemy.activityLog.push({id:10,roundNo:4,playerID:'ai_2',side:'falcon',action:'move',unitType:'lancer',to:'2,-1',automatic:false,summary:'枪骑兵向前移动',actorUnitID:'falcon-lancer',from:'2,-2',path:['2,-1']} as typeof enemy.activityLog[number]);
         transport.send(opponent);await expect(dialog).toBeVisible();await expect(page.locator('.court-board')).toHaveAttribute('data-effect','move');
         await dialog.getByRole('button',{name:'关闭面板'}).click();await expectStable(page,original);
-        await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');expect(errors).toEqual([]);
+        await page.clock.runFor(800);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');expect(errors).toEqual([]);
         await page.screenshot({path:info.outputPath('court.png')});
       });
     }
@@ -70,11 +74,13 @@ for(const browserName of ['chromium','webkit'] as const){
         const next=structuredClone(snapshot);next.seq++;const room=next.view.warchest.roomData;
         room.board=room.board.filter(u=>u.unitID!=='falcon-cavalry');room.currentPlayer='ai_2';room.currentSide='falcon';room.legalActions=[];
         room.activityLog.push({id:9,roundNo:4,playerID:'110',side:'oak',action:'attack',unitType:kind,to:'-1,0',automatic:false,summary:'攻击移除一枚敌币',actorUnitID:'oak-sword',targetUnitID:'falcon-cavalry',from:'-1,1'} as typeof room.activityLog[number]);
+        // Hold presentation time so the short windup remains observable under parallel browser load.
+        await holdPresentation(page);
         transport.send(next);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','attack');await expect(page.locator('.combat-banner')).toBeVisible();
         await expectStable(page,original);
-        await expect(page.locator('.combat-verdict')).toBeVisible();await expect.poll(async()=>Number(await page.getByTestId('warchest-particles').getAttribute('data-particle-count'))).toBeGreaterThan(50);
+        await page.clock.runFor(700);await expect(page.locator('.combat-verdict')).toBeVisible();await expect.poll(async()=>Number(await page.getByTestId('warchest-particles').getAttribute('data-particle-count'))).toBeGreaterThan(50);
         await page.screenshot({path:info.outputPath('impact.png')});await expectStable(page,original);
-        await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');await expectStable(page,original);
+        await page.clock.runFor(2400);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');await expectStable(page,original);
         // Identical and missed snapshots show current state without replaying old damage.
         transport.send(next);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');
         const resync=structuredClone(next);resync.seq+=2;resync.view.warchest.roomData.activityLog.push({...room.activityLog.at(-1)!,id:10},{...room.activityLog.at(-1)!,id:11});
@@ -86,12 +92,14 @@ for(const browserName of ['chromium','webkit'] as const){
         await page.setViewportSize({width:390,height:844});const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
         const [before,next]=authority[name],transport=await mockSession(page,before);
         await page.goto('/game/warchest/match?roomID=warchest_layout');await expect(page.getByTestId('warchest-particles')).toBeVisible();
-        const original=await measure(page);transport.send(next);
+        const original=await measure(page);await holdPresentation(page);transport.send(next);
         const expected=name==='charge'?'move':name==='victory'?'control':name;
+        if(name==='round'){await expect.poll(()=>page.locator('.court-board').getAttribute('data-effect')).not.toBe('idle');if(await page.locator('.court-board').getAttribute('data-effect')!=='round')await page.clock.runFor(2100);}
         await expect(page.locator('.court-board')).toHaveAttribute('data-effect',expected);await expectStable(page,original);
-        if(name==='charge')await expect(page.locator('.court-board')).toHaveAttribute('data-effect','attack');
-        if(name==='victory'){await expect(page.locator('.court-board')).toHaveAttribute('data-effect','victory');await expectStable(page,original);}
+        if(name==='charge'){await page.clock.runFor(800);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','attack');}
+        if(name==='victory'){await page.clock.runFor(2100);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','victory');await expectStable(page,original);}
         await page.screenshot({path:info.outputPath('real-'+name+'.png')});
+        await page.clock.runFor(5500);
         if(name==='victory')await expect(page.getByTestId('warchest-results')).toBeVisible();
         else {await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');await expectStable(page,original);}
         expect(errors).toEqual([]);
