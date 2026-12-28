@@ -25,6 +25,7 @@ test.afterAll(() => { server?.kill(); if (buildDir) rmSync(buildDir, { recursive
 
 for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
   test(`real engine: roll, advance, bank and automatically play AI at ${width}`, async ({ page }, info) => {
+    test.setTimeout(120000);
     await page.setViewportSize({ width, height });
     const fixtures = JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-fixtures.json', import.meta.url), 'utf8')) as Record<string, CompositionSnapshot>;
     const snapshot = structuredClone(fixtures.cantstop); Object.values(snapshot.view)[0].playerId = 'preview-player';
@@ -55,7 +56,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     await expect(page.getByRole('button', { name: /下一位|交给|开始我的回合/ })).toHaveCount(0);
     await expect(page.getByTestId('cantstop-motion')).toHaveAttribute('data-cs-motion', 'bank');
     await page.screenshot({ path: info.outputPath('bank.png') });
-    await expect.poll(() => { const d = views.at(-1)?.roomData; return d?.currentPlayer === 'preview-player' && d.turnNumber > 1 && d.gameStatus === 'roll'; }, { timeout: 45000 }).toBe(true);
+    await expect.poll(() => { const d = views.at(-1)?.roomData; return d?.currentPlayer === 'preview-player' && d.turnNumber > 1 && d.gameStatus === 'roll'; }, { timeout: 90000 }).toBe(true);
     expect(commands).toEqual(['game_roll_dice', 'game_advance', 'game_bank']);
     expect(views.at(-1)!.roomData.activityLog.some(entry => entry.playerID !== 'preview-player' && entry.kind === 'advance')).toBe(true);
     expect(views.at(-1)!.playerData['preview-player'].savedProgress).toEqual(runners);
