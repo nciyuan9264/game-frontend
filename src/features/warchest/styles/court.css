@@ -1,0 +1,318 @@
+/* War Chest gameplay only: accepted Court direction, canvas v26. */
+.warchest-court-viewport {
+  --game-bg:#111e17;--game-panel:#1d2e23;--game-raised:#24362a;
+  --game-text:#e5e4d3;--game-muted:#a4b29c;--game-line:#6f715048;
+  --game-accent:#d7bd84;--game-primary:#d7bd84;--game-primary-text:#243024;
+  --game-primary-gradient:linear-gradient(125deg,#e3cf9f,#c4a76a);--game-primary-border:#e3d3ac;
+  --game-button-bg:#1b2e21;--game-button-border:#727955;--game-button-text:#d4dcc4;
+  --game-dialog-bg:#1d2e23;--game-dialog-footer-bg:#16241b;--game-dialog-border:#887952;
+  --game-dialog-line:#6f715048;--game-dialog-close-bg:#24362a;--game-dialog-close-border:#727955;
+  --game-dialog-close-text:#d7bd84;--game-dialog-backdrop:#020b098c;--game-dialog-handle:#a4b29c;
+  color-scheme:dark;background:radial-gradient(ellipse at 50% 44%,#1f2e20,#122018 56%,#101a14);
+}
+.warchest-root.battle-app.court-battle {
+  --paper:#111e17;--surface:#1d2e23;--ink:#e5e4d3;--muted:#a4b29c;
+  --green:#b9c697;--deep:#16241b;--gold:#d7bd84;--red:#c39379;--line:#6f715048;
+  --court-dock-height:174px;
+  color:var(--ink);background:transparent;color-scheme:dark;isolation:isolate;
+}
+.warchest-root.battle-app.court-battle .battle-atmosphere {inset:0;opacity:.055;pointer-events:none;}
+.warchest-root.battle-app.court-battle .battle-surface {display:flex;flex-direction:column;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:hidden;}
+.warchest-root.battle-app.court-battle .court-match-header {display:none;}
+.warchest-root.battle-app.court-battle .battle-grid {flex:1;min-height:0;display:grid;grid-template-columns:206px minmax(0,1fr) 230px;padding:0;overflow:hidden;}
+.warchest-root.battle-app.court-battle .battle-left,.warchest-root.battle-app.court-battle .battle-right {min-height:0;overflow:auto;scrollbar-width:none;background:none;}
+.warchest-root.battle-app.court-battle .battle-left::-webkit-scrollbar,.warchest-root.battle-app.court-battle .battle-right::-webkit-scrollbar {display:none;}
+.warchest-root.battle-app.court-battle .battle-left {padding:0;}
+.warchest-root.battle-app.court-battle .eyebrow {color:#ad9b6d;}
+.warchest-root.battle-app.court-battle .faction-panel {background:#203126;border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .faction-panel.side-1 {background:#332e24;border-color:#a9765740;}
+.warchest-root.battle-app.court-battle .faction-panel.taking-turn {border-color:#c8b879;box-shadow:inset 0 0 16px #c8b8790a;}
+.warchest-root.battle-app.court-battle .crest {background:transparent;border-color:#a6b28d4d;color:#a4b996;}
+.warchest-root.battle-app.court-battle .crest.side-1 {color:#c39379;border-color:#c393794d;}
+.warchest-root.battle-app.court-battle .faction-top small,.warchest-root.battle-app.court-battle .faction-piles button {color:#b3bea5;}
+.warchest-root.battle-app.court-battle .faction-top h3,.warchest-root.battle-app.court-battle .faction-score strong {color:#d1d9b8;}
+.warchest-root.battle-app.court-battle .side-1 .faction-score strong {color:#d09a7e;}
+.warchest-root.battle-app.court-battle .faction-score>span,.warchest-root.battle-app.court-battle .faction-score small {color:#a4b29c;}
+.warchest-root.battle-app.court-battle .faction-piles button {background:#132319;border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .control-dots>span {background:#394833;border-color:#8c946a55;}
+.warchest-root.battle-app.court-battle .control-dots>span.filled {background:#adbd94;border-color:#adbd94;color:#1d2e23;}
+.warchest-root.battle-app.court-battle .side-1 .control-dots>span.filled {background:#b68065;border-color:#b68065;}
+.warchest-root.battle-app.court-battle .last-dispatch {background:transparent;border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .last-dispatch p {color:#c3cbb0;}
+.warchest-root.battle-app.court-battle .last-dispatch>small {color:#a4b29c;}
+.warchest-root.battle-app.court-battle .arena {padding:0;overflow:hidden;display:flex;flex-direction:column;}
+.warchest-root.battle-app.court-battle .arena-toolbar {height:40px;min-height:40px;padding:0 4px;gap:10px;}
+.warchest-root.battle-app.court-battle .round-label {color:#a4b29c;font-size:10px;}
+.warchest-root.battle-app.court-battle .round-label b {font:400 24px/1 Georgia,serif;color:#d7bd84;min-width:26px;}
+.warchest-root.battle-app.court-battle .turn-badge {color:#c39379;background:transparent;min-height:28px;padding:0 4px;font-size:12px;white-space:nowrap;}
+.warchest-root.battle-app.court-battle .turn-badge.your-turn {color:#c1cea6;background:transparent;}
+.warchest-root.battle-app.court-battle .turn-badge i {background:#c39379;}
+.warchest-root.battle-app.court-battle .turn-badge.your-turn i {background:#b9ce86;box-shadow:0 0 0 4px #afc37912;}
+.warchest-root.battle-app.court-battle .arena-mode {color:#a4b29c;font-size:11px;padding:0;}
+.warchest-root.battle-app.court-battle .board-stage {flex:1;min-height:0;padding:0;overflow:hidden;}
+.court-board {position:relative;width:100%;height:100%;max-width:640px;max-height:684px;aspect-ratio:560/598;margin:auto;}
+.court-board>canvas {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;}
+.court-board .court-hit-board {position:absolute;inset:0;max-width:none;max-height:none;overflow:visible;}
+.court-hit-board .hex-tile {fill:transparent!important;stroke:transparent!important;}
+.court-hit-board .tile-bevel,.court-hit-board .board-decor,.court-hit-board .board-corner,
+.court-hit-board .board-signature,.court-hit-board .hex-coordinate,.court-hit-board .unit-layer,
+.court-hit-board .location-marker,.court-hit-board .hex-cell>g:not(.legal-beacon) {visibility:hidden;}
+.court-hit-board .hex-cell.legal .hex-tile,.court-hit-board .hex-cell.followup .hex-tile {fill:#d7bd8418!important;stroke:#d7bd84bc!important;stroke-width:1.5;}
+.court-hit-board .hex-cell.attack-target .hex-tile {fill:#c3937920!important;stroke:#c39379!important;}
+.court-hit-board .hex-cell.picked .hex-tile {fill:#d7bd8428!important;stroke:#e3cf9f!important;stroke-width:2;}
+.court-hit-board .hex-cell:focus-visible .hex-tile {stroke:#e3cf9f!important;stroke-width:2.5;}
+.court-hit-board .target-dot {fill:#ddbd7b;}
+.court-hit-board .target-aura {stroke:#ddbd7b;}
+.court-hit-board .preview-route,.court-hit-board .preview-follow {stroke:#ddbd7b;}
+.court-hit-board .preview-aim,.court-hit-board .attack-reticle,.court-hit-board .reticle-ticks {stroke:#c39379;}
+.warchest-root.battle-app.court-battle .board-legend {height:24px;min-height:24px;font-size:10px;color:#a4b29c;padding:0;gap:14px;}
+.warchest-root.battle-app.court-battle .board-legend p {color:#a4b29c;border-color:#6f715048;font-size:10px;}
+.warchest-root.battle-app.court-battle .panel-tabs {border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .panel-tabs button.active {color:#d7bd84;}
+.warchest-root.battle-app.court-battle .panel-tabs button.active:after {background:#d7bd84;}
+.warchest-root.battle-app.court-battle .unit-inspector {background:#1d2e23;border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .unit-portrait {background:#263a2c;}
+.warchest-root.battle-app.court-battle .unit-role {background:#16241bdd;color:#c3cbb0;border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .unit-ability>span {background:#c8b87916;color:#d7bd84;}
+.warchest-root.battle-app.court-battle .unit-ability p,.warchest-root.battle-app.court-battle .unit-ability small {color:#b3bea5;}
+.warchest-root.battle-app.court-battle .supply-grid button {background:#203126;border-color:#6f715048;color:#c3cbb0;}
+.warchest-root.battle-app.court-battle .supply-grid button.active {background:#31402c;border-color:#c8b879;}
+.warchest-root.battle-app.court-battle .small-heading b {color:#d4dcc4;}
+.warchest-root.battle-app.court-battle .small-heading small,.warchest-root.battle-app.court-battle .small-heading b>span {color:#a4b29c;}
+.warchest-root.battle-app.court-battle .command-dock {height:var(--court-dock-height);min-height:var(--court-dock-height);max-height:var(--court-dock-height);flex:none;display:grid;grid-template-columns:224px minmax(0,1fr) 244px;gap:20px;border:1px solid #b49f6354;border-radius:8px;padding:14px 18px;background:linear-gradient(165deg,#213026,#16241b 80%);overflow:hidden;box-shadow:0 -8px 30px #07140922;}
+.warchest-root.battle-app.court-battle .command-dock:before {display:none;}
+.warchest-root.battle-app.court-battle .hand-panel {width:auto;min-width:0;padding:0 14px 0 0;border-right:1px solid #6f715048;}
+.warchest-root.battle-app.court-battle .hand-panel .small-heading {height:26px;min-height:26px;}
+.warchest-root.battle-app.court-battle .hand-panel .small-heading b {font-size:14px;}
+.warchest-root.battle-app.court-battle .hand-panel .small-heading button {color:#b3bea5;min-height:28px;gap:5px;}
+.warchest-root.battle-app.court-battle .hand-coins {height:96px;margin:0;padding:8px 0 0;gap:14px;justify-content:center;align-items:center;}
+.warchest-root.battle-app.court-battle .hand-coin {min-width:0;width:54px;gap:8px;flex:1;}
+.warchest-root.battle-app.court-battle .hand-coin>span:last-of-type {font-size:12px;color:#b3bea5;white-space:nowrap;}
+.warchest-root.battle-app.court-battle .hand-coin.selected>span:last-of-type {color:#d7bd84;}
+.warchest-root.battle-app.court-battle .hand-coin.selected>.coin {box-shadow:0 3px 0 #837043,0 0 0 5px #cfce8b12,0 0 0 6px #bac28338,0 5px 18px #0005;}
+.warchest-root.battle-app.court-battle .coin {border-color:#b8a06b;box-shadow:0 3px 0 #766640,0 5px 9px #07120980;background:radial-gradient(circle at 30% 20%,#607957,#254732 75%);color:#f4e9bd;}
+.warchest-root.battle-app.court-battle .coin.side-1 {background:radial-gradient(circle at 30% 20%,#bb8766,#6e3f32 75%);}
+.warchest-root.battle-app.court-battle .hand-key {display:none;}
+.warchest-root.battle-app.court-battle .hand-coin>i {background:#abb786;color:#142817;border-color:#1c2c20;}
+.warchest-root.battle-app.court-battle .empty-coin-slot {flex:1;min-width:0;}
+.warchest-root.battle-app.court-battle .empty-coin-slot>span {border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .empty-coin-slot>small {color:#a4b29c;}
+.warchest-root.battle-app.court-battle .desktop-action-panel {min-width:0;display:flex;flex-direction:column;justify-content:center;}
+.warchest-root.battle-app.court-battle .action-groups {gap:12px;}
+.warchest-root.battle-app.court-battle .action-group>small {color:#a4b29c;font-size:10px;}
+.warchest-root.battle-app.court-battle .action-group>div {gap:6px;}
+.warchest-root.battle-app.court-battle .action-button {color:#b3bea5;border-color:#727955;background:#15251a77;min-height:44px;gap:6px;}
+.warchest-root.battle-app.court-battle .action-button.active {background:#d7c497;border-color:#e3d3ac;color:#243024;box-shadow:0 2px 0 #8e815e;}
+.warchest-root.battle-app.court-battle .action-button:disabled {opacity:.38;box-shadow:none;}
+.warchest-root.battle-app.court-battle .action-button>span {font-size:12px;}
+.warchest-root.battle-app.court-battle .mobile-action-panel {display:none;}
+.warchest-root.battle-app.court-battle .commit-panel {width:auto;min-width:0;height:100%;margin:0;padding:0 0 0 16px;border-color:#6f715048;display:flex;flex-direction:column;justify-content:space-between;gap:8px;}
+.warchest-root.battle-app.court-battle .commit-copy {flex:1;min-height:0;overflow:auto;scrollbar-width:none;}
+.warchest-root.battle-app.court-battle .commit-kicker {font-size:10px;color:#d7bd84;}
+.warchest-root.battle-app.court-battle .commit-copy p {font-size:12px;line-height:1.65;color:#c3cbb0;min-height:0;display:block;overflow:visible;}
+.warchest-root.battle-app.court-battle .commit-copy small {font-size:10px;color:#a4b29c;}
+.warchest-root.battle-app.court-battle .commit-buttons {display:flex;width:100%;margin:0;gap:8px;flex:none;}
+.warchest-root.battle-app.court-battle .commit-button {min-height:44px;height:44px;flex:1;padding:0 10px;font-size:13px;white-space:nowrap;}
+.warchest-root.battle-app.court-battle .mobile-cancel {display:flex;width:44px;height:44px;flex:none;background:#1b2e21;border:1px solid #727955;color:#d7bd84;}
+.warchest-root.battle-app.court-battle .mobile-cancel:disabled {opacity:.38;}
+.warchest-root.battle-app.court-battle .continuation-card {padding:6px 0 0;min-height:0;}
+.warchest-root.battle-app.court-battle .continuation-card>div {color:#d7bd84;font-size:12px;}
+.warchest-root.battle-app.court-battle .continuation-card p {color:#b3bea5;font-size:12px;line-height:1.55;margin:6px 0 0;}
+.warchest-root.battle-app.court-battle .continuation-card .text-button {position:static;color:#d7bd84;font-size:12px;background:transparent;}
+.warchest-root.battle-app.court-battle .defense-choices {grid-column:2/4;min-height:0;align-items:stretch;gap:12px;}
+.warchest-root.battle-app.court-battle .defense-choices button {background:#203126;border-color:#727955;color:#d7bd84;min-height:0;padding:14px;gap:12px;}
+.warchest-root.battle-app.court-battle .defense-choices .field-defense {background:#332e24;color:#c39379;}
+.warchest-root.battle-app.court-battle .defense-choices small {color:#b3bea5;font-size:12px;}
+.warchest-root.battle-app.court-battle .battle-connection {position:absolute;top:0;bottom:auto;z-index:20;font-size:12px;background:#504529;}
+.warchest-root.battle-app.court-battle .battle-toast {bottom:calc(var(--court-dock-height) + 26px);font-size:12px;background:#17281cf5;color:#e5e4d3;border-color:#727955;}
+.warchest-root.battle-app.court-battle .more-actions button,.warchest-root.battle-app.court-battle .preference-row {color:#e5e4d3;border-color:#6f715048;}
+.warchest-root.battle-app.court-battle .more-actions p,.warchest-root.battle-app.court-battle .quick-rules p,.warchest-root.battle-app.court-battle .dialog-intro,.warchest-root.battle-app.court-battle .muted {color:#b3bea5;}
+.warchest-root.battle-app.court-battle .quick-rules h3 {font-size:15px;color:#e5e4d3;}
+.warchest-root.battle-app.court-battle .quick-rules p {font-size:13px;line-height:1.8;}
+.warchest-root.battle-app.court-battle .more-actions>button>span {background:#31402c;color:#d7bd84;}
+.warchest-root.battle-app.court-battle .recruit-options>button,.warchest-root.battle-app.court-battle .inventory-list>div {background:#203126;border-color:#727955;color:#e5e4d3;}
+.warchest-root.battle-app.court-battle .recruit-options>button.selected {border-color:#d7bd84;background:#31402c;}
+.warchest-root.battle-app.court-battle .warning-note {background:#c3937914;color:#d0a78e;border-color:#a9765755;}
+.warchest-root.battle-app.court-battle .preference-row p,.warchest-root.battle-app.court-battle .battle-log small {color:#b3bea5;}
+.warchest-root.battle-app.court-battle .switch {background:#24362a;border-color:#727955;}
+.warchest-root.battle-app.court-battle .switch.on {background:#abb786;}
+.warchest-root.battle-app.court-battle .switch>svg {position:static;color:#243024;}
+@media(min-width:768px) and (max-width:1199px){
+ .warchest-root.battle-app.court-battle .battle-grid{grid-template-columns:176px minmax(0,1fr) 186px;}
+ .warchest-root.battle-app.court-battle .command-dock{grid-template-columns:190px minmax(0,1fr) 208px;gap:14px;padding:12px;}
+ .warchest-root.battle-app.court-battle .action-button>span{font-size:11px;}
+ .warchest-root.battle-app.court-battle .action-groups{gap:7px;}
+ .warchest-root.battle-app.court-battle .arena-mode{display:none;}
+}
+@media(max-width:767px){
+ .warchest-root.battle-app.court-battle{--court-dock-height:254px;}
+ .warchest-root.battle-app.court-battle .court-match-header{height:68px;min-height:68px;display:flex;align-items:center;gap:22px;border-block:1px solid #6f715048;padding:8px 0;position:relative;}
+ .court-match-header:after{content:'VS';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8e9d80;font:italic 9px Georgia,serif;}
+ .court-player{display:grid;grid-template-columns:28px minmax(0,1fr) 26px;gap:6px;align-items:center;flex:1;min-width:0;}
+ .court-player .crest{width:28px!important;height:34px!important;border:0;border-radius:0;}
+ .court-player-body{min-width:0;}
+ .court-player-name{display:flex;gap:4px;align-items:center;font-size:13px;min-width:0;}
+ .court-player-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .court-player-name>small{font-size:9px;color:#a4b29c;border:1px solid #6f715048;border-radius:2px;padding:0 2px;flex:none;}
+ .court-player-sub{font-size:10px;color:#a4b29c;display:flex;align-items:center;gap:3px;white-space:nowrap;margin-top:4px;}
+ .court-pips{display:flex;gap:3px;margin-top:6px;}
+ .court-pips>i{width:5px;height:3px;border:1px solid #c1cbaa29;background:#c1cbaa1c;}
+ .court-pips>i.filled{background:#adbd94;border-color:#adbd94;}
+ .court-player.opponent .court-pips>i.filled{background:#b68065;border-color:#b68065;}
+ .court-player-score{display:flex;flex-direction:column;align-items:center;font:400 27px/1 Georgia,serif;color:#c5d2ad;}
+ .court-player-score>small{font:9px/1.2 var(--sans);color:#a4b29c;margin-top:3px;}
+ .court-player.opponent{grid-template-columns:26px minmax(0,1fr) 28px;}
+ .court-player.opponent>.crest{grid-column:3;grid-row:1;}
+ .court-player.opponent>.court-player-body{grid-column:2;grid-row:1;text-align:right;}
+ .court-player.opponent .court-player-name,.court-player.opponent .court-player-sub,.court-player.opponent .court-pips{justify-content:flex-end;}
+ .court-player.opponent .court-player-score{grid-column:1;grid-row:1;color:#c39379;}
+ .warchest-root.battle-app.court-battle .battle-grid{display:flex;flex-direction:column;}
+ .warchest-root.battle-app.court-battle .battle-left,.warchest-root.battle-app.court-battle .battle-right{display:none;}
+ .warchest-root.battle-app.court-battle .arena{flex:1;}
+ .warchest-root.battle-app.court-battle .arena-toolbar{height:34px;min-height:34px;gap:6px;padding:0;}
+ .warchest-root.battle-app.court-battle .round-label{font-size:9px;gap:5px;}
+ .warchest-root.battle-app.court-battle .round-label b{font-size:20px;}
+ .warchest-root.battle-app.court-battle .turn-badge{font-size:12px;margin-left:auto;padding:0 5px;}
+ .warchest-root.battle-app.court-battle .mobile-log-button{display:flex;width:44px;height:34px;min-height:34px;color:#d7bd84;}
+ .warchest-root.battle-app.court-battle .board-legend{display:flex;height:20px;min-height:20px;font-size:10px;}
+ .warchest-root.battle-app.court-battle .board-legend p{display:none;}
+ .warchest-root.battle-app.court-battle .court-board{max-width:none;max-height:none;}
+ .warchest-root.battle-app.court-battle .command-dock{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:102px 44px minmax(0,1fr);gap:8px;padding:10px 12px;}
+ .warchest-root.battle-app.court-battle .hand-panel{padding:0;border:0;min-height:0;}
+ .warchest-root.battle-app.court-battle .hand-panel .small-heading{height:26px;min-height:26px;}
+ .warchest-root.battle-app.court-battle .hand-coins{height:76px;gap:12px;padding:3px 0 0;margin:0;}
+ .warchest-root.battle-app.court-battle .hand-coin{width:auto;min-width:0;max-width:94px;gap:8px;}
+ .warchest-root.battle-app.court-battle .hand-coin>.coin{width:54px!important;height:54px!important;}
+ .warchest-root.battle-app.court-battle .empty-coin-slot{max-width:94px;}
+ .warchest-root.battle-app.court-battle .mobile-army-button{position:static;display:none;}
+ .warchest-root.battle-app.court-battle .desktop-action-panel{display:none;}
+ .warchest-root.battle-app.court-battle .mobile-action-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0;}
+ .warchest-root.battle-app.court-battle .action-tip-wrap{min-width:0;}
+ .warchest-root.battle-app.court-battle .action-button{min-width:0;width:100%;height:44px;min-height:44px;flex-direction:row;gap:4px;padding:0 4px;}
+ .warchest-root.battle-app.court-battle .action-button>svg{width:15px;height:15px;}
+ .warchest-root.battle-app.court-battle .action-button>span{font-size:12px;}
+ .warchest-root.battle-app.court-battle .commit-panel{height:100%;width:100%;padding:0;border:0;display:flex;flex-direction:row;align-items:center;gap:8px;}
+ .warchest-root.battle-app.court-battle .commit-copy{min-width:0;min-height:0;max-height:100%;}
+ .warchest-root.battle-app.court-battle .commit-copy p{font-size:12px;line-height:1.4;margin-top:3px;}
+ .warchest-root.battle-app.court-battle .commit-copy small{display:none;}
+ .warchest-root.battle-app.court-battle .commit-buttons{width:146px;flex:none;gap:6px;}
+ .warchest-root.battle-app.court-battle .commit-button{font-size:12px;gap:4px;}
+ .warchest-root.battle-app.court-battle .commit-button>svg{width:14px;height:14px;}
+ .warchest-root.battle-app.court-battle .has-continuation .hand-panel{padding:0;}
+ .warchest-root.battle-app.court-battle .continuation-card{padding:8px 0 0;min-height:0;}
+ .warchest-root.battle-app.court-battle .continuation-card .text-button{margin-top:8px;min-height:34px;}
+ .warchest-root.battle-app.court-battle .guard-pending{grid-template-rows:76px minmax(0,1fr);}
+ .warchest-root.battle-app.court-battle .defense-choices{grid-column:1;gap:8px;margin:0;}
+ .warchest-root.battle-app.court-battle .defense-choices button{flex-direction:column;padding:12px;align-items:flex-start;gap:8px;}
+ .warchest-root.battle-app.court-battle .defense-choices b{font-size:13px;}
+ .warchest-root.battle-app.court-battle .defense-choices small{font-size:12px;line-height:1.5;}
+}
+@media(max-width:767px) and (max-height:760px){
+ .warchest-root.battle-app.court-battle{--court-dock-height:230px;}
+ .warchest-root.battle-app.court-battle .court-match-header{height:60px;min-height:60px;}
+ .warchest-root.battle-app.court-battle .command-dock{grid-template-rows:88px 44px minmax(0,1fr);}
+ .warchest-root.battle-app.court-battle .hand-coins{height:76px;}
+ .warchest-root.battle-app.court-battle .hand-coin>.coin{width:46px!important;height:46px!important;}
+}
+@media(max-width:767px) and (max-height:640px){
+ .warchest-root.battle-app.court-battle{--court-dock-height:202px;}
+ .warchest-root.battle-app.court-battle .court-match-header{height:50px;min-height:50px;padding:4px 0;}
+ .court-player-sub{display:none;}
+ .warchest-root.battle-app.court-battle .command-dock{grid-template-rows:80px 44px minmax(0,1fr);gap:6px;padding:8px 10px;}
+ .warchest-root.battle-app.court-battle .hand-coins{height:54px;padding:0;align-items:center;}
+ .warchest-root.battle-app.court-battle .hand-coin{flex-direction:row;gap:6px;}
+ .warchest-root.battle-app.court-battle .hand-coin>.coin{width:34px!important;height:34px!important;}
+ .warchest-root.battle-app.court-battle .hand-coin>i{display:none;}
+ .warchest-root.battle-app.court-battle .empty-coin-slot{flex-direction:row;gap:5px;}
+ .warchest-root.battle-app.court-battle .empty-coin-slot>span{width:30px;height:30px;}
+ .warchest-root.battle-app.court-battle .board-legend{display:none;}
+ .warchest-root.battle-app.court-battle .commit-copy p{font-size:12px;}
+ .warchest-root.battle-app.court-battle .commit-kicker{display:none;}
+ .warchest-root.battle-app.court-battle .continuation-card{padding-top:4px;}
+ .warchest-root.battle-app.court-battle .continuation-card p{margin-top:4px;}
+ .warchest-root.battle-app.court-battle .continuation-card .text-button{position:absolute;right:0;top:0;margin:0;}
+ .warchest-root.battle-app.court-battle .action-button{flex-direction:column;gap:2px;}
+ .warchest-root.battle-app.court-battle .action-button>span{font-size:12px;}
+ .warchest-root.battle-app.court-battle .guard-pending{grid-template-rows:66px minmax(0,1fr);}
+ .warchest-root.battle-app.court-battle .defense-choices button{padding:8px;gap:5px;}
+ .warchest-root.battle-app.court-battle .defense-choices small{margin-top:4px;}
+}
+
+/* Combat overlay belongs to the battlefield; navigation and command controls never shake. */
+.warchest-root.battle-app.court-battle .attack-cinematic-hud{position:absolute;inset:0;pointer-events:none;z-index:7;--impact:#ffdda0;--impact-ink:#241b10;--stamp-tilt:0deg}
+.warchest-root.battle-app.court-battle .combat-banner{position:absolute;left:5%;right:5%;top:5%;height:67px;display:flex;align-items:center;gap:12px;padding:0 17px;color:#f8e4b6;background:linear-gradient(90deg,#1b251100,#1b2511e8 18%,#1b2511f5 65%,#1b251100);border-top:1px solid #d9af583d;border-bottom:1px solid #d9af5859;animation:combat-banner-in .26s cubic-bezier(.1,.8,.2,1) both;backdrop-filter:blur(2px)}
+.warchest-root.battle-app.court-battle .combat-emblem{width:36px;height:36px;display:grid;place-items:center;border:1px solid #ebc87c75;transform:rotate(45deg);background:#bd9b4510;flex-shrink:0;box-shadow:0 0 24px #dcaf5420}
+.warchest-root.battle-app.court-battle .combat-emblem>svg{width:23px;height:26px;transform:rotate(-45deg);color:#ffe0a0}
+.warchest-root.battle-app.court-battle .combat-banner>div{display:flex;flex-direction:column;gap:5px}
+.warchest-root.battle-app.court-battle .combat-banner small{font-size:6px;letter-spacing:2.2px;color:#d2b676}
+.warchest-root.battle-app.court-battle .combat-banner strong{font:600 19px Georgia,"Songti SC",serif;letter-spacing:3px}
+.warchest-root.battle-app.court-battle .combat-target{margin-left:auto;display:flex;flex-direction:column;align-items:center;font:6px ui-monospace,monospace;letter-spacing:1.3px;gap:6px;color:#a39367}
+.warchest-root.battle-app.court-battle .combat-target>strong{font:14px ui-monospace,monospace;letter-spacing:2px;color:#eddaa7}
+.warchest-root.battle-app.court-battle .combat-verdict{position:absolute;top:4%;left:7%;right:7%;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 10px;background:radial-gradient(ellipse,#192312dd,#19231200 73%);color:var(--impact);transform:rotate(var(--stamp-tilt));animation:combat-stamp .3s cubic-bezier(.12,.85,.3,1) both;transition:opacity .42s}
+.warchest-root.battle-app.court-battle .combat-verdict:before,.warchest-root.battle-app.court-battle .combat-verdict:after{content:"";position:absolute;top:50%;width:21%;height:1px;background:linear-gradient(90deg,transparent,#e7c589)}
+.warchest-root.battle-app.court-battle .combat-verdict:before{left:3%}.warchest-root.battle-app.court-battle .combat-verdict:after{right:3%;transform:rotate(180deg)}
+.warchest-root.battle-app.court-battle .combat-verdict>span{font:6px ui-monospace,monospace;letter-spacing:3.2px;opacity:.65}
+.warchest-root.battle-app.court-battle .combat-verdict>strong{font:700 35px Georgia,"Songti SC",serif;letter-spacing:10px;padding-left:10px;line-height:1.2;text-shadow:0 2px 0 #18201a,0 0 25px #e5b95059}
+.warchest-root.battle-app.court-battle .combat-verdict>small{font-size:9px;letter-spacing:2px;color:#daca9e}
+.warchest-root.battle-app.court-battle .combat-damage{position:absolute;display:flex;flex-direction:column;align-items:center;color:#fff0c8;font:italic 700 35px Georgia,serif;line-height:1;text-shadow:0 2px 0 #2b2115,0 0 18px #ffb4438c;animation:combat-damage .85s cubic-bezier(.18,.8,.28,1) both;transform:translate(-50%,-50%)}
+.warchest-root.battle-app.court-battle .combat-damage>span{font:8px -apple-system,"PingFang SC",sans-serif;letter-spacing:2px;margin-top:5px;opacity:.75}
+.warchest-root.battle-app.court-battle .phase-settle .combat-verdict{opacity:0;transition:opacity .42s}
+.warchest-root.battle-app.court-battle .phase-settle .combat-damage{opacity:0;transition:opacity .3s}
+.warchest-root.battle-app.court-battle .battlefield[data-fx="attack"] .battle-toast{animation:toast-in .25s ease-out .85s backwards;font-size:10px}
+
+/* Court ceremonies share bronze, laurel and carved seals, never a new palette. */
+.warchest-root.battle-app.court-battle .event-cinematic-hud{position:absolute;inset:0;z-index:8;pointer-events:none;color:#efd6a2}
+.warchest-root.battle-app.court-battle .event-title{position:absolute;top:4%;left:7%;right:7%;min-height:82px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;background:radial-gradient(ellipse,#17281aeb,#17281a00 72%);padding:10px 5px 12px;animation:event-title-enter .34s cubic-bezier(.16,.8,.3,1) both;transition:opacity .32s}
+.warchest-root.battle-app.court-battle .event-title:before,.warchest-root.battle-app.court-battle .event-title:after{content:"";position:absolute;top:43px;width:17%;height:1px;background:linear-gradient(90deg,transparent,#d9b6749c)}
+.warchest-root.battle-app.court-battle .event-title:before{left:0}.warchest-root.battle-app.court-battle .event-title:after{right:0;transform:rotate(180deg)}
+.warchest-root.battle-app.court-battle .event-title>span{font:5.5px ui-monospace,SFMono-Regular,monospace;letter-spacing:2.5px;color:#c2a974}
+.warchest-root.battle-app.court-battle .event-title>strong{font:600 25px Georgia,"Songti SC",serif;letter-spacing:4px;padding-left:4px;line-height:1.25;text-shadow:0 2px 1px #05180e,0 0 23px #e7b95438}
+.warchest-root.battle-app.court-battle .event-title>small{font-size:8px;letter-spacing:1.2px;color:#c8c39d;line-height:1.4}
+.warchest-root.battle-app.court-battle .event-pips{display:flex;gap:7px;align-items:center;margin-top:2px;height:7px}
+.warchest-root.battle-app.court-battle .event-pips>i{width:5px;height:5px;transform:rotate(45deg);background:#3f4a33;border:1px solid #a2946866}
+.warchest-root.battle-app.court-battle .event-pips>i.lit{background:#e2c387;border-color:#f6dca5;box-shadow:0 0 9px #e9c87888}
+.warchest-root.battle-app.court-battle .event-phase-fade .event-title{opacity:0}
+.warchest-root.battle-app.court-battle .event-victory .event-title{top:1%;padding-top:16px}
+.warchest-root.battle-app.court-battle .event-victory .event-title>strong{font-size:31px;letter-spacing:7px;padding-left:7px}
+.warchest-root.battle-app.court-battle .event-round .event-title>strong{letter-spacing:5px}
+.warchest-root.battle-app.court-battle .effect-preview-label{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border:1px solid #b69d5b44;background:#13241ae8;border-radius:3px;color:#bbae83;font-size:7px;letter-spacing:1.1px}
+
+
+.warchest-root.battle-app.court-battle .combat-banner small,.warchest-root.battle-app.court-battle .combat-target {font-size:9px;letter-spacing:1px;}
+.warchest-root.battle-app.court-battle .combat-verdict>span,.warchest-root.battle-app.court-battle .event-title>span {font-size:9px;letter-spacing:1px;}
+.warchest-root.battle-app.court-battle .combat-verdict>small,.warchest-root.battle-app.court-battle .event-title>small {font-size:12px;letter-spacing:.4px;}
+.warchest-root.battle-app.court-battle .event-title>strong {font-size:24px;}
+.warchest-root.battle-app.court-battle .combat-verdict>strong {font-size:30px;}
+@keyframes combat-banner-in{from{opacity:0;transform:translateX(-22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes combat-stamp{0%{opacity:0;transform:scale(1.2)}40%{opacity:1;transform:scale(.97)}100%{transform:scale(1)}}
+@keyframes combat-damage{0%{opacity:0;transform:translate(-50%,-20%)}20%{opacity:1;transform:translate(-50%,-65%)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-125%)}}
+@keyframes event-title-enter{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.warchest-root.battle-app.court-battle *,.warchest-root.battle-app.court-battle *:before,.warchest-root.battle-app.court-battle *:after{animation:none!important;transition:none!important;}}
+.warchest-root.battle-app.court-battle.reduce-effects *,.warchest-root.battle-app.court-battle.reduce-effects *:before,.warchest-root.battle-app.court-battle.reduce-effects *:after{animation:none!important;transition:none!important;}
+.court-board-stage {width:100%;height:100%;min-height:0;min-width:0;display:grid;place-items:center;}
+.court-board-stage .court-board {flex:none;margin:0;}
+.warchest-root.battle-app.court-battle .commit-panel {position:static;background:transparent;}
+
+.warchest-root.battle-app.court-battle .hex-board {transform:none;translate:none;scale:none;}
+.warchest-root.battle-app.court-battle .board-stage {padding:0;}
+.warchest-root.battle-app.court-battle .court-match-header {border-top:0;}
+.warchest-root.battle-app.court-battle .turn-badge {border:0;box-shadow:none;background:transparent;}
+@media(max-width:767px){.warchest-root.battle-app.court-battle{--court-dock-height:236px;}}
+@media(max-width:767px) and (max-height:760px){.warchest-root.battle-app.court-battle{--court-dock-height:222px;}}
+@media(max-width:767px) and (max-height:640px){.warchest-root.battle-app.court-battle{--court-dock-height:202px;}}
+/* ResponsiveDialog supplies its normal theme inline; only gameplay dialog palette changes. */
+.warchest-root.battle-app.court-battle [data-game-dialog] {
+ --game-text:#e5e4d3!important;--game-muted:#a4b29c!important;--game-panel:#1d2e23!important;
+ --game-primary-gradient:linear-gradient(125deg,#e3cf9f,#c4a76a)!important;--game-primary-border:#e3d3ac!important;--game-primary-text:#243024!important;
+ --game-dialog-bg:#1d2e23!important;--game-dialog-footer-bg:#16241b!important;--game-dialog-border:#887952!important;--game-dialog-line:#6f715048!important;
+ --game-dialog-close-bg:#24362a!important;--game-dialog-close-border:#727955!important;--game-dialog-close-text:#d7bd84!important;
+ --game-dialog-backdrop:#020b098c!important;--game-dialog-handle:#a4b29c!important;
+}
+.warchest-root.battle-app.court-battle .last-dispatch>div {color:#d7bd84;}
+.warchest-root.battle-app.court-battle .arena-mode.has-targets {background:transparent;color:#d7bd84;}
+
+.warchest-root.battle-app.court-battle .combat-banner strong,
+.warchest-root.battle-app.court-battle .combat-verdict>strong,
+.warchest-root.battle-app.court-battle .event-title>strong {font-family:var(--serif);}
+.warchest-root.battle-app.court-battle .action-button:disabled {background:#15251a77;color:#b3bea5;}
+.court-board>canvas[hidden] {display:none;}
