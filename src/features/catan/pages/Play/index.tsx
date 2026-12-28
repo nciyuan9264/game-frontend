@@ -71,7 +71,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
                 : <ActionButton variant="primary" disabled={!active} onClick={() => openPanel('end')}>结束回合</ActionButton>;
   const action = <GameActionPanel className="ct-action-panel" name="catan-current-action" label="当前操作" primary={primaryAction}>
     {purchaseNotice != null && <div key={purchaseNotice} className="ct-purchase-success"><Feedback><Check size={15} aria-hidden="true" />发展卡购买成功</Feedback></div>}
-    {d.gameStatus === 'end' ? <h2>远征已结束。</h2>
+    {d.gameStatus === 'end' ? null
       : d.gameStatus === 'waiting' ? <><h2>船员正在登岛。</h2><p>等待同桌同步牌局。</p></>
         : d.gameStatus === 'discard' ? <><h2>{d.discards[data.playerId] ? '请选择要弃掉的资源。' : '等待所有玩家完成弃牌。'}</h2><p>所有应弃牌者完成后，才能移动强盗。</p></>
           : !myTurn ? <><div className="ct-command-top">{diceDisplay}{buildMenu}</div>{d.offer && <ActionButton onClick={() => openPanel('trade')}>查看交易报价</ActionButton>}</>
