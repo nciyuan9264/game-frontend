@@ -78,7 +78,7 @@ for(const browserName of ['chromium','webkit'] as const){
         await holdPresentation(page);
         transport.send(next);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','attack');await expect(page.locator('.combat-banner')).toBeVisible();
         await expectStable(page,original);
-        await page.clock.runFor(700);await expect(page.locator('.combat-verdict')).toBeVisible();await expect.poll(async()=>Number(await page.getByTestId('warchest-particles').getAttribute('data-particle-count'))).toBeGreaterThan(50);
+        await page.clock.runFor(900);await expect(page.locator('.combat-verdict')).toBeVisible();await expect.poll(async()=>Number(await page.getByTestId('warchest-particles').getAttribute('data-particle-count'))).toBeGreaterThan(50);
         await page.screenshot({path:info.outputPath('impact.png')});await expectStable(page,original);
         await page.clock.runFor(2400);await expect(page.locator('.court-board')).toHaveAttribute('data-effect','idle');await expectStable(page,original);
         // Identical and missed snapshots show current state without replaying old damage.

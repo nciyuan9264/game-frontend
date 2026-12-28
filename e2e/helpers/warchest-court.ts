@@ -130,6 +130,10 @@ export function gameSnapshot() {
 }
 
 async function mockProfile(page: Page) {
+  await page.route('**/pam-api/platform/auth/acquisition-survey*', route => route.fulfill({
+    json: {status_code: 0, message: 'ok', data: {completed: true, source: 'other', options: []}},
+    headers: {'access-control-allow-origin': new URL(process.env.REGRESSION_FRONTEND_URL || 'http://127.0.0.1:4173').origin, 'access-control-allow-credentials': 'true'},
+  }));
   await page.route('**/pam-api/platform/auth/profile', route => route.fulfill({
     json: {
       status_code: 0,
