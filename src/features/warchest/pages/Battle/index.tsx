@@ -138,6 +138,8 @@ function BattleContent({
   const [plan, setPlan] = useState<Plan>();
   const [inspect, setInspect] = useState<UnitId>(self.roster[0] ?? 'sword');
   const [panel, setPanel] = useState<'unit' | 'bag' | 'enemy-bag' | 'pile' | 'log' | 'rules' | 'more' | 'recruit' | 'menu'>();
+  const inspectionLocked = useRef(false);
+  inspectionLocked.current = interactive && panel === 'unit';
   const [showResults, setShowResults] = useState(game.phase === 'end');
   const [pileSide, setPileSide] = useState<Side>(game.selfSide);
   const [notice, setNotice] = useState('');
@@ -201,12 +203,12 @@ function BattleContent({
     if (pendingOwnDecision) {
       setSelectedCoin(undefined);
       const nextType = game.pending?.unitType ?? game.legalActions[0]?.type;
-      if (nextType) setInspect(nextType);
+      if (nextType && !inspectionLocked.current) setInspect(nextType);
       return;
     }
     const first = self.hand.find(coin => game.legalActions.some(plan => plan.coinID === coin.id));
     setSelectedCoin(first?.id);
-    if (first?.type) setInspect(first.type === 'royal' && self.roster.includes('guard') ? 'guard' : first.type);
+    if (first?.type && !inspectionLocked.current) setInspect(first.type === 'royal' && self.roster.includes('guard') ? 'guard' : first.type);
   }, [game.actions, game.round, game.phase, game.pending?.kind, self.hand.map(value => value.id).join('|')]);
   useEffect(() => {
     if (!notice) return;
@@ -479,7 +481,7 @@ function BattleContent({
           ['04', '放完 6 枚控制标记即胜', '无需消灭所有敌军，也不用等待本轮结束。'],
         ].map(([number, title, copy]) => <div key={number}><span>{number}</span><section>
           <h3>{title}</h3><p>{copy}</p></section></div>)}</div><SourceLink /></Modal>}{panel === 'menu' && <Modal title="战场设置" eyebrow="FIELD OPTIONS"
-        onClose={() => setPanel(undefined)}><div className="preference-row"><div><h3>显示棋盘坐标</h3>
+        onClose={() => setPanel(undefined)}>{interactive && <button className="button secondary full court-intelligence" type="button" onClick={() => setPanel('unit')}><Info size={18}/>查看选中兵种情报<ChevronRight size={16}/></button>}<div className="preference-row"><div><h3>显示棋盘坐标</h3>
           <p>便于识别目标与阅读战报</p></div><button role="switch" type="button" aria-checked={showCoordinates}
             className={`switch ${showCoordinates ? 'on' : ''}`} onClick={() => setShowCoordinates(value => !value)}><span /></button></div>
         <div className="preference-row"><div><h3>减少战场动效</h3><p>直接呈现服务端最新局面</p></div>

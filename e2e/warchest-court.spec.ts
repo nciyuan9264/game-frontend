@@ -128,6 +128,15 @@ for(const browserName of ['chromium','webkit'] as const){
       await expect(page.locator('.court-player.self .court-player-score')).toHaveCSS('color','rgb(195, 147, 121)');
       await expect(page.locator('.court-player.opponent .court-player-score')).toHaveCSS('color','rgb(197, 210, 173)');
     });
+    test('undeployed unit information is reachable and survives opposing updates',async({page})=>{
+      await page.setViewportSize({width:320,height:568});const snapshot=gameSnapshot(),transport=await mockSession(page,snapshot);
+      await page.goto('/game/warchest/match?roomID=warchest_layout');await expect(page.getByTestId('warchest-particles')).toBeVisible();
+      const original=await measure(page);await page.getByTestId('hand-1').click();
+      await page.getByRole('button',{name:'打开对局菜单',exact:true}).click();await page.getByRole('button',{name:'查看选中兵种情报',exact:true}).click();
+      const dialog=page.getByRole('dialog',{name:'长枪兵',exact:true});await expect(dialog).toBeVisible();
+      const next=structuredClone(snapshot);next.seq++;next.view.warchest.roomData.activityLog.push({...next.view.warchest.roomData.activityLog[0],id:9});
+      transport.send(next);await expect(dialog).toBeVisible();await expectStable(page,original);
+    });
     test('native SVG remains playable when canvas is unavailable',async({page})=>{
       await page.setViewportSize({width:390,height:844});await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
       const transport=await mockSession(page);await page.goto('/game/warchest/match?roomID=warchest_layout');

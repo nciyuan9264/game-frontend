@@ -323,3 +323,6 @@
 .warchest-root.battle-app.court-battle .court-player[data-side='1'] .court-pips>i.filled {background:#b68065;border-color:#b68065;}
 
 .warchest-root.app-shell:has(.warchest-court-viewport) {background:#0e1913;}
+
+.warchest-root.battle-app.court-battle .button.secondary {min-height:44px;background:#203126;border-color:#727955;color:#d4dcc4;}
+.warchest-root.battle-app.court-battle .court-intelligence {margin-bottom:14px;}
