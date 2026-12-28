@@ -1,4 +1,5 @@
 /* Gameplay only: the shared shell, public pages, room, result and replay keep their styles. */
+@font-face {font-family:'CantStop Play Manrope';src:url('../../assets/manrope-variable.ttf') format('truetype');font-style:normal;font-weight:200 800;font-display:swap;}
 .cs-match-live .cs-play {position:relative;}
 .cs-match-live .cs-board-side {display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0;gap:var(--game-match-section-gap,14px);}
 .cs-match-live .cs-players-row {margin:0;}
@@ -218,4 +219,101 @@
  .cs-match-live .cs-route-board>header p {font-size:10px;}
  .cs-match-live .cs-pairings>button {min-height:48px;padding:5px 9px;}
  .cs-match-live .cs-game-tail {height:24px;}
+}
+
+/* Material contract measured from the prototype, independent of the generic button reset. */
+.cs-match-live .cs-play {font-family:'DM Sans Variable','DM Sans','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-synthesis:none;}
+.cs-match-live .cs-live-decision {background:#fffdf5;border-color:#e5e1d0;border-radius:19px;box-shadow:0 4px 11px #55492206;}
+.cs-match-live .cs-decision-copy h2 {font-size:16px;font-weight:700;line-height:1.4;letter-spacing:-.5px;color:#293f31;}
+.cs-match-live .cs-decision-copy .cs-eyebrow {font-weight:700;color:#9b947c;letter-spacing:.65px;}
+.cs-match-live .cs-live-decision .cs-decision-controls>button {height:46px;min-height:46px;border-radius:11px;border-width:1px;padding:11px 14px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:0;gap:8px;transition:background-color .18s,box-shadow .18s;filter:none;transform:none;}
+.cs-match-live .cs-decision-controls>button>span:first-child {gap:8px;font:inherit;}
+.cs-match-live .cs-decision-controls:has(.cs-bank-action) {grid-template-columns:44% minmax(0,1fr);}
+.cs-match-live .cs-main-action>span:first-child>svg:last-child {margin-left:2px;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-main-action {background:#b96340;border-color:#b76340;color:#fff8ec!important;box-shadow:0 3px 0 #974e31;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-main-action:hover:not(:disabled) {background:#ad5736;border-color:#b76340;box-shadow:0 3px 0 #974e31;filter:none;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-bank-action {background:#f4f6e9;border-color:#94a48a;color:#526f45!important;box-shadow:0 3px 0 #d5ddc9;}
+.cs-match-live .cs-bank-action>span:first-child {gap:6px;}
+.cs-match-live .cs-bank-action b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:13px;font-weight:700;line-height:1.2;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-bank-action:hover:not(:disabled) {background:#edf1e1;border-color:#94a48a;box-shadow:0 3px 0 #d5ddc9;filter:none;}
+.cs-match-live .cs-live-decision .cs-decision-controls>button:active:not(:disabled) {transform:none;box-shadow:0 1px 0 #974e31;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-main-action:active:not(:disabled) {box-shadow:0 1px 0 #974e31;}
+.cs-match-live .cs-decision-controls>button:active:not(:disabled)>span:first-child {transform:translateY(1px);}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-bank-action:active:not(:disabled) {box-shadow:0 1px 0 #d5ddc9;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-main-action:disabled {opacity:1;background:#d1b8a2;border-color:#d1b8a2;color:#f7f0e5!important;box-shadow:0 3px 0 #c8ae97;}
+.cs-match-live .cs-live-decision .cs-decision-controls .cs-main-action.cs-await-action,
+.cs-match-live .cs-live-decision .cs-decision-controls>button[aria-busy='true'] {opacity:1;background:#e6e9d9;border-color:#e6e9d9;color:#748068!important;box-shadow:0 3px 0 #d8ddc7;font-size:12px;}
+.cs-match-live .cs-decision-controls>button[aria-busy='true']>span:first-child {opacity:1;}
+.cs-match-live .cs-decision-controls>button[aria-busy='true']>span:last-child {position:static;inset:auto;order:-1;width:12px;height:12px;margin:0;border-width:1.5px;border-color:#c5ceb4;border-top-color:#718967;border-right-color:transparent;}
+.cs-match-live .cs-live-decision .cs-decision-controls>button:focus-visible {outline:3px solid #61998a;outline-offset:3px;}
+.cs-match-live .cs-pairings>button {background:#fafaf1;border:1px solid #dfdfcc;border-radius:11px;box-shadow:none;font-family:inherit;color:#45513e;gap:8px;}
+.cs-match-live .cs-pairings>button.selected,
+.cs-match-live .cs-pairings>button.selected:hover:not(:disabled) {background:#eef2e1;border-color:#8eaa71;box-shadow:inset 0 0 0 .5px #8eaa7160;}
+.cs-match-live .cs-pairings>button:hover:not(.selected):not(:disabled) {background:#f4f6e9;border-color:#b4c49d;}
+.cs-match-live .cs-pair-sums b,
+.cs-match-live .cs-pairings>button.selected .cs-pair-sums>span:not(.blocked) b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:23px;font-weight:800;line-height:1;letter-spacing:-.8px;color:#3d593a;}
+.cs-match-live .cs-pair-sums small {font-size:13px;font-weight:500;color:#b1b9a0;}
+.cs-match-live .cs-pair-sums .blocked b {font-weight:600;color:#a9b499;}
+.cs-match-live .cs-pairings strong {gap:10px;font-weight:600;}
+.cs-match-live .cs-pairings strong em {font-size:11px;font-weight:600;color:#6b855b;}
+.cs-match-live .cs-pair-main>small {font-size:9px;color:#91997c;letter-spacing:.3px;}
+.cs-match-live .cs-selection-circle {display:flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;border:1px solid #c5cfb3;border-radius:50%;background:transparent;}
+.cs-match-live .selected .cs-selection-circle {background:#5f7e4c;border-color:#5f7e4c;color:#fffef1;}
+.cs-match-live .cs-selection-circle>svg {flex:none;}
+.cs-match-live .cs-decision-summary {border-color:#e4e7d4;border-radius:11px;background:#f3f4e8;gap:18px;padding:4px 9px;min-height:74px;}
+.cs-match-live .cs-gain-count>b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:28px;font-weight:800;line-height:1.4;letter-spacing:-1px;color:#61774a;}
+.cs-match-live .cs-gain-count>b>span {font-family:'DM Sans Variable','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:10px;font-weight:400;letter-spacing:0;color:#98a185;}
+.cs-match-live .cs-gain-count>small {font-size:10px;color:#8a9477;}
+.cs-match-live .cs-risk-copy>span {color:#858b72;}
+.cs-match-live .cs-risk-copy>span>b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:12px;font-weight:700;color:#ac764e;}
+.cs-match-live .cs-ready-hint,.cs-match-live .cs-peer-status,.cs-match-live .cs-transition-summary {min-height:74px;border:1px solid #e6e8d7;border-radius:11px;background:#f3f3e8;box-shadow:none;padding:10px;gap:10px;}
+.cs-match-live .cs-ready-hint {height:auto;min-height:74px;flex-direction:row;justify-content:flex-start;text-align:left;}
+.cs-match-live .cs-ready-hint>svg {width:28px;height:28px;flex:none;}
+.cs-match-live .cs-ready-hint>small {display:none;}
+.cs-match-live .cs-ready-hint p,.cs-match-live .cs-peer-status b,.cs-match-live .cs-transition-summary b {font-size:12px;font-weight:600;line-height:1.6;}
+.cs-match-live .cs-transition-summary {background:#edf2e4;border-color:#d6dfc8;}
+.cs-match-live .cs-transition-summary.bust {background:#f4ebe0;border-color:#e6d8c7;}
+.cs-match-live .cs-transition-summary p,.cs-match-live .cs-peer-status p {font-size:10px;line-height:1.6;}
+.cs-match-live .cs-board-turn>strong {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-weight:700;}
+.cs-match-live .cs-board-turn>strong>small {font-family:'DM Sans Variable','Noto Sans SC Variable','Noto Sans SC',sans-serif;}
+@media(max-width:767px) {
+ .cs-match-live .cs-player-chip {min-height:54px;padding:8px 9px;gap:8px;border-color:#e1e4d6;border-radius:13px;background:#f0f2e7;position:relative;}
+ .cs-match-live .cs-player-chip.current {background:color-mix(in srgb,var(--player) 12%,#f6f4ea);border-color:color-mix(in srgb,var(--player) 70%,#e1e4d6);box-shadow:inset 0 0 0 1px #ffffff50;}
+ .cs-match-live .cs-player-chip.current::before {content:'';position:absolute;left:-1px;top:50%;width:4px;height:20px;transform:translateY(-50%);border-radius:0 3px 3px 0;background:var(--player);}
+ .cs-match-live .cs-player-name b {font-size:13px;font-weight:700;gap:5px;}
+ .cs-match-live .cs-player-name {flex:1;min-width:0;}
+ .cs-match-live .cs-player-label {flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+ .cs-match-live .cs-player-name small {font-size:9px;line-height:1.4;}
+ .cs-match-live .cs-player-name em {font-size:7px;padding:1px 2px;color:#76886c;}
+ .cs-match-live .cs-player-chip .cs-avatar {width:31px!important;height:31px!important;border-radius:10px!important;}
+ .cs-match-live .cs-player-chip.self .cs-game-avatar {background:#315442;border-color:#3f6045;color:#f2d2a0;}
+ .cs-match-live .cs-game-avatar>b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:20px;font-weight:800;font-style:italic;}
+ .cs-match-live .cs-flag-count>b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:19px;font-weight:800;line-height:1;color:var(--player);}
+ .cs-match-live .cs-route-board {border-radius:20px;}
+ .cs-match-live .cs-live-decision {border-radius:19px;}
+ .cs-match-live .cs-pairings:not(.count-1) {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+ .cs-match-live .cs-pairings.count-2 {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .cs-match-live .cs-pairings:not(.count-1)>button {flex-direction:column;align-items:stretch;min-height:66px;padding:7px;gap:5px;}
+ .cs-match-live .cs-pairings:not(.count-1) .cs-pair-main {display:flex;align-items:center;justify-content:center;flex:none;}
+ .cs-match-live .cs-pairings:not(.count-1) .cs-pair-main>small {display:none;}
+ .cs-match-live .cs-pairings:not(.count-1) .cs-pair-sums {gap:3px;}
+ .cs-match-live .cs-pairings:not(.count-1) .cs-pair-sums b {font-size:19px;}
+ .cs-match-live .cs-pairings:not(.count-1) strong {justify-content:space-between;width:100%;gap:3px;}
+ .cs-match-live .cs-pairings:not(.count-1) strong em {font-size:11px;line-height:1.4;text-align:left;}
+ .cs-match-live .cs-pairings:not(.count-1) .cs-selection-circle {width:13px;height:13px;}
+ .cs-match-live .cs-players-row.players-4 .cs-player-chip {grid-template-columns:22px minmax(0,1fr);padding:6px;gap:5px;}
+ .cs-match-live .cs-players-row.players-4 .cs-player-chip .cs-avatar {width:22px!important;height:22px!important;}
+ .cs-match-live .cs-players-row.players-4 .cs-player-name b {font-size:11px;gap:3px;}
+ .cs-match-live .cs-players-row.players-4 .cs-player-name em {font-size:6px;}
+ .cs-match-live .cs-players-row.players-4 .cs-flag-count>b {font-size:17px;}
+ .cs-match-live .cs-players-row.players-4 .cs-flag-dots {top:calc(100% + 1px);}
+}
+@media(max-width:360px) {
+ .cs-match-live .cs-live-decision .cs-decision-controls>button {font-size:13px;min-height:44px;padding:10px 10px;}
+ .cs-match-live .cs-decision-copy h2 {font-size:15px;}
+ .cs-match-live .cs-player-name b {font-size:12px;}
+ .cs-match-live .cs-player-name small {font-size:8px;}
+ .cs-match-live .cs-player-chip .cs-avatar {width:27px!important;height:27px!important;}
+ .cs-match-live .cs-flag-count>b {font-size:16px;}
+ .cs-match-live .cs-gain-count>b {font-size:25px;}
 }

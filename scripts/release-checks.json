@@ -43,6 +43,7 @@
     "e2e/quoridor-quiet-result.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/cantstop-material.spec.ts",
     "e2e/cantstop-game-feel.spec.ts",
     "e2e/carcassonne-zoom-range.spec.ts",
     "e2e/carcassonne-opponent-motion.spec.ts",

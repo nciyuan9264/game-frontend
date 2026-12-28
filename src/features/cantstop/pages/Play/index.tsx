@@ -12,6 +12,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Bot,
   CircleHelp,
   Dices,
   Flag,
@@ -25,6 +26,7 @@ import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { GameMobileTopbarCountdown } from '@/components/GameUI/GameMobileTopbar';
 import { PlayerAvatar } from '../../components/AppShell';
+import { GameAvatar } from '@/components/GameUI/GameAvatar';
 import { Dialog } from '../../components/Dialog';
 import type { CantStopSession } from '../../hooks/useCantStopSession';
 import {
@@ -83,9 +85,9 @@ function PlayerBar({ data, event }: { data: GameSnapshot; event?: ClimbEvent }) 
       const style = { '--player': playerColor(seat) } as CSSProperties;
       return <article key={id} style={style}
         className={`cs-player-chip ${active ? 'current' : ''} ${self ? 'self' : ''}`}>
-        <PlayerAvatar name={playerName(id, data.roomData.players)}
-          avatar={player?.avatar} ai={player?.ai} size={32} />
-        <div className="cs-player-name"><b title={playerName(id, data.roomData.players)}>{playerName(id, data.roomData.players)}{player?.ai && <em>AI</em>}</b>
+        <GameAvatar className="cs-avatar cs-game-avatar" name={playerName(id, data.roomData.players)} avatar={player?.avatar} ai={player?.ai} size={32}
+          renderFallback={() => player?.ai ? <Bot size={18} strokeWidth={1.5} /> : <b>{Array.from(playerName(id, data.roomData.players))[0] || '山'}</b>} />
+        <div className="cs-player-name"><b title={playerName(id, data.roomData.players)}><span className="cs-player-label">{playerName(id, data.roomData.players)}</span>{player?.ai && <em>AI</em>}</b>
           <small>{data.result?.winnerID === id ? '本局登顶者'
             : active ? isTransition(data) ? '本轮已结束' : '本回合行动' : player?.online || player?.ai ? '等待回合' : '暂时离线'}</small></div>
         <span className="cs-flag-count" data-cs-credit={event?.kind === 'bank' && event.playerID === id && event.claims.length ? event.key : undefined}><Flag size={13} />

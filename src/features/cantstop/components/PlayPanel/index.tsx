@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { ArrowRight, ArrowUpRight, Bot, CheckCircle2, Dices, Mountain, ShieldCheck, TriangleAlert } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Bot, Check, Dices, Mountain, ShieldCheck, TriangleAlert } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 import { PlayDice } from '../PlayDice';
@@ -28,11 +28,11 @@ export function PlayPanel({ data, enabled, selectedActionID, hoveredActionID, se
       </div></header>
     <GameScrollRegion name="cantstop-decision" aria-label="配对与决策" className="cs-decision-content">
       {!self && ['roll', 'choose', 'decide'].includes(phase) && <div className="cs-peer-status"><Bot size={24} /><div><b>{playerName(d.currentPlayer, d.players)}正在{phase === 'choose' ? '选择路线' : phase === 'decide' ? '权衡下一步' : '准备掷骰'}…</b><p>同样的四枚骰子，同样的攀登规则。</p></div></div>}
-      {self && phase === 'choose' && <><div className="cs-pairings">{d.pairingOptions.map((option, index) => <button type="button" key={option.actionID} disabled={!canAct}
+      {self && phase === 'choose' && <><div className={`cs-pairings count-${d.pairingOptions.length}`}>{d.pairingOptions.map((option, index) => <button type="button" key={option.actionID} disabled={!canAct}
         className={selectedActionID === option.actionID ? 'selected' : ''} aria-pressed={selectedActionID === option.actionID} data-testid={`cantstop-option-${index}`} data-cs-action-id={option.actionID}
         aria-label={`配对 ${index + 1}：${option.sums.join(' 和 ')}，${optionDeltaText(option)}`} onMouseEnter={() => setHoveredActionID(option.actionID)} onMouseLeave={() => setHoveredActionID(undefined)} onClick={() => setSelectedActionID(option.actionID)}>
         <div className="cs-pair-main"><div className="cs-pair-sums">{option.sums.map((sum, i) => <span key={i} className={option.advances[sum] ? '' : 'blocked'}>{i > 0 && <small>+</small>}<b>{sum}</b></span>)}</div><small>{dicePairText(option, d.dice)}</small></div>
-        <strong><em>{optionDeltaText(option)}</em>{selectedActionID === option.actionID ? <CheckCircle2 size={17} /> : <i />}</strong>
+        <strong><em>{optionDeltaText(option)}</em><span className="cs-selection-circle" aria-hidden="true">{selectedActionID === option.actionID && <Check size={11} strokeWidth={3} />}</span></strong>
       </button>)}</div>{self && selected && <p className="cs-choice-note">{selected.sums.some(sum => !selected.advances[sum]) ? `${selected.sums.filter(sum => !selected.advances[sum]).join('、')} 号不可用，只前进点亮的路线。` : '落点已预览，确认后才前进。'}{d.pairingOptions.length === 1 && <span>唯一可走方案</span>}</p>}
         {!d.pairingOptions.length && <p className="cs-choice-note">等待服务端同步本轮结果。</p>}</>}
       {self && phase === 'decide' && <div className={`cs-risk-card cs-decision-summary ${peaks.length ? 'peak' : ''}`}><div className="cs-gain-count"><small>本回合还未保存</small><b>+{gain}<span>步</span></b></div>
@@ -43,11 +43,11 @@ export function PlayPanel({ data, enabled, selectedActionID, hoveredActionID, se
         <small>接下来轮到 {playerName(d.nextPlayer, d.players)}，自动进入下一回合。</small></div>}
     </GameScrollRegion>
     <div className="cs-decision-controls">
-      {!self && ['roll', 'choose', 'decide'].includes(phase) && <ActionButton className="cs-main-action" variant="primary" disabled><Bot size={17}/>{playerName(d.currentPlayer, d.players)}的回合</ActionButton>}
-      {(self && phase === 'roll' || phase === 'waiting') && <ActionButton data-testid="cantstop-roll" className="cs-main-action" variant="primary" disabled={!canAct || phase === 'waiting'} pending={pending === 'game_roll_dice'} onClick={onRoll}><Dices size={17} />掷出四枚骰子<ArrowUpRight size={17} /></ActionButton>}
-      {self && phase === 'choose' && <ActionButton data-testid="cantstop-advance" className="cs-main-action" variant="primary" disabled={!canAct || !selected} pending={pending === 'game_advance'} onClick={onAdvance}>{selected ? `前进 ${selected.stepCount} 步` : '先选一组点数'}<ArrowUpRight size={17} /></ActionButton>}
-      {self && phase === 'decide' && <><ActionButton data-testid="cantstop-bank" className="cs-bank-action" aria-label={`收手，保存 ${gain} 步`} disabled={!canAct || gain <= 0} pending={pending === 'game_bank'} onClick={onBank}><ShieldCheck size={17} />收手 <b>+{gain}</b></ActionButton>
-        <ActionButton data-testid="cantstop-continue" className="cs-main-action" variant="primary" disabled={!canAct} pending={pending === 'game_roll_dice'} onClick={onRoll}><Dices size={17} />继续掷骰</ActionButton></>}
+      {!self && ['roll', 'choose', 'decide'].includes(phase) && <ActionButton className="cs-main-action cs-await-action" variant="primary" disabled><Bot size={17}/>{playerName(d.currentPlayer, d.players)}的回合</ActionButton>}
+      {(self && phase === 'roll' || phase === 'waiting') && <ActionButton data-testid="cantstop-roll" className="cs-main-action" variant="primary" disabled={!canAct || phase === 'waiting'} pending={pending === 'game_roll_dice'} onClick={onRoll}>{pending === 'game_roll_dice' ? '掷骰中' : <><Dices size={18} />掷出四枚骰子<ArrowUpRight size={18} /></>}</ActionButton>}
+      {self && phase === 'choose' && <ActionButton data-testid="cantstop-advance" className="cs-main-action" variant="primary" disabled={!canAct || !selected} pending={pending === 'game_advance'} onClick={onAdvance}>{pending === 'game_advance' ? '前进中' : <>{selected ? `前进 ${selected.stepCount} 步` : '先选一组点数'}<ArrowUpRight size={18} /></>}</ActionButton>}
+      {self && phase === 'decide' && <><ActionButton data-testid="cantstop-bank" className="cs-bank-action" aria-label={`收手，保存 ${gain} 步`} disabled={!canAct || gain <= 0} pending={pending === 'game_bank'} onClick={onBank}>{pending === 'game_bank' ? '保存中' : <><ShieldCheck size={17} />收手 <b>+{gain}</b></>}</ActionButton>
+        <ActionButton data-testid="cantstop-continue" className="cs-main-action" variant="primary" disabled={!canAct} pending={pending === 'game_roll_dice'} onClick={onRoll}>{pending === 'game_roll_dice' ? '掷骰中' : <><Dices size={18} />继续掷骰</>}</ActionButton></>}
       {isTransition(data) && <span className="cs-auto-next" role="status">自动轮换中<ArrowRight size={15} /></span>}
     </div>
   </section>;
