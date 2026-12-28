@@ -326,3 +326,6 @@
 
 .warchest-root.battle-app.court-battle .button.secondary {min-height:44px;background:#203126;border-color:#727955;color:#d4dcc4;}
 .warchest-root.battle-app.court-battle .court-intelligence {margin-bottom:14px;}
+.warchest-root.battle-app.court-battle .empty-coin-slot>span {background:#15251a77;border-color:#72795577;box-shadow:none;}
+.warchest-root.battle-app.court-battle .button.primary {background:var(--game-primary-gradient);border-color:var(--game-primary-border);color:var(--game-primary-text);}
+.warchest-root.battle-app.court-battle .button.primary:disabled {background:#2b3c2e!important;border-color:#727955!important;color:#a4b29c!important;opacity:1;}
