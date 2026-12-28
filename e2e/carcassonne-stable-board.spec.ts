@@ -17,7 +17,7 @@ function frameFor(key: string, seq: number) {
 for (const browserName of ['chromium', 'webkit'] as const) {
   const test = base.extend({ page: async ({ playwright, baseURL }, use) => {
     const browser = await playwright[browserName].launch(browserName === 'webkit' && process.env.WEBKIT_EXECUTABLE_PATH ? { executablePath: process.env.WEBKIT_EXECUTABLE_PATH } : {});
-    const context = await browser.newContext({ baseURL, reducedMotion:'reduce', hasTouch: true, isMobile: true, deviceScaleFactor: 1,
+    const context = await browser.newContext({ baseURL, serviceWorkers:'block', reducedMotion:'reduce', hasTouch: true, isMobile: true, deviceScaleFactor: 1,
       userAgent: browserName === 'webkit' ? devices['iPhone 13'].userAgent : devices['Pixel 5'].userAgent });
     try { await use(await context.newPage()); } finally { await browser.close(); }
   } });

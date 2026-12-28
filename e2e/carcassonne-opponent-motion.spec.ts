@@ -7,7 +7,8 @@ import type { CarcassonneRoomView } from '../src/api/generated/game-platform';
 import { installCompositionGame, type CompositionSnapshot } from './helpers/game-composition';
 
 interface Frame { schemaVersion: number; type: string; seq: number; roomID: string; matchID: string; view: { carcassonne: CarcassonneRoomView } }
-let frames: { before: Frame; tile: Frame; meeple: Frame; next: Frame }, server: ChildProcess, directory: string;
+let frames: { before: Frame; tile: Frame; meeple: Frame; next: Frame; nextPlacement: Frame }, server: ChildProcess, directory: string;
+base.describe.configure({ mode: 'parallel' });
 base.beforeAll(async () => {
   directory = mkdtempSync(path.join(tmpdir(), 'carca-opponent-'));
   const env = { ...process.env, GOCACHE: '/tmp/gamebus-carcassonne-geometry-go-cache' }; delete env.GOROOT;
@@ -35,8 +36,11 @@ base.beforeAll(async () => {
         if (room.gameStatus === 'turn_result') captured.meeple = frame;
       }
       if (room.turnNumber === 3 && room.gameStatus === 'place_tile') {
-        captured.next = frame; clearTimeout(timer); socket.close();
-        if (!captured.before || !captured.tile || !captured.meeple) reject(new Error('Authority did not provide the complete AI turn'));
+        captured.next = frame;
+      }
+      if (room.turnNumber === 3 && room.gameStatus === 'place_meeple') {
+        captured.nextPlacement = frame; clearTimeout(timer); socket.close();
+        if (!captured.before || !captured.tile || !captured.meeple || !captured.next) reject(new Error('Authority did not provide the complete AI turn'));
         else resolve(captured as typeof frames);
       }
     });
@@ -48,7 +52,7 @@ base.afterAll(() => { server?.kill('SIGTERM'); if (directory) rmSync(directory, 
 for (const browserName of ['chromium', 'webkit'] as const) {
   const test = base.extend({ page: async ({ playwright, baseURL }, use, info) => {
     const browser = await playwright[browserName].launch(browserName === 'webkit' && process.env.WEBKIT_EXECUTABLE_PATH ? { executablePath: process.env.WEBKIT_EXECUTABLE_PATH } : {});
-    const context = await browser.newContext({ baseURL, recordVideo:{dir:info.outputPath('video'),size:{width:390,height:844}}, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'no-preference', userAgent: browserName === 'webkit' ? devices['iPhone 13'].userAgent : devices['Pixel 5'].userAgent });
+    const context = await browser.newContext({ baseURL, serviceWorkers:'block', recordVideo:process.env.CARCASSONNE_RECORD_VIDEO==='1'?{dir:info.outputPath('video'),size:{width:390,height:844}}:undefined, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'no-preference', userAgent: browserName === 'webkit' ? devices['iPhone 13'].userAgent : devices['Pixel 5'].userAgent });
     try { await use(await context.newPage()); } finally { await browser.close(); }
   } });
   test.describe(`${browserName} confirmed opponent motion`, () => {
@@ -88,6 +92,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         await page.screenshot({ path: info.outputPath('meeple-arriving.png') });
         type Sample = { time: number; board: number[]; actions: number[]; primary: number[]; camera: number[]; kind: string; phase: string; tile: string | null; meeple: string | null };
         const samples = await sampling as Sample[];
+        await info.attach('continuous-motion.json', { body: JSON.stringify({ original, samples }), contentType: 'application/json' });
         for (const sample of samples) for (const region of ['board', 'actions', 'primary'] as const) sample[region].forEach((value, index) => expect(Math.abs(value - original[region][index]), `${region}[${index}]`).toBeLessThanOrEqual(1));
         expect(samples.filter(sample => sample.phase === 'camera').length).toBeGreaterThan(8);
         expect(samples.filter(sample => sample.kind === 'tile' && Number(sample.tile) > .05 && Number(sample.tile) < .95).length).toBeGreaterThan(5);
@@ -103,7 +108,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           return Math.max(Math.abs(point.x - rect.x - rect.width / 2), Math.abs(point.y - rect.y - rect.height / 2));
         }, tile);
         expect(center).toBeLessThan(1); expect(errors).toEqual([]);
-        await info.attach('continuous-motion.json', { body: JSON.stringify({ original, samples }), contentType: 'application/json' }); await page.screenshot({ path: info.outputPath('settled-opponent.png') });
+        await page.screenshot({ path: info.outputPath('settled-opponent.png') });
       });
     }
     test('a genuine 26-tile midgame follows the new tile without remounting existing terrain', async ({ page }, info) => {
@@ -132,18 +137,20 @@ for (const browserName of ['chromium', 'webkit'] as const) {
     test('hand control, hidden pages and reduced motion settle without replaying history', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
-      const sockets = new Set<WebSocketRoute>(); await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(frames.before)); socket.onMessage(() => {}); });
+      const sockets = new Set<WebSocketRoute>(); await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(frames.before)); socket.onMessage(() => {}); socket.onClose(()=>sockets.delete(socket)); });
       const publish = (frame: Frame) => { for (const socket of sockets) socket.send(JSON.stringify(frame)); };
       await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); const svg = page.locator('.cc-map-viewport > svg'), camera = () => svg.locator(':scope > g').getAttribute('transform');
       await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle');
       const box = await svg.boundingBox(); await page.mouse.move(box!.x + box!.width * .8, box!.y + box!.height / 2); await page.mouse.down(); await page.mouse.move(box!.x + 20, box!.y + box!.height / 2, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(2300);
       publish(frames.tile); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion-phase', 'camera');
       await page.mouse.move(box!.x + 40, box!.y + 60); await page.mouse.down(); await page.mouse.move(box!.x + 90, box!.y + 80, { steps: 5 }); await page.waitForTimeout(2300);
-      const manuallyMoved = await camera(); publish(frames.meeple); await page.waitForTimeout(1100); expect(await camera()).toBe(manuallyMoved); await page.mouse.up();
+      const manuallyMoved = await camera(); publish(frames.meeple); await page.waitForTimeout(1100); expect(await camera()).toBe(manuallyMoved);
       await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      await page.mouse.up();
       publish(frames.next); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle');
       await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange')); });
       await page.waitForTimeout(400); expect(await camera()).toBe(manuallyMoved);
+      publish(frames.nextPlacement); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion-phase', 'camera');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.reload(); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle'); const reducedCamera = await camera();
       publish(frames.tile); publish(frames.meeple); await page.waitForTimeout(100);
