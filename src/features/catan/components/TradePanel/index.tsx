@@ -12,7 +12,7 @@ export function Quantity({ value, onChange, min = 0, max, step = 1, label }: { v
   return <div className="ct-quantity"><button type="button" aria-label={`减少${label}`} disabled={value - step < min} onClick={() => onChange(value - step)}><Minus size={17} /></button><b>{value}</b><button type="button" aria-label={`增加${label}`} disabled={value + step > max} onClick={() => onChange(value + step)}><Plus size={17} /></button></div>;
 }
 export function TradePanel({ data, session, onClose }: { data: GameSnapshot; session: CatanSession; onClose: () => void }) {
-  const submit: CatanSession['submit'] = (type, payload = {}) => session.submit(type, payload, { onAccepted: onClose });
+  const { submit } = session;
   const [mode, setMode] = useState<'player' | 'bank'>('player');
   const [give, setGive] = useState(0), [want, setWant] = useState(3), [quantity, setQuantity] = useState(1), [giveQuantity, setGiveQuantity] = useState(1);
   const d = data.roomData, hand = data.self?.resources ?? [0, 0, 0, 0, 0];

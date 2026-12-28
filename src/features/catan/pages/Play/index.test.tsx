@@ -30,24 +30,35 @@ const viewSelf=()=>fireEvent.click(screen.getByRole('button',{name:'查看我的
 describe('Catan dialog completion and information persistence',()=>{
  it('keeps the same information dialog through another player and phase update',()=>{
   const {input}=setup();const {rerender}=render(<Play {...input}/>);viewSelf();
+  expect(screen.getByRole('timer')).toBeTruthy();
   const dialog=screen.getByRole('dialog',{name:'我的公开信息'}),close=within(dialog).getByRole('button',{name:'关闭面板'});
   const next=structuredClone(input.data);next.seq++;next.roomData.phaseVersion++;next.roomData.currentPlayer=next.roomData.playerOrder.find(id=>id!==next.playerId)!;next.roomData.gameStatus='roll';
   rerender(<Play {...input} data={next}/>);
   expect(screen.getByRole('dialog',{name:'我的公开信息'})).toBe(dialog);expect(within(dialog).getByRole('button',{name:'关闭面板'})).toBe(close);
+  expect(screen.queryByRole('timer')).toBeNull();
+  next.seq++;next.roomData.currentPlayer=next.playerId;rerender(<Play {...input} data={next}/>);
+  expect(screen.getByRole('timer')).toBeTruthy();expect(screen.getByRole('dialog',{name:'我的公开信息'})).toBe(dialog);
  });
- it('waits for bank trade acceptance before closing its dialog',()=>{
-  const {input,sent}=setup();render(<Play {...input}/>);
+ it('keeps bank trade open for consecutive exchanges and refreshes resources',()=>{
+  const {input,sent}=setup();input.data.self!.resources[0]=9;const {rerender}=render(<Play {...input}/>);
   fireEvent.click(screen.getByRole('button',{name:'交易'}));
   const dialog=screen.getByRole('dialog',{name:'给你的下一步，找点资源。'});fireEvent.click(within(dialog).getByRole('button',{name:'银行与港口'}));
-  fireEvent.click(within(dialog).getByRole('button',{name:'确认兑换 · 4 换 1'}));
-  expect(sent[0].type).toBe('game_bank_trade');expect(screen.getByRole('dialog')).toBe(dialog);
-  act(()=>sent[0].options!.onAccepted!());expect(screen.queryByRole('dialog')).toBeNull();
+  for(const remaining of [5,1]){
+   fireEvent.click(within(dialog).getByRole('button',{name:'确认兑换 · 4 换 1'}));
+   expect(sent.at(-1)!.type).toBe('game_bank_trade');expect(sent.at(-1)!.options?.onAccepted).toBeUndefined();expect(screen.getByRole('dialog')).toBe(dialog);
+   const next=structuredClone(input.data);next.seq++;next.self!.resources[0]=remaining;next.self!.resources[3]++;next.roomData.bank[3]--;
+   input.data=next;rerender(<Play {...input}/>);
+   expect(screen.getByRole('dialog')).toBe(dialog);expect(within(dialog).getByRole('button',{name:'给出木材'}).textContent).toContain('持有 '+remaining);
+   expect(within(dialog).getByRole('button',{name:'给出木材'}).getAttribute('aria-pressed')).toBe('true');
+  }
+  expect(within(dialog).getByRole('button',{name:'确认兑换 · 4 换 1'}).hasAttribute('disabled')).toBe(true);
+  fireEvent.click(within(dialog).getByRole('button',{name:'关闭面板'}));expect(screen.queryByRole('dialog')).toBeNull();
  });
  it('does not let a late trade result close newly opened information',()=>{
   const {input,sent}=setup();render(<Play {...input}/>);fireEvent.click(screen.getByRole('button',{name:'交易'}));
   let dialog=screen.getByRole('dialog');fireEvent.click(within(dialog).getByRole('button',{name:'向其他船员发出报价'}));
   fireEvent.click(within(dialog).getByRole('button',{name:'关闭面板'}));viewSelf();dialog=screen.getByRole('dialog');
-  act(()=>sent[0].options!.onAccepted!());expect(screen.getByRole('dialog',{name:'我的公开信息'})).toBe(dialog);
+  act(()=>sent[0].options?.onAccepted?.());expect(screen.getByRole('dialog',{name:'我的公开信息'})).toBe(dialog);
  });
  it('keeps development information while another player acts',()=>{
   const {input}=setup();input.data.roomData.currentPlayer=input.data.roomData.playerOrder.find(id=>id!==input.data.playerId)!;

@@ -6,6 +6,8 @@ const states=JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-u
 test.describe.configure({mode:'parallel'});
 function frame(key='action',seq=1) {
  const value=structuredClone(states.find(s=>s.key===key)!.view);value.seq=seq;
+ // The protocol view carries game data; sequence and identity belong to its envelope.
+ for(const key of ['schemaVersion','type','roomID','matchID','seq'])delete (value.view.catan as unknown as Record<string,unknown>)[key];
  const view=value.view.catan as unknown as CatanRoomView;
  view.roomData.currentPlayer=view.playerId;view.self!.resources=[5,2,2,2,2];view.roomData.bank=[19,19,19,19,19];
  view.roomData.portRatios=[4,4,4,4,4];view.roomData.deckCount=20;view.self!.development=[1,0,1,0,0];view.self!.newDevelopment=[0,0,0,0,0];view.self!.usedDevelopment=false;
@@ -21,7 +23,7 @@ async function open(page:Page,initial:CompositionSnapshot){
  return{
   commands,
   publish:(value:CompositionSnapshot)=>channel!.send(JSON.stringify(value)),
-  ack:(command:typeof commands[number],accepted=true)=>channel!.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:initial.roomID,matchID:initial.matchID,seq:initial.seq+1,commandID:command.commandID,accepted,message:accepted?'':'资源不足，请重新选择。'})),
+  ack:(command:typeof commands[number],accepted=true,seq=initial.seq+1)=>channel!.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:initial.roomID,matchID:initial.matchID,seq,commandID:command.commandID,accepted,message:accepted?'':'资源不足，请重新选择。'})),
  };
 }
 const geometry=(page:Page)=>page.evaluate(()=>Object.fromEntries(['.ct-board','[data-game-board-actions]','[data-game-primary-action]'].map(selector=>{const r=document.querySelector(selector)!.getBoundingClientRect();return[selector,{top:r.top,left:r.left,width:r.width,height:r.height}];})));
@@ -54,30 +56,91 @@ for(const [width,height]of [[320,568],[390,844],[1024,768],[1440,900]]){
  });
 }
 for(const [width,height]of [[390,844],[1440,900]]){
- test('Catan closes completed trade and development but retains failed input '+width,async({page})=>{
-  await page.setViewportSize({width,height});const initial=frame(),channel=await open(page,initial);
+ for(const confirmation of ['ack','snapshot']as const){
+  test('Catan player trading stays open through '+confirmation+' and peer responses '+width,async({page},info)=>{
+   await page.setViewportSize({width,height});let current=frame();const initialView=current.view.catan as unknown as CatanRoomView;
+   const self=initialView.playerId,peer=initialView.roomData.playerOrder.find(id=>id!==self)!,peerName=initialView.roomData.players[peer].displayName;
+   const channel=await open(page,current),before=await geometry(page);let count=0;
+   await page.getByRole('button',{name:width<768?'交易':'发起交易',exact:true}).click();
+   const dialog=page.getByRole('dialog',{name:'给你的下一步，找点资源。'});await dialog.evaluate(e=>e.setAttribute('data-trade-instance','retained'));
+   const publish=async(update:(view:CatanRoomView)=>void,kind?:string)=>{
+    const next=structuredClone(current);next.seq++;const view=next.view.catan as unknown as CatanRoomView;update(view);
+    if(kind){const id=view.roomData.activityLog.at(-1)?.id??0;view.roomData.activityLog.push({id:id+1,turnNumber:view.roomData.turnNumber,playerID:self,kind,target:0,message:'交易状态已更新'});}
+    const command=channel.commands.at(-1)!;
+    if(kind&&confirmation==='ack')channel.ack(command,true,next.seq);
+    channel.publish(next);
+    if(kind){await expect(page.getByRole('button',{name:view.roomData.currentPlayer===self?'结束回合':'接受报价',exact:true})).toBeEnabled();channel.ack(command,true,next.seq);}
+    await expect(dialog).toHaveAttribute('data-trade-instance','retained');await expect(dialog).toBeVisible();await stable(page,before);current=next;
+   };
+   const send=async(label:string,type:string)=>{
+    await dialog.getByRole('button',{name:label,exact:true}).click();await expect.poll(()=>channel.commands.length).toBe(++count);expect(channel.commands.at(-1)!.type).toBe(type);await expect(dialog).toBeVisible();
+   };
+   await send('向其他船员发出报价','game_offer_trade');
+   await publish(view=>{view.roomData.offer={id:71,playerID:self,give:[1,0,0,0,0],want:[0,0,0,1,0],responses:{}};},'offer_trade');
+   await expect(dialog.getByRole('button',{name:'撤回报价',exact:true})).toBeVisible();
+   await publish(view=>{view.roomData.offer!.responses[peer]=true;});
+   await expect(dialog.getByRole('button',{name:'与'+peerName+'成交',exact:true})).toBeEnabled();
+   await send('与'+peerName+'成交','game_confirm_trade');
+   await publish(view=>{view.roomData.offer=undefined;view.self!.resources[0]--;view.self!.resources[3]++;},'confirm_trade');
+   await expect(dialog.getByRole('button',{name:'给出木材',exact:true})).toContainText('持有 4');
+   await expect(dialog.getByRole('button',{name:'获得麦子',exact:true})).toHaveAttribute('aria-pressed','true');
+   await send('向其他船员发出报价','game_offer_trade');
+   await publish(view=>{view.roomData.offer={id:72,playerID:self,give:[1,0,0,0,0],want:[0,0,0,1,0],responses:{}};},'offer_trade');
+   await send('撤回报价','game_cancel_trade');await publish(view=>{view.roomData.offer=undefined;},'cancel_trade');
+   await expect(dialog.getByRole('button',{name:'向其他船员发出报价',exact:true})).toBeEnabled();
+   for(const accept of [true,false]){
+    await publish(view=>{view.roomData.currentPlayer=peer;view.roomData.offer={id:accept?73:74,playerID:peer,give:[0,0,1,0,0],want:[1,0,0,0,0],responses:{}};});
+    await expect(dialog.getByRole('heading',{name:peerName+'的报价',exact:true})).toBeVisible();
+    await expect(page.getByRole('timer')).toHaveCount(0);
+    await send(accept?'接受报价':'拒绝报价','game_respond_trade');expect(channel.commands.at(-1)!.payload).toMatchObject({catan:{respondTrade:{accept}}});
+    await publish(view=>{view.roomData.offer!.responses[self]=accept;},'respond_trade');
+    await expect(dialog.locator('.ct-trade-responses>div').filter({has:page.getByText(initialView.roomData.players[self].displayName,{exact:true})})).toContainText(accept?'接受报价':'暂不接受');
+   }
+   await publish(view=>{view.roomData.offer=undefined;view.roomData.gameStatus='roll';view.roomData.phaseVersion++;});
+   await expect(dialog.getByRole('button',{name:'向其他船员发出报价',exact:true})).toBeDisabled();
+   await page.screenshot({path:info.outputPath('retained-trade.png')});await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);await stable(page,before);
+  });
+ }
+ test('Catan keeps consecutive bank trades open and closes completed development '+width,async({page})=>{
+  await page.setViewportSize({width,height});const initial=frame(),view=initial.view.catan as unknown as CatanRoomView;view.self!.resources[0]=9;
+  const channel=await open(page,initial),before=await geometry(page);
   await page.getByRole('button',{name:width<768?'交易':'发起交易',exact:true}).click();
   let dialog=page.getByRole('dialog',{name:'给你的下一步，找点资源。'});await dialog.getByRole('button',{name:'银行与港口'}).click();
+  await dialog.evaluate(e=>e.setAttribute('data-trade-instance','retained'));
   await dialog.getByRole('button',{name:'确认兑换 · 4 换 1'}).click();await expect.poll(()=>channel.commands.length).toBe(1);await expect(dialog).toBeVisible();
   channel.ack(channel.commands[0],false);await expect(dialog).toContainText('资源不足，请重新选择。');
   await dialog.getByRole('button',{name:'确认兑换 · 4 换 1'}).click();await expect.poll(()=>channel.commands.length).toBe(2);
-  channel.ack(channel.commands[0]);await expect(dialog).toBeVisible();channel.ack(channel.commands[1]);await expect(dialog).toHaveCount(0);
+  channel.ack(channel.commands[0]);await expect(dialog).toBeVisible();channel.ack(channel.commands[1]);await expect(dialog).toBeVisible();
+  let current=initial;
+  for(const [index,remaining]of [5,1].entries()){
+   if(index){await dialog.getByRole('button',{name:'确认兑换 · 4 换 1'}).click();await expect.poll(()=>channel.commands.length).toBe(3);}
+   const next=structuredClone(current);next.seq++;const after=next.view.catan as unknown as CatanRoomView;
+   after.self!.resources[0]=remaining;after.self!.resources[3]++;after.roomData.bank[3]--;
+   const id=after.roomData.activityLog.at(-1)?.id??0;after.roomData.activityLog.push({id:id+1,turnNumber:after.roomData.turnNumber,playerID:after.playerId,kind:'bank_trade',target:0,message:'完成银行兑换'});
+   channel.publish(next);channel.ack(channel.commands.at(-1)!,true,next.seq);
+   await expect(dialog).toHaveAttribute('data-trade-instance','retained');await expect(dialog.getByRole('button',{name:'给出木材',exact:true})).toContainText('持有 '+remaining);
+   await expect(dialog.getByRole('button',{name:'给出木材',exact:true})).toHaveAttribute('aria-pressed','true');
+   await expect(dialog.getByRole('button',{name:'获得麦子',exact:true})).toHaveAttribute('aria-pressed','true');await stable(page,before);current=next;
+  }
+  await expect(dialog.getByRole('button',{name:'确认兑换 · 4 换 1'})).toBeDisabled();await dialog.getByRole('button',{name:'关闭面板',exact:true}).click();await expect(dialog).toHaveCount(0);
   await page.getByRole('button',{name:width<768?'发展卡':'查看我的发展卡',exact:true}).click();
-  dialog=page.getByRole('dialog',{name:'给手里，留一条暗线。'});await dialog.getByRole('button',{name:'打出骑士'}).click();await expect.poll(()=>channel.commands.length).toBe(3);
-  await expect(dialog).toBeVisible();channel.ack(channel.commands[2]);await expect(dialog).toHaveCount(0);
+  dialog=page.getByRole('dialog',{name:'给手里，留一条暗线。'});await dialog.getByRole('button',{name:'打出骑士'}).click();await expect.poll(()=>channel.commands.length).toBe(4);
+  await expect(dialog).toBeVisible();channel.ack(channel.commands[3],true,current.seq+1);await expect(dialog).toHaveCount(0);
  });
  test('Catan peer updates and a late own receipt preserve newly opened information '+width,async({page},info)=>{
   await page.setViewportSize({width,height});const initial=frame(),channel=await open(page,initial),view=initial.view.catan as unknown as CatanRoomView;
   const ownName=view.roomData.players[view.playerId].displayName;
+  await expect(page.getByRole('timer')).toBeVisible();
   await page.getByRole('button',{name:width<768?'交易':'发起交易',exact:true}).click();let dialog=page.getByRole('dialog');
   await dialog.getByRole('button',{name:'向其他船员发出报价'}).click();await expect.poll(()=>channel.commands.length).toBe(1);await dialog.getByRole('button',{name:'关闭面板',exact:true}).click();
   await page.getByRole('button',{name:'查看'+ownName+'的公开信息',exact:true}).click();dialog=page.getByRole('dialog',{name:ownName+'的公开信息'});
   const close=dialog.getByRole('button',{name:'关闭面板',exact:true});await close.focus();channel.ack(channel.commands[0]);
   await expect(dialog).toBeVisible();const next=frame('roll',2),peer=next.view.catan as unknown as CatanRoomView;peer.roomData.currentPlayer=peer.roomData.playerOrder.find(id=>id!==peer.playerId)!;peer.roomData.phaseVersion++;
-  channel.publish(next);await expect(dialog).toBeVisible();await expect(close).toBeFocused();await page.screenshot({path:info.outputPath('retained-info.png')});
+  channel.publish(next);await expect(dialog).toBeVisible();await expect(page.getByRole('timer')).toHaveCount(0);await expect(close).toBeFocused();await page.screenshot({path:info.outputPath('retained-info.png')});
   await close.click();await page.getByRole('button',{name:width<768?'发展卡':'查看我的发展卡',exact:true}).click();dialog=page.getByRole('dialog',{name:'给手里，留一条暗线。'});
   const after=frame('action',3),other=after.view.catan as unknown as CatanRoomView;other.roomData.currentPlayer=other.roomData.playerOrder.find(id=>id!==other.playerId)!;other.roomData.phaseVersion+=2;
-  channel.publish(after);await expect(dialog).toBeVisible();
+  channel.publish(after);await expect(dialog).toBeVisible();await expect(page.getByRole('timer')).toHaveCount(0);
+  const own=frame('action',4);channel.publish(own);await expect(page.getByRole('timer')).toBeVisible();await expect(dialog).toBeVisible();
  });
 }
 test('Catan required discard returns to the retained information panel',async({page})=>{
