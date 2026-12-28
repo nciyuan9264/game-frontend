@@ -497,7 +497,7 @@ test('War Chest replay keeps its shared heading and original SVG artwork', async
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(mobileHeading).toBeVisible();
   await expect(page.locator('.court-board')).toHaveCount(0);
-  await expect(page.locator('.battle-header')).toBeVisible();
+  await expect(page.locator('.battle-header')).toBeHidden();
   await expect(mobileHeading.getByRole('link', { name: '返回战绩' })).toBeVisible();
 });
 
