@@ -210,3 +210,7 @@
  .cc-tile-action-controls .cc-confirm { grid-row:1;grid-column:2; }
  .cc-tile-rotation { display:inline-block;margin-left:8px;color:var(--cc-muted);font-size:11px;font-weight:400; }
 }
+
+/* The live action cue occupies no extra layout row. */
+.cc-motion-announcement { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.cc-motion-owner { display:inline-block; width:7px; height:7px; margin-right:6px; border-radius:50%; vertical-align:middle; }

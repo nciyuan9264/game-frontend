@@ -9,6 +9,7 @@
     "production"
   ],
   "browserSpecs": [
+    "e2e/carcassonne-opponent-motion.spec.ts",
     "e2e/carcassonne-feature-geometry.spec.ts",
     "e2e/carcassonne-feature-live.spec.ts",
     "e2e/carcassonne-stable-board.spec.ts",
@@ -39,6 +40,7 @@
     "e2e/catan-play-feedback.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/carcassonne-opponent-motion.spec.ts",
     "e2e/carcassonne-feature-geometry.spec.ts",
     "e2e/carcassonne-stable-board.spec.ts",
     "e2e/carcassonne-meeple-compact.spec.ts",
