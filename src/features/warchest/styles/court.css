@@ -321,3 +321,5 @@
 .warchest-root.battle-app.court-battle .court-player[data-side='1'] .court-player-score {color:#c39379;}
 .warchest-root.battle-app.court-battle .court-player[data-side='0'] .court-pips>i.filled {background:#adbd94;border-color:#adbd94;}
 .warchest-root.battle-app.court-battle .court-player[data-side='1'] .court-pips>i.filled {background:#b68065;border-color:#b68065;}
+
+.warchest-root.app-shell:has(.warchest-court-viewport) {background:#0e1913;}

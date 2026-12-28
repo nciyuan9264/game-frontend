@@ -7,7 +7,9 @@ import { gameSnapshot, mockSession } from './helpers/warchest-court';
 async function measure(page: Page) {
   return page.evaluate(()=>{
     const rect=(selector:string)=>{const r=document.querySelector(selector)!.getBoundingClientRect();return{x:r.x,y:r.y,width:r.width,height:r.height};};
-    return {board:rect('[data-testid=warchest-board]'),canvas:rect('[data-testid=warchest-particles]'),stage:rect('.board-stage'),dock:rect('[data-testid=warchest-command-dock]'),
+    const canvas=document.querySelector<HTMLCanvasElement>('[data-testid=warchest-particles]')!;
+    const opaque=(canvas.getContext('2d')?.getImageData(Math.floor(canvas.width/2),Math.floor(canvas.height/2),1,1).data[3]??0)>200;
+    return {opaque,board:rect('[data-testid=warchest-board]'),canvas:rect('[data-testid=warchest-particles]'),stage:rect('.board-stage'),dock:rect('[data-testid=warchest-command-dock]'),
       overflow:document.documentElement.scrollWidth>innerWidth || document.documentElement.scrollHeight>innerHeight};
   });
 }
@@ -15,7 +17,7 @@ async function expectStable(page: Page, before: Awaited<ReturnType<typeof measur
   const after=await measure(page);
   for(const key of ['board','stage','dock'] as const)for(const prop of ['x','y','width','height'] as const)
     expect(Math.abs(after[key][prop]-before[key][prop]),`${key}.${prop}`).toBeLessThanOrEqual(1);
-  expect(after.overflow).toBe(false);
+  expect(after.overflow).toBe(false);expect(after.opaque).toBe(true);
 }
 base.describe.configure({mode:'parallel'});
 for(const browserName of ['chromium','webkit'] as const){
@@ -35,7 +37,7 @@ for(const browserName of ['chromium','webkit'] as const){
         await expect(page.locator('.court-battle')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
         const original=await measure(page);
         for(const prop of ['x','y','width','height'] as const)expect(Math.abs(original.board[prop]-original.canvas[prop])).toBeLessThanOrEqual(1);
-        expect(original.overflow).toBe(false);
+        expect(original.overflow).toBe(false);expect(original.opaque).toBe(true);
         const primary=page.locator('.commit-button');await expect(primary).toBeVisible();expect((await primary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         await page.getByRole('button',{name:'行动：移动',exact:true}).click();await expectStable(page,original);
         await page.getByRole('button',{name:'取消行动选择',exact:true}).click();await expectStable(page,original);

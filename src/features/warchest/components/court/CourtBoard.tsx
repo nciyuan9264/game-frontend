@@ -35,10 +35,14 @@ export function CourtBoard({frame,reduced,...props}:Props) {
     const shot=effect?.kind==='attack' ? createAttack(effect,frame.start,1,reduced,drawCoin) : null;
     const event=effect ? createEvent(effect,game,frame.start,1,reduced) : null;
     let raf=0,last=0,active=!document.hidden,previousPhase='';
+    let redraw=()=>{};
     const resize=()=>{
       const rect=container.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
-      element.width=Math.max(1,Math.round(rect.width*dpr));element.height=Math.max(1,Math.round(rect.height*dpr));
+      const width=Math.max(1,Math.round(rect.width*dpr)),height=Math.max(1,Math.round(rect.height*dpr));
+      const changed=element.width!==width || element.height!==height;
+      if(changed){element.width=width;element.height=height;}
       c.setTransform(element.width/390,0,0,element.height/425,0,0);
+      if(changed)redraw();
     };
     const observer=new ResizeObserver(resize);observer.observe(container);resize();
     const render=(now:number)=>{
@@ -90,8 +94,9 @@ export function CourtBoard({frame,reduced,...props}:Props) {
       c.restore();element.dataset.particleCount=String(reduced?0:shot&&age>shot.profile.hit?shot.grains.length:event?event.kind==='control'?42:event.kind==='victory'?50:30:11);
       element.dataset.motionTime=String(Math.round(age));
     };
+    redraw=()=>{cancelAnimationFrame(raf);last=0;render(performance.now());};
     const visibility=()=>{active=!document.hidden;cancelAnimationFrame(raf);if(active)raf=requestAnimationFrame(render);};
-    document.addEventListener('visibilitychange',visibility);raf=requestAnimationFrame(render);
+    document.addEventListener('visibilitychange',visibility);redraw();
     return()=>{active=false;cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);};
   },[frame,reduced,props.showCoordinates]);
   const effect=frame.effect,profile=effect?.attack&&ATTACK_PROFILES[effect.attack.attacker.kind];
