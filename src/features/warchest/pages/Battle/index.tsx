@@ -330,7 +330,7 @@ function BattleContent({
           {game.turnDeadline ? <TurnCountdown bare secondsOnly deadline={game.turnDeadline} /> : '--'}</span>}
       </header>
       {connectionNotice && <div className="battle-connection" role="status">{connectionNotice}</div>}
-      {interactive ? <div className="court-match-header" aria-label="双方军团状态">{([game.selfSide, opponentSide] as Side[]).map((side, index) => <section key={side} className={`court-player ${index ? 'opponent' : 'self'} ${game.turn === side ? 'taking-turn' : ''}`}>
+      {interactive ? <div className="court-match-header" aria-label="双方军团状态">{([game.selfSide, opponentSide] as Side[]).map((side, index) => <section key={side} data-side={side} className={`court-player ${index ? 'opponent' : 'self'} ${game.turn === side ? 'taking-turn' : ''}`}>
         <Crest side={side} size={34} /><div className="court-player-body"><div className="court-player-name"><span title={game.players[side].name}>{playerDisplayLabel(game.players[side], game.players[side].playerID)}</span><small>{side === game.selfSide ? '你' : game.players[side].ai ? 'AI' : '对手'}</small></div>
           <div className="court-player-sub">{side === 0 ? '橡木军团' : '赤隼军团'}{game.initiative === side && <><Crown size={10}/>先手</>}</div>
           <div className="court-pips" aria-label={`控制 ${playerScore(side)} 处据点`}>{Array.from({length:6},(_,i)=><i key={i} className={i<playerScore(side)?'filled':''}/>)}</div></div>

@@ -135,7 +135,7 @@ export function eventForeground(c:CanvasRenderingContext2D,s:EventScene,e:number
     const rise=out((e-150)/560),bottom=p.y+14,top=bottom-91*rise;c.save();c.globalAlpha=fade;
     path(c,[p.x-4,bottom,p.x-4,top-5],gold,2);circle(c,p.x-4,top-7,2.6);c.fillStyle=hot;c.fill();
     const wave=Math.sin(e/210)*3;
-    const g=c.createLinearGradient(p.x,top,p.x+43,top+38);g.addColorStop(0,'#547450');g.addColorStop(.4,'#264c34');g.addColorStop(1,'#1a3526');c.fillStyle=g;c.strokeStyle=gold;c.lineWidth=.9;
+    const g=c.createLinearGradient(p.x,top,p.x+43,top+38);g.addColorStop(0,s.effect.side==='enemy'?'#b6795a':'#547450');g.addColorStop(.4,s.effect.side==='enemy'?'#804733':'#264c34');g.addColorStop(1,s.effect.side==='enemy'?'#5c3428':'#1a3526');c.fillStyle=g;c.strokeStyle=gold;c.lineWidth=.9;
     c.beginPath();c.moveTo(p.x-3,top);c.bezierCurveTo(p.x+13,top-5+wave,p.x+28,top+7-wave,p.x+46,top+1);c.lineTo(p.x+37,top+18);c.lineTo(p.x+46,top+37);c.bezierCurveTo(p.x+22,top+43-wave,p.x+14,top+28+wave,p.x-3,top+34);c.closePath();c.fill();c.stroke();
     c.save();c.translate(p.x+20,top+19);path(c,[0,-10,0,10,-7,4,0,9,7,4],gold,1.2);path(c,[-7,-4,0,2,7,-4],gold,1);c.restore();
     if(age>180){c.globalAlpha=fade*.7;c.fillStyle=gold;c.font='9px Georgia';c.textAlign='center';c.fillText(`${s.effect.count||3} / VI`,p.x,p.y+60)}c.restore();
@@ -147,7 +147,7 @@ export function eventForeground(c:CanvasRenderingContext2D,s:EventScene,e:number
     const coins=s.coins;
     for(let j=0;j<coins.length;j++){
       const t=out((e-170-j*130)/490),exit=out((e-s.duration+480)/360),x=195+(j-(coins.length-1)/2)*78,y=229-28*t+exit*180;
-      c.save();c.globalAlpha=t*(1-exit);paint(c,{id:`order-${j}`,kind:coins[j],side:'you',stack:1,cell:'D4'},x,y,false,0,1.16);
+      c.save();c.globalAlpha=t*(1-exit);paint(c,{id:`order-${j}`,kind:coins[j],side:s.effect.side,stack:1,cell:'D4'},x,y,false,0,1.16);
       c.fillStyle=gold;c.font='9px Georgia,"Noto Serif SC Variable","Noto Serif SC",serif';c.textAlign='center';c.fillText(KIND[coins[j]].name,x,y+48);c.fillStyle=alpha(gold,.5);c.font='6px ui-monospace,monospace';c.fillText(`0${j+1}`,x,y+62);c.restore();
     }
   }else if(kind==='victory'){

@@ -110,6 +110,14 @@ for(const browserName of ['chromium','webkit'] as const){
       await page.getByRole('button',{name:'更多行动'}).click();await page.getByRole('dialog').getByRole('button',{name:/跳过/}).click();
       await expect(page.getByRole('button',{name:'确认行动'})).toBeVisible();await expectStable(page,original);
     });
+    test('faction colors follow the real side after a seat exchange',async({page})=>{
+      await page.setViewportSize({width:390,height:844});const snapshot=gameSnapshot();
+      snapshot.view.warchest.playerData['110'].side='falcon';snapshot.view.warchest.playerData.ai_2.side='oak';
+      await mockSession(page,snapshot);await page.goto('/game/warchest/match?roomID=warchest_layout');
+      await expect(page.locator('.court-player.self')).toHaveAttribute('data-side','1');
+      await expect(page.locator('.court-player.self .court-player-score')).toHaveCSS('color','rgb(195, 147, 121)');
+      await expect(page.locator('.court-player.opponent .court-player-score')).toHaveCSS('color','rgb(197, 210, 173)');
+    });
     test('native SVG remains playable when canvas is unavailable',async({page})=>{
       await page.setViewportSize({width:390,height:844});await page.addInitScript(()=>{HTMLCanvasElement.prototype.getContext=()=>null;});
       const transport=await mockSession(page);await page.goto('/game/warchest/match?roomID=warchest_layout');
