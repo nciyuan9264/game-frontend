@@ -2,6 +2,8 @@ import { devices, expect, test as base } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import type { CarcassonneRoomView } from '../src/api/generated/game-platform';
 
+// Parallel Vite startup resolves a large module/font graph; production retains its 15-second scene readiness budget.
+const initialSceneTimeout = process.env.PLAYWRIGHT_PRODUCTION === '1' ? 15_000 : 30_000;
 type Frame = { schemaVersion: number; type: string; roomID: string; matchID: string; seq: number; view: { carcassonne: CarcassonneRoomView } };
 const scenarios: { key: string; view: Frame }[] = JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json', import.meta.url), 'utf8')).carcassonne;
 const initial = scenarios.find(state => state.key === 'place_tile')!.view;
@@ -70,7 +72,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       });
       await page.goto(`/game/carcassonne/match?roomID=${initial.roomID}`);
       const svg = page.locator('.cc-map-viewport > svg');
-      await expect(svg.locator('.tile-art')).toHaveCount(initial.view.carcassonne.roomData.board.length);
+      await expect(svg.locator('.tile-art')).toHaveCount(initial.view.carcassonne.roomData.board.length, { timeout: initialSceneTimeout });
       await page.evaluate(() => document.fonts.ready);
       await expect(svg.locator('foreignObject')).toHaveCount(0);
       // Rasterize the same native art with this browser to catch blank SVG/paint failures.

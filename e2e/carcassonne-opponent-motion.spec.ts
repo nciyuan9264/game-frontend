@@ -6,6 +6,8 @@ import path from 'node:path';
 import type { CarcassonneRoomView } from '../src/api/generated/game-platform';
 import { installCompositionGame, type CompositionSnapshot } from './helpers/game-composition';
 
+// Parallel Vite startup resolves a large module/font graph; production retains its 15-second scene readiness budget.
+const initialSceneTimeout = process.env.PLAYWRIGHT_PRODUCTION === '1' ? 15_000 : 30_000;
 interface Frame { schemaVersion: number; type: string; seq: number; roomID: string; matchID: string; view: { carcassonne: CarcassonneRoomView } }
 async function interceptGameSocket(page: Page, frame: Frame) {
   const sockets = new Set<WebSocketRoute>();
@@ -80,7 +82,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         await page.setViewportSize({ width, height });
         const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
         const sockets = await interceptGameSocket(page, frames.before);
-        await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
+        await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible({ timeout: initialSceneTimeout }); await page.evaluate(() => document.fonts.ready);
         const before = await page.locator('.cc-map').boundingBox();
         const next = structuredClone(frames.next), actor = next.view.carcassonne.roomData.currentPlayer;
         // Profile metadata is projected; all rules, positions, actions and scores remain the engine's frame.
@@ -99,7 +101,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
         const sockets = await interceptGameSocket(page, frames.before);
         const publish = (frame: Frame) => { for (const socket of sockets) socket.send(JSON.stringify(frame)); };
-        await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
+        await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible({ timeout: initialSceneTimeout }); await page.evaluate(() => document.fonts.ready);
         const svg = page.locator('.cc-map-viewport > svg'), box = await svg.boundingBox();
         await page.mouse.move(box!.x + box!.width * .8, box!.y + box!.height / 2); await page.mouse.down();
         await page.mouse.move(box!.x + box!.width * .15, box!.y + box!.height / 2, { steps: 8 }); await page.mouse.up();
@@ -156,7 +158,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: before as unknown as CompositionSnapshot }); transport.startPlay();
       const sockets = await interceptGameSocket(page, before);
       await page.goto(`/game/carcassonne/match?roomID=${before.roomID}`);
-      await expect(page.locator('[data-board-tile]')).toHaveCount(26); await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('[data-board-tile]')).toHaveCount(26, { timeout: initialSceneTimeout }); await page.evaluate(() => document.fonts.ready);
       const svg = page.locator('.cc-map-viewport > svg'), box = await svg.boundingBox();
       await page.locator('[data-board-tile="0,0"] .tile-art').evaluate(element => { (window as unknown as { originalTerrain: Element }).originalTerrain = element; });
       await page.mouse.move(box!.x + box!.width * .8, box!.y + box!.height / 2); await page.mouse.down(); await page.mouse.move(box!.x + box!.width * .15, box!.y + box!.height / 2, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(2300);
@@ -176,7 +178,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       const sockets = await interceptGameSocket(page, frames.before);
       const publish = (frame: Frame) => { for (const socket of sockets) socket.send(JSON.stringify(frame)); };
       await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); const svg = page.locator('.cc-map-viewport > svg'), camera = () => svg.locator(':scope > g').getAttribute('transform');
-      await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle');
+      await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle', { timeout: initialSceneTimeout });
       const box = await svg.boundingBox(); await page.mouse.move(box!.x + box!.width * .8, box!.y + box!.height / 2); await page.mouse.down(); await page.mouse.move(box!.x + 20, box!.y + box!.height / 2, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(2300);
       publish(frames.tile); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion-phase', 'camera');
       await page.mouse.move(box!.x + 40, box!.y + 60); await page.mouse.down(); await page.mouse.move(box!.x + 90, box!.y + 80, { steps: 5 }); await page.waitForTimeout(2300);
