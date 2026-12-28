@@ -37,7 +37,7 @@ for (const width of [1440, 390, 320]) {
     await expect.poll(() => views.at(-1)?.self?.resources[0]).toBe(initial.self!.resources[0] - 1);
     expect(views.at(-1)?.self?.resources[1]).toBe(initial.self!.resources[1] - 1);
     expect(views.at(-1)?.playerData['preview-player'].roads).toBe(initial.playerData['preview-player'].roads + 1);
-    await page.getByRole('button', { name: '取消建造', exact: true }).click();
+    await expect(page.locator('.ct-command-top')).toBeVisible();
     await page.getByRole('button', { name: width < 768 ? '交易' : '发起交易', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
@@ -48,6 +48,8 @@ for (const width of [1440, 390, 320]) {
     await page.getByRole('button', { name: /确认兑换/ }).click();
     await expect.poll(() => views.at(-1)?.self?.resources[4]).toBe(before.self!.resources[4] - ratio);
     expect(views.at(-1)?.self?.resources[0]).toBe(before.self!.resources[0] + 1);
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByRole('button', { name: '给出矿石', exact: true })).toContainText('持有 ' + (before.self!.resources[4] - ratio));
     await page.getByRole('button', { name: '关闭面板', exact: true }).click();
     await page.getByRole('button', { name: '购买发展卡', exact: true }).click();
     const cardsBefore = views.at(-1)!.playerData['preview-player'].developmentCount;
@@ -104,6 +106,7 @@ test('Catan player quote waits for a real AI response and confirms only one trad
   await page.getByRole('button', { name: '增加给出数量', exact: true }).click();
   await page.getByRole('button', { name: '向其他船员发出报价', exact: true }).click();
   await expect.poll(() => !!views.at(-1)?.roomData.offer).toBe(true);
+  await expect(page.getByRole('dialog')).toBeVisible();
   expect(views.at(-1)?.self?.resources).toEqual(initial.self!.resources);
   const recipient = initial.roomData.players[placement.playerID].displayName;
   await expect(page.getByRole('button', { name: `与${recipient}成交`, exact: true })).toBeEnabled({ timeout: 15000 });
@@ -113,4 +116,6 @@ test('Catan player quote waits for a real AI response and confirms only one trad
   await expect.poll(() => views.at(-1)?.self?.resources[4]).toBe(initial.self!.resources[4] - 2);
   expect(views.at(-1)?.self?.resources[resource]).toBe(initial.self!.resources[resource] + 1);
   expect(views.at(-1)?.roomData.offer).toBeFalsy();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('button', { name: '给出矿石', exact: true })).toContainText('持有 ' + (initial.self!.resources[4] - 2));
 });
