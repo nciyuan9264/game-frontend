@@ -16,6 +16,18 @@ async function open(page:Page,style:'b'|'c',value=initial()){
  return{commands,publish:(frame:CompositionSnapshot)=>socket!.send(JSON.stringify(frame)),ack:(command:typeof commands[number],accepted=true)=>socket!.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:value.roomID,matchID:value.matchID,seq:value.seq+1,commandID:command.commandID,accepted,message:accepted?'':'这次操作未完成，请重试'}))};
 }
 const geometry=(page:Page)=>page.evaluate(()=>Object.fromEntries(['[data-game-match-topbar-row]','.sn-table','.sn-hand-panel','[data-game-match-actions]','.sn-action-panel [data-game-primary-action]'].flatMap(selector=>{const e=document.querySelector(selector);if(!e)return[];const r=e.getBoundingClientRect();return[[selector,{x:r.x,y:r.y,width:r.width,height:r.height}]];})));
+async function readableCardNumbers(page:Page){
+ const samples=await page.locator('.sn-number-three-digits .sn-card-number').evaluateAll(nodes=>nodes.map(node=>{const number=node.getBoundingClientRect(),card=node.closest('.sn-number-card')!.getBoundingClientRect();return{text:node.textContent,left:number.left-card.left,right:card.right-number.right};}));
+ expect(samples.length).toBeGreaterThan(0);for(const sample of samples){expect(sample.left,sample.text+' left').toBeGreaterThanOrEqual(1);expect(sample.right,sample.text+' right').toBeGreaterThanOrEqual(1);}
+}
+async function readableRowCosts(page:Page){
+ const contrast=await page.locator('.sn-row-cost b,.sn-row-id b').evaluateAll(nodes=>{
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const context=canvas.getContext('2d')!;
+  const luminance=(color:string)=>{context.fillStyle=color;context.fillRect(0,0,1,1);const rgb=Array.from(context.getImageData(0,0,1,1).data).slice(0,3).map(channel=>{const value=channel/255;return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;});return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722;};
+  return nodes.map(node=>{const foreground=luminance(getComputedStyle(node).color),background=luminance(getComputedStyle(node.closest('.sn-table-row')!).backgroundColor);return(Math.max(foreground,background)+.05)/(Math.min(foreground,background)+.05);});
+ });
+ expect(contrast).toHaveLength(8);for(const value of contrast)expect(value).toBeGreaterThanOrEqual(4.5);
+}
 async function stable(page:Page,before:Awaited<ReturnType<typeof geometry>>){const after=await geometry(page);for(const [selector,rect]of Object.entries(after))for(const key of ['x','y','width','height']as const)expect(Math.abs(rect[key]-before[selector][key]),selector+'.'+key).toBeLessThanOrEqual(1);}
 function resolved(value:CompositionSnapshot,card:number){const next=structuredClone(value);next.seq++;const d=next.view.sixnimmt as unknown as SixNimmtRoomView,ids=d.roomData.playerOrder,low=card===7;
  const selections=[{playerID:ids[0],card},{playerID:ids[1],card:44},{playerID:ids[2],card:87},{playerID:ids[3],card:101}].sort((a,b)=>a.card-b.card);const placements=low?[{playerID:ids[0],card:7,rowIndex:3,kind:'low',collectedCards:[102,103],penalty:2},{playerID:ids[1],card:44,rowIndex:0,kind:'sixth',collectedCards:[24,25,26,28,30],penalty:8}]:card===36?[{playerID:ids[0],card:36,rowIndex:0,kind:'sixth',collectedCards:[24,25,26,28,30],penalty:8},{playerID:ids[1],card:44,rowIndex:0,kind:'place',collectedCards:[],penalty:0}]:[{playerID:ids[1],card:44,rowIndex:0,kind:'sixth',collectedCards:[24,25,26,28,30],penalty:8},{playerID:ids[0],card:65,rowIndex:1,kind:'place',collectedCards:[],penalty:0}];
@@ -29,8 +41,15 @@ for(const style of ['b','c']as const){
   expect(before['[data-game-match-topbar-row]'].height).toBe(width<768?57:72);if(width<768)expect(before['[data-game-match-actions]'].height).toBe(83);
   await expect(page.locator('.sn-table-row')).toHaveCount(4);for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});
   await expect.poll(()=>page.getByTestId('sixnimmt-play').evaluate(e=>e.scrollHeight-e.clientHeight)).toBeLessThanOrEqual(1);await expect(page.getByRole('button',{name:'选择手牌',exact:true}).first()).toBeInViewport({ratio:1});
-  await page.getByRole('button',{name:'选择手牌 36',exact:true}).click();await stable(page,before);await page.getByRole('button',{name:'切换对局风格',exact:true}).click();await page.getByRole('button',{name:style==='b'?/C · 牧场派对/:/B · 霓虹竞技场/}).click();
+  await readableCardNumbers(page);await page.getByRole('button',{name:'选择手牌 36',exact:true}).click();await stable(page,before);await page.getByRole('button',{name:'切换对局风格',exact:true}).click();await page.getByRole('button',{name:style==='b'?/C · 牧场派对/:/B · 霓虹竞技场/}).click();
   await expect(page.getByRole('button',{name:'选择手牌 36',exact:true})).toHaveAttribute('aria-pressed','true');await stable(page,before);await page.screenshot({path:info.outputPath('style-switch.png')});
+ });
+ for(const [width,height]of [[320,568],[390,641],[390,844]])test('Six Nimmt '+style+' safe area '+width+'×'+height,async({page},info)=>{
+  await page.setViewportSize({width,height});const value=initial(10),layout=value.view.sixnimmt as unknown as SixNimmtRoomView;layout.roomData.turnNo=1;layout.privateData.hand.push(55);layout.privateData.legalCards=[...layout.privateData.hand];await open(page,style,value);
+  await page.addStyleTag({content:'[data-game-match-actions] > .sn-mobile-dock {padding-bottom:calc(var(--game-match-control-gap) + 34px)!important;}'});
+  await expect.poll(()=>page.locator('[data-game-match-actions]').evaluate(node=>node.getBoundingClientRect().height)).toBe(height<=640?103:107);
+  const before=await geometry(page);for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});await readableCardNumbers(page);
+  await page.getByRole('button',{name:'选择手牌 36',exact:true}).click();await stable(page,before);await page.getByRole('button',{name:'切换对局风格',exact:true}).click();await page.getByRole('button',{name:style==='b'?/C · 牧场派对/:/B · 霓虹竞技场/}).click();await stable(page,before);await expect(page.getByRole('button',{name:'锁定 36',exact:true}).first()).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('safe-area.png')});
  });
  test('Six Nimmt '+style+' lock privacy and peer updates',async({page})=>{
   await page.setViewportSize({width:390,height:844});const value=initial(),d=value.view.sixnimmt as unknown as SixNimmtRoomView,channel=await open(page,style,value),before=await geometry(page);
@@ -50,7 +69,7 @@ for(const style of ['b','c']as const){
  });
  test('Six Nimmt '+style+' human low card selects the exact server row cost',async({page})=>{
   await page.setViewportSize({width:320,height:568});const value=initial(),channel=await open(page,style,value),before=await geometry(page),choice=resolved(value,7);choice.seq=2;const c=choice.view.sixnimmt as unknown as SixNimmtRoomView;c.roomData.gameStatus='chooseRow';c.roomData.turnNo=2;c.roomData.pendingChoice={playerID:c.playerId,card:7,rowPenalties:[8,3,3,2]};c.roomData.rows=structuredClone((value.view.sixnimmt as unknown as SixNimmtRoomView).roomData.rows);c.roomData.lastResolution!.placements=[];c.roomData.lastResolution!.complete=false;channel.publish(choice);
-  await expect(page.locator('.sn-motion-canvas')).toHaveAttribute('data-flights','0');for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});await page.getByRole('button',{name:'收取 D 行，2 牛头',exact:true}).click();await expect(page.getByRole('button',{name:'确认 D 行',exact:true})).toBeEnabled();await stable(page,before);
+  await expect(page.locator('.sn-motion-canvas')).toHaveAttribute('data-flights','0');for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});await readableRowCosts(page);await page.getByRole('button',{name:'收取 D 行，2 牛头',exact:true}).click();await readableRowCosts(page);await expect(page.getByRole('button',{name:'确认 D 行',exact:true})).toBeEnabled();await stable(page,before);
   await page.getByRole('button',{name:'确认 D 行',exact:true}).click();await expect.poll(()=>channel.commands.length).toBe(1);expect(channel.commands[0].payload).toMatchObject({sixnimmt:{chooseRow:{rowIndex:3}}});const end=resolved(value,7);end.seq=3;channel.publish(end);channel.ack(channel.commands[0]);await expect(page.locator('.sn-motion-notice')).toContainText('+2');await stable(page,before);
  });
  test('Six Nimmt '+style+' reduced motion preserves final outcomes without particles',async({page})=>{

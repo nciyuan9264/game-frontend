@@ -1,7 +1,7 @@
 import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -29,7 +29,7 @@ import { Bull, PlayerAvatar } from '../../components/AppShell';
 import {
   BullScore,
   CardBack,
-  NumberCard,
+  NumberCard as GameNumberCard,
 } from '../../components/Card';
 import { Dialog } from '../../components/Dialog';
 import type { SixNimmtSession } from '../../hooks/useSixNimmtSession';
@@ -45,6 +45,11 @@ import {
   type GameSnapshot,
 } from '../../model/session';
 import { Results } from '../Results';
+
+function NumberCard(props: ComponentProps<typeof GameNumberCard>) {
+  const className = [props.className, props.value >= 100 ? 'sn-number-three-digits' : ''].filter(Boolean).join(' ');
+  return <GameNumberCard {...props} className={className} />;
+}
 
 function useCountdown(deadline?: string) {
   const [now, setNow] = useState(Date.now());
@@ -137,7 +142,7 @@ function Table({
   const previewRow = selectedCard != null && isSelecting(data)
     ? targetRow(data.roomData.rows.map(row => row.cards), selectedCard)
     : -2;
-  return <section className={`sn-table ${choosing ? 'choosing' : ''}`}>
+  return <section className={`sn-table ${choosing ? 'sn-choosing-row' : ''}`}>
     <header><span><Grid2X2 size={15} />公共牌桌
       <small>4 行 · 每行最多 5 张</small></span>
       <span>第 6 张，收走前 5 张 <Bull size={14} /></span></header>
@@ -148,11 +153,12 @@ function Table({
       const chosen = selectedRow === row.index;
       return <button type="button" key={row.index}
         data-sn-row={row.index}
+        data-click-sound="false"
         className={[
           'sn-table-row',
           row.cards.length === 5 ? 'full' : '',
-          predicted ? 'predicted' : '',
-          chosen ? 'chosen' : '',
+          predicted ? 'sn-row-predicted' : '',
+          chosen ? 'sn-row-selected' : '',
           active?.placement.rowIndex === row.index ? 'sn-animated-row' : '',
         ].filter(Boolean).join(' ')}
         disabled={!choosing}
@@ -167,9 +173,7 @@ function Table({
           </span>)}
           <span className="sn-sixth-slot"><b>6</b><small>收牛</small></span>
         </span>
-        <span className="sn-row-cost"><Bull size={15} /><b>{cost}</b>
-          <small>{choosing ? chosen ? '已选择' : '收行代价'
-            : predicted ? '当前预计' : row.cards.length === 5 ? '满行警戒' : '行内牛头'}</small></span>
+        <span className="sn-row-cost" title={`本行 ${cost} 牛头`}><Bull size={15} /><b>{cost}</b></span>
         {chosen && <Check className="sn-row-check" size={13} />}
       </button>;
     })}</div>
@@ -273,7 +277,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       <Effects ref={motion.effects} style={style} reduced={motion.reduced} />
       {phase === 'revealing' && <RevealDialog data={data} countdown={revealCountdown} style={style} />}
       {panel === 'style' && <Dialog title="对局风格" onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
-        <p>风格选择只影响本机显示。</p><div className="sn-style-options">{(['b', 'c'] as const).map(option => <button type="button" key={option} className={'sn-style-option sn-style-' + option} aria-pressed={style === option} onClick={() => chooseStyle(option)}><Palette size={25} /><b>{styleNames[option]}</b><span>{option === 'b' ? '滑动手牌 · 霓虹拖尾与能量粒子' : '全量手牌 · 弹跳落牌与牧场纸屑'}</span>{style === option && <Check size={18} />}</button>)}</div>
+        <p>风格选择只影响本机显示。</p><div className="sn-style-options">{(['b', 'c'] as const).map(option => <button type="button" key={option} className={'sn-style-option sn-style-' + option} aria-pressed={style === option} onClick={() => chooseStyle(option)}><Palette size={25} /><b>{styleNames[option]}</b><span>{option === 'b' ? '滑动手牌 · 霓虹拖尾与能量粒子' : '牧场卡牌 · 弹跳落牌与牧场纸屑'}</span>{style === option && <Check size={18} />}</button>)}</div>
       </Dialog>}
 {panel === 'scores' && <Dialog title="记分板 · 牛头越少越好"
       onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
