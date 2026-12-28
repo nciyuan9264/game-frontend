@@ -17,6 +17,8 @@ const readWorkers = name => {
 };
 const browserWorkers = readWorkers('GAME_RELEASE_BROWSER_WORKERS');
 const productionWorkers = readWorkers('GAME_RELEASE_PRODUCTION_WORKERS');
+const browserRetries = Number(process.env.GAME_RELEASE_BROWSER_RETRIES || '0');
+if (!Number.isInteger(browserRetries) || browserRetries < 0 || browserRetries > 1) throw new Error('GAME_RELEASE_BROWSER_RETRIES must be 0 or 1.');
 const output = mkdtempSync(path.join(tmpdir(), 'gamebus-frontend-release-'));
 const checks = [];
 const active = new Set();
@@ -59,10 +61,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 200));
   }
   if (!ready) throw new Error('Production preview did not become ready.');
-  console.log('Browser workers: development=' + browserWorkers + ', production=' + productionWorkers);
+  console.log('Browser workers: development=' + browserWorkers + ', production=' + productionWorkers + ', retries=' + browserRetries);
   await Promise.all([
-    run('browser', 'pnpm', ['exec', 'playwright', 'test', ...config.browserSpecs, '--workers=' + browserWorkers, '--reporter=line', '--output=' + path.join(output, 'browser-results')]),
-    run('production', 'pnpm', ['exec', 'playwright', 'test', ...config.productionSpecs, '--workers=' + productionWorkers, '--reporter=line', '--output=' + path.join(output, 'production-results')],
+    run('browser', 'pnpm', ['exec', 'playwright', 'test', ...config.browserSpecs, '--workers=' + browserWorkers, '--reporter=line', '--retries=' + browserRetries, '--output=' + path.join(output, 'browser-results')]),
+    run('production', 'pnpm', ['exec', 'playwright', 'test', ...config.productionSpecs, '--workers=' + productionWorkers, '--reporter=line', '--retries=' + browserRetries, '--output=' + path.join(output, 'production-results')],
       { ...process.env, PLAYWRIGHT_PRODUCTION: '1', REGRESSION_FRONTEND_URL: previewURL }),
   ]);
   if (git('status', '--porcelain') || git('rev-parse', 'HEAD^{tree}') !== tree) throw new Error('Source changed while checks ran.');
