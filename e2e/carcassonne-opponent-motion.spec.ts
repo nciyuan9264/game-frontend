@@ -56,6 +56,24 @@ for (const browserName of ['chromium', 'webkit'] as const) {
     try { await use(await context.newPage()); } finally { await browser.close(); }
   } });
   test.describe(`${browserName} confirmed opponent motion`, () => {
+    for (const [width, height] of [[320, 568], [390, 844]]) {
+      test(`long identities cannot move the board on a player switch ${width}`, async ({ page }) => {
+        await page.setViewportSize({ width, height });
+        const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
+        const sockets = new Set<WebSocketRoute>(); await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(frames.before)); socket.onMessage(() => {}); });
+        await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
+        const before = await page.locator('.cc-map').boundingBox();
+        const next = structuredClone(frames.next), actor = next.view.carcassonne.roomData.currentPlayer;
+        // Profile metadata is projected; all rules, positions, actions and scores remain the engine's frame.
+        next.view.carcassonne.roomData.players[actor].displayName = '连续建筑师名字用于验证玩家切换时的固定几何'.repeat(3);
+        for (const socket of sockets) socket.send(JSON.stringify(next));
+        await expect(page.locator('.cc-turn-line > span').first()).toContainText('连续建筑师名字');
+        await expect(page.locator('.cc-turn-line > span').first()).toHaveAttribute('title', /连续建筑师名字/);
+        const after = await page.locator('.cc-map').boundingBox();
+        for (const property of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(after![property] - before![property])).toBeLessThanOrEqual(1);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      });
+    }
     for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
       test(`camera, tile and meeple flow while frames stay fixed ${width}×${height}`, async ({ page }, info) => {
         await page.setViewportSize({ width, height }); const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
@@ -150,6 +168,13 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       publish(frames.next); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle');
       await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange')); });
       await page.waitForTimeout(400); expect(await camera()).toBe(manuallyMoved);
+      // Make the next genuine placement offscreen; a readable placement intentionally needs no pan.
+      for (let drag = 0; drag < 2; drag++) {
+        await page.mouse.move(box!.x + box!.width * .9, box!.y + box!.height / 2); await page.mouse.down();
+        await page.mouse.move(box!.x + box!.width * .1, box!.y + box!.height / 2, { steps: 8 }); await page.mouse.up();
+        await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+      }
+      await page.waitForTimeout(2300);
       publish(frames.nextPlacement); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion-phase', 'camera');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.reload(); await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle'); const reducedCamera = await camera();
