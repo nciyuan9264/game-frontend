@@ -60,13 +60,36 @@ for(const [width,height] of [[320,568],[390,844],[767,844],[768,844],[1440,900],
     await page.getByRole('button',{name:'创建 Continental',exact:true}).click();await stable('company selection');
     await page.getByRole('button',{name:'确认创建公司',exact:true}).click();await stable('pending confirmation');
     await expect(canvas).toHaveAttribute('data-acquire-motion','idle');
+    // Sample in the page's RAF while the effect is active; driver round trips
+    // for the geometry checks can outlast the short founding animation.
+    await page.evaluate(()=>{
+      type Sample={pixels:number;frames:number;phases:string[];elapsedMs:number};
+      const target=window as unknown as {acquireFoundCanvasSample:Promise<Sample>};
+      target.acquireFoundCanvasSample=new Promise(resolve=>{
+        const started=performance.now(),phases:string[]=[];let request=0,frames=0,settled=false;
+        const finish=(pixels:number)=>{if(settled)return;settled=true;cancelAnimationFrame(request);clearTimeout(timeout);resolve({pixels,frames,phases,elapsedMs:performance.now()-started})};
+        const timeout=window.setTimeout(()=>finish(0),10000);
+        const sample=()=>{
+          const element=document.querySelector<HTMLCanvasElement>('[data-acquire-effects]'),phase=element?.getAttribute('data-acquire-motion')||'missing';
+          if(phases.at(-1)!==phase)phases.push(phase);
+          if(phase==='found'&&element&&element.width&&element.height){
+            frames++;const data=element.getContext('2d')!.getImageData(0,0,element.width,element.height).data;let pixels=0;
+            for(let i=3;i<data.length;i+=4)if(data[i])pixels++;
+            if(pixels>50){finish(pixels);return}
+          }
+          request=requestAnimationFrame(sample);
+        };
+        request=requestAnimationFrame(sample);
+      });
+    });
     await publish(page,frame('buyStock',3));
     await expect(canvas).toHaveAttribute('data-acquire-motion','found');
     await expect.poll(async()=>Number(await canvas.getAttribute('data-acquire-particle-count')||0)).toBeGreaterThan(0);
     await stable('founder impact');
     const overlay=await canvas.boundingBox(),viewport=await page.locator('[data-game-match-viewport]').boundingBox();
     for(const key of ['x','y','width','height'] as const)expect(Math.abs(overlay![key]-viewport![key])).toBeLessThanOrEqual(1);
-    const pixels=await canvas.evaluate(c=>{const e=c as HTMLCanvasElement,data=e.getContext('2d')!.getImageData(0,0,e.width,e.height).data;let visible=0;for(let i=3;i<data.length;i+=4)if(data[i])visible++;return visible});
+    const sample=await page.evaluate(()=>(window as unknown as {acquireFoundCanvasSample:Promise<{pixels:number;frames:number;phases:string[];elapsedMs:number}>}).acquireFoundCanvasSample),pixels=sample.pixels;
+    await info.attach('found-canvas-sample.json',{body:JSON.stringify(sample),contentType:'application/json'});
     expect(pixels).toBeGreaterThan(50);await page.screenshot({path:info.outputPath(`acquire-found-${width}.png`)});
     await expect(page.getByRole('button',{name:'确认购买',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'关闭面板',exact:true}).click();

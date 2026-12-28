@@ -92,11 +92,16 @@ for (const browserName of ['chromium', 'webkit'] as const) {
         const samples: string[] = []; const sample = () => { const e = document.querySelector('.cc-map-viewport')!, r = e.getBoundingClientRect(); samples.push(JSON.stringify([r.x, r.y, r.width, r.height, e.querySelector('svg > g')?.getAttribute('transform')])); if (samples.length < 120) requestAnimationFrame(sample); else resolve(samples); }; requestAnimationFrame(sample);
       }));
       expect(new Set(idle).size).toBe(1);
-      await page.getByRole('button', { name: '放大地图', exact: true }).tap(); camera = (await measure()).camera; await stable('user zoom');
+      const beforeZoom = camera;
+      await page.getByRole('button', { name: '放大地图', exact: true }).tap();
+      await expect.poll(async () => (await measure()).camera).not.toBe(beforeZoom);
+      camera = (await measure()).camera; await stable('user zoom');
       const box = await svg.boundingBox();
+      const beforePan = camera;
       await svg.dispatchEvent('pointerdown', { pointerId: 1, clientX: box!.x + 24, clientY: box!.y + 24 });
       await svg.dispatchEvent('pointermove', { pointerId: 1, clientX: box!.x + 54, clientY: box!.y + 44 });
       await svg.dispatchEvent('pointerup', { pointerId: 1, clientX: box!.x + 54, clientY: box!.y + 44 });
+      await expect.poll(async () => (await measure()).camera).not.toBe(beforePan);
       camera = (await measure()).camera; await stable('user pan');
       const candidate = page.getByRole('button', { name: '地图候选 A', exact: true });
       for (let i = 0; i < 4 && !await candidate.count(); i++) { await page.getByRole('button', { name: '顺时针旋转地块', exact: true }).tap(); await stable('rotate'); }
