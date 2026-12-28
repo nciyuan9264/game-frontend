@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import states from '@/features/dev-preview/game-ui-states.json';
-import { boardFocusCamera, collectBoardMotions, smoothBoardMotion, type BoardMotionSnapshot } from './board-motion';
+import { boardFocusCamera, boardMinimumZoom, collectBoardMotions, smoothBoardMotion, type BoardMotionSnapshot } from './board-motion';
 
 function snapshot(key: string, seq: number): BoardMotionSnapshot {
   const frame = states.carcassonne.find(value => value.key === key)!.view, view = frame.view.carcassonne;
   return { observation: { matchID: 'test-match', seq, selfID: 'preview-player', currentPlayer: view.roomData.currentPlayer, actions: view.roomData.activityLog, live: true }, tiles: view.roomData.board, claims: view.roomData.claims };
 }
 describe('confirmed Carcassonne board motion', () => {
+  it('allows an overview well below placement size and lowers the floor for large maps', () => {
+    expect(boardMinimumZoom(1)).toBe(.1);
+    expect(boardMinimumZoom(.05)).toBe(.025);
+    expect(boardMinimumZoom(.001)).toBe(.005);
+  });
   it('keeps the plugin action order and finds a scored meeple from its placement turn', () => {
     const events = collectBoardMotions(snapshot('place_tile', 1), snapshot('place_meeple', 2));
     expect(events.map(event => [event.id, event.kind, event.owner])).toEqual([[1, 'tile', 'preview-player'], [2, 'meeple', 'preview-player'], [3, 'tile', 'ai_001']]);

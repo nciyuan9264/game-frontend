@@ -13,6 +13,8 @@ export const boardTileKey = (tile: Pick<Tile, 'x' | 'y'>) => `${tile.x},${tile.y
 export const boardClaimKey = (tile: Pick<Tile, 'x' | 'y'>, feature: string, owner: string) => `${boardTileKey(tile)}|${feature}|${owner}`;
 export const BOARD_MOTION = { tile: 560, meeple: 480, hold: 320, receipt: 1800, manualPause: 2200, maxQueue: 4 };
 export const smoothBoardMotion = (progress: number) => { const t = Math.max(0, Math.min(1, progress)); return t * t * (3 - 2 * t); };
+/** The viewing limit is independent of the default 48px placement scale. */
+export const boardMinimumZoom = (fitScale: number) => Math.max(.005, Math.min(.1, fitScale * .5));
 
 /** Animate confirmed actions, never preview choices or an initial/reconnected history. */
 export function collectBoardMotions(before: BoardMotionSnapshot, after: BoardMotionSnapshot): BoardMotionEvent[] {

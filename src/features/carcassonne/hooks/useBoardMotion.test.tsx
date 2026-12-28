@@ -5,6 +5,15 @@ import { useBoardMotion } from './useBoardMotion';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 describe('painted Carcassonne motion clock', () => {
+  it('zooms below placement scale and never zooms inward when the limit changes', () => {
+    const view = states.carcassonne.find(value => value.key === 'turn_result')!.view.view.carcassonne;
+    const input = { tiles: view.roomData.board, claims: view.roomData.claims, size: { width: 360, height: 280 }, fit: { x: 36, y: 36, scale: 1 }, minimumScale: .1 };
+    const { result, rerender } = renderHook(props => useBoardMotion(props), { initialProps: input });
+    act(() => result.current.zoom(.05)); expect(result.current.view.scale).toBe(.1);
+    rerender({ ...input, minimumScale: .2 });
+    act(() => result.current.zoom(.8)); expect(result.current.view.scale).toBe(.1);
+    act(() => result.current.zoom(1.25)); expect(result.current.view.scale).toBe(.125);
+  });
   it('hands control to the displayed camera before a pending animation update can move the touch point', () => {
     vi.useFakeTimers(); let id = 0; const callbacks = new Map<number, FrameRequestCallback>();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callbacks.set(++id, callback); return id; });
