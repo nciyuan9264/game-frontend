@@ -110,7 +110,7 @@ export function useBoardMotion(input: { tiles: Tile[]; claims: CarcassonneClaim[
   const endGesture = useCallback(() => { gestures.current = Math.max(0, gestures.current - 1); manualUntil.current = performance.now() + BOARD_MOTION.manualPause; }, []);
   useLayoutEffect(() => { if (input.previewKey) manual(paintedCamera.current); }, [input.previewKey, manual]);
   const zoom = useCallback((factor: number, rendered?: BoardCamera) => { manual(rendered); const data = latest.current, value = cameraRef.current ?? data.fit;
-    writeCamera({ ...value, scale: Math.max(Math.max(.1, data.minimumScale), Math.min(7, value.scale * factor)) }); }, [manual, writeCamera]);
+    writeCamera({ ...value, scale: Math.max(Math.min(value.scale, data.minimumScale), Math.min(7, value.scale * factor)) }); }, [manual, writeCamera]);
   const pan = useCallback((dx: number, dy: number) => { manual(); const value = cameraRef.current ?? latest.current.fit;
     writeCamera({ ...value, x: value.x - dx / value.scale, y: value.y - dy / value.scale }); }, [manual, writeCamera]);
   const fitToMap = useCallback((rendered?: BoardCamera) => { manual(rendered); manualUntil.current = 0; const data = latest.current, from = cameraRef.current ?? data.fit;

@@ -37,9 +37,9 @@ afterEach(() => {
   for (const method of ['setPointerCapture', 'releasePointerCapture', 'hasPointerCapture']) Reflect.deleteProperty(SVGElement.prototype, method);
 });
 
-function board() {
+function board(minTileSize = 0) {
   const onPick = vi.fn();
-  render(<Board tiles={view.roomData.board} claims={view.roomData.claims} order={view.roomData.playerOrder} options={[option]} onPick={onPick} />);
+  render(<Board tiles={view.roomData.board} claims={view.roomData.claims} order={view.roomData.playerOrder} options={[option]} onPick={onPick} minTileSize={minTileSize} />);
   const map = screen.getByRole('img', { name: '地图地块和可放置位置' });
   const candidate = screen.getByRole('button', { name: '地图候选 A' });
   hitTest.mockReturnValue(candidate);
@@ -47,6 +47,16 @@ function board() {
 }
 
 describe('Carcassonne map activation', () => {
+  it('allows a mobile pinch below placement size without choosing a tile', () => {
+    const { map, onPick } = board(48);
+    fireEvent.pointerDown(map, { pointerId: 1, clientX: 20, clientY: 20 });
+    fireEvent.pointerDown(map, { pointerId: 2, clientX: 220, clientY: 20 });
+    fireEvent.pointerMove(map, { pointerId: 2, clientX: 30, clientY: 20 });
+    fireEvent.pointerUp(map, { pointerId: 2, clientX: 30, clientY: 20 });
+    fireEvent.pointerUp(map, { pointerId: 1, clientX: 20, clientY: 20 });
+    const scale = Number(map.querySelector(':scope > g')!.getAttribute('transform')!.match(/scale\(([^)]+)\)/)![1]);
+    expect(scale).toBeCloseTo(.1); expect(scale).toBeLessThan(48 / 72); expect(onPick).not.toHaveBeenCalled();
+  });
   it('selects once on pointer release and ignores the following pointer click', () => {
     const { map, candidate, onPick } = board();
     fireEvent.pointerDown(map, { pointerId: 1, clientX: 20, clientY: 20 });

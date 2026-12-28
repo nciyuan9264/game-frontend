@@ -6,7 +6,7 @@ import { COLORS, type Tile, type Feature } from '../../model/types';
 import { tileFeatures } from '../../model/catalog';
 import { boardMeeplePlacement } from '../../model/geometry';
 import { useBoardMotion } from '../../hooks/useBoardMotion';
-import { BOARD_MOTION, boardClaimKey, boardTileKey, type BoardObservation } from '../../model/board-motion';
+import { BOARD_MOTION, boardClaimKey, boardMinimumZoom, boardTileKey, type BoardObservation } from '../../model/board-motion';
 
 const MapTileArt = memo(TileArt), MapFeatureTint = memo(FeatureTint), MapMeeple = memo(Meeple);
 const BoardMeeple = memo(function BoardMeeple({ tile, feature, owner, order, preview = false, opacity = 1, offset = 0, scale = 1 }: { tile: Tile; feature: Feature; owner: string; order: string[]; preview?: boolean; opacity?: number; offset?: number; scale?: number }) {
@@ -37,11 +37,13 @@ export function Board({ tiles, claims, order, options = [], selected, highlight,
   const all = tiles.concat(options, selected ? [selected] : []);
   const minX = Math.min(...all.map(tile => tile.x), -1), maxX = Math.max(...all.map(tile => tile.x), 1);
   const minY = Math.min(...all.map(tile => tile.y), -1), maxY = Math.max(...all.map(tile => tile.y), 1);
-  const minimumScale = minTileSize / 72;
-  const fitScale = Math.max(.01, minimumScale, Math.min(Math.max(1,size.width-32)/((maxX-minX+1)*72), Math.max(1,size.height-32)/((maxY-minY+1)*72),1.8));
+  const placementScale = minTileSize / 72;
+  const naturalFitScale = Math.min(Math.max(1,size.width-32)/((maxX-minX+1)*72), Math.max(1,size.height-32)/((maxY-minY+1)*72),1.8);
+  const fitScale = Math.max(.01, placementScale, naturalFitScale);
+  const minimumScale = boardMinimumZoom(naturalFitScale);
   const fit = { x:(minX+maxX+1)*36, y:(minY+maxY+1)*36, scale:fitScale };
   if(focusTile){fit.x=focusTile.x*72+36;fit.y=focusTile.y*72+36;}
-  else if(fitScale===minimumScale&&options[0]){fit.x=options[0].x*72+36;fit.y=options[0].y*72+36;}
+  else if(fitScale===placementScale&&options[0]){fit.x=options[0].x*72+36;fit.y=options[0].y*72+36;}
   const motion = useBoardMotion({ tiles, claims, observation, size, fit, minimumScale,
     previewKey: previewClaim ? boardClaimKey(previewClaim.tile, previewClaim.feature.id, previewClaim.owner) : undefined });
   const { view, zoom, pan } = motion;
@@ -73,7 +75,7 @@ export function Board({ tiles, claims, order, options = [], selected, highlight,
   }, []);
   const label = (index: number) => index < 26 ? String.fromCharCode(65 + index) : String(index + 1);
   return <section {...props} className={`cc-map ${className}`} aria-label={props['aria-label'] ?? '拼城地图'} data-carcassonne-motion={motion.frame.active?.kind ?? 'idle'} data-carcassonne-motion-phase={motion.phase}>
-    <div className="cc-map-toolbar"><span title={cueLabel} style={{ color: cue ? 'var(--cc-ink, #365442)' : undefined }}>{cue && <i className="cc-motion-owner" style={{ background: cueColor }} aria-hidden="true" />}{cueLabel ?? `${tiles.length} 块地 · 拖动查看`}</span><nav><button type="button" aria-label="缩小地图" disabled={minTileSize > 0 && view.scale <= minimumScale + .001} onClick={() => zoom(.8, view)}><Minus size={17} /></button><button type="button" aria-label="适应地图" onClick={() => motion.fitToMap(view)}><Focus size={17} /></button><button type="button" aria-label="放大地图" onClick={() => zoom(1.25, view)}><Plus size={17} /></button></nav></div>
+    <div className="cc-map-toolbar"><span title={cueLabel} style={{ color: cue ? 'var(--cc-ink, #365442)' : undefined }}>{cue && <i className="cc-motion-owner" style={{ background: cueColor }} aria-hidden="true" />}{cueLabel ?? `${tiles.length} 块地 · 拖动查看`}</span><nav><button type="button" aria-label="缩小地图" disabled={view.scale <= minimumScale + .000001} onClick={() => zoom(.8, view)}><Minus size={17} /></button><button type="button" aria-label="适应地图" onClick={() => motion.fitToMap(view)}><Focus size={17} /></button><button type="button" aria-label="放大地图" onClick={() => zoom(1.25, view)}><Plus size={17} /></button></nav></div>
     <span className="cc-motion-announcement" role="status" aria-live="polite">{cueLabel}</span>
     <div ref={container} className="cc-map-viewport"><svg viewBox={`0 0 ${Math.max(1,size.width)} ${Math.max(1,size.height)}`} aria-label="地图地块和可放置位置" role="img" onWheel={event => { event.preventDefault(); if (event.ctrlKey) zoom(event.deltaY < 0 ? 1.08 : .92); else pan(-event.deltaX,-event.deltaY); }}
       onPointerDown={event => { if (!pointers.current.has(event.pointerId)) motion.beginGesture(view); const point = { x: event.clientX, y: event.clientY }; if (!pointers.current.size) drag.current = { moved: false, distance: 0 }; pointers.current.set(event.pointerId, point); if (pointers.current.size > 1) drag.current.moved = true; event.currentTarget.setPointerCapture(event.pointerId); }}
