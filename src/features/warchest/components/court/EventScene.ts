@@ -67,7 +67,7 @@ export function eventDetail(s:EventScene){
   if(s.kind==='control')return `控制 +1 · ${f.count??0} / 6 据点`;
   if(s.kind==='recruit')return `${name} · 新币进入弃币区`;
   if(s.kind==='round')return `第 ${f.round??0} 轮 · ${f.reshuffled?'弃币回袋，再抽':'抽取'} ${f.count??0} 枚军令`;
-  return '六处据点，胜负已定';
+  return (f.count??0)>=6 ? '六处据点，胜负已定' : '胜负已定，战场归于胜者';
 }
 export function eventCamera(c:CanvasRenderingContext2D,s:EventScene,e:number){
   if(s.reduced)return;
@@ -152,7 +152,7 @@ export function eventForeground(c:CanvasRenderingContext2D,s:EventScene,e:number
     }
   }else if(kind==='victory'){
     c.save();c.globalAlpha=fade;wreath(c,195,222,83,out((e-250)/840));crown(c,195,210,65+7*out(e/900),intro);
-    c.fillStyle=hot;c.font='26px Georgia';c.textAlign='center';c.fillText('VI',195,276);c.fillStyle=alpha(gold,.75);c.font='6px ui-monospace,monospace';c.fillText('HONOUR · COURAGE · VICTORY',195,300);c.restore();
+    c.fillStyle=hot;c.font='26px Georgia';c.textAlign='center';c.fillText(['0','I','II','III','IV','V','VI'][s.effect.count??0]??String(s.effect.count??0),195,276);c.fillStyle=alpha(gold,.75);c.font='6px ui-monospace,monospace';c.fillText('HONOUR · COURAGE · VICTORY',195,300);c.restore();
   }
   // Deliberate event signatures: rising motes for a banner, leaf gold for victory,
   // forging sparks for stacking, and a focused landing burst for deployment.

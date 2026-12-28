@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import fixtures from '../../../../../e2e/fixtures/warchest-authority.json';
+import {readFileSync} from 'node:fs';
+const fixtures=JSON.parse(readFileSync('e2e/fixtures/warchest-authority.json','utf8')) as Record<string,unknown[]>;
 import { toBattleGame } from '../../selectors';
 import type { WarChestRoomView } from '@/api/generated/game-platform';
+import {createEvent,eventDetail} from './EventScene';
 import { confirmedEffects, dispatchText, sceneGame } from './transitions';
 const game=(value:unknown)=>toBattleGame((value as {view:{warchest:WarChestRoomView}}).view.warchest);
 describe('server-confirmed Court presentation',()=>{
@@ -16,6 +18,12 @@ describe('server-confirmed Court presentation',()=>{
   });
   it('keeps the last control, coronation and result in order',()=>{
     const [before,next]=fixtures.victory.map(game);const effects=confirmedEffects(before,next);expect(effects.at(-1)?.kind).toBe('victory');expect(effects[0].kind).toBe('control');
+  });
+  it('does not claim six sites when a player resigns early',()=>{
+    const before=game(fixtures.deploy[0]);const victory=game(fixtures.victory[1]);
+    const next={...before,phase:'end' as const,winner:before.selfSide,log:[{...victory.log[0],id:1,event:{...victory.log[0].event!,action:'resign' as NonNullable<typeof victory.log[0]['event']>['action']}}]};
+    const effect=confirmedEffects(before,next).find(e=>e.kind==='victory')!;expect(effect.count).toBe(2);
+    const scene=createEvent(effect,sceneGame(next),0,1,false)!;expect(eventDetail(scene)).not.toContain('六处据点');
   });
   it('does not replay identical views or batches after reconnect',()=>{
     const [before,next]=fixtures.attack.map(game);expect(confirmedEffects(next,next)).toEqual([]);

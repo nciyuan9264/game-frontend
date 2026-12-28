@@ -131,8 +131,8 @@ for(const browserName of ['chromium','webkit'] as const){
     test('undeployed unit information is reachable and survives opposing updates',async({page})=>{
       await page.setViewportSize({width:320,height:568});const snapshot=gameSnapshot(),transport=await mockSession(page,snapshot);
       await page.goto('/game/warchest/match?roomID=warchest_layout');await expect(page.getByTestId('warchest-particles')).toBeVisible();
-      const original=await measure(page);await page.getByTestId('hand-1').click();
-      await page.getByRole('button',{name:'打开对局菜单',exact:true}).click();await page.getByRole('button',{name:'查看选中兵种情报',exact:true}).click();
+      const original=await measure(page);await expect(page.locator('.court-player.opponent .court-player-name>span')).toHaveText('渡鸦');await page.getByTestId('hand-1').click();
+      await page.getByRole('button',{name:'打开对局菜单',exact:true}).click();await expect(page.getByText('先手标记',{exact:true})).toBeVisible();await page.getByRole('button',{name:'查看选中兵种情报',exact:true}).click();
       const dialog=page.getByRole('dialog',{name:'长枪兵',exact:true});await expect(dialog).toBeVisible();
       const next=structuredClone(snapshot);next.seq++;next.view.warchest.roomData.activityLog.push({...next.view.warchest.roomData.activityLog[0],id:9});
       transport.send(next);await expect(dialog).toBeVisible();await expectStable(page,original);

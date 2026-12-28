@@ -15,7 +15,7 @@ export const CEREMONIES: Record<CeremonyKind,{title:string;en:string;duration:nu
   control:{title:'战旗升起',en:'STANDARD RAISED',duration:2060,impact:460},
   recruit:{title:'新兵应召',en:'ANSWER THE CALL',duration:1740,impact:530},
   round:{title:'军令已至',en:'ORDERS FROM THE CROWN',duration:1970,impact:430},
-  victory:{title:'王庭加冕',en:'THE FIELD IS YOURS',duration:3200,impact:680},
+  victory:{title:'王庭加冕',en:'VICTORY & HONOUR',duration:3200,impact:680},
 };
 export const isCeremony = (kind:string): kind is CeremonyKind => kind in CEREMONIES;
 export function effectDuration(effect:Effect, reduced=false) {

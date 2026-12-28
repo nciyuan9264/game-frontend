@@ -259,7 +259,7 @@ function BattleContent({
       return;
     }
     if (!targets.includes(key)) {
-      setNotice('请选择棋盘上高亮的服务端合法目标。');
+      setNotice('请选择棋盘上高亮的目标。');
       return;
     }
     const nextKeys = [...selectedKeys, key];
@@ -278,7 +278,7 @@ function BattleContent({
     action: value,
     active: action === value,
     enabled: actions.has(value) && canInput,
-    reason: actions.has(value) ? ACTION_HINTS[value] : '当前权威快照没有这种合法行动。',
+    reason: actions.has(value) ? ACTION_HINTS[value] : '当前无法执行这种行动。',
     onChoose: chooseAction,
   });
   const pendingLabels: Record<string,string> = {
@@ -310,7 +310,7 @@ function BattleContent({
     <GameMatchViewport className={interactive ? 'warchest-court-viewport' : ''} topbar={mobileHeading ?? <GameMatchTopbar
         onBack={() => onLeave?.()}
         backLabel="退出对局"
-        kicker={`房间 ${roomID} · ROUND ${game.round}`}
+        kicker={interactive ? 'WAR CHEST · 王庭对弈' : `房间 ${roomID} · ROUND ${game.round}`}
         title={roomName}
         status={!end && myTurn && game.turnDeadline
           ? <TurnCountdown bare secondsOnly deadline={game.turnDeadline} />
@@ -333,7 +333,7 @@ function BattleContent({
       </header>
       {connectionNotice && <div className="battle-connection" role="status">{connectionNotice}</div>}
       {interactive ? <div className="court-match-header" aria-label="双方军团状态">{([game.selfSide, opponentSide] as Side[]).map((side, index) => <section key={side} data-side={side} className={`court-player ${index ? 'opponent' : 'self'} ${game.turn === side ? 'taking-turn' : ''}`}>
-        <Crest side={side} size={34} /><div className="court-player-body"><div className="court-player-name"><span title={game.players[side].name}>{playerDisplayLabel(game.players[side], game.players[side].playerID)}</span><small>{side === game.selfSide ? '你' : game.players[side].ai ? 'AI' : '对手'}</small></div>
+        <Crest side={side} size={34} /><div className="court-player-body"><div className="court-player-name"><span title={game.players[side].name}>{game.players[side].name}</span><small>{side === game.selfSide ? '你' : game.players[side].ai ? 'AI' : '对手'}</small></div>
           <div className="court-player-sub">{side === 0 ? '橡木军团' : '赤隼军团'}{game.initiative === side && <><Crown size={10}/>先手</>}</div>
           <div className="court-pips" aria-label={`控制 ${playerScore(side)} 处据点`}>{Array.from({length:6},(_,i)=><i key={i} className={i<playerScore(side)?'filled':''}/>)}</div></div>
         <strong className="court-player-score"><RollingNumber value={playerScore(side)}/><small>/ 6</small></strong></section>)}</div>
@@ -388,7 +388,7 @@ function BattleContent({
 
       {(!end || resolving || frame.game !== game) && interactive && <section className={`command-dock ${plan ? 'has-preview' : ''} ${pendingOwnDecision ? 'has-continuation' : ''} ${defensive ? 'guard-pending' : ''}`}
         aria-label="指令操作区" data-testid="warchest-command-dock"><div className="hand-panel"><div className="small-heading">
-          <b>{pendingOwnDecision ? '追加决策' : '你的指令'} <span>{self.hand.length} / 3</span></b>
+          <b>{pendingOwnDecision ? '追加决策' : '你的军令'} <span>{self.hand.length} / 3</span></b>
           <button type="button" onClick={() => setPanel('bag')}><Backpack size={14} />{self.bagCount}<ChevronRight size={12} /></button></div>
           {pendingOwnDecision ? <div className="continuation-card"><div><Layers size={15} /><b>{game.pending?.kind === 'guard' ? '防护选择' : game.pending?.kind === 'priest' ? '追加军令' : '追加调遣'}</b></div>
             <p>{pendingCopy}</p>{actions.has('finish') && <button className="text-button" type="button"
@@ -433,7 +433,7 @@ function BattleContent({
           return <button key={value} type="button" disabled={!actions.has(value) || !canInput} onClick={() => {
             setPanel(undefined); chooseAction(value);
           }}><span><Icon size={21} /></span><div><b>{ACTION_NAMES[value]}</b>
-            <p>{actions.has(value) ? ACTION_HINTS[value] : '当前权威快照没有这种合法行动。'}</p></div>
+            <p>{actions.has(value) ? ACTION_HINTS[value] : '当前无法执行这种行动。'}</p></div>
             <ChevronRight size={18} /></button>;
         })}</div></Modal>}{panel === 'recruit' && <Modal title="为下一轮，招募援军。" eyebrow="RECRUIT A UNIT"
         onClose={() => { setPanel(undefined); clearChoice(); }} footer={<button className="button primary full"
@@ -481,7 +481,7 @@ function BattleContent({
           ['04', '放完 6 枚控制标记即胜', '无需消灭所有敌军，也不用等待本轮结束。'],
         ].map(([number, title, copy]) => <div key={number}><span>{number}</span><section>
           <h3>{title}</h3><p>{copy}</p></section></div>)}</div><SourceLink /></Modal>}{panel === 'menu' && <Modal title="战场设置" eyebrow="FIELD OPTIONS"
-        onClose={() => setPanel(undefined)}>{interactive && <button className="button secondary full court-intelligence" type="button" onClick={() => setPanel('unit')}><Info size={18}/>查看选中兵种情报<ChevronRight size={16}/></button>}<div className="preference-row"><div><h3>显示棋盘坐标</h3>
+        onClose={() => setPanel(undefined)}>{interactive && <button className="button secondary full court-intelligence" type="button" onClick={() => setPanel('unit')}><Info size={18}/>查看选中兵种情报<ChevronRight size={16}/></button>}{interactive && <div className="preference-row"><div><h3>先手标记</h3><p>{playerDisplayLabel(game.players[game.initiative], game.players[game.initiative].playerID)} 持有</p></div><Crown size={20}/></div>}<div className="preference-row"><div><h3>显示棋盘坐标</h3>
           <p>便于识别目标与阅读战报</p></div><button role="switch" type="button" aria-checked={showCoordinates}
             className={`switch ${showCoordinates ? 'on' : ''}`} onClick={() => setShowCoordinates(value => !value)}><span /></button></div>
         <div className="preference-row"><div><h3>减少战场动效</h3><p>直接呈现服务端最新局面</p></div>
