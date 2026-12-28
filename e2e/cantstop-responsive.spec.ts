@@ -1,4 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import type { ResultCardResp } from '../src/api/generated/game-platform';
 import { expectMobileFinalResultLayout } from './helpers';
 
 const roomID = 'cantstop_vfw7hms8fza5';
@@ -26,6 +27,9 @@ const ai = {
 };
 
 async function mockPublic(page: Page) {
+  await page.route('**/pam-api/platform/auth/acquisition-survey*', route => route.fulfill({
+    json: { status_code: 0, message: 'ok', data: { completed: true, options: [] } },
+  }));
   await page.route('**/pam-api/platform/auth/profile', route => route.fulfill({
     json: {
       status_code: 0,
@@ -225,6 +229,28 @@ function gameSnapshot(status: 'choose' | 'end' = 'choose') {
 async function mockGameSession(page: Page, snapshot = gameSnapshot()) {
   const commands: string[] = [];
   await mockPublic(page);
+  await page.route(`**/pam-api/platform/history/matches/${matchID}/result-card?**`, route => {
+    const view = snapshot.view.cantstop, result = view.result;
+    if (!result) return route.fulfill({ status: 404, json: { status_code: 404, message: '对局尚未结束，战绩尚未生成', data: null } });
+    const response: ResultCardResp = {
+      status_code: 200,
+      message: 'ok',
+      data: {
+        game_type: 'cantstop',
+        started_at: '2026-10-28T00:00:00Z',
+        ended_at: '2026-10-28T00:18:00Z',
+        duration_seconds: 1080,
+        players: view.roomData.playerOrder.map(id => {
+          const player = view.roomData.players[id];
+          return { display_name: player.displayName, seat_index: player.seatIndex, is_ai: player.ai,
+            final_score: view.playerData[id]?.claimedColumns.length ?? 0,
+            final_stocks: 0, final_rank: id === result.winnerID ? 1 : 2,
+            is_winner: id === result.winnerID, is_self: id === view.playerId };
+        }),
+      },
+    };
+    return route.fulfill({ json: response });
+  });
   await page.route(`**/pam-api/platform/rooms/${roomID}?**`, route => route.fulfill({
     json: {
       status_code: 0,
