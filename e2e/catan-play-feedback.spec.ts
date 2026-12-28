@@ -30,6 +30,27 @@ const geometry=(page:Page)=>page.evaluate(()=>Object.fromEntries(['.ct-board','.
 async function stable(page:Page,before:Awaited<ReturnType<typeof geometry>>){
  const after=await geometry(page);for(const [selector,rect]of Object.entries(after))for(const key of ['top','left','width','height']as const)expect(Math.abs(rect[key]-before[selector][key]),selector+'.'+key).toBeLessThanOrEqual(1);
 }
+for(const [width,height,count]of [[320,568,1],[320,568,2],[320,568,3],[360,800,3],[390,844,1],[390,844,2],[390,844,3],[1024,768,3],[1440,900,1],[1440,900,2],[1440,900,3]]){
+ test('Catan theft choices remain visible '+width+'×'+height+' opponents='+count,async({page},info)=>{
+  await page.setViewportSize({width,height});const initial=frame('steal'),view=initial.view.catan as unknown as CatanRoomView;
+  view.roomData.victims=view.roomData.playerOrder.filter(id=>id!==view.playerId).slice(0,count);
+  for(const id of view.roomData.victims)view.roomData.players[id].displayName+=' · 一位昵称很长的船员';
+  const channel=await open(page,initial),before=await geometry(page),choices=page.locator('.ct-victim-actions>button');
+  await expect(choices).toHaveCount(count);await expect(page.getByRole('button',{name:'选择一位相邻对手',exact:true})).toHaveCount(0);
+  const row=await page.locator('[data-game-primary-action]').boundingBox();expect(row!.height).toBe(44);
+  for(const choice of await choices.all()){await expect(choice).toBeEnabled();await expect(choice).toBeInViewport({ratio:1});expect((await choice.boundingBox())!.height).toBe(44);}
+  const boxes=await choices.evaluateAll(nodes=>nodes.map(node=>node.getBoundingClientRect().top));for(const top of boxes)expect(Math.abs(top-boxes[0])).toBeLessThanOrEqual(1);
+  const noScroll=async()=>expect(await page.locator('[data-game-action-body]').evaluate(node=>node.scrollHeight-node.clientHeight)).toBeLessThanOrEqual(1);await noScroll();
+  await page.screenshot({path:info.outputPath('visible-theft-choices.png')});await choices.last().click();await expect.poll(()=>channel.commands.length).toBe(1);
+  expect(channel.commands[0].type).toBe('game_steal');expect(channel.commands[0].payload).toMatchObject({catan:{steal:{playerID:view.roomData.victims.at(-1)}}});
+  for(const choice of await choices.all())await expect(choice).toBeDisabled();await stable(page,before);
+  channel.ack(channel.commands[0],false);await expect(page.locator('.ct-action-panel')).toContainText('资源不足，请重新选择。');await noScroll();
+  for(const choice of await choices.all())await expect(choice).toBeEnabled();await choices.last().click();await expect.poll(()=>channel.commands.length).toBe(2);
+  const next=structuredClone(initial);next.seq++;const after=next.view.catan as unknown as CatanRoomView;after.roomData.gameStatus='action';after.roomData.victims=[];after.roomData.phaseVersion++;after.self!.resources[0]++;
+  after.roomData.activityLog.push({id:(after.roomData.activityLog.at(-1)?.id??0)+1,kind:'steal',target:0,playerID:after.playerId,turnNumber:after.roomData.turnNumber,message:'随机拿取1张资源'});
+  channel.publish(next);channel.ack(channel.commands[1]);await expect(page.locator('.ct-victim-actions')).toHaveCount(0);await expect(page.getByRole('button',{name:'结束回合',exact:true})).toBeEnabled();await stable(page,before);
+ });
+}
 for(const [width,height]of [[320,568],[390,844],[1024,768],[1440,900]]){
  test('Catan compact resources and authoritative dice at '+width+'×'+height,async({page},info)=>{
   await page.setViewportSize({width,height});const initial=frame('roll'),channel=await open(page,initial),before=await geometry(page);

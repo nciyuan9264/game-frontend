@@ -28,6 +28,14 @@ function setup(){
 }
 const viewSelf=()=>fireEvent.click(screen.getByRole('button',{name:'查看我的公开信息'}));
 describe('Catan dialog completion and information persistence',()=>{
+ it('uses the fixed action row for legal opponents and submits the chosen identity',()=>{
+  const {input,sent}=setup();input.data.roomData.gameStatus='steal';input.data.roomData.victims=input.data.roomData.playerOrder.filter(id=>id!==input.data.playerId);
+  const {container}=render(<Play {...input}/>),primary=container.querySelector('[data-game-primary-action]') as HTMLElement;
+  expect(screen.queryByRole('button',{name:'选择一位相邻对手'})).toBeNull();
+  for(const id of input.data.roomData.victims){const name='随机拿取'+input.data.roomData.players[id].displayName+'的 1 张资源';expect(within(primary).getByRole('button',{name})).toBeTruthy();}
+  const id=input.data.roomData.victims.at(-1)!;fireEvent.click(within(primary).getByRole('button',{name:'随机拿取'+input.data.roomData.players[id].displayName+'的 1 张资源'}));
+  expect(sent[0].type).toBe('game_steal');expect(sent[0].payload).toEqual({playerID:id});
+ });
  it('explains the use of every development card, including unavailable ones',()=>{
   const {input}=setup();render(<Play {...input}/>);fireEvent.click(screen.getByRole('button',{name:'发展卡'}));
   const dialog=screen.getByRole('dialog');
