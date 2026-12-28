@@ -54,6 +54,7 @@ for (const width of [320,390,1440]) test(`guard choice, pending and next player 
   runtime.send(metadata); await expect(page.locator('[data-ll-hand] button[aria-pressed="true"]')).toHaveCount(1); await stable(page,before);
   if (width < 768) await page.getByRole('button',{name:'打出卫兵',exact:true}).click();
   const choices = width < 768 ? page.getByRole('dialog',{name:'写下你的选择'}) : page.locator('[data-game-board-actions]');
+  await expect(choices.locator('.ll-action-title + h2 > small')).toHaveCSS('font-size','12px');
   await choices.getByRole('button',{name:/静候者/}).click();
   await choices.locator('.ll-guesses').getByRole('button',{name:/9\s*公主/}).click(); await stable(page,before);
   if (width < 768) await choices.getByRole('button',{name:'确认打出卫兵',exact:true}).click();
