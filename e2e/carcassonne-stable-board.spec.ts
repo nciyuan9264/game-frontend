@@ -15,11 +15,21 @@ function frameFor(key: string, seq: number) {
 }
 
 for (const browserName of ['chromium', 'webkit'] as const) {
-  const test = base.extend({ page: async ({ playwright, baseURL }, use) => {
+  const test = base.extend({ page: async ({ playwright, baseURL }, use, info) => {
     const browser = await playwright[browserName].launch(browserName === 'webkit' && process.env.WEBKIT_EXECUTABLE_PATH ? { executablePath: process.env.WEBKIT_EXECUTABLE_PATH } : {});
     const context = await browser.newContext({ baseURL, serviceWorkers:'block', reducedMotion:'reduce', hasTouch: true, isMobile: true, deviceScaleFactor: 1,
       userAgent: browserName === 'webkit' ? devices['iPhone 13'].userAgent : devices['Pixel 5'].userAgent });
-    try { await use(await context.newPage()); } finally { await browser.close(); }
+    const page = await context.newPage(), diagnostics = { console: [] as string[], pageErrors: [] as string[], responses: [] as { url: string; status: number }[], failedRequests: [] as { url: string; error: string | null }[] };
+    page.on('console', message => diagnostics.console.push(`[${message.type()}] ${message.text()}`));
+    page.on('pageerror', error => diagnostics.pageErrors.push(error.message));
+    page.on('response', response => diagnostics.responses.push({ url: response.url(), status: response.status() }));
+    page.on('requestfailed', request => diagnostics.failedRequests.push({ url: request.url(), error: request.failure()?.errorText ?? null }));
+    try { await use(page); } finally {
+      if (info.status !== info.expectedStatus) {
+        await info.attach('browser-network-console.json', { body: JSON.stringify(diagnostics, null, 2), contentType: 'application/json' });
+      }
+      await browser.close();
+    }
   } });
   test.describe(`${browserName} Carcassonne stable board`, () => {
   for (const [width, height] of [[320, 568], [360, 800], [390, 844], [390, 640], [390, 430]]) {
@@ -27,6 +37,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       await page.setViewportSize({ width, height });
       const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(({ frame }) => {
+        const NativeWebSocket = window.WebSocket;
         let current: FixtureSocket;
         let pending: string | undefined;
         class FixtureSocket {
@@ -39,7 +50,11 @@ for (const browserName of ['chromium', 'webkit'] as const) {
           send(message: string) { const command = JSON.parse(message); if (command.commandID) pending = command.commandID; }
           close() { this.readyState = 3; this.onclose?.(new CloseEvent('close', { code: 1000, wasClean: true })); }
         }
-        window.WebSocket = FixtureSocket as unknown as typeof WebSocket;
+        window.WebSocket = new Proxy(NativeWebSocket, { construct(Target, args) {
+          const url = new URL(String(args[0]), location.href);
+          if (url.pathname !== '/ws' || url.searchParams.get('roomID') !== frame.roomID || url.searchParams.get('matchID') !== frame.matchID) return Reflect.construct(Target, args);
+          return new FixtureSocket();
+        } });
         (window as unknown as { publishCarcassonneFrame: (value: typeof frame) => void }).publishCarcassonneFrame = value => {
           if (pending) { current.onmessage?.(new MessageEvent('message', { data: JSON.stringify({ schemaVersion: 2, type: 'COMMAND_RESULT', roomID: value.roomID, matchID: value.matchID, seq: value.seq, commandID: pending, accepted: true }) })); pending = undefined; }
           current.onmessage?.(new MessageEvent('message', { data: JSON.stringify(value) }));

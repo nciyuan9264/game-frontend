@@ -1,4 +1,4 @@
-import { devices, expect, test as base, type WebSocketRoute } from '@playwright/test';
+import { devices, expect, test as base, type Page, type WebSocketRoute } from '@playwright/test';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,6 +7,15 @@ import type { CarcassonneRoomView } from '../src/api/generated/game-platform';
 import { installCompositionGame, type CompositionSnapshot } from './helpers/game-composition';
 
 interface Frame { schemaVersion: number; type: string; seq: number; roomID: string; matchID: string; view: { carcassonne: CarcassonneRoomView } }
+async function interceptGameSocket(page: Page, frame: Frame) {
+  const sockets = new Set<WebSocketRoute>();
+  await page.routeWebSocket('**', socket => {
+    const url = new URL(socket.url());
+    if (url.pathname !== '/ws' || url.searchParams.get('roomID') !== frame.roomID || url.searchParams.get('matchID') !== frame.matchID) { socket.connectToServer(); return; }
+    sockets.add(socket); socket.send(JSON.stringify(frame)); socket.onMessage(() => {}); socket.onClose(() => sockets.delete(socket));
+  });
+  return sockets;
+}
 let frames: { before: Frame; tile: Frame; meeple: Frame; next: Frame; nextPlacement: Frame }, server: ChildProcess, directory: string;
 base.describe.configure({ mode: 'parallel' });
 base.beforeAll(async () => {
@@ -53,14 +62,24 @@ for (const browserName of ['chromium', 'webkit'] as const) {
   const test = base.extend({ page: async ({ playwright, baseURL }, use, info) => {
     const browser = await playwright[browserName].launch(browserName === 'webkit' && process.env.WEBKIT_EXECUTABLE_PATH ? { executablePath: process.env.WEBKIT_EXECUTABLE_PATH } : {});
     const context = await browser.newContext({ baseURL, serviceWorkers:'block', recordVideo:process.env.CARCASSONNE_RECORD_VIDEO==='1'?{dir:info.outputPath('video'),size:{width:390,height:844}}:undefined, hasTouch: true, isMobile: true, deviceScaleFactor: 1, reducedMotion: 'no-preference', userAgent: browserName === 'webkit' ? devices['iPhone 13'].userAgent : devices['Pixel 5'].userAgent });
-    try { await use(await context.newPage()); } finally { await browser.close(); }
+    const page = await context.newPage(), diagnostics = { console: [] as string[], pageErrors: [] as string[], responses: [] as { url: string; status: number }[], failedRequests: [] as { url: string; error: string | null }[] };
+    page.on('console', message => diagnostics.console.push(`[${message.type()}] ${message.text()}`));
+    page.on('pageerror', error => diagnostics.pageErrors.push(error.message));
+    page.on('response', response => diagnostics.responses.push({ url: response.url(), status: response.status() }));
+    page.on('requestfailed', request => diagnostics.failedRequests.push({ url: request.url(), error: request.failure()?.errorText ?? null }));
+    try { await use(page); } finally {
+      if (info.status !== info.expectedStatus) {
+        await info.attach('browser-network-console.json', { body: JSON.stringify(diagnostics, null, 2), contentType: 'application/json' });
+      }
+      await browser.close();
+    }
   } });
   test.describe(`${browserName} confirmed opponent motion`, () => {
     for (const [width, height] of [[320, 568], [390, 844]]) {
       test(`long identities cannot move the board on a player switch ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
-        const sockets = new Set<WebSocketRoute>(); await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(frames.before)); socket.onMessage(() => {}); });
+        const sockets = await interceptGameSocket(page, frames.before);
         await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
         const before = await page.locator('.cc-map').boundingBox();
         const next = structuredClone(frames.next), actor = next.view.carcassonne.roomData.currentPlayer;
@@ -78,8 +97,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       test(`camera, tile and meeple flow while frames stay fixed ${width}×${height}`, async ({ page }, info) => {
         await page.setViewportSize({ width, height }); const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
         const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
-        const sockets = new Set<WebSocketRoute>();
-        await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(frames.before)); socket.onMessage(() => {}); socket.onClose(() => sockets.delete(socket)); });
+        const sockets = await interceptGameSocket(page, frames.before);
         const publish = (frame: Frame) => { for (const socket of sockets) socket.send(JSON.stringify(frame)); };
         await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); await expect(page.locator('.cc-map')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
         const svg = page.locator('.cc-map-viewport > svg'), box = await svg.boundingBox();
@@ -136,7 +154,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
       const wrap = (view: CarcassonneRoomView & { roomID: string; matchID: string; seq: number }): Frame => ({ schemaVersion: 2, type: 'ROOM_SYNC', roomID: view.roomID, matchID: view.matchID, seq: view.seq, view: { carcassonne: { ...view, playerId: observer } } });
       const before = wrap(fixtures.play), after = wrap(fixtures.meeple), scored = wrap(fixtures.round);
       const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: before as unknown as CompositionSnapshot }); transport.startPlay();
-      const sockets = new Set<WebSocketRoute>(); await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(before)); socket.onMessage(() => {}); });
+      const sockets = await interceptGameSocket(page, before);
       await page.goto(`/game/carcassonne/match?roomID=${before.roomID}`);
       await expect(page.locator('[data-board-tile]')).toHaveCount(26); await page.evaluate(() => document.fonts.ready);
       const svg = page.locator('.cc-map-viewport > svg'), box = await svg.boundingBox();
@@ -155,7 +173,7 @@ for (const browserName of ['chromium', 'webkit'] as const) {
     test('hand control, hidden pages and reduced motion settle without replaying history', async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       const transport = await installCompositionGame(page, 'carcassonne', { playSnapshot: frames.before as unknown as CompositionSnapshot }); transport.startPlay();
-      const sockets = new Set<WebSocketRoute>(); await page.routeWebSocket('**', socket => { sockets.add(socket); socket.send(JSON.stringify(frames.before)); socket.onMessage(() => {}); socket.onClose(()=>sockets.delete(socket)); });
+      const sockets = await interceptGameSocket(page, frames.before);
       const publish = (frame: Frame) => { for (const socket of sockets) socket.send(JSON.stringify(frame)); };
       await page.goto(`/game/carcassonne/match?roomID=${frames.before.roomID}`); const svg = page.locator('.cc-map-viewport > svg'), camera = () => svg.locator(':scope > g').getAttribute('transform');
       await expect(page.locator('.cc-map')).toHaveAttribute('data-carcassonne-motion', 'idle');
