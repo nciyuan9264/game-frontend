@@ -9,7 +9,15 @@ function frame(key:string,seq:number){
   message.seq=seq;if(message.view.acquire.playerId!=='preview-player'){message.view.acquire.playerId='preview-player';message.view.acquire.playerData=structuredClone(state.replay.playersData['preview-player']);}
   return message;
 }
-async function prepare(page:Page,initial:ReturnType<typeof frame>){
+async function prepare(page:Page,initial:ReturnType<typeof frame>,controlledClock=false){
+  if(controlledClock){const time=Date.now();await page.clock.install({time});await page.clock.pauseAt(time+60_000);}
+  const nativeFrameCancellation=()=>{
+    const cancel=window.cancelAnimationFrame.bind(window);
+    // Browsers permit cleanup to cancel both kinds of numeric handle. The mock
+    // throws before clearTimeout can run; retain the native no-op in this case.
+    window.cancelAnimationFrame=id=>{try{cancel(id);}catch(error){if(!(error instanceof Error)||error.message!=='Cannot clear timer: timer created with setTimeout() but cleared with cancelAnimationFrame()')throw error;}};
+  };
+  if(controlledClock)await page.addInitScript(nativeFrameCancellation);
   await page.addInitScript(({initial})=>{
     let socket:FixtureSocket,pending:string|undefined;
     let submissions=0;
@@ -39,7 +47,10 @@ async function prepare(page:Page,initial:ReturnType<typeof frame>){
     return route.fulfill({contentType:'application/json',body:JSON.stringify({status_code:0,message:'ok',data})});
   });
   await page.goto('/game/acquire/match?roomID='+initial.roomID);
-  await expect(page.locator('[data-acquire-board]')).toBeVisible();await page.evaluate(()=>document.fonts.ready);
+  if(controlledClock)await page.evaluate(nativeFrameCancellation);
+  if(controlledClock)await expect.poll(async()=>{await page.clock.runFor(50);return page.locator('[data-acquire-board]').isVisible();}).toBe(true);
+  else await expect(page.locator('[data-acquire-board]')).toBeVisible();
+  await page.evaluate(()=>document.fonts.ready);if(controlledClock)await page.clock.runFor(100);
 }
 const publish=(page:Page,value:unknown)=>page.evaluate(value=>(window as unknown as {publishAcquireFrame:(value:unknown)=>void}).publishAcquireFrame(value),value);
 const rects=(page:Page)=>page.evaluate(()=>{
@@ -70,7 +81,7 @@ async function publishEffect(page:Page,value:ReturnType<typeof frame>,kind:strin
     requestAnimationFrame(sample);
     target.publishAcquireFrame(value);
   },{value,kind});
-  await expect.poll(()=>page.evaluate(()=>(window as unknown as {acquireMotionSample?:MotionSample}).acquireMotionSample?.pixels||0)).toBeGreaterThan(50);
+  await expect.poll(async()=>{await page.clock.runFor(100);return page.evaluate(()=>(window as unknown as {acquireMotionSample?:MotionSample}).acquireMotionSample?.pixels||0);}).toBeGreaterThan(50);
   return page.evaluate(()=>(window as unknown as {acquireMotionSample:MotionSample}).acquireMotionSample);
 }
 test.describe.configure({mode:'parallel'});
@@ -78,7 +89,7 @@ test.use({video:'on'});
 for(const [width,height] of [[320,568],[390,844],[767,844],[768,844],[1440,900],[2560,1440]]){
   test(`Acquire Canvas motion keeps live layout ${width}x${height}`,async({page},info)=>{
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-    await page.setViewportSize({width,height});await prepare(page,frame('createCompany',2));
+    await page.setViewportSize({width,height});await prepare(page,frame('createCompany',2),true);
     const canvas=page.locator('[data-acquire-effects]');await expect(canvas).toHaveAttribute('data-acquire-motion','idle');
     const original=await rects(page),samples:unknown[]=[];
     const stable=async(label:string)=>{const current=await rects(page);samples.push({label,...current});
@@ -92,16 +103,19 @@ for(const [width,height] of [[320,568],[390,844],[767,844],[768,844],[1440,900],
     await stable('founder impact');
     for(const key of ['x','y','width','height'] as const)expect(Math.abs(foundSample.overlay[key]-foundSample.viewport[key])).toBeLessThanOrEqual(1);
     await page.screenshot({path:info.outputPath(`acquire-found-${width}.png`)});
+    await page.clock.runFor(2000);
     await expect(page.getByRole('button',{name:'确认购买',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'关闭面板',exact:true}).click();
-    await expect(canvas).toHaveAttribute('data-acquire-motion','idle');const frames=await canvas.getAttribute('data-acquire-frames');await page.waitForTimeout(120);expect(await canvas.getAttribute('data-acquire-frames')).toBe(frames);
-    await publish(page,frame('mergingSelection',4));await expect(canvas).toHaveAttribute('data-acquire-motion','merge');await stable('merger flow');
+    await expect(canvas).toHaveAttribute('data-acquire-motion','idle');const frames=await canvas.getAttribute('data-acquire-frames');await page.clock.runFor(120);expect(await canvas.getAttribute('data-acquire-frames')).toBe(frames);
+    await publish(page,frame('mergingSelection',4));await expect(canvas).toHaveAttribute('data-acquire-motion','merge');await page.clock.runFor(500);await stable('merger flow');
     await page.screenshot({path:info.outputPath(`acquire-merge-${width}.png`)});
     const payoutSample=await publishEffect(page,frame('mergingSettle',5),'payout');await stable('dividend frame');
     expect(payoutSample.particles).toBeGreaterThan(0);
     await page.screenshot({path:info.outputPath(`acquire-dividend-${width}.png`)});
     await publish(page,frame('end',6));await expect(canvas).toHaveAttribute('data-acquire-motion','finish');
+    await page.clock.runFor(200);
     await page.screenshot({path:info.outputPath(`acquire-finish-${width}.png`)});
+    await page.clock.runFor(2000);
     await expect(page.locator('[data-game-final-result]')).toBeVisible();
     await expect(canvas).toHaveCount(0);expect(errors).toEqual([]);
     await info.attach('same-page-geometry.json',{body:JSON.stringify({original,samples,foundSample,payoutSample}),contentType:'application/json'});
