@@ -56,7 +56,7 @@ export function usePlayMotion(data: GameSnapshot, style: PlayStyle, connected: b
   }, [box]);
   useLayoutEffect(() => {
     const before = previous.current; previous.current = { data, epoch, connected };
-    if (!before || !connected || !before.connected || before.epoch !== epoch || before.data.matchID !== data.matchID || reduced || document.hidden || isMyRowChoice(data)) { stop(); return; }
+    if (!before || !connected || !before.connected || before.epoch !== epoch || before.data.matchID !== data.matchID || before.data.roomData.roundNo !== data.roomData.roundNo || reduced || document.hidden || isMyRowChoice(data)) { stop(); return; }
     const lock = data.privateData.lockedCard;
     if (lock != null && lock !== before.data.privateData.lockedCard && lockOrigin.current?.card === lock) { effects.current?.burst(lockOrigin.current.box, 'lock'); lockOrigin.current = undefined; }
     const batch = confirmedResolution(before.data, data);
