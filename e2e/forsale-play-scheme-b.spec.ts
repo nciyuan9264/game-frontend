@@ -19,6 +19,8 @@ async function prepare(page: Page, initial: Frame) {
   await page.route('**/pam-api/**', route => {
     const path = new URL(route.request().url()).pathname;
     const data = path.endsWith('/auth/profile') ? { user_id: view.playerId, display_name: '测试玩家', email: 'qa@gamebus.online', roles: ['player'] }
+      : path.endsWith('/rooms') ? { rooms: [] }
+      : path.endsWith('/history/stats') ? { totalGames: 0, wins: 0, winRate: 0, avgScore: 0, gamesByRole: {}, winsByRole: {} }
       : path.includes('/rooms/') ? { roomID: initial.roomID, gameType: 'forsale', status: 'playing', visibility: 'private', ownerUserID: view.ownerID, ownerPlayerID: view.ownerID, maxPlayers: 6, playerCount: view.roomData.playerOrder.length, currentMatchID: initial.matchID, currentMatchStatus: 'running', nextRoundNo: 2, metrics: { forSale: {}, forsale: {} }, players: Object.values(view.roomData.players), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } : { completed: true };
     return route.fulfill({ json: { status_code: 0, message: 'ok', data } });
   });
@@ -29,6 +31,19 @@ async function prepare(page: Page, initial: Frame) {
 const geometry = (page: Page) => page.evaluate(() => {
   const rect = (selector: string) => { const element = document.querySelector(selector) ?? document.querySelector('[data-game-primary-action]')!; const box = element.getBoundingClientRect(); return { x: box.x, y: box.y, width: box.width, height: box.height }; };
   return { board: rect('[data-game-board-area]'), detail: rect('[data-game-board-actions]'), primary: rect('[data-game-match-actions]') }; // Mobile primary is in the shared viewport slot.
+});
+
+test('For Sale B: night colors cover the game and its dialogs while public pages keep their theme', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepare(page, frame('auction'));
+  await expect(page.locator('[data-game-match-viewport]')).toHaveCSS('background-color', 'rgb(17, 19, 32)');
+  await expect(page.getByRole('button', { name: '出价 1 枚', exact: true })).toHaveCSS('background-color', 'rgb(214, 245, 144)');
+  await page.getByRole('button', { name: /查看我的房产与支票/ }).click();
+  await expect(page.getByRole('dialog')).toHaveCSS('color', 'rgb(239, 236, 246)');
+  await page.getByRole('button', { name: '回到牌桌', exact: true }).click();
+  await page.goto('/game/forsale');
+  await expect(page.getByRole('button', { name: '创建房间', exact: true })).toBeVisible();
+  await expect(page.locator('.forsale-root').first()).toHaveCSS('background-color', 'rgb(247, 244, 236)');
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }, { width: 390, height: 844 }, { width: 390, height: 641 }, { width: 390, height: 640 }, { width: 390, height: 760 }, { width: 390, height: 761 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }, { width: 2560, height: 1440 }]) {

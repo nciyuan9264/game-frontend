@@ -99,12 +99,12 @@ export function PlayParticles({ events, reduced, selfID, root }: { events: PlayE
       const center = event.kind === 'bid' ? hero : event.kind === 'lock' ? destination : source;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2, speed = 35 + Math.random() * 85;
-        pool.current.push({ kind: 'spark', from: { ...center }, age: 0, life: 700 + Math.random() * 500, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 40, size: 2 + Math.random() * 3, color: ['#d7b86c', '#f1d7a1', '#a2c8b1', '#dc9877'][i % 4], turn: Math.random() * 6 });
+        pool.current.push({ kind: 'spark', from: { ...center }, age: 0, life: 700 + Math.random() * 500, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 40, size: 2 + Math.random() * 3, color: ['#d6f590', '#b69ae9', '#7ce4ed', '#f4e9ff'][i % 4], turn: Math.random() * 6 });
       }
       if (event.kind === 'purchase' && event.property) pool.current.push({ kind: 'property', property: event.property, from: source, to: destination, age: -80, life: 850, vx: 0, vy: 0, size: 36, color: '#f3e8cd', turn: 0 });
       if (event.kind === 'reveal' && event.playerID === selfID) pool.current.push({ kind: 'cheque', amount: event.amount ?? 0, from: hero, to: destination, age: -120, life: 900, vx: 0, vy: 0, size: 36, color: '#f7f4ec', turn: 0 });
       const amount = event.kind === 'bid' ? event.amount : event.kind === 'purchase' ? event.returned : 0;
-      if (amount && event.playerID === selfID) for (let i = 0; i < Math.min(18, Math.max(4, amount * 2)); i++) pool.current.push({ kind: 'coin', from: event.kind === 'bid' ? wallet : hero, to: event.kind === 'bid' ? hero : wallet, age: -i * 28, life: 800, vx: 0, vy: 0, size: 4, color: '#d7b86c', turn: 0 });
+      if (amount && event.playerID === selfID) for (let i = 0; i < Math.min(18, Math.max(4, amount * 2)); i++) pool.current.push({ kind: 'coin', from: event.kind === 'bid' ? wallet : hero, to: event.kind === 'bid' ? hero : wallet, age: -i * 28, life: 800, vx: 0, vy: 0, size: 4, color: '#e8c17a', turn: 0 });
     }
     if (seen.current.size > 120) seen.current = new Set(events.map(e => e.key));
     if (pool.current.length > 160) pool.current.splice(0, pool.current.length - 160);
@@ -129,7 +129,7 @@ export function PlayParticles({ events, reduced, selfID, root }: { events: PlayE
         ctx.rotate(Math.sin(progress * Math.PI) * .15);
         if (img.complete && img.naturalWidth) { const sw = img.naturalWidth / art.cols, sh = img.naturalHeight / art.rows; ctx.drawImage(img, (art.slot % art.cols) * sw, (Math.floor(art.slot / art.cols) + art.shiftY) * sh, sw, sh * (1 - art.trimBottom), -24, -24, 48, 48 * (1 - art.trimBottom)); }
       } else if (particle.kind === 'cheque') { ctx.fillRect(-30, -16, 60, 32); ctx.strokeStyle = '#b49351'; ctx.strokeRect(-30, -16, 60, 32); ctx.fillStyle = '#294f43'; ctx.font = '600 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(chequeMoney(particle.amount ?? 0), 0, 4); }
-      else if (particle.kind === 'coin') { ctx.beginPath(); ctx.ellipse(0, 0, 5, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#8a6a31'; ctx.lineWidth = 1; ctx.stroke(); }
+      else if (particle.kind === 'coin') { ctx.beginPath(); ctx.ellipse(0, 0, 5, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#9a703d'; ctx.lineWidth = 1; ctx.stroke(); }
       else { ctx.rotate(particle.turn + progress); const s = particle.size * (1 - progress * .4); ctx.beginPath(); ctx.moveTo(0, -s); ctx.lineTo(s * .35, -s * .35); ctx.lineTo(s, 0); ctx.lineTo(s * .35, s * .35); ctx.lineTo(0, s); ctx.lineTo(-s * .35, s * .35); ctx.lineTo(-s, 0); ctx.lineTo(-s * .35, -s * .35); ctx.closePath(); ctx.fill(); }
       ctx.restore();
     }
