@@ -179,6 +179,20 @@
 .sn-play-match .sn-reveal-queue>span {width:auto;min-width:36px;white-space:nowrap;line-height:20px;}
 .sn-play-match .sn-mobile-dock>button span {font-size:13px;line-height:18px;}
 .sn-play-match .sn-safe-moment {color:var(--sn-green-dark);border-color:var(--sn-line);}
+@media(min-width:768px) and (max-height:720px) {
+ .sn-play-match .sn-table-column {grid-template-rows:44px minmax(0,1fr) 136px;}
+ .sn-play-match .sn-players-bar article {padding:4px 8px;}
+ .sn-play-match .sn-board-band {height:24px;}
+ .sn-play-match .sn-queue-cards>div {height:22px;}
+ .sn-play-match .sn-queue-cards small {display:none;}
+ .sn-play-match .sn-table>header,.sn-play-match .sn-table>footer {display:none;}
+ .sn-play-match .sn-table>div {grid-template-rows:repeat(4,minmax(50px,1fr));padding:0;gap:2px;}
+ .sn-play-match .sn-table-row {padding:2px 8px;}
+ .sn-play-match .sn-row-cards {max-height:44px;}
+ .sn-play-match .sn-table-slot .sn-number-card.compact {max-height:44px;--number-size:26px;}
+ .sn-play-match .sn-number-card.compact .sn-card-points {margin:0;}
+ .sn-play-match .sn-row-cost small,.sn-play-match .sn-card-corner {display:none;}
+}
 @media(max-width:767px) and (min-height:641px) and (max-height:720px) {
  .sn-play-match .sn-board-band {height:32px;}
  .sn-play-match .sn-queue-cards>div {height:28px;}

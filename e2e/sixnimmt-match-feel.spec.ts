@@ -24,7 +24,7 @@ function resolved(value:CompositionSnapshot,card:number){const next=structuredCl
  d.roomData.lastResolution={resolutionID:'r1-t2',roundNo:1,turnNo:2,rowsBefore:structuredClone(d.roomData.rows),selections,placements,rowsAfter:rows,complete:true};d.roomData.rows=rows;d.roomData.gameStatus='selecting';d.roomData.turnNo=3;d.roomData.pendingChoice=undefined;d.roomData.lockedPlayerIDs=[];d.privateData.hand=d.privateData.hand.filter(c=>c!==card);d.privateData.legalCards=[...d.privateData.hand];d.privateData.lockedCard=undefined;return next;
 }
 for(const style of ['b','c']as const){
- for(const [width,height]of [[320,568],[360,800],[390,640],[390,641],[390,760],[390,761],[390,844],[767,760],[768,900],[1024,768],[1440,900],[2560,1440]])test('Six Nimmt '+style+' bounded match '+width+'×'+height,async({page},info)=>{
+ for(const [width,height]of [[320,568],[360,800],[390,640],[390,641],[390,760],[390,761],[390,844],[767,760],[768,568],[1440,568],[768,900],[1024,768],[1440,900],[2560,1440]])test('Six Nimmt '+style+' bounded match '+width+'×'+height,async({page},info)=>{
   await page.setViewportSize({width,height});const value=initial(10),layout=value.view.sixnimmt as unknown as SixNimmtRoomView;layout.roomData.turnNo=1;layout.privateData.hand.push(55);layout.privateData.hand.sort((a,b)=>a-b);layout.privateData.legalCards=[...layout.privateData.hand];await open(page,style,value);const before=await geometry(page);
   expect(before['[data-game-match-topbar-row]'].height).toBe(width<768?57:72);if(width<768)expect(before['[data-game-match-actions]'].height).toBe(83);
   await expect(page.locator('.sn-table-row')).toHaveCount(4);for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});
