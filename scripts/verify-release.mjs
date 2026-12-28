@@ -1,7 +1,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createWriteStream, readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -9,6 +9,14 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 if (git('status', '--porcelain')) throw new Error('Commit or preserve working changes before validating a release.');
 const commit = git('rev-parse', 'HEAD'), tree = git('rev-parse', 'HEAD^{tree}');
 const config = JSON.parse(readFileSync('scripts/release-checks.json', 'utf8'));
+const defaultWorkers = Math.min(8, Math.max(1, Math.floor(availableParallelism() / 2)));
+const readWorkers = name => {
+  const value = process.env[name] === undefined ? defaultWorkers : Number(process.env[name]);
+  if (!Number.isInteger(value) || value < 1) throw new Error(name + ' must be a positive integer.');
+  return value;
+};
+const browserWorkers = readWorkers('GAME_RELEASE_BROWSER_WORKERS');
+const productionWorkers = readWorkers('GAME_RELEASE_PRODUCTION_WORKERS');
 const output = mkdtempSync(path.join(tmpdir(), 'gamebus-frontend-release-'));
 const checks = [];
 const active = new Set();
@@ -29,11 +37,13 @@ const run = (name, command, args, env = process.env) => new Promise((resolve, re
 });
 let preview;
 try {
-  await run('lint', 'pnpm', ['lint']);
-  await run('unit', 'pnpm', ['test']);
-  await run('build', 'pnpm', ['build']);
-  await run('ui-baseline', 'pnpm', ['check:ui-baseline']);
-  await run('release-artifact-tests', 'python3', ['scripts/verify-release-artifact.test.py']);
+  await Promise.all([
+    run('lint', 'pnpm', ['lint']),
+    run('unit', 'pnpm', ['test']),
+    run('build', 'pnpm', ['build']),
+    run('ui-baseline', 'pnpm', ['check:ui-baseline']),
+    run('release-artifact-tests', 'python3', ['scripts/verify-release-artifact.test.py']),
+  ]);
   const previewPort = process.env.GAME_RELEASE_PREVIEW_PORT || '4182';
   const previewLog = createWriteStream(path.join(output, 'preview.log'));
   preview = spawn('pnpm', ['preview', '--host', '127.0.0.1', '--port', previewPort, '--strictPort'], { stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
@@ -49,9 +59,10 @@ try {
     await new Promise(resolve => setTimeout(resolve, 200));
   }
   if (!ready) throw new Error('Production preview did not become ready.');
+  console.log('Browser workers: development=' + browserWorkers + ', production=' + productionWorkers);
   await Promise.all([
-    run('browser', 'pnpm', ['exec', 'playwright', 'test', ...config.browserSpecs, '--workers=4', '--reporter=line', '--output=' + path.join(output, 'browser-results')]),
-    run('production', 'pnpm', ['exec', 'playwright', 'test', ...config.productionSpecs, '--workers=4', '--reporter=line', '--output=' + path.join(output, 'production-results')],
+    run('browser', 'pnpm', ['exec', 'playwright', 'test', ...config.browserSpecs, '--workers=' + browserWorkers, '--reporter=line', '--output=' + path.join(output, 'browser-results')]),
+    run('production', 'pnpm', ['exec', 'playwright', 'test', ...config.productionSpecs, '--workers=' + productionWorkers, '--reporter=line', '--output=' + path.join(output, 'production-results')],
       { ...process.env, PLAYWRIGHT_PRODUCTION: '1', REGRESSION_FRONTEND_URL: previewURL }),
   ]);
   if (git('status', '--porcelain') || git('rev-parse', 'HEAD^{tree}') !== tree) throw new Error('Source changed while checks ran.');
