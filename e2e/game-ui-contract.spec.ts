@@ -2,9 +2,6 @@ import { test, expect } from '@playwright/test';
 import { gameCatalog } from '../src/features/home/model/gameCatalog';
 import { previewPath } from '../src/features/dev-preview/config';
 
-// Each readonly fixture runs in its own page and transport.
-test.describe.configure({ mode: 'parallel' });
-
 test.describe.configure({ mode: 'parallel' });
 
 // Every registered game uses a view produced by the actual backend plugin.
