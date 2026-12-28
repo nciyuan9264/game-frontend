@@ -102,6 +102,8 @@ interface Props {
   onConfirm?: () => void;
   showCoordinates?: boolean;
   locked?: boolean;
+  /** Battle-only canvas presentation; replay retains its existing SVG artwork. */
+  court?: boolean;
 }
 
 export function Board({
@@ -114,6 +116,7 @@ export function Board({
   onConfirm,
   showCoordinates = true,
   locked = false,
+  court = false,
 }: Props) {
   const prefix = useId().replace(/:/g, '');
   const [hovered, setHovered] = useState<string>();
@@ -146,7 +149,7 @@ export function Board({
         ?.querySelector<SVGGElement>(`[data-cell-key="${next.key}"]`)?.focus();
     }
   };
-  return <svg className="hex-board" viewBox="0 0 560 598"
+  return <svg className={`hex-board ${court ? 'court-hit-board' : ''}`} viewBox="0 0 560 598"
     aria-label="战争之匣双人战场：37 格，10 个据点" data-testid="warchest-board">
     <defs><linearGradient id={`${prefix}-land`} x1="0" y1="0" x2="1" y2="1">
       <stop stopColor="#f4ecd9" /><stop offset="1" stopColor="#e4dac2" /></linearGradient>

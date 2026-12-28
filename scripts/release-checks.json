@@ -9,6 +9,7 @@
     "production"
   ],
   "browserSpecs": [
+    "e2e/warchest-court.spec.ts",
     "e2e/carcassonne-zoom-range.spec.ts",
     "e2e/carcassonne-opponent-motion.spec.ts",
     "e2e/carcassonne-feature-geometry.spec.ts",
@@ -43,6 +44,7 @@
     "e2e/forsale-play-scheme-b.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/warchest-court.spec.ts",
     "e2e/carcassonne-zoom-range.spec.ts",
     "e2e/carcassonne-opponent-motion.spec.ts",
     "e2e/carcassonne-feature-geometry.spec.ts",
