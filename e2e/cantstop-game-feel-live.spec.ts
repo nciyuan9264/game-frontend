@@ -30,16 +30,27 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     const fixtures = JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-fixtures.json', import.meta.url), 'utf8')) as Record<string, CompositionSnapshot>;
     const snapshot = structuredClone(fixtures.cantstop); Object.values(snapshot.view)[0].playerId = 'preview-player';
     const game = await installCompositionGame(page, 'cantstop', { playSnapshot: snapshot }); game.startPlay();
-    const views: CantStopRoomView[] = [], commands: string[] = [];
+    const views: CantStopRoomView[] = [], commands: string[] = [], gameSockets: string[] = [], otherSockets: string[] = [];
     await page.routeWebSocket('**', socket => {
+      const url = new URL(socket.url());
+      // createGameWebSocketURL uses /ws with this room and match. Keep Vite's
+      // unrelated HMR connection live instead of starting a second game engine.
+      if (url.pathname !== '/ws' || url.searchParams.get('roomID') !== game.roomID || url.searchParams.get('matchID') !== snapshot.matchID) {
+        otherSockets.push(socket.url());
+        socket.connectToServer();
+        return;
+      }
+      gameSockets.push(socket.url());
       const upstream = new WebSocket(engine), pending: string[] = [];
       upstream.addEventListener('open', () => { for (const message of pending) upstream.send(message); pending.length = 0; });
       upstream.addEventListener('message', event => { const value = String(event.data), frame = JSON.parse(value) as { view?: { cantstop?: CantStopRoomView } }; if (frame.view?.cantstop) views.push(frame.view.cantstop); socket.send(value); });
       socket.onMessage(message => { const value = String(message); commands.push((JSON.parse(value) as { type: string }).type); if (upstream.readyState === WebSocket.OPEN) upstream.send(value); else pending.push(value); });
       socket.onClose(() => upstream.close());
     });
+    try {
     await page.goto(`/game/cantstop/match?roomID=${game.roomID}`);
     const roll = page.getByTestId('cantstop-roll'); await expect(roll).toBeEnabled();
+    expect(gameSockets).toHaveLength(1);
     await roll.click(); await expect.poll(() => views.at(-1)?.roomData.gameStatus).toBe('choose');
     await expect(page.locator('[data-cs-dice-motion]')).toHaveAttribute('data-cs-dice-motion', 'rolling');
     await expect(page.getByTestId('cantstop-option-0')).toBeEnabled(); await page.getByTestId('cantstop-option-0').click();
@@ -60,6 +71,12 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     expect(commands).toEqual(['game_roll_dice', 'game_advance', 'game_bank']);
     expect(views.at(-1)!.roomData.activityLog.some(entry => entry.playerID !== 'preview-player' && entry.kind === 'advance')).toBe(true);
     expect(views.at(-1)!.playerData['preview-player'].savedProgress).toEqual(runners);
+    expect(gameSockets).toHaveLength(1);
     await page.screenshot({ path: info.outputPath('automatic-next.png') });
+    } finally {
+      await info.attach('real-engine-observations', { contentType: 'application/json', body: JSON.stringify({ gameSockets, otherSockets, commands,
+        frames: views.map(view => ({ seq: view.seq, turn: view.roomData.turnNumber, player: view.roomData.currentPlayer, phase: view.roomData.gameStatus,
+          action: view.roomData.lastAction?.kind, saved: view.playerData['preview-player']?.savedStepCount })) }, null, 2) });
+    }
   });
 }
