@@ -1,5 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
+test.describe.configure({ mode: 'parallel' });
+
 const roomID = 'quoridor_layout';
 const matchID = `${roomID}-r1`;
 const human = {
