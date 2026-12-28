@@ -1,4 +1,5 @@
 import type { Page, WebSocketRoute } from '@playwright/test';
+import type { ResultCardResp, WarChestRoomView } from '../../src/api/generated/game-platform';
 const roomID = 'warchest_layout';
 const matchID = `${roomID}-r1`;
 const profileAvatar = 'data:image/png;base64,'
@@ -150,7 +151,30 @@ async function mockProfile(page: Page) {
 export async function mockSession(page: Page, initialSnapshot: unknown = gameSnapshot(), withTransport=true) {
   const commands: string[] = [];
   let transport: WebSocketRoute | undefined;
+  let currentSnapshot = initialSnapshot as { view: { warchest: WarChestRoomView } };
   await mockProfile(page);
+  await page.route(`**/pam-api/platform/history/matches/${matchID}/result-card?**`, route => {
+    const view = currentSnapshot.view.warchest, result = view.result;
+    if (!result) return route.fulfill({ status: 404, json: { status_code: 404, message: '对局尚未结束，战绩尚未生成', data: null } });
+    const response: ResultCardResp = {
+      status_code: 200,
+      message: 'ok',
+      data: {
+        game_type: 'warchest',
+        started_at: '2026-10-26T00:00:00Z',
+        ended_at: '2026-10-26T00:18:00Z',
+        duration_seconds: 1080,
+        players: view.roomData.playerOrder.map((id, index) => {
+          const player = view.roomData.players[id];
+          return { display_name: player.displayName, seat_index: player.seatIndex ?? index, is_ai: player.ai ?? false,
+            final_score: result.controlledLocations[id] ?? view.playerData[id]?.controlledLocations ?? 0,
+            final_stocks: 0, final_rank: id === result.winnerID ? 1 : 2, is_winner: id === result.winnerID,
+            game_role: view.playerData[id]?.side, is_self: id === view.playerId };
+        }),
+      },
+    };
+    return route.fulfill({ json: response });
+  });
   await page.route(`**/pam-api/platform/rooms/${roomID}?**`, route => route.fulfill({
     json: {
       status_code: 0,
@@ -182,6 +206,6 @@ export async function mockSession(page: Page, initialSnapshot: unknown = gameSna
     socket.send(JSON.stringify(initialSnapshot));
     socket.onMessage(message => commands.push(String(message)));
   });
-  return { commands, send: (snapshot: unknown) => transport!.send(JSON.stringify(snapshot)) };
+  return { commands, send: (snapshot: unknown) => { currentSnapshot = snapshot as typeof currentSnapshot; transport!.send(JSON.stringify(snapshot)); } };
 }
 
