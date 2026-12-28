@@ -238,3 +238,9 @@ Seven Wonders 已迁移；其他游戏仍使用默认 legacy presentation 及原
 useAuthoritativeSession.submit(type,payload,{onAccepted})支持一次性完成回调。只有匹配pending commandID的成功结果或域内confirmsCommand识别的权威快照才执行；拒绝、错误、重同步和迟到的无关回执不会执行，回调不进入传输payload。Catan操作弹窗绑定自身代次，信息弹窗保留直到用户关闭；其他旧游戏按实际任务逐步采用。
 
 GameDice/cube提供drawDiceCube、骰子静止/翻滚姿态与时间常量。Yahtzee保留其五骰、保留按钮和原渲染颜色，Catan复用图形核心实现两颗只读骰子；游戏自行提供颜色和空间，图形动画不替代服务端随机结果。
+
+### 留白结算：GameFinalResult
+
+`variant="quiet"` 提供标题栏、`final-result-content` 具名滚动正文、固定底部行动与 720px 大屏宽度上限。游戏通过 `heading/headerActions/hero/heroDecoration/standings/summary/actions`（配合 `presentation="standard"`） 提供内容，不覆盖模板几何。`GameFinalResultStandings` 接收身份、头像、胜负与真实状态；`GameFinalResultStats` 接收真实数值与说明。主题通过 `--game-final-result-*` 配置纸面、文字、分隔线和数字字体。
+
+`GameFinalResultActions variant="quiet"` 将再开局放在第一行，回看与退出放在第二行；分享用 `ResultShareAction presentation="icon"` 放在标题栏，避免重复入口。回放模式只提供返回回放棋盘，非房主和 pending 保持真实禁用语义。默认变体保持原来的 DOM 顺序与操作排列。
