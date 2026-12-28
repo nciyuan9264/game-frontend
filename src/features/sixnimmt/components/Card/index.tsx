@@ -8,12 +8,14 @@ export function NumberCard({
   disabled = false,
   compact = false,
   onClick,
+  className: extraClassName = '',
 }: {
   value: number;
   selected?: boolean;
   disabled?: boolean;
   compact?: boolean;
   onClick?: () => void;
+  className?: string;
 }) {
   const points = bullheads(value);
   const body = <><span className="sn-card-corner">{value}</span>
@@ -27,6 +29,7 @@ export function NumberCard({
     `points-${points}`,
     selected ? 'selected' : '',
     compact ? 'compact' : '',
+    extraClassName,
   ].filter(Boolean).join(' ');
   return onClick
     ? <button type="button" className={className}
