@@ -1,7 +1,8 @@
+import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
 import { GameFinalResult, GameFinalResultStandings, GameFinalResultActions } from "@/components/GameUI/GameFinalResult";
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Gem, Flame } from 'lucide-react';
-import { GameMatchViewport, GameMatchTopbar, GameBoardActionLayout, GameActionPanel } from '@/components/GameUI/GameUI';
+import { GameMatchViewport, GameBoardActionLayout, GameActionPanel } from '@/components/GameUI/GameUI';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { Dialog, Avatar } from '../components/Shell';
 import { Board } from '../components/Board';
