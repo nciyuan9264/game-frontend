@@ -9,6 +9,7 @@
     "production"
   ],
   "browserSpecs": [
+    "e2e/warchest-public-shell.spec.ts",
     "e2e/cantstop-game-feel-live.spec.ts",
     "e2e/warchest-court.spec.ts",
     "e2e/carcassonne-zoom-range.spec.ts",
@@ -47,6 +48,7 @@
     "e2e/loveletter-scheme-c.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/warchest-public-shell.spec.ts",
     "e2e/cantstop-material.spec.ts",
     "e2e/cantstop-game-feel.spec.ts",
     "e2e/warchest-court.spec.ts",
