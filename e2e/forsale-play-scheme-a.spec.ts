@@ -117,9 +117,11 @@ test('For Sale A: preview is read-only and a pending pass cannot close a newer a
 
 test('For Sale A: opponent locks preserve the private selection until the owner confirms', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const initial = frame('sellSelect'), id = initial.view.forSale.playerId, value = initial.view.forSale.playerData[id].properties![0];
+  const initial = frame('sellSelect'), id = initial.view.forSale.playerId, value = Math.max(...initial.view.forSale.playerData[id].properties!);
   const controller = await prepare(page, initial);
   await page.getByRole('button', { name: `选择${value}号房产`, exact: true }).click({position:{x:12,y:18}});
+  await expect(page.locator('[data-fs-board]').getByText('已选待售', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-fs-board]').getByText('本轮最高', { exact: true })).toHaveCount(0);
   expect(controller.commands).toHaveLength(0);
   const concurrent = structuredClone(initial); concurrent.seq++;
   const peer = concurrent.view.forSale.roomData.playerOrder[1];

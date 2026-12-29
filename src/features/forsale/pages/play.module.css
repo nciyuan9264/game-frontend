@@ -165,6 +165,8 @@
 .cardFocusBadge { position:absolute; right:5px; top:7px; padding:1px 4px; border-radius:4px; font-size:10px; color:#35594a; background:#ebc989; }
 .focusedCard > header > svg { visibility:hidden; }
 .cardStamp { position:absolute; bottom:30px; left:5px; right:5px; display:flex; align-items:center; justify-content:center; gap:3px; padding:2px; border:1px solid #557154; border-radius:3px; background:#eff3dfe8; font-size:10px; line-height:14px; color:#355b45; transform:rotate(-7deg); }
+.cardStamp > svg { flex:none; }
+.cardStamp > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .freshStamp { animation:tableStamp .45s cubic-bezier(.2,.7,.3,1); }
 .cardBack { display:flex; flex:1; align-items:center; justify-content:center; flex-direction:column; gap:10px; border:1px solid #d4bb7a; border-radius:5px; background:#315e4e; color:#e9d79e; }
 .cardBack b { font:600 12px/1.4 Georgia,serif; letter-spacing:1px; }

@@ -5,8 +5,8 @@ import { PlayArtwork } from './PlayArtwork';
 import { playProperty } from './play-properties';
 import styles from './play.module.css';
 
-export function PlayTable({ values, selected, owners, fresh, hiddenCount, canChoose, sale, sold, onChoose, onInspect, ownerName }: {
-  values: number[]; selected?: number; owners: Map<number,string>; fresh: Set<number>;
+export function PlayTable({ values, selected, highest, owners, fresh, hiddenCount, canChoose, sale, sold, onChoose, onInspect, ownerName }: {
+  values: number[]; selected?: number; highest?: number; owners: Map<number,string>; fresh: Set<number>;
   hiddenCount: number; canChoose: boolean; sale: boolean; sold: boolean;
   onChoose: (value:number) => void; onInspect: (value:number) => void; ownerName: (id:string) => string;
 }) {
@@ -42,10 +42,10 @@ export function PlayTable({ values, selected, owners, fresh, hiddenCount, canCho
         onClick={()=>{if(value!=null){if(active&&!sale)onInspect(value);else onChoose(value);}}}>
         {value==null?<div className={styles.cardBack}><LockKeyhole size={24}/><b>FOR SALE</b></div>:<>
           <header data-fs-protected><b>{String(value).padStart(2,'0')}</b><Home size={13}/></header>
-          {active&&<span className={styles.cardFocusBadge}>{value===Math.max(...values)?'本轮最高':'正在查看'}</span>}
+          {active&&<span className={styles.cardFocusBadge}>{sale?'已选待售':value===highest?'本轮最高':'正在查看'}</span>}
           <div className={styles.cardPicture}><PlayArtwork value={value} small/></div>
           <strong data-fs-protected>{playProperty(value).name}</strong>
-          {owner&&<span data-fs-protected className={`${styles.cardStamp} ${fresh.has(value)?styles.freshStamp:''}`}><Check size={11}/>{ownerName(owner)}{sold?'已售出':'已获得'}</span>}
+          {owner&&<span data-fs-protected className={`${styles.cardStamp} ${fresh.has(value)?styles.freshStamp:''}`}><Check size={11}/><span title={`${ownerName(owner)}${sold?'已售出':'已获得'}`}>{ownerName(owner)}{sold?'已售出':'已获得'}</span></span>}
         </>}
       </button>;
     })}
