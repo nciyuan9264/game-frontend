@@ -17,7 +17,10 @@ export function predictedPose(data:GoldMinerRoomData,id:string,elapsed:number,no
   const dt=Math.min(.05,Math.max(0,now-intent.last)/1000),delta=authority.length-intent.length;
   // Keep the authoritative velocity; spread progress error over several frames.
   const velocity=p.hook.phase==='extend'?p.hook.speed:p.hook.phase==='return'?-p.hook.speed*(p.hook.itemID>0&&p.buffs.strength?1.5:1):0;
-  intent.length=Math.max(0,intent.length+velocity*dt+Math.max(-100,Math.min(100,delta*6))*dt);
+  const previous=intent.length;
+  intent.length=Math.max(0,previous+velocity*dt+Math.max(-100,Math.min(100,delta*6))*dt);
+  if(p.hook.phase==='return')intent.length=Math.min(previous,intent.length);
+  if(p.hook.phase==='extend')intent.length=Math.max(previous,intent.length);
  }
  if(intent.confirmed&&p.hook.phase==='extend')intent.length=predictedLength(data,id,authority.angle,intent.length);
  intent.last=now;
