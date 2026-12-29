@@ -1,6 +1,8 @@
+import { predictedPose, type HookIntent, type HookController } from '../model/prediction';
 import { hookPose } from '../model/hook';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { GoldMinerRoomData } from '@/api/generated/game-platform';
+import claw from '../assets/characters/claw-open.svg';
 import miner from '../assets/characters/miner.png';
 import small from '../assets/game-icons/gold-small.png';
 import medium from '../assets/game-icons/gold-medium.png';
@@ -15,18 +17,20 @@ import skull from '../assets/game-icons/skull.png';
 import tnt from '../assets/game-icons/tnt-barrel.png';
 import mine from '../assets/backgrounds/mine-day.png';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
-const sources: Record<string, string> = { miner, small, medium, large, diamond, rock, boulder: rock, bag, mole, 'diamond-mole': diamondMole, bone, skull, tnt, mine };
+const sources: Record<string, string> = { claw, miner, small, medium, large, diamond, rock, boulder: rock, bag, mole, 'diamond-mole': diamondMole, bone, skull, tnt, mine };
 const colors = ['#ffe333', '#5ad2ff', '#fc8d82', '#b0e482', '#d29cfa', '#ffb05d', '#83e2d0', '#eb9acb'];
-export function Board({ data, self, readonly = false }: {
+export function Board({ data, self, readonly = false, controller }: {
     data: GoldMinerRoomData;
     self: string;
     readonly?: boolean;
+ controller?: MutableRefObject<HookController | undefined>;
 }) {
     const stage = useRef<HTMLDivElement>(null);
     const hud = useRef<HTMLDivElement>(null), tools = useRef<HTMLDivElement>(null);
     const [fit, setFit] = useState({ width: 0, height: 0, scores: false });
     const canvas = useRef<HTMLCanvasElement>(null), host = useRef<HTMLDivElement>(null), images = useRef<Record<string, HTMLImageElement>>({});
-    const latest = useRef({ data, received: performance.now() });
+    const intent=useRef<HookIntent>();
+ const latest = useRef({ data, received: performance.now() });
     if (latest.current.data !== data)
         latest.current = { data, received: performance.now() };
     const [zoom, setZoom] = useState(1);
@@ -119,7 +123,16 @@ export function Board({ data, self, readonly = false }: {
                 const p = d.miners[id];
                 if (!p || p.eliminated)
                     continue;
-                const {x,y,length,angle}=hookPose(d,id,dt);
+                let pose=hookPose(d,id,dt);
+                if(id===self) {
+                 const time=performance.now();
+                 if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||time-intent.current.started>12000||intent.current.confirmed&&p.hook.phase==='swing'))intent.current=undefined;
+                 if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:48,confirmed:false,last:performance.now()};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
+                 if(intent.current)pose=predictedPose(d,id,dt,time,intent.current);
+                 el.dataset.hookPhase=intent.current&&!intent.current.confirmed?'predicted':p.hook.phase;
+                 el.dataset.hookLength=String(pose.length);
+                }
+                const {x,y,length,angle}=pose;
                 hooks[id] = { x, y:stageY(y), length, angle };
                 ctx.fillStyle = '#273d96';
                 ctx.beginPath();
@@ -157,20 +170,17 @@ export function Board({ data, self, readonly = false }: {
                 const stroke=(color:string,width:number)=>{
                     ctx.strokeStyle=color;ctx.lineWidth=width/scale;ctx.lineCap='round';ctx.lineJoin='round';
                     ctx.beginPath();ctx.moveTo(p.x,stageY(p.y));ctx.lineTo(hook.x,hook.y);ctx.stroke();
-                    ctx.save();ctx.translate(hook.x,hook.y);ctx.rotate(-Math.atan2(Math.sin(hook.angle),Math.cos(hook.angle)*464/534));
-                    const radius=4/scale;
-                    ctx.beginPath();ctx.moveTo(0,-radius);ctx.lineTo(0,radius*.7);
-                    ctx.moveTo(-radius,-radius*.5);ctx.quadraticCurveTo(-radius*1.3,radius*.65,-radius*.35,radius);
-                    ctx.moveTo(radius,-radius*.5);ctx.quadraticCurveTo(radius*1.3,radius*.65,radius*.35,radius);ctx.stroke();ctx.restore();
+
                 };
-                stroke('#38230d',id===self?4.5:3.5);stroke(colors[index%8],id===self?2.5:1.5);
+                stroke('#38230d',id===self?3:2);stroke(colors[index%8],id===self?1.5:1);
+                const image=images.current.claw;if(image?.complete&&image.naturalWidth){ctx.save();ctx.translate(hook.x,hook.y);ctx.rotate(-Math.atan2(Math.sin(hook.angle),Math.cos(hook.angle)*464/534));const width=Math.max(14/scale,40);ctx.drawImage(image,-width/2,-width*7/24,width,width*14/24);ctx.restore();}
             }
             ctx.restore();
             frame = requestAnimationFrame(draw);
         };
         draw();
         return () => cancelAnimationFrame(frame);
-    }, [zoom, readonly]);
+    }, [zoom, readonly, controller, self]);
     const me = data.miners[self];
     const money = data.mode==='cooperative' ? Object.values(data.miners).reduce((sum,p)=>sum+p.money,0) : me?.money??0;
     return <div className="gm-board-stage" ref={stage}><section className="gm-board" data-mining-surface aria-label="共享矿场" style={{width:fit.width||'100%',height:fit.height||'auto'}}><div ref={host} className="gm-canvas-host"><canvas ref={canvas} role="img" aria-label={`第${data.round}回合共享矿场，${data.minerals.filter(m => !m.removed).length}件矿物；下钩和炸药使用下方按钮`} tabIndex={0} onKeyDown={e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
