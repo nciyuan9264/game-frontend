@@ -1,3 +1,7 @@
+import GoldMinerLobby from "@/features/goldminer/pages/Lobby";
+import GoldMinerSession from "@/features/goldminer/pages/Session";
+import GoldMinerReplay from "@/features/goldminer/pages/Replay";
+import {Guide as GoldMinerGuide, Rankings as GoldMinerRankings, My as GoldMinerMy} from "@/features/goldminer/pages/Community";
 import SevenWondersLobby from '@/features/sevenwonders/pages/Lobby';
 import { Guide as SevenWondersGuide, My as SevenWondersMy, Rankings as SevenWondersRankings } from '@/features/sevenwonders/pages/Community';
 import YahtzeeLobby from '@/features/yahtzee/pages/Lobby';
@@ -320,6 +324,12 @@ export const routes: AppRoute[] = [
   { path: '/game/tickettoride/me', element: <TicketToRideMy /> },
   { path: '/game/tickettoride/match', element: <TicketToRideSession /> },
   { path: '/game/tickettoride/replay/:gameId', element: <TicketToRideReplay /> },
+  {path:'/game/goldminer',element:<GoldMinerLobby/>},
+  {path:'/game/goldminer/match',element:<GoldMinerSession/>},
+  {path:'/game/goldminer/guide',element:<GoldMinerGuide/>},
+  {path:'/game/goldminer/rankings',element:<GoldMinerRankings/>},
+  {path:'/game/goldminer/me',element:<GoldMinerMy/>},
+  {path:'/game/goldminer/replay/:gameId',element:<GoldMinerReplay/>},
   { path: '/game/yahtzee', element: <YahtzeeLobby /> },
   { path: '/game/yahtzee/rankings', element: <YahtzeeRankings /> },
   { path: '/game/yahtzee/guide', element: <YahtzeeGuide /> },

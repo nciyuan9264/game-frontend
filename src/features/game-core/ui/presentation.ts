@@ -1,6 +1,7 @@
 import type { GameUIID } from "./types";
 // Existing game copy and chapter metadata; runtime decisions remain in the feature.
 export const gamePresentation = {
+ goldminer:{room:{gameLabel:"矿友营地",ownerActionLabel:"开始采矿",summaryTitle:"矿友到齐，就开工。",ownerHint:"合作1–8人，对抗2–8人；最多八关，现金累计。"},profile:{eyebrow:"MINER PROFILE",historyTitle:"采矿记录"},guide:{chapters:[],eyebrow:"MINING GUIDE"}},
   "forsale": {
     "room": {
       "kicker": "THE SUNDAY AUCTION · 房间号",

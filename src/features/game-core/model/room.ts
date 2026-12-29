@@ -180,6 +180,7 @@ export function toLobbyRoom(room: RoomInfo): LobbyRoomLike {
       case 'tickettoride': return room.metrics.tickettoride;
       case 'catan': return room.metrics.catan;
       case 'carcassonne': return room.metrics.carcassonne;
+ case 'goldminer': return room.metrics.goldminer;
  case 'yahtzee': return room.metrics.yahtzee;
       case 'forsale': return room.metrics.forSale;
       case 'hive': return room.metrics.hive;
