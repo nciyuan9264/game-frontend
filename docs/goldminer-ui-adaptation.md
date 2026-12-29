@@ -46,6 +46,8 @@
 
 移动矿物不再用静态快照的预测接触来提前切换回收，等待权威 return/itemID；静态矿物继续即时表现。预测候选被其他玩家取得或销毁时，若权威钩子仍在 extend，会恢复延伸而非保留失效的 returning 标记。领域测试先复现了过度收绳、八回合移动矿物提前回收、候选被抢后的错误回收，再验证修复；浏览器覆盖八轮延伸、延迟确认挂接和恢复角速度。
 
+真实多回合回归还发现新出钩被拒绝。原 `MiningMotion` 每回合按首包 serverTime 重建瞄准时钟，迟到首包可以让时间倒退；后端只接受过去 500ms / 未来 40ms 内且匹配摆角的瞄准。时钟现跨回合连续，新的权威时间更晚时才向前校准，350ms 回放缓冲从同一时钟建立。单位测试复现一秒倒退，浏览器按实际后端时间/角度窗口验证第五至第八回合迟到首包仍能出钩。此修正不放宽后端校验，也不改变正常摆动节奏。
+
 ## 结算页整理
 
 结算改为 `GameFinalResult presentation="standard" desktopLayout="columns"`，结果标题使用 `GameFinalResultHero`，现金排行使用 `GameFinalResultStandings`，底部分享/回看/退出/下一局使用 `GameFinalResultActions`。保留黑金主题和原有头像，不再使用带 260px 固定 Hero 的 quiet 模板承载未排版的领域标题。

@@ -53,13 +53,13 @@ test('eight rounds keep extending past stale moving-mineral predictions',async({
  const frame=JSON.parse(readFileSync(new URL('../src/features/dev-preview/goldminer-single-fixture.json',import.meta.url),'utf8'));
  const d=frame.view.goldminer.roomData,p=d.miners['preview-player'];d.rules.instantHooks=true;
  let socket:import('@playwright/test').WebSocketRoute|undefined;
- const send=()=>{d.serverTime=new Date().toISOString();frame.seq++;frame.view.goldminer.seq=frame.seq;d.phaseVersion=frame.seq;socket!.send(JSON.stringify(frame))};
- const setRound=(round:number)=>{d.round=round;d.roundStart=new Date().toISOString();d.turnDeadline=new Date(Date.now()+60000).toISOString();p.hook={phase:'swing',angle:0,length:48,speed:420,itemID:0,idleAt:String(Date.now())};d.minerals=[{id:1,kind:'mole',x:p.x,y:p.y+60,baseX:p.x,radius:20,value:100,speed:100,owner:'',removed:false}]};
+ const send=(lag=0)=>{d.serverTime=new Date(Date.now()-lag).toISOString();frame.seq++;frame.view.goldminer.seq=frame.seq;d.phaseVersion=frame.seq;socket!.send(JSON.stringify(frame))};
+ const setRound=(round:number,lag=0)=>{d.round=round;d.roundStart=new Date(Date.now()-lag).toISOString();d.turnDeadline=new Date(Date.now()+60000).toISOString();p.hook={phase:'swing',angle:0,length:48,speed:420,itemID:0,idleAt:String(Date.now()-lag)};d.minerals=[{id:1,kind:'mole',x:p.x,y:p.y+60,baseX:p.x,radius:20,value:100,speed:100,owner:'',removed:false}]};
  setRound(1);await api(page,1,frame.matchID);
- await page.routeWebSocket(()=>true,ws=>{socket=ws;send();ws.onMessage(message=>{const command=JSON.parse(String(message));if(command.type!=='game_drop')return;p.hook.phase='extend';p.hook.angle=command.payload.goldminer.drop.angle;send();ws.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:frame.roomID,matchID:frame.matchID,seq:frame.seq,commandID:command.commandID,accepted:true}))})});
+ await page.routeWebSocket(()=>true,ws=>{socket=ws;send();ws.onMessage(message=>{const command=JSON.parse(String(message));if(command.type!=='game_drop')return;const {angle,aimAt}=command.payload.goldminer.drop;const age=Date.now()-aimAt;const expected=Math.sin((aimAt-Date.parse(d.roundStart))/1000*1.45)*1.15;const accepted=age>=-40&&age<=500&&Math.abs(angle-expected)<=.04;if(accepted){p.hook.phase='extend';p.hook.angle=angle;send()}ws.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:frame.roomID,matchID:frame.matchID,seq:frame.seq,commandID:command.commandID,accepted,message:accepted?'':'下钩瞄准已过期，请重试'}))})});
  await page.goto('/game/goldminer/match?roomID=PREVIEW-GOLDMINER');await expect(page.locator('canvas')).toBeVisible();
  for(let round=1;round<=8;round++){
-  if(round>1){setRound(round);send()}
+  if(round>1){const lag=round>=5?1000:0;setRound(round,lag);send(lag)}
   await expect(page.getByRole('button',{name:'下钩',exact:true})).toBeEnabled();await page.getByRole('button',{name:'下钩',exact:true}).click();
   const samples=await page.locator('canvas').evaluate(async canvas=>{const samples:{length:number;phase:string}[]=[];for(let n=0;n<15;n++){await new Promise(requestAnimationFrame);samples.push({length:Number(canvas.dataset.hookLength),phase:canvas.dataset.hookPhase!})}return samples});
   for(let n=1;n<samples.length;n++){expect(samples[n].length).toBeGreaterThanOrEqual(48);expect(samples[n].length).toBeGreaterThanOrEqual(samples[n-1].length);expect(['predicted','extend']).toContain(samples[n].phase)}
