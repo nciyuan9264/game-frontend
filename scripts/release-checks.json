@@ -47,7 +47,8 @@
     "e2e/sixnimmt-match-feel.spec.ts",
     "e2e/loveletter-scheme-c.spec.ts",
     "e2e/goldminer-responsive.spec.ts",
-    "e2e/goldminer-live.spec.ts"
+    "e2e/goldminer-live.spec.ts",
+    "e2e/goldminer-feedback.spec.ts"
   ],
   "productionSpecs": [
     "e2e/warchest-public-shell.spec.ts",
@@ -77,6 +78,7 @@
     "e2e/forsale-play-scheme-a.spec.ts",
     "e2e/sixnimmt-match-feel.spec.ts",
     "e2e/loveletter-scheme-c.spec.ts",
-    "e2e/goldminer-production.spec.ts"
+    "e2e/goldminer-production.spec.ts",
+    "e2e/goldminer-feedback.spec.ts"
   ]
 }

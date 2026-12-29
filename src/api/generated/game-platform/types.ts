@@ -1036,6 +1036,7 @@ export interface GoldMinerRules {
   shopSeconds: number;
   targets: number[];
   cooperativeTargets: number[];
+  cooperativeSharedWallet?: boolean;
 }
 
 export interface GoldMinerSetup {

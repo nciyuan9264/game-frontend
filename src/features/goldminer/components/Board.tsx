@@ -1,3 +1,4 @@
+import { hookPose } from '../model/hook';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { GoldMinerRoomData } from '@/api/generated/game-platform';
 import miner from '../assets/characters/miner.png';
@@ -118,16 +119,7 @@ export function Board({ data, self, readonly = false }: {
                 const p = d.miners[id];
                 if (!p || p.eliminated)
                     continue;
-                const hook = p.hook;
-                let length = hook.length;
-                let angle = hook.angle;
-                if (hook.phase === 'swing')
-                    angle = Math.sin((now - Date.parse(d.roundStart)) / 1000 * 1.45 + (d.players[id]?.seatIndex ?? index) * .37) * 1.15;
-                else if (hook.phase === 'extend')
-                    length = Math.min(650, length + hook.speed * dt);
-                else
-                    length = Math.max(0, length - hook.speed * dt * (hook.itemID > 0 && p.buffs.strength ? 1.5 : 1));
-                const x = p.x + Math.sin(angle) * length, y = p.y + Math.cos(angle) * length;
+                const {x,y,length,angle}=hookPose(d,id,dt);
                 hooks[id] = { x, y:stageY(y), length, angle };
                 ctx.fillStyle = '#273d96';
                 ctx.beginPath();
@@ -136,19 +128,10 @@ export function Board({ data, self, readonly = false }: {
                 const img = images.current.miner;
                 if (img?.complete && img.naturalWidth)
                     { const size = d.playerOrder.length===1?129:Math.min(70,720/d.playerOrder.length); ctx.drawImage(img, p.x - size * .34, 136-size, size, size); }
-                ctx.strokeStyle = colors[index % 8];
-                ctx.lineWidth = id === self ? 4 : 2.5;
-                ctx.beginPath();
-                ctx.moveTo(p.x, stageY(p.y));
-                ctx.lineTo(x, stageY(y));
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(x, stageY(y), 8, 0, Math.PI);
-                ctx.stroke();
                 ctx.font = `bold ${Math.max(15, 12 / scale)}px sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.fillStyle = id === self ? '#fff' : '#ffe333';
-                if(d.playerOrder.length>1)ctx.fillText(id === self ? '你' : `${index + 1}`, p.x, 158);
+                if(d.playerOrder.length>1){const label=id===self?'你':`${index+1}`;ctx.strokeStyle='#38230d';ctx.lineWidth=2/scale;ctx.strokeText(label,p.x,126);ctx.fillText(label,p.x,126);}
             }
             for (const m of d.minerals) {
                 if (m.removed)
@@ -167,6 +150,20 @@ export function Board({ data, self, readonly = false }: {
                     ctx.arc(x, y, m.radius, 0, Math.PI * 2);
                     ctx.fill();
                 }
+            }
+            // Draw ropes and claws above minerals so a catch cannot hide the hook.
+            for(const [index,id] of d.playerOrder.entries()) {
+                const hook=hooks[id], p=d.miners[id];if(!hook||!p)continue;
+                const stroke=(color:string,width:number)=>{
+                    ctx.strokeStyle=color;ctx.lineWidth=width/scale;ctx.lineCap='round';ctx.lineJoin='round';
+                    ctx.beginPath();ctx.moveTo(p.x,stageY(p.y));ctx.lineTo(hook.x,hook.y);ctx.stroke();
+                    ctx.save();ctx.translate(hook.x,hook.y);ctx.rotate(-Math.atan2(Math.sin(hook.angle),Math.cos(hook.angle)*464/534));
+                    const radius=4/scale;
+                    ctx.beginPath();ctx.moveTo(0,-radius);ctx.lineTo(0,radius*.7);
+                    ctx.moveTo(-radius,-radius*.5);ctx.quadraticCurveTo(-radius*1.3,radius*.65,-radius*.35,radius);
+                    ctx.moveTo(radius,-radius*.5);ctx.quadraticCurveTo(radius*1.3,radius*.65,radius*.35,radius);ctx.stroke();ctx.restore();
+                };
+                stroke('#38230d',id===self?4.5:3.5);stroke(colors[index%8],id===self?2.5:1.5);
             }
             ctx.restore();
             frame = requestAnimationFrame(draw);
