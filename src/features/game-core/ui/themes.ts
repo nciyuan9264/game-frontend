@@ -146,21 +146,14 @@ export const originalGameThemes = {
     "panel": "#173c3d",
     "line": "#c7b28b35"
   },
+  // War Chest uses its current mobile public palette on both platforms.
   "warchest": {
-    "background": "#f5f4ee",
-    "text": "#283e33",
-    "muted": "#7c8378",
-    "accent": "#365644",
-    "panel": "#fdfcf8",
-    "line": "#dfdfd4",
-    "mobile": {
-      "background": "#0b1820",
-      "text": "#ece8dc",
-      "muted": "#8fa6ad",
-      "accent": "#d0b979",
-      "panel": "#132831",
-      "line": "#304650"
-    }
+    "background": "#0b1820",
+    "text": "#ece8dc",
+    "muted": "#8fa6ad",
+    "accent": "#d0b979",
+    "panel": "#132831",
+    "line": "#304650"
   },
   // User-selected prototype B: light cards (2026-12-26).
   "yahtzee": {

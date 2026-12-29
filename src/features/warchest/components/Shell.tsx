@@ -12,6 +12,7 @@ import '../styles/mobile.css';
 import '../styles/complete-base.css';
 import '../styles/battle-motion.css';
 import '../styles/product.css';
+import '../styles/public-shell.css';
 
 
 
@@ -42,7 +43,7 @@ export function PlayerAvatar({
 }
 
 export function Shell({ children, title, profile, inMatch = false, compactMobileFooter = false }: { children: ReactNode; title: string; profile?: Pick<AuthProfile, 'name' | 'avatar'>; inMatch?: boolean; compactMobileFooter?: boolean }) {
- return <GameAppShell rootClassName="warchest-root" classes={{shell:'app-shell',rail:'sidebar',monogram:'side-emblem',railBottom:'side-tail',header:'app-header',brand:'brand',brandLink:'brand',breadcrumb:'breadcrumb',divider:'header-divider',profile:'header-profile',active:'active',mobileNav:'mobile-bottom'}} basePath="/game/warchest" title={title} profile={profile} navigation={[]} inMatch={inMatch} compactMobileFooter={compactMobileFooter} renderMark={()=><Crest size={28}/>} renderBrand={()=><Brand/>} renderAvatar={p=><PlayerAvatar {...p}/>} labels={{home:'战争之匣大厅',navigation:'战争之匣导航',mobileNavigation:'战争之匣手机导航',profile:'个人资料',currentPlayer:'当前玩家'}}>{children}</GameAppShell>;
+ return <GameAppShell rootClassName="warchest-root" classes={{shell:'app-shell',rail:'sidebar',monogram:'side-emblem',railBottom:'side-tail',header:'app-header',brand:'warchest-shell-brand',brandLink:'warchest-shell-brand',breadcrumb:'breadcrumb',divider:'header-divider',profile:'header-profile',active:'active',mobileNav:'warchest-shell-navigation'}} basePath="/game/warchest" title={title} profile={profile} navigation={[]} inMatch={inMatch} compactMobileFooter={compactMobileFooter} renderMark={()=><Crest size={28}/>} renderBrand={()=><Brand/>} renderAvatar={p=><PlayerAvatar {...p}/>} labels={{home:'战争之匣大厅',navigation:'战争之匣导航',mobileNavigation:'战争之匣手机导航',profile:'个人资料',currentPlayer:'当前玩家'}}>{children}</GameAppShell>;
 }
 
 export function Loading({text='正在进入战争之匣。'}:{text?:string}) {return <GameLoadingState gameType="warchest" title={text}/>;}

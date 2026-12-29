@@ -28,6 +28,13 @@ for(const browserName of ['chromium','webkit'] as const){
     // Allow a native WebKit runner for this suite on hosts whose WPE process crashes during clock advancement.
     const width=Number(info.title.match(/(\d+)×\d+/)?.[1]||390);
     const webkitPath=(width>=1280&&process.env.WARCHEST_WEBKIT_DESKTOP_EXECUTABLE_PATH)||process.env.WARCHEST_WEBKIT_EXECUTABLE_PATH||process.env.WEBKIT_EXECUTABLE_PATH;
+    // Native GTK uses software rendering on this host; its wall-clock budget is
+    // independent of the simulated animation time and all layout assertions.
+    if(browserName==='webkit'&&webkitPath?.includes('webkit-gtk')){
+      const renderTimeout=Number(process.env.WARCHEST_NATIVE_WEBKIT_TEST_TIMEOUT_MS||info.timeout);
+      if(!Number.isInteger(renderTimeout)||renderTimeout<info.timeout)throw new Error('WARCHEST_NATIVE_WEBKIT_TEST_TIMEOUT_MS must be an integer at least as large as the base test timeout.');
+      info.setTimeout(renderTimeout);
+    }
     const browser=await playwright[browserName].launch(browserName==='webkit'&&webkitPath?{executablePath:webkitPath}:{});
     const context=await browser.newContext({baseURL,serviceWorkers:'block',hasTouch:true,deviceScaleFactor:1,userAgent:browserName==='webkit'?devices['iPhone 13'].userAgent:devices['Pixel 5'].userAgent});
     try{await use(await context.newPage());}finally{await browser.close();}
