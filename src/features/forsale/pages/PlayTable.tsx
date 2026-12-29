@@ -41,11 +41,11 @@ export function PlayTable({ values, selected, owners, fresh, hiddenCount, canCho
         disabled={value==null||!canChoose} data-click-sound="false"
         onClick={()=>{if(value!=null){if(active&&!sale)onInspect(value);else onChoose(value);}}}>
         {value==null?<div className={styles.cardBack}><LockKeyhole size={24}/><b>FOR SALE</b></div>:<>
-          <header><b>{String(value).padStart(2,'0')}</b><Home size={13}/></header>
+          <header data-fs-protected><b>{String(value).padStart(2,'0')}</b><Home size={13}/></header>
           {active&&<span className={styles.cardFocusBadge}>{value===Math.max(...values)?'本轮最高':'正在查看'}</span>}
           <div className={styles.cardPicture}><PlayArtwork value={value} small/></div>
-          <strong>{playProperty(value).name}</strong>
-          {owner&&<span className={`${styles.cardStamp} ${fresh.has(value)?styles.freshStamp:''}`}><Check size={11}/>{ownerName(owner)}{sold?'已售出':'已获得'}</span>}
+          <strong data-fs-protected>{playProperty(value).name}</strong>
+          {owner&&<span data-fs-protected className={`${styles.cardStamp} ${fresh.has(value)?styles.freshStamp:''}`}><Check size={11}/>{ownerName(owner)}{sold?'已售出':'已获得'}</span>}
         </>}
       </button>;
     })}
