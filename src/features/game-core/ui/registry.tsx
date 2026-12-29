@@ -1,5 +1,5 @@
 import goldminerImage from '@/features/goldminer/assets/characters/miner.png';
-import { gamePresentation } from "./presentation";
+import { Pickaxe, gamePresentation } from "./presentation";
 import { originalHeroAppearance } from "./heroAppearance";
 import { originalGameThemes } from "./themes";
 import { Beef, Building2, CircleDot, Dices, Flower2, Footprints, Gem, Grid3X3, Heart, House, Hexagon, KeyRound, Landmark, Mountain, Move, Puzzle, Shield, Ship, Swords, TrainFront } from 'lucide-react';
@@ -22,7 +22,7 @@ import tickettorideImage from '@/features/tickettoride/assets/hero.webp';
 import yahtzeeImage from '@/features/yahtzee/assets/hero.webp';
 function OthelloMark({ size = 24, className }: GameMarkProps) { return <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg>; }
 const marks: Record<GameUIID, GameUIConfig['Mark']> = {
- goldminer: Gem,
+ goldminer: Pickaxe,
  acquire: Building2, davinci: KeyRound, splendor: Gem, yinsh: CircleDot, othello: OthelloMark,
  hex: Hexagon, quoridor: Move, hive: Flower2, onitama: Swords, fugitive: Footprints, warchest: Shield,
  loveletter: Heart, sixnimmt: Beef, cantstop: Mountain, forsale: House, azul: Grid3X3, catan: Ship,

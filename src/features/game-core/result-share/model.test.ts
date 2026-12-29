@@ -5,6 +5,7 @@ import { toResultCardModel } from './model';
 import { resultCardThemes } from './themes';
 
 const gameTypes: GameType[] = [
+  'goldminer',
   'yahtzee',
   'tickettoride',
   'sevenwonders',
