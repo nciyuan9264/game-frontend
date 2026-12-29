@@ -1,8 +1,8 @@
 import goldminerImage from '@/features/goldminer/assets/characters/miner.png';
-import { Pickaxe, gamePresentation } from "./presentation";
+import { gamePresentation } from "./presentation";
 import { originalHeroAppearance } from "./heroAppearance";
 import { originalGameThemes } from "./themes";
-import { Beef, Building2, CircleDot, Dices, Flower2, Footprints, Gem, Grid3X3, Heart, House, Hexagon, KeyRound, Landmark, Mountain, Move, Puzzle, Shield, Ship, Swords, TrainFront } from 'lucide-react';
+import { Pickaxe, Beef, Building2, CircleDot, Dices, Flower2, Footprints, Gem, Grid3X3, Heart, House, Hexagon, KeyRound, Landmark, Mountain, Move, Puzzle, Shield, Ship, Swords, TrainFront } from 'lucide-react';
 import { gameCatalog } from '@/features/home/model/gameCatalog';
 import type { GameUIConfig, GameUIID, GameMarkProps, GameThemeStyle } from './types';
 import acquireImage from '@/features/acquire/assets/city-art.webp';
