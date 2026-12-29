@@ -57,11 +57,24 @@ describe('useLoveLetterPlayUI', () => {
     expect(result.current.canSubmit).toBe(true);
     expect(result.current.panel).toBe('action');
 
-    rerender({ data: snapshot(2) });
+    const next = snapshot(2);
+    next.roomData.currentPlayer = 'p2';
+    rerender({ data: next });
     expect(result.current.selectedCard).toBeUndefined();
     expect(result.current.targetPlayerID).toBe('');
     expect(result.current.guessRank).toBeUndefined();
     expect(result.current.panel).toBeUndefined();
+  });
+
+  it('keeps choices and information panels through presence-only snapshots', () => {
+    const session = { submit: vi.fn(() => true) } as unknown as LoveLetterSession;
+    const { result, rerender } = renderHook(({ data }) => useLoveLetterPlayUI(session, data), { initialProps: { data: snapshot(1) } });
+    act(() => { result.current.chooseCard(snapshot(1).privateData.hand[0], false); result.current.setTargetPlayerID('p2'); result.current.setGuessRank(9); result.current.setPanel('log'); });
+    const next = snapshot(1); next.seq = 2; next.turnNumber = 2; next.roomData.players.p2.online = false;
+    rerender({ data: next });
+    expect(result.current.canSubmit).toBe(true); expect(result.current.panel).toBe('log');
+    next.roomData.currentPlayer = 'p2'; rerender({ data: { ...next, seq: 3 } });
+    expect(result.current.selectedCard).toBeUndefined(); expect(result.current.panel).toBe('log');
   });
 
   it('submits one atomic play payload from the current draft', () => {
