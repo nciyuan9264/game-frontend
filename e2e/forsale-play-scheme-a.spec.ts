@@ -33,13 +33,13 @@ const geometry = (page: Page) => page.evaluate(() => {
   return { board: rect('[data-game-board-area]'), detail: rect('[data-game-board-actions]'), primary: rect('[data-game-match-actions]') }; // Mobile primary is in the shared viewport slot.
 });
 
-test('For Sale B: night colors cover the game and its dialogs while public pages keep their theme', async ({ page }) => {
+test('For Sale A: classic table colors cover the game and its dialogs while public pages keep their theme', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await prepare(page, frame('auction'));
-  await expect(page.locator('[data-game-match-viewport]')).toHaveCSS('background-color', 'rgb(17, 19, 32)');
-  await expect(page.getByRole('button', { name: '出价 1 枚', exact: true })).toHaveCSS('background-color', 'rgb(214, 245, 144)');
+  await expect(page.locator('[data-game-match-viewport]')).toHaveCSS('background-color', 'rgb(245, 241, 231)');
+  await expect(page.getByRole('button', { name: '出价 1 枚', exact: true })).toHaveCSS('background-color', 'rgb(223, 173, 101)');
   await page.getByRole('button', { name: /查看我的房产与支票/ }).click();
-  await expect(page.getByRole('dialog')).toHaveCSS('color', 'rgb(239, 236, 246)');
+  await expect(page.getByRole('dialog')).toHaveCSS('color', 'rgb(40, 73, 62)');
   await page.getByRole('button', { name: '回到牌桌', exact: true }).click();
   await page.goto('/game/forsale');
   await expect(page.getByRole('button', { name: '创建房间', exact: true })).toBeVisible();
@@ -47,10 +47,11 @@ test('For Sale B: night colors cover the game and its dialogs while public pages
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }, { width: 390, height: 844 }, { width: 390, height: 641 }, { width: 390, height: 640 }, { width: 390, height: 760 }, { width: 390, height: 761 }, { width: 1024, height: 768 }, { width: 1440, height: 900 }, { width: 2560, height: 1440 }]) {
-  test(`For Sale B ${viewport.width}x${viewport.height}: one stable board and action budget across phases`, async ({ page }, info) => {
+  test(`For Sale A ${viewport.width}x${viewport.height}: one stable board and action budget across phases`, async ({ page }, info) => {
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
     const controller = await prepare(page, frame('auction'));
     const before = await geometry(page), samples: unknown[] = [];
+    await page.screenshot({ path: info.outputPath('scheme-a-auction.png') });
     for (const [index, phase] of ['auction', 'buyResult', 'bridge', 'sellSelect', 'sellReveal'].entries()) {
       controller.send(frame(phase, 101 + index));
       await expect(page.getByRole('button', { name: /查看我的房产与支票/ })).toBeInViewport({ ratio: 1 });
@@ -62,11 +63,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     }
     expect(controller.commands).toHaveLength(0); if (viewport.width < 768) expect((await page.locator('[data-fs-hero]').boundingBox())!.height).toBeGreaterThanOrEqual(84);
     await info.attach('same-page-geometry.json', { body: JSON.stringify({ before, samples }), contentType: 'application/json' });
-    await page.screenshot({ path: info.outputPath('scheme-b.png') });
+    await page.screenshot({ path: info.outputPath('scheme-a-reveal.png') });
   });
 }
 
-test('For Sale B: bid confirmation changes the real balance, emits particles and never replays old effects', async ({ page }, info) => {
+test('For Sale A: bid confirmation changes the real balance, emits particles and never replays old effects', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'no-preference' });
   const initial = frame('auction'), id = initial.view.forSale.playerId, controller = await prepare(page, initial);
   await page.getByRole('button', { name: '增加出价' }).click(); await page.getByRole('button', { name: '增加出价' }).click();
@@ -87,14 +88,14 @@ test('For Sale B: bid confirmation changes the real balance, emits particles and
   await expect(page.locator('[data-fs-particles]')).toHaveAttribute('data-particles', '0');
 });
 
-test('For Sale B: preview is read-only and a pending pass cannot close a newer asset dialog', async ({ page }) => {
+test('For Sale A: preview is read-only and a pending pass cannot close a newer asset dialog', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const initial = frame('auction'), id = initial.view.forSale.playerId;
   initial.view.forSale.playerData[id].bid = 3; initial.view.forSale.playerData[id].coins = 11;
   initial.view.forSale.roomData.highestBid = 5;
   const controller = await prepare(page, initial);
   const value = initial.view.forSale.roomData.propertyMarket[0];
-  await page.getByRole('button', { name: new RegExp(`预览${value}号房产`) }).click();
+  await page.getByRole('button', { name: new RegExp(`预览${value}号房产`) }).click({position:{x:12,y:18}});
   expect(controller.commands).toHaveLength(0);
   await page.getByRole('button', { name: '退出本轮', exact: true }).click();
   const dialog = page.getByRole('dialog');
@@ -114,11 +115,13 @@ test('For Sale B: preview is read-only and a pending pass cannot close a newer a
   await expect(page.locator('[data-fs-wallet] b')).toHaveText('13');
 });
 
-test('For Sale B: opponent locks preserve the private selection until the owner confirms', async ({ page }) => {
+test('For Sale A: opponent locks preserve the private selection until the owner confirms', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const initial = frame('sellSelect'), id = initial.view.forSale.playerId, value = initial.view.forSale.playerData[id].properties![0];
+  const initial = frame('sellSelect'), id = initial.view.forSale.playerId, value = Math.max(...initial.view.forSale.playerData[id].properties!);
   const controller = await prepare(page, initial);
-  await page.getByRole('button', { name: `选择${value}号房产`, exact: true }).click();
+  await page.getByRole('button', { name: `选择${value}号房产`, exact: true }).click({position:{x:12,y:18}});
+  await expect(page.locator('[data-fs-board]').getByText('已选待售', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-fs-board]').getByText('本轮最高', { exact: true })).toHaveCount(0);
   expect(controller.commands).toHaveLength(0);
   const concurrent = structuredClone(initial); concurrent.seq++;
   const peer = concurrent.view.forSale.roomData.playerOrder[1];
@@ -135,7 +138,7 @@ test('For Sale B: opponent locks preserve the private selection until the owner 
   await expect(page.getByText(`你已锁定 ${value} 号房产`, { exact: true })).toBeVisible();
 });
 
-test('For Sale B: the final authoritative lock reveals real cheques without changing coins', async ({ page }, info) => {
+test('For Sale A: the final authoritative lock reveals real cheques without changing coins', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'no-preference' });
   const initial = frame('sellSelect'), reveal = frame('sellReveal', 101), id = initial.view.forSale.playerId;
   const lastLock = reveal.view.forSale.roomData.actionLog.filter(a => a.kind === 'lockSale').at(-1)!;
@@ -159,4 +162,50 @@ test('For Sale B: the final authoritative lock reveals real cheques without chan
   await expect.poll(async () => Number(await page.locator('[data-fs-particles]').getAttribute('data-particles'))).toBeGreaterThan(0);
   expect(controller.commands).toHaveLength(0);
   await page.screenshot({ path: info.outputPath('private-sale-reveal.png') });
+});
+
+for (const viewport of [{ width: 320, height: 568 }, { width: 320, height: 844 }, { width: 360, height: 800 }, { width: 390, height: 844 }]) {
+  test(`For Sale A ${viewport.width}x${viewport.height}: all six ranks remain exposed and selectable`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const initial = frame('auction'), controller = await prepare(page, initial);
+    const before = await geometry(page);
+    for (const value of initial.view.forSale.roomData.propertyMarket) {
+      const card = page.locator(`[data-fs-property="${value}"]`);
+      await expect(card).toBeInViewport({ ratio: 1 });
+      // The 44px-wide touch area must belong to this card, including its exposed edge.
+      expect(await card.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        return document.elementFromPoint(rect.left + 43.9, rect.top + 18)?.closest('[data-fs-property]')?.getAttribute('data-fs-property');
+      })).toBe(String(value));
+      // Click the exposed rank, as a touch user does with overlapping cards.
+      await card.click({ position: { x: 12, y: 18 } });
+      await expect(card).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.locator('[data-fs-board] > header')).toContainText(`${value} 号`);
+    }
+    expect(await geometry(page)).toEqual(before);
+    expect(controller.commands).toHaveLength(0);
+  });
+}
+
+test('For Sale A: a three-player ten-property hand fits the short table and supports cancelling a draft', async ({ page }, info) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const initial = frame('sellSelect'), view = initial.view.forSale, self = view.playerData[view.playerId];
+  view.roomData.playerOrder = view.roomData.playerOrder.slice(0, 3);
+  view.roomData.totalRounds = 10;
+  self.properties = Array.from({ length: 10 }, (_, index) => index + 1);
+  self.propertyCount = 10; self.locked = false; self.lockedProperty = undefined;
+  const controller = await prepare(page, initial), before = await geometry(page);
+  const bounds = (await page.locator('[data-fs-table]').boundingBox())!;
+  for (const value of self.properties) {
+    const card = page.locator(`[data-fs-property="${value}"]`), box = (await card.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(44); expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y).toBeGreaterThanOrEqual(bounds.y); expect(box.y + box.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+    await card.click(); await expect(card).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.screenshot({ path: info.outputPath('scheme-a-ten-properties.png') });
+  await page.locator('[data-fs-property="10"]').click();
+  await expect(page.getByRole('button', { name: '锁定这张房产', exact: true })).toBeDisabled();
+  expect(await geometry(page)).toEqual(before); expect(controller.commands).toHaveLength(0);
 });

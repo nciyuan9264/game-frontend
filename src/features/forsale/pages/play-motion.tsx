@@ -99,7 +99,7 @@ export function PlayParticles({ events, reduced, selfID, root }: { events: PlayE
       const center = event.kind === 'bid' ? hero : event.kind === 'lock' ? destination : source;
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2, speed = 35 + Math.random() * 85;
-        pool.current.push({ kind: 'spark', from: { ...center }, age: 0, life: 700 + Math.random() * 500, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 40, size: 2 + Math.random() * 3, color: ['#d6f590', '#b69ae9', '#7ce4ed', '#f4e9ff'][i % 4], turn: Math.random() * 6 });
+        pool.current.push({ kind: 'spark', from: { ...center }, age: 0, life: 700 + Math.random() * 500, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 40, size: 2 + Math.random() * 3, color: ['#d4ae63', '#ede2ad', '#f3bd94', '#72978a'][i % 4], turn: Math.random() * 6 });
       }
       if (event.kind === 'purchase' && event.property) pool.current.push({ kind: 'property', property: event.property, from: source, to: destination, age: -80, life: 850, vx: 0, vy: 0, size: 36, color: '#f3e8cd', turn: 0 });
       if (event.kind === 'reveal' && event.playerID === selfID) pool.current.push({ kind: 'cheque', amount: event.amount ?? 0, from: hero, to: destination, age: -120, life: 900, vx: 0, vy: 0, size: 36, color: '#f7f4ec', turn: 0 });
