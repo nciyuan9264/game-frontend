@@ -49,8 +49,11 @@ test('mineral follows contact before delayed ownership and never jumps on confir
  const d=frame.view.goldminer.roomData,p=d.miners['preview-player'];
  const start=Date.now();d.serverTime=new Date(start).toISOString();d.roundStart=d.serverTime;d.turnDeadline=new Date(start+60000).toISOString();d.rules.instantHooks=true;p.hook={phase:'swing',angle:0,length:48,speed:420,itemID:0,idleAt:String(start)};d.minerals=[];
  await api(page,1,frame.matchID);
+ let resetRound:undefined|(()=>void);
  await page.routeWebSocket(()=>true,ws=>{
   ws.send(JSON.stringify(frame));
+  // Reset the round clock after fonts load so recovery starts with a deliberate angular gap.
+  resetRound=()=>{const now=Date.now();d.round=2;d.serverTime=new Date(now).toISOString();d.roundStart=new Date(now-1000).toISOString();d.turnDeadline=new Date(now+59000).toISOString();p.hook.idleAt=String(now);frame.seq++;frame.view.goldminer.seq=frame.seq;d.phaseVersion=frame.seq;ws.send(JSON.stringify(frame))};
   ws.onMessage(message=>{
    const command=JSON.parse(String(message));if(command.type!=='game_drop')return;
    const angle=command.payload.goldminer.drop.angle;
@@ -63,6 +66,7 @@ test('mineral follows contact before delayed ownership and never jumps on confir
   });
  });
  await page.goto('/game/goldminer/match?roomID=PREVIEW-GOLDMINER');await expect(page.locator('canvas')).toBeVisible();
+ await page.evaluate(()=>document.fonts.ready);resetRound!();await expect(page.locator('.gm-status')).toContainText('第 2 / 8 回合');await page.evaluate(()=>new Promise(requestAnimationFrame));
  await page.getByRole('button',{name:'下钩',exact:true}).click();
  const samples=await page.locator('canvas').evaluate(async canvas=>{
   const frames:{at:number;hook:{x:number;y:number;phase:string;angle:number;itemID?:number;confirmedItemID?:number};item?:{x:number;y:number;owner?:string}}[]=[];const start=performance.now();
