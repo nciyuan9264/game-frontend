@@ -40,9 +40,8 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
  const mineralRound=useRef(data.round);
  const grips=useRef<Record<string,{value:number;last:number}>>({});
  const motion=useRef(new MiningMotion());
- const latest = useRef({ data, received: performance.now() });
-    if (latest.current.data !== data)
-        latest.current = { data, received: performance.now() };
+ const latest = useRef({ data, self, readonly, received: performance.now() });
+    latest.current = { data, self, readonly, received: latest.current.data === data ? latest.current.received : performance.now() };
     motion.current.accept(data,performance.now());
     const [zoom, setZoom] = useState(1);
     const [seconds,setSeconds]=useState(0);
@@ -145,7 +144,13 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                  const time=performance.now();
                  if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||!intent.current.confirmed&&time-intent.current.started>12000||intent.current.finished&&p.hook.phase==='swing'))intent.current=undefined;
                  if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*idleHookLength,y:p.y+Math.cos(angle)*idleHookLength,length:idleHookLength,angle};}
-                 if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:idleHookLength,confirmed:false,last:performance.now(),initialIdleAt:String(p.hook.idleAt)};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
+                 if(controller)controller.current={drop:()=>{
+                  const current=latest.current,d=current.data,id=current.self,p=d.miners[id],time=performance.now(),aimAt=Math.round(motion.current.time(time));
+                  if(intent.current?.round!==d.round||intent.current?.finished&&p?.hook.phase==='swing')intent.current=undefined;
+                  if(current.readonly||d.gameStatus!=='play'||!p||p.eliminated||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks||aimAt>=Date.parse(d.turnDeadline??''))return;
+                  const angle=swingAngle(d,id,aimAt);intent.current={round:d.round,angle,aimAt,started:time,length:idleHookLength,confirmed:false,last:time,initialIdleAt:String(p.hook.idleAt)};
+                  return {angle,aimAt};
+                 },cancel:()=>{intent.current=undefined}};
                  if(intent.current){pose=predictedPose(d,id,dt,time,intent.current,now);if(intent.current.finished&&p.hook.phase==='swing')intent.current=undefined;}
                  el.dataset.hookPhase=intent.current&&!intent.current.confirmed?'predicted':intent.current?.phase??p.hook.phase;
                  el.dataset.hookLength=String(pose.length);
@@ -157,7 +162,8 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 const candidateItem=(id===self?d:motion.current.snapshot()??d).minerals.find(m=>m.id===candidate);
                 const itemID=confirmedItemID??(candidateItem&&!candidateItem.removed&&(!candidateItem.owner||candidateItem.owner===id)?candidate:undefined);
                 if(itemID){const item=d.minerals.find(m=>m.id===itemID)??motion.current.snapshot()?.minerals.find(m=>m.id===itemID);if(item)held.current[id]={...item};}
-                if(id===self&&reportedPhase.current!==phase){reportedPhase.current=phase;onPhase?.(phase);}
+                const actionPhase=d.gameStatus==='play'&&now>=Date.parse(d.turnDeadline??'')?'round-pending':phase;
+                if(id===self&&reportedPhase.current!==actionPhase){reportedPhase.current=actionPhase;onPhase?.(actionPhase);}
                 const state=grips.current[id]??{value:0,last:frameNow};const closing=phase==='contact'||['return','deposit'].includes(phase)&&!!(itemID||id===self&&intent.current?.pickupCandidate);
                 state.value=Math.max(0,Math.min(1,state.value+(closing?1:-1)*Math.max(0,frameNow-state.last)/(closing?80:160)));state.last=frameNow;grips.current[id]=state;
                 hooks[id] = { x, y:stageY(y), length, angle, phase, grip:state.value, itemID, confirmedItemID };
