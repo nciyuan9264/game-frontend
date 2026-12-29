@@ -7,7 +7,6 @@ import {
   BookOpen,
   Check,
   CircleHelp,
-  Clock3,
   Grid2X2,
   Hand,
   History,
@@ -68,9 +67,12 @@ function PlayerBar({ data }: { data: GameSnapshot }) {
   return <GameHorizontalRail name="sixnimmt-players" label="玩家状态" activeID={data.playerId} itemIDs={data.roomData.playerOrder} itemAttribute="data-sn-player" className="sn-player-rail" railClassName="sn-players-bar" reduced>
     {data.roomData.playerOrder.map(id => {
       const player = data.roomData.players[id], score = data.playerData[id], self = id === data.playerId;
+      const resolution = data.roomData.lastResolution;
+      const revealedCard = revealing && resolution?.roundNo === data.roomData.roundNo && resolution.turnNo === data.roomData.turnNo
+        ? resolution.selections.find(selection => selection.playerID === id)?.card : undefined;
       return <article key={id} data-sn-player={id} className={self ? 'self' : ''} title={playerName(id, data.roomData.players)}>
         <PlayerAvatar name={playerName(id, data.roomData.players)} avatar={player?.avatar} ai={player?.ai} size={28} />
-        <div><b>{playerName(id, data.roomData.players)}</b><span>{revealing ? '已亮牌' : score?.locked ? '已锁定' : player?.online ? '选牌中' : '暂离'}</span></div>
+        <div><b>{playerName(id, data.roomData.players)}</b><span>{revealedCard != null ? '出牌 ' + revealedCard : revealing ? '已亮牌' : score?.locked ? '已锁定' : player?.online ? '选牌中' : '暂离'}</span></div>
         <span data-sn-score={id}><BullScore value={score?.totalPenalty ?? 0} /></span>
       </article>;
     })}
@@ -81,50 +83,13 @@ function ResolutionQueue({ data, active }: { data: GameSnapshot; active?: Active
   const resolution = data.roomData.lastResolution;
   if (!resolution?.selections.length) return <section className="sn-reveal-queue sn-empty-queue"><span>待亮牌</span><small>锁定后统一亮牌</small></section>;
   const current = resolution.turnNo === data.roomData.turnNo;
-  return <section className="sn-reveal-queue"><span>{active?.replay ? '回放' : current ? '入列' : '上轮'}</span>
+  return <section className="sn-reveal-queue"><span>{active?.replay ? '回放' : data.roomData.gameStatus === 'revealing' ? '亮牌' : current ? '入列' : '上轮'}</span>
     <GameHorizontalRail name="sixnimmt-reveal-order" label="公开入列顺序" activeID={String(active?.placement.card ?? data.roomData.pendingChoice?.card ?? '')} itemIDs={resolution.selections.map(item => String(item.card))} itemAttribute="data-sn-queue-card" className="sn-queue-rail" railClassName="sn-queue-cards" reduced>
       {resolution.selections.map((selection, index) => <div key={selection.playerID + ':' + selection.card} data-sn-queue-card={selection.card} title={playerName(selection.playerID, data.roomData.players) + ' · ' + selection.card} className={active?.placement.card === selection.card ? 'current' : resolution.placements[index] ? 'resolved' : ''}>
         <strong>{selection.card}</strong><small>{playerName(selection.playerID, data.roomData.players)}</small>{resolution.placements[index] && <Check size={10} />}
       </div>)}
     </GameHorizontalRail><small>小→大</small>
   </section>;
-}
-
-function RevealDialog({
-  data,
-  countdown, style,
-}: {
-  data: GameSnapshot;
-  countdown: string; style: PlayStyle;
-}) {
-  const seatIndex = new Map(data.roomData.playerOrder.map((id, index) => [id, index]));
-  const selections = [...(data.roomData.lastResolution?.selections ?? [])]
-    .sort((left, right) => (seatIndex.get(left.playerID) ?? Number.MAX_SAFE_INTEGER)
-      - (seatIndex.get(right.playerID) ?? Number.MAX_SAFE_INTEGER));
-
-  return <Dialog title="所有人的牌，公开了。"
-    eyebrow="CARDS REVEALED / 统一公开"
-    wide dismissible={false} className={'sn-reveal-dialog sn-match-dialog sn-style-' + style}
-    footer={<div className="sn-reveal-countdown" aria-live="polite">
-      <Clock3 size={20} />
-      <div><b role="timer">{countdown || '0s'}</b>
-        <span>后自动按数字从小到大结算</span></div>
-    </div>}>
-    <div className="sn-reveal-grid" data-testid="sixnimmt-reveal">
-      {selections.map(selection => {
-        const player = data.roomData.players[selection.playerID];
-        const name = playerName(selection.playerID, data.roomData.players);
-        return <article key={selection.playerID}
-          data-player-id={selection.playerID}>
-          <PlayerAvatar name={name} avatar={player?.avatar}
-            ai={player?.ai} size={38} />
-          <div><b>{name}</b><small>{player?.ai ? 'AI 玩家' : '已出牌'}</small></div>
-          <NumberCard value={selection.card} compact />
-        </article>;
-      })}
-      {!selections.length && <p className="sn-reveal-empty">正在同步公开结果...</p>}
-    </div>
-  </Dialog>;
 }
 
 function Table({
@@ -275,7 +240,6 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       </main></GameMatchLayout>
       {session.feedback && <div className="sn-game-toast" role="alert">{session.feedback}</div>}
       <Effects ref={motion.effects} style={style} reduced={motion.reduced} />
-      {phase === 'revealing' && <RevealDialog data={data} countdown={revealCountdown} style={style} />}
       {panel === 'style' && <Dialog title="对局风格" onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
         <p>风格选择只影响本机显示。</p><div className="sn-style-options">{(['b', 'c'] as const).map(option => <button type="button" key={option} className={'sn-style-option sn-style-' + option} aria-pressed={style === option} onClick={() => chooseStyle(option)}><Palette size={25} /><b>{styleNames[option]}</b><span>{option === 'b' ? '滑动手牌 · 霓虹拖尾与能量粒子' : '牧场卡牌 · 弹跳落牌与牧场纸屑'}</span>{style === option && <Check size={18} />}</button>)}</div>
       </Dialog>}
