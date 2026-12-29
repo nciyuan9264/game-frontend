@@ -19,6 +19,12 @@
 }
 .warchest-root .warchest-shell-navigation>a {color:var(--game-muted);}
 .warchest-root .warchest-shell-navigation>a.active {color:var(--game-accent);}
+/* The legacy direct-span avatar rule must not shape the sibling profile label. */
+.warchest-root .header-profile>.warchest-shell-profile-name {
+  width:auto;height:auto;min-width:0;max-width:160px;
+  border:0;border-radius:0;background:transparent;font-family:inherit;
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
 .warchest-root[data-game-shell='app'] .commander-card,
 .warchest-root[data-game-shell='app'] .learning-card {
   background:var(--game-panel);border-color:var(--game-line);color:var(--game-text);
