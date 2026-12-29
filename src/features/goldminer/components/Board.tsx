@@ -1,7 +1,7 @@
 import { MiningMotion } from '../model/motion';
 import { MineralMotion } from '../model/mineral-motion';
 import { swingAngle, predictedPose, type HookIntent, type HookController } from '../model/prediction';
-import { hookPose } from '../model/hook';
+import { hookPose, idleHookLength } from '../model/hook';
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { GoldMinerRoomData } from '@/api/generated/game-platform';
 import clawLeft from '../assets/characters/claw-left.svg';
@@ -150,8 +150,8 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 if(id===self) {
                  const time=frameNow;
                  if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||!intent.current.confirmed&&time-intent.current.started>12000||intent.current.finished&&p.hook.phase==='swing'))intent.current=undefined;
-                 if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*48,y:p.y+Math.cos(angle)*48,length:48,angle};}
-                 if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:48,confirmed:false,last:performance.now(),initialIdleAt:String(p.hook.idleAt)};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
+                 if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*idleHookLength,y:p.y+Math.cos(angle)*idleHookLength,length:idleHookLength,angle};}
+                 if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:idleHookLength,confirmed:false,last:performance.now(),initialIdleAt:String(p.hook.idleAt)};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
                  if(intent.current){pose=predictedPose(d,id,dt,time,intent.current,now);if(intent.current.finished&&p.hook.phase==='swing')intent.current=undefined;}
                  el.dataset.hookPhase=intent.current&&!intent.current.confirmed?'predicted':intent.current?.phase??p.hook.phase;
                  el.dataset.hookLength=String(pose.length);
@@ -195,6 +195,10 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 let x = m.x, y = stageY(m.y);
                 if (!m.owner&&(m.kind === 'mole' || m.kind === 'diamond-mole'))
                     x = Math.max(25, Math.min(935, m.baseX + Math.sin(((readonly?now:motion.current.playbackTime()) - Date.parse(d.roundStart)) / 1000 * .9 + m.id) * 65));
+                if(readonly&&m.owner&&hooks[m.owner]){
+                    const raw=d.miners[m.owner].hook,extra=Math.max(0,hooks[m.owner].length-raw.length);
+                    x+=Math.sin(raw.angle)*extra;y+=Math.cos(raw.angle)*extra*464/534;
+                }
                 const carrier=carriers.get(m.id);
                 const ground=!readonly&&m.owner&&!carrier?minerals.current.position(m.id)??{x,y}:{x,y};
                 if(!readonly)({x,y}=minerals.current.move(m.id,ground,carrier?{owner:carrier[0],x:carrier[1].x,y:carrier[1].y}:undefined));
