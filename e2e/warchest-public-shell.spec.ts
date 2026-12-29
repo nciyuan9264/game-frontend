@@ -16,7 +16,15 @@ async function inspect(page:Page,width:number,height:number) {
     await expect(nav).toBeInViewport({ratio:1});await expect(nav.getByRole('link')).toHaveText(['大厅','排行','玩法','我的']);
     const n=(await nav.boundingBox())!;expect(n.height).toBeGreaterThanOrEqual(66);expect(n.y+n.height).toBeLessThanOrEqual(height+1);
     for(const link of await nav.getByRole('link').all())expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  }else{await expect(nav).toBeHidden();await expect(page.getByRole('navigation',{name:'战争之匣导航'}).getByRole('link')).toHaveText(['大厅','排行','玩法','我的']);}
+  }else{
+    await expect(nav).toBeHidden();await expect(page.getByRole('navigation',{name:'战争之匣导航'}).getByRole('link')).toHaveText(['大厅','排行','玩法','我的']);
+    const profile=header.locator('[data-game-shell-profile]');const label=profile.locator('.warchest-shell-profile-name');
+    await expect(label).toHaveText('War Chest 回归');await expect(label).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    const p=(await profile.boundingBox())!,name=(await label.boundingBox())!,avatar=(await profile.locator('.user-avatar').boundingBox())!;
+    expect(name.width).toBeGreaterThan(avatar.width);expect(name.height).toBeLessThanOrEqual(24);
+    expect(name.x).toBeGreaterThanOrEqual(avatar.x+avatar.width);expect(name.x+name.width).toBeLessThanOrEqual(p.x+p.width+1);
+    expect(name.y).toBeGreaterThanOrEqual(headerBox.y);expect(name.y+name.height).toBeLessThanOrEqual(headerBox.y+headerBox.height+1);
+  }
   const geometry=await page.evaluate(()=>({width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight,bg:getComputedStyle(document.querySelector('[data-game-shell]')!).getPropertyValue('--game-bg').trim(),text:getComputedStyle(document.querySelector('[data-game-shell]')!).color}));
   expect(geometry.width).toBeLessThanOrEqual(width+1);expect(geometry.height).toBeLessThanOrEqual(height+1);expect(geometry.bg).toBe('#0b1820');expect(geometry.text).toBe('rgb(236, 232, 220)');
 }

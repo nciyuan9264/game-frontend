@@ -19,7 +19,7 @@ async function mockProfile(page: Page) {
       message: 'ok',
       data: {
         user_id: human.userID,
-        display_name: human.displayName,
+        display_name: 'War Chest 回归',
         avatar: profileAvatar,
       },
     },
