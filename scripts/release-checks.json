@@ -9,6 +9,8 @@
     "production"
   ],
   "browserSpecs": [
+    "e2e/cantstop-game-feel-live.spec.ts",
+    "e2e/warchest-court.spec.ts",
     "e2e/carcassonne-zoom-range.spec.ts",
     "e2e/carcassonne-opponent-motion.spec.ts",
     "e2e/carcassonne-feature-geometry.spec.ts",
@@ -40,9 +42,14 @@
     "e2e/game-session-terminal.spec.ts",
     "e2e/catan-play-feedback.spec.ts",
     "e2e/quoridor-quiet-result.spec.ts",
+    "e2e/forsale-play-scheme-b.spec.ts",
+    "e2e/sixnimmt-match-feel.spec.ts",
     "e2e/loveletter-scheme-c.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/cantstop-material.spec.ts",
+    "e2e/cantstop-game-feel.spec.ts",
+    "e2e/warchest-court.spec.ts",
     "e2e/carcassonne-zoom-range.spec.ts",
     "e2e/carcassonne-opponent-motion.spec.ts",
     "e2e/carcassonne-feature-geometry.spec.ts",
@@ -63,6 +70,8 @@
     "e2e/game-session-terminal.spec.ts",
     "e2e/catan-play-feedback.spec.ts",
     "e2e/quoridor-quiet-result.spec.ts",
+    "e2e/forsale-play-scheme-b.spec.ts",
+    "e2e/sixnimmt-match-feel.spec.ts",
     "e2e/loveletter-scheme-c.spec.ts"
   ]
 }

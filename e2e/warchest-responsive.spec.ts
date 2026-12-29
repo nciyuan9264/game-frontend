@@ -479,7 +479,7 @@ test('War Chest public pages render the responsive showcase shell', async ({ pag
   await expectNoOverflow(page);
 });
 
-test('War Chest replay uses an in-flow mobile heading and keeps desktop battle chrome', async ({
+test('War Chest replay keeps its shared heading and original SVG artwork', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -495,9 +495,10 @@ test('War Chest replay uses an in-flow mobile heading and keeps desktop battle c
   await expect(page.getByTestId('warchest-replay-panel')).toBeVisible();
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await expect(mobileHeading).toBeHidden();
-  await expect(page.locator('.battle-header')).toBeVisible();
-  await expect(page.locator('.warchest-replay-back')).toBeVisible();
+  await expect(mobileHeading).toBeVisible();
+  await expect(page.locator('.court-board')).toHaveCount(0);
+  await expect(page.locator('.battle-header')).toBeHidden();
+  await expect(mobileHeading.getByRole('link', { name: '返回战绩' })).toBeVisible();
 });
 
 test('War Chest desktop keeps primary actions, profile images, and footer content separated', async ({ page }) => {
@@ -505,7 +506,7 @@ test('War Chest desktop keeps primary actions, profile images, and footer conten
   await mockPublicData(page);
   await page.goto('/game/warchest');
 
-  const hero = page.getByTestId('warchest-lobby-hero');
+  const hero = page.locator('[data-game-lobby-hero]');
   const createButton = hero.getByRole('button', { name: /创建房间/ });
   const [heroBox, createBox] = await Promise.all([
     hero.boundingBox(),
@@ -519,11 +520,11 @@ test('War Chest desktop keeps primary actions, profile images, and footer conten
     'src',
     profileAvatar,
   );
-  await expect(page.locator('.header-profile .user-avatar img')).toHaveAttribute(
+  await expect(page.locator('[data-game-shell-profile] .user-avatar img')).toHaveAttribute(
     'src',
     profileAvatar,
   );
-  await expect.poll(() => page.locator('.header-profile .user-avatar').evaluate(
+  await expect.poll(() => page.locator('[data-game-shell-profile] .user-avatar').evaluate(
     element => {
       const avatar = element.getBoundingClientRect();
       const image = element.querySelector('img')!.getBoundingClientRect();
@@ -535,14 +536,14 @@ test('War Chest desktop keeps primary actions, profile images, and footer conten
       };
     },
   )).toEqual({
-    width: 29,
-    height: 29,
-    avatarWidth: 31,
-    avatarHeight: 31,
+    width: 34,
+    height: 34,
+    avatarWidth: 36,
+    avatarHeight: 36,
   });
 
   await page.goto('/game/warchest/me');
-  await expect(page.locator('.profile-card .user-avatar img')).toHaveAttribute(
+  await expect(page.getByRole('link', { name: '编辑资料' }).locator('img')).toHaveAttribute(
     'src',
     profileAvatar,
   );
@@ -556,8 +557,7 @@ test('War Chest preparation room exposes all authoritative setup modes', async (
   const commands = await mockPreparation(page);
   await page.goto(`/game/warchest/match?roomID=${roomID}`);
 
-  await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-  await expect(page.locator('[data-game-brand]')).toBeVisible();
+  await expect(page.locator('[data-game-room-heading]')).toBeVisible();
   await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
   await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
   await expect(page.getByRole('heading', { name: new RegExp(roomID) }))
@@ -634,7 +634,7 @@ test('War Chest final board keeps history and results without the live menu', as
   await expect(page.getByRole('button', { name: '打开终局结算' })).toBeVisible();
   await page.getByRole('button', { name: '打开战报' }).click();
   await expect(page.getByRole('dialog', { name: '战场纪事' })).toBeVisible();
-  await page.getByRole('button', { name: '关闭弹窗' }).click();
+  await page.getByRole('button', { name: '关闭面板' }).click();
   await expectNoOverflow(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await expect(page.getByRole('button', { name: '打开战报' })).toBeVisible();
@@ -681,7 +681,8 @@ test('War Chest desktop battle surface is bounded on an ultra-wide viewport', as
   expect(boardBox).not.toBeNull();
   expect(surfaceBox!.width).toBeLessThanOrEqual(1700.5);
   expect(surfaceBox!.height).toBeLessThanOrEqual(1000.5);
-  expect(surfaceBox!.y).toBeLessThanOrEqual(1);
+  const frame = await page.locator('[data-game-match-viewport]').boundingBox();
+  expect(Math.abs(frame!.y + frame!.height / 2 - 1293 / 2)).toBeLessThanOrEqual(1);
   expect(Math.abs(
     surfaceBox!.x + surfaceBox!.width / 2 - 2557 / 2,
   )).toBeLessThanOrEqual(1);

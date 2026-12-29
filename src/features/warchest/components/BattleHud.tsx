@@ -37,10 +37,10 @@ export const ACTION_ICONS: Record<Action, LucideIcon> = {
   defend: Layers,
 };
 export const ACTION_HINTS: Record<Action, string> = {
-  deploy: '选择服务端高亮的合法部署格。',
+  deploy: '选择棋盘上高亮的部署位置。',
   bolster: '把同兵种指令叠到已部署单位上。',
-  move: '选择服务端给出的相邻空格。',
-  attack: '选择服务端给出的合法敌军。',
+  move: '选择高亮的相邻空格。',
+  attack: '选择高亮的敌军目标。',
   control: '控制当前单位脚下的据点。',
   tactic: '按兵种能力选择合法路线或目标。',
   recruit: '从补给招募一枚币到弃置区。',

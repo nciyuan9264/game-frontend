@@ -188,6 +188,7 @@ export function toBattleGame(source: BattleSource): Game {
       side: side(entry.side),
       text: actionText(entry),
       automatic: entry.automatic,
+      event: entry,
     })).reverse(),
     actions: source.result?.actionCount ?? source.roomData.activityLog.length,
     legalActions: source.roomData.legalActions.map(value =>
