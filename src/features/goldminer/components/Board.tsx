@@ -122,6 +122,7 @@ export function Board({ data, self, readonly = false, controller }: {
                 y: number;
                 length: number;
                 angle: number;
+                phase:string;
             }> = {};
             for (const [index, id] of d.playerOrder.entries()) {
                 const p = d.miners[id];
@@ -138,7 +139,7 @@ export function Board({ data, self, readonly = false, controller }: {
                  el.dataset.hookLength=String(pose.length);
                 }
                 const {x,y,length,angle}=pose;
-                hooks[id] = { x, y:stageY(y), length, angle };
+                hooks[id] = { x, y:stageY(y), length, angle, phase:motion.current.snapshot()?.miners[id]?.hook.phase??p.hook.phase };
                 ctx.fillStyle = '#273d96';
                 ctx.beginPath();
                 ctx.arc(p.x, 136, Math.min(101, 960 / (d.playerOrder.length + 1) * .42), Math.PI, 0);

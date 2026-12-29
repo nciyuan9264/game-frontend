@@ -12,7 +12,7 @@ export class MiningMotion {
  private round=-1;private last=0;private anchor=0;private anchorLocal=0;private playhead=0;
  accept(data:GoldMinerRoomData,now:number) {
   const at=Date.parse(data.serverTime);if(!Number.isFinite(at))return;
-  if(this.round!==data.round){this.round=data.round;this.frames=[];this.anchor=at;this.anchorLocal=now;this.playhead=at-150;this.last=now;}
+  if(this.round!==data.round){this.round=data.round;this.frames=[];this.anchor=at;this.anchorLocal=now;this.playhead=at-350;this.last=now;}
   const previous=this.frames.at(-1);if(previous&&at<=Date.parse(previous.serverTime))return;
   this.frames.push(data);
   // Retain the interpolation bracket, including during a network stall.
