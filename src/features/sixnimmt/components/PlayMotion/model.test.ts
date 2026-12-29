@@ -19,6 +19,9 @@ describe('Six Nimmt confirmed presentation records', () => {
     expect(scenes.map(scene => scene.placement.card)).toEqual([36, 44, 87]);
     expect(scenes[0].placement.penalty).toBe(8); expect(scenes[0].placement.collectedCards).toEqual([24, 25, 26, 28, 30]);
     expect(scenes[1].before[0].cards).toEqual([36]); expect(scenes[1].slot).toBe(1);
+    expect(scenes[0].after[0].cards).toEqual([36]); expect(scenes[0].after[0].bullheads).toBe(1);
+    expect(scenes[1].after[0].cards).toEqual([36, 44]); expect(scenes[1].after[0].bullheads).toBe(6);
+    expect(scenes[2].before[2].cards).toEqual([85, 86]); expect(scenes[2].after[2].cards).toEqual([85, 86, 87]);
     expect(result).toEqual(original);
   });
   it('plays only appended records after a paused human row choice', () => {

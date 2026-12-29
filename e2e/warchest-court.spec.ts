@@ -24,9 +24,10 @@ async function expectStable(page: Page, before: Awaited<ReturnType<typeof measur
 }
 base.describe.configure({mode:'parallel'});
 for(const browserName of ['chromium','webkit'] as const){
-  const test=base.extend({page:async({playwright,baseURL},use)=>{
+  const test=base.extend({page:async({playwright,baseURL},use,info)=>{
     // Allow a native WebKit runner for this suite on hosts whose WPE process crashes during clock advancement.
-    const webkitPath=process.env.WARCHEST_WEBKIT_EXECUTABLE_PATH||process.env.WEBKIT_EXECUTABLE_PATH;
+    const width=Number(info.title.match(/(\d+)×\d+/)?.[1]||390);
+    const webkitPath=(width>=1280&&process.env.WARCHEST_WEBKIT_DESKTOP_EXECUTABLE_PATH)||process.env.WARCHEST_WEBKIT_EXECUTABLE_PATH||process.env.WEBKIT_EXECUTABLE_PATH;
     const browser=await playwright[browserName].launch(browserName==='webkit'&&webkitPath?{executablePath:webkitPath}:{});
     const context=await browser.newContext({baseURL,serviceWorkers:'block',hasTouch:true,deviceScaleFactor:1,userAgent:browserName==='webkit'?devices['iPhone 13'].userAgent:devices['Pixel 5'].userAgent});
     try{await use(await context.newPage());}finally{await browser.close();}

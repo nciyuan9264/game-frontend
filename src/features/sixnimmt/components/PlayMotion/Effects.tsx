@@ -4,12 +4,14 @@ import type { PlayStyle } from './model';
 
 export interface EffectBox { x: number; y: number; width: number; height: number }
 export interface EffectsAPI {
-  fly: (card: number, from: EffectBox, to: EffectBox, collect?: boolean) => Promise<void>;
+  fly: (card: number, from: EffectBox, to: EffectBox) => Promise<void>;
+  collect: (cards: { card: number; box: EffectBox }[], to: EffectBox) => Promise<void>;
   burst: (box: EffectBox, kind: 'land' | 'penalty' | 'safe' | 'lock') => void;
   cancel: () => void;
 }
 interface Job { start: number; duration: number; draw: (progress: number, context: CanvasRenderingContext2D) => void; finish?: () => void }
 const ease = (value: number) => 1 - (1 - value) ** 3;
+const smooth = (value: number) => value * value * (3 - 2 * value);
 const palette = { b: ['#99f8e5', '#c3a5ff', '#d9ecff'], c: ['#f2b546', '#e98c66', '#8aae88', '#80bfc6'] };
 function drawCard(context: CanvasRenderingContext2D, card: number, width: number, height: number, style: PlayStyle) {
   const dark = style === 'b';
@@ -33,16 +35,34 @@ export const Effects = forwardRef<EffectsAPI, { style: PlayStyle; reduced: boole
   }, []);
   useImperativeHandle(ref, () => ({
     cancel,
-    fly(card, from, to, collect = false) {
+    fly(card, from, to) {
       if (latest.current.reduced || document.hidden || !canvas.current?.getContext('2d')) return Promise.resolve();
-      const scheme = latest.current.style, duration = collect ? 360 : scheme === 'b' ? 650 : 760;
+      const scheme = latest.current.style, duration = scheme === 'b' ? 1100 : 1200;
       return new Promise<void>(finish => add({ start: performance.now(), duration, finish, draw(progress, context) {
-        const value = ease(progress), ax = from.x + from.width / 2, ay = from.y + from.height / 2, bx = to.x + to.width / 2, by = to.y + to.height / 2;
-        const arc = Math.sin(progress * Math.PI) * (collect ? 24 : scheme === 'c' ? 42 : 0), x = ax + (bx - ax) * value, y = ay + (by - ay) * value - arc;
-        if (scheme === 'b' && !collect) { const gradient = context.createLinearGradient(ax, ay, x, y); gradient.addColorStop(0, '#89fff000'); gradient.addColorStop(1, '#89fff080'); context.strokeStyle = gradient; context.lineWidth = 2; context.beginPath(); context.moveTo(ax, ay); context.lineTo(x, y); context.stroke(); }
-        context.translate(x, y); context.rotate(Math.sin(progress * Math.PI) * (scheme === 'c' ? .12 : .025));
-        const scale = collect ? 1 - value * .7 : 1 + Math.sin(progress * Math.PI) * .06; context.scale(scale, scale); context.globalAlpha = collect ? 1 - progress * .7 : 1;
-        drawCard(context, card, from.width + (to.width - from.width) * value, from.height + (to.height - from.height) * value, scheme);
+        const value = smooth(progress), ax = from.x + from.width / 2, ay = from.y + from.height / 2, bx = to.x + to.width / 2, by = to.y + to.height / 2;
+        const arc = Math.sin(progress * Math.PI) * (scheme === 'c' ? 18 : 0), x = ax + (bx - ax) * value, y = ay + (by - ay) * value - arc;
+        if (scheme === 'b') { const gradient = context.createLinearGradient(ax, ay, x, y); gradient.addColorStop(0, '#89fff000'); gradient.addColorStop(1, '#89fff060'); context.strokeStyle = gradient; context.lineWidth = 2; context.beginPath(); context.moveTo(ax, ay); context.lineTo(x, y); context.stroke(); }
+        context.translate(x, y); context.rotate(Math.sin(progress * Math.PI) * .025);
+        drawCard(context, card, to.width, to.height, scheme);
+      } }));
+    },
+    collect(cards, to) {
+      if (!cards.length || latest.current.reduced || document.hidden || !canvas.current?.getContext('2d')) return Promise.resolve();
+      const scheme = latest.current.style, width = cards[0].box.width, height = cards[0].box.height;
+      const x = cards.reduce((sum, item) => sum + item.box.x + item.box.width / 2, 0) / cards.length;
+      const y = cards.reduce((sum, item) => sum + item.box.y + item.box.height / 2, 0) / cards.length;
+      const gather = 550 + (cards.length - 1) * 50, hold = 200, lift = 650, duration = gather + hold + lift;
+      return new Promise<void>(finish => add({ start: performance.now(), duration, finish, draw(progress, context) {
+        const elapsed = progress * duration, departure = smooth(Math.max(0, Math.min(1, (elapsed - gather - hold) / lift)));
+        for (const [index, item] of cards.entries()) {
+          const merge = smooth(Math.max(0, Math.min(1, (elapsed - index * 50) / 550)));
+          const offset = (index - (cards.length - 1) / 2) * 3;
+          const ax = item.box.x + item.box.width / 2, ay = item.box.y + item.box.height / 2;
+          const stackX = ax + (x + offset - ax) * merge, stackY = ay + (y + offset - ay) * merge;
+          context.save(); context.translate(stackX + (to.x + to.width / 2 - stackX) * departure, stackY + (to.y + to.height / 2 - stackY) * departure);
+          const scale = 1 - departure * .55; context.scale(scale, scale); context.globalAlpha = 1 - departure * .85;
+          drawCard(context, item.card, width, height, scheme); context.restore();
+        }
       } }));
     },
     burst(box, kind) {
