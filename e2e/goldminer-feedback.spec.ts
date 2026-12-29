@@ -7,6 +7,47 @@ let process:ChildProcess|undefined,directory='',engine='';
 test.beforeEach(async()=>{directory=mkdtempSync(path.join(tmpdir(),'goldminer-feedback-'));const binary=path.join(directory,'engine');const env={...globalThis.process.env,GOROOT:'/usr/local/go',GOFLAGS:'-buildvcs=false',GOCACHE:'/tmp/goldminer-go-cache',GOLDMINER_PREVIEW_ADDR:'127.0.0.1:0'};await new Promise<void>((resolve,reject)=>{const child=spawn('go',['build','-o',binary,'./cmd/goldminer-preview'],{cwd:'../game-platform',env});let error='';child.stderr.on('data',s=>error+=String(s));child.on('exit',code=>code===0?resolve():reject(Error(error)))});process=spawn(binary,[],{env});engine=await new Promise<string>((resolve,reject)=>{process!.stdout!.on('data',s=>{const match=String(s).match(/GOLDMINER_PREVIEW_WS=(\S+)/);if(match)resolve(match[1])});process!.on('error',reject)});});
 test.afterEach(()=>{process?.kill();if(directory)rmSync(directory,{recursive:true,force:true})});
 async function api(page:import('@playwright/test').Page,maxPlayers:number,matchID:string){await page.route('**/pam-api/**',route=>{const url=new URL(route.request().url());const data=url.pathname.endsWith('/auth/profile')?{user_id:'preview-player',display_name:'矿友',roles:['player']}: {roomID:'PREVIEW-GOLDMINER',gameType:'goldminer',currentMatchID:matchID,maxPlayers,ownerPlayerID:'preview-player',visibility:'private',players:[],metrics:{goldminer:{progressCurrent:0,progressTotal:8}}};return route.fulfill({json:{status_code:200,message:'ok',data}})});}
+test('mineral follows contact before delayed ownership and never jumps on confirmation',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ const frame=JSON.parse(readFileSync(new URL('../src/features/dev-preview/goldminer-single-fixture.json',import.meta.url),'utf8'));
+ const d=frame.view.goldminer.roomData,p=d.miners['preview-player'];
+ const start=Date.now();d.serverTime=new Date(start).toISOString();d.roundStart=d.serverTime;d.turnDeadline=new Date(start+60000).toISOString();d.rules.instantHooks=true;p.hook={phase:'swing',angle:0,length:48,speed:420,itemID:0,idleAt:String(start)};d.minerals=[];
+ await api(page,1,frame.matchID);
+ await page.routeWebSocket(()=>true,ws=>{
+  ws.send(JSON.stringify(frame));
+  ws.onMessage(message=>{
+   const command=JSON.parse(String(message));if(command.type!=='game_drop')return;
+   const angle=command.payload.goldminer.drop.angle;
+   const send=()=>{d.serverTime=new Date().toISOString();frame.seq++;frame.view.goldminer.seq=frame.seq;d.phaseVersion=frame.seq;ws.send(JSON.stringify(frame))};
+   d.minerals=[{id:1,kind:'small',x:p.x+Math.sin(angle)*120,y:p.y+Math.cos(angle)*120,baseX:p.x,radius:10,value:50,speed:100,owner:'',removed:false}];
+   p.hook={...p.hook,phase:'extend',angle};send();
+   ws.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:frame.roomID,matchID:frame.matchID,seq:frame.seq,commandID:command.commandID,accepted:true}));
+   setTimeout(()=>{p.hook={...p.hook,phase:'return',length:105,speed:100,itemID:1};d.minerals[0].owner='preview-player';send()},800);
+   setTimeout(()=>{p.hook={...p.hook,phase:'swing',length:48,itemID:0,idleAt:String(Date.now())};d.minerals[0].removed=true;send()},1800);
+  });
+ });
+ await page.goto('/game/goldminer/match?roomID=PREVIEW-GOLDMINER');await expect(page.locator('canvas')).toBeVisible();
+ await page.getByRole('button',{name:'下钩',exact:true}).click();
+ const samples=await page.locator('canvas').evaluate(async canvas=>{
+  const frames:{at:number;hook:{x:number;y:number;phase:string;angle:number;itemID?:number;confirmedItemID?:number};item?:{x:number;y:number;owner?:string}}[]=[];const start=performance.now();
+  while(performance.now()-start<3500){await new Promise(requestAnimationFrame);const hooks=JSON.parse(canvas.dataset.miningHooks||'{}'),items=JSON.parse(canvas.dataset.miningMinerals||'{}');if(hooks['preview-player'])frames.push({at:performance.now(),hook:hooks['preview-player'],item:items['1']})}return frames;
+ });
+ await test.info().attach('mineral-frames',{body:JSON.stringify(samples),contentType:'application/json'});
+ let predicted=0,confirmed=0,following=0;const steps:number[]=[];
+ for(let i=1;i<samples.length;i++){
+  const a=samples[i-1],b=samples[i];
+  if(b.hook.itemID&&!b.hook.confirmedItemID)predicted++;
+  if(b.hook.confirmedItemID)confirmed++;
+  if(a.item&&b.item){
+   expect(Math.hypot(b.item.x-a.item.x,b.item.y-a.item.y)).toBeLessThanOrEqual((b.at-a.at)*.9+3);
+   if(a.item.owner&&b.item.owner){expect(b.item.x-a.item.x).toBeCloseTo(b.hook.x-a.hook.x,5);expect(b.item.y-a.item.y).toBeCloseTo(b.hook.y-a.hook.y,5);following++}
+  }
+  if(a.hook.phase==='settle'&&b.hook.phase==='settle'&&Math.abs(b.hook.angle-a.hook.angle)>.0001)steps.push(Math.abs(b.hook.angle-a.hook.angle)/((b.at-a.at)/1000));
+ }
+ expect(predicted).toBeGreaterThan(5);expect(confirmed).toBeGreaterThan(5);expect(following).toBeGreaterThan(20);
+ expect(steps.length).toBeGreaterThan(2);for(const speed of steps.slice(1,-1))expect(speed).toBeCloseTo(3,0);
+ await expect(page.getByRole('button',{name:'下钩',exact:true})).toBeEnabled();
+});
 for(const width of [390,1440])test(`idle hook has visible moving pixels at ${width}`,async({page})=>{await page.setViewportSize({width,height:width<768?844:900});const frame=JSON.parse(readFileSync(new URL('../src/features/dev-preview/goldminer-single-fixture.json',import.meta.url),'utf8'));const d=frame.view.goldminer.roomData;d.serverTime=new Date().toISOString();d.roundStart=d.serverTime;d.turnDeadline=new Date(Date.now()+60000).toISOString();d.miners['preview-player'].hook.length=0;await api(page,1,frame.matchID);await page.routeWebSocket(()=>true,s=>s.send(JSON.stringify(frame)));await page.goto('/game/goldminer/match?roomID=PREVIEW-GOLDMINER');await expect(page.locator('canvas')).toBeVisible();await page.evaluate(()=>document.fonts.ready);
  const pixels=()=>page.locator('canvas').evaluate((canvas:HTMLCanvasElement)=>{const ctx=canvas.getContext('2d')!,ratio=canvas.width/canvas.clientWidth,start=Math.floor(canvas.height*136/600+5*ratio),height=Math.min(canvas.height-start,Math.floor(40*ratio));const rgba=ctx.getImageData(0,start,canvas.width,height).data;const points:number[]=[];for(let i=0;i<rgba.length;i+=4)if(rgba[i]===255&&rgba[i+1]===227&&rgba[i+2]===51)points.push(i/4);return points.join(',')});await expect.poll(pixels).not.toBe('');const first=await pixels();await expect.poll(pixels,{timeout:4000}).not.toBe(first);});
 test('a zero-cash miner buys personal strength with team funds in a real cooperative game',async({page})=>{test.setTimeout(90000);await page.setViewportSize({width:390,height:844});await api(page,8,'preview-goldminer-r1');await page.addInitScript(engine=>{const Native=window.WebSocket;window.WebSocket=class extends Native{constructor(_url:string|URL){super(engine);(window as unknown as {mineSocket:WebSocket}).mineSocket=this}}},engine);let view:GoldMinerRoomView|undefined;const acks=new Map<string,boolean>();page.on('websocket',socket=>socket.on('framereceived',frame=>{const packet=JSON.parse(String(frame.payload));if(packet.view?.goldminer)view=packet.view.goldminer;if(packet.type==='COMMAND_RESULT')acks.set(packet.commandID,packet.accepted)}));await page.goto('/game/goldminer/match?roomID=PREVIEW-GOLDMINER');await expect(page.getByRole('button',{name:'开始采矿',exact:true})).toBeVisible();
