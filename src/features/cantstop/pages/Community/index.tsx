@@ -123,7 +123,7 @@ export function Guide() {
         title={step.title} description={step.text}
         points={step.points}
         detail={detail}
-        hint="随机、时限、合法操作与最终计分都以服务端权威状态为准。"
+        hint={null}
         primaryLabel={guide.isLast ? '创建房间' : '下一章'}
         onPrimary={() => guide.isLast ? navigate('/game/cantstop') : guide.next()}
       />
