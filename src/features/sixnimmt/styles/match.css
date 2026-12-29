@@ -264,3 +264,14 @@
  .sn-play-match .sn-hand-cards .sn-number-card.selected {transform:none;outline-offset:-2px;}
  }
 }
+
+/* Shared dialog stack owns section gaps; rule markers never size legend cards. */
+.sn-match-dialog .sn-note {margin:0;padding:var(--game-match-control-gap,8px);border-color:var(--sn-line);background:var(--sn-panel);color:var(--sn-muted);flex:none;}
+.sn-match-dialog .sn-quick-rules {display:flex;flex-direction:column;gap:var(--game-match-section-gap,14px);}
+.sn-match-dialog .sn-quick-rules>div {margin:0;}
+.sn-match-dialog .sn-point-legend {flex:none;padding:var(--game-match-control-gap,8px);gap:var(--game-match-control-gap,8px);background:var(--sn-panel);}
+.sn-match-dialog .sn-point-legend>span {width:auto;height:auto;display:flex;flex-direction:column;gap:var(--game-match-tight-gap,4px);}
+.sn-match-dialog .sn-point-legend .sn-number-card {flex:none;width:44px;height:60px;}
+
+.sn-match-dialog .sn-quick-rules section p {margin-top:var(--game-match-tight-gap,4px);color:var(--sn-muted);font-size:13px;line-height:20px;}
+.sn-match-dialog .sn-score-dialog>div>span:nth-last-child(2) {color:var(--sn-muted);font-size:12px;}

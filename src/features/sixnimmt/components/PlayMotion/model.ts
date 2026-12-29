@@ -7,6 +7,21 @@ export interface PlacementScene { key: string; placement: SixNimmtPlacement; bef
 export interface ResolutionBatch { key: string; resolution: SixNimmtTurnResolution; scenes: PlacementScene[] }
 export const styleNames: Record<PlayStyle, string> = { b: 'B · 霓虹竞技场', c: 'C · 牧场派对' };
 export const styleStorageKey = 'gamebus.sixnimmt.play-style';
+export type PresentedScores = Record<string, { totalPenalty: number; roundPenalty: number }>;
+/** Delay only the display of already-recorded penalties; game scores remain authoritative. */
+export function scoresBeforePlacements(players: GameSnapshot['playerData'], placements: SixNimmtPlacement[]): PresentedScores {
+  const scores = Object.fromEntries(Object.entries(players).map(([id, player]) => [id, { totalPenalty: player.totalPenalty, roundPenalty: player.roundPenalty }]));
+  for (const placement of placements) {
+    const score = scores[placement.playerID];
+    if (score) { score.totalPenalty -= placement.penalty; score.roundPenalty -= placement.penalty; }
+  }
+  return scores;
+}
+export function scoreAfterPlacement(scores: PresentedScores, placement: SixNimmtPlacement): PresentedScores {
+  const before = scores[placement.playerID];
+  if (!before || !placement.penalty) return scores;
+  return { ...scores, [placement.playerID]: { totalPenalty: before.totalPenalty + placement.penalty, roundPenalty: before.roundPenalty + placement.penalty } };
+}
 export function storedPlayStyle(): PlayStyle {
   try { return localStorage.getItem(styleStorageKey) === 'b' ? 'b' : 'c'; } catch { return 'c'; }
 }
