@@ -164,15 +164,20 @@ test('For Sale A: the final authoritative lock reveals real cheques without chan
   await page.screenshot({ path: info.outputPath('private-sale-reveal.png') });
 });
 
-for (const width of [320, 390]) {
-  test(`For Sale A ${width}px: all six ranks remain exposed and selectable`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width === 320 ? 568 : 844 });
+for (const viewport of [{ width: 320, height: 568 }, { width: 320, height: 844 }, { width: 360, height: 800 }, { width: 390, height: 844 }]) {
+  test(`For Sale A ${viewport.width}x${viewport.height}: all six ranks remain exposed and selectable`, async ({ page }) => {
+    await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const initial = frame('auction'), controller = await prepare(page, initial);
     const before = await geometry(page);
     for (const value of initial.view.forSale.roomData.propertyMarket) {
       const card = page.locator(`[data-fs-property="${value}"]`);
       await expect(card).toBeInViewport({ ratio: 1 });
+      // The 44px-wide touch area must belong to this card, including its exposed edge.
+      expect(await card.evaluate(element => {
+        const rect = element.getBoundingClientRect();
+        return document.elementFromPoint(rect.left + 43.9, rect.top + 18)?.closest('[data-fs-property]')?.getAttribute('data-fs-property');
+      })).toBe(String(value));
       // Click the exposed rank, as a touch user does with overlapping cards.
       await card.click({ position: { x: 12, y: 18 } });
       await expect(card).toHaveAttribute('aria-pressed', 'true');

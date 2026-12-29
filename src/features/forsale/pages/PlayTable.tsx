@@ -13,7 +13,8 @@ export function PlayTable({ values, selected, highest, owners, fresh, hiddenCoun
   const { ref, size } = useGameElementSize<HTMLDivElement>();
   const count = hiddenCount || values.length;
   const width = size?.width || 320, height = size?.height || 240;
-  const dense = count > 6 || count >= 6 && width < 324 && height < 240;
+  const minimumFanWidth = 32 + 80 + Math.max(0, count - 1) * 44;
+  const dense = count > 6 || count > 1 && width < minimumFanWidth;
   const columns = count > 6 ? height < 240 ? 5 : 4 : 3, rows = Math.ceil(count/columns);
   const cardHeight = dense ? Math.max(60, Math.min(200,(height-22-(rows-1)*6)/rows)) : Math.min(216, Math.max(100, height-26));
   const maxFanWidth = width-32-Math.max(0,count-1)*48;
