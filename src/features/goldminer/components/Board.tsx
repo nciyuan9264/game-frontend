@@ -139,7 +139,7 @@ export function Board({ data, self, readonly = false, controller }: {
                  el.dataset.hookLength=String(pose.length);
                 }
                 const {x,y,length,angle}=pose;
-                hooks[id] = { x, y:stageY(y), length, angle, phase:motion.current.snapshot()?.miners[id]?.hook.phase??p.hook.phase };
+                hooks[id] = { x, y:stageY(y), length, angle, phase:id===self&&intent.current?(intent.current.returning?'return':'extend'):('phase' in pose?String(pose.phase):p.hook.phase) };
                 ctx.fillStyle = '#273d96';
                 ctx.beginPath();
                 ctx.arc(p.x, 136, Math.min(101, 960 / (d.playerOrder.length + 1) * .42), Math.PI, 0);
@@ -160,8 +160,10 @@ export function Board({ data, self, readonly = false, controller }: {
                 if (m.removed)
                     continue;
                 let x = m.x, y = stageY(m.y);
-                if (m.owner && hooks[m.owner])
-                    ({ x, y } = hooks[m.owner]);
+                if (m.owner && hooks[m.owner]) {
+                    const contact=m.owner===self?undefined:motion.current.capturePoint(m.owner);
+                    if(contact){x=contact.x;y=stageY(contact.y);}else ({ x, y } = hooks[m.owner]);
+                }
                 else if (m.kind === 'mole' || m.kind === 'diamond-mole')
                     x = Math.max(25, Math.min(935, m.baseX + Math.sin(((readonly?now:motion.current.playbackTime()) - Date.parse(d.roundStart)) / 1000 * .9 + m.id) * 65));
                 const img = images.current[m.kind];
