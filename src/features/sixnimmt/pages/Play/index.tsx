@@ -12,6 +12,7 @@ import {
   History,
   LockKeyhole,
   RotateCcw,
+  SkipForward,
   Trophy,
 } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -19,6 +20,7 @@ import { GameHorizontalRail } from '@/components/GameUI/GameHorizontalRail';
 import { GameActionPanel } from '@/components/GameUI/GameUI';
 import { Palette, Play as PlayIcon } from 'lucide-react';
 import { Effects } from '../../components/PlayMotion/Effects';
+import type { SixNimmtRow } from '@/api/generated/game-platform';
 import { storedPlayStyle, styleNames, styleStorageKey, type PlayStyle } from '../../components/PlayMotion/model';
 import { usePlayMotion, type ActivePlacement } from '../../components/PlayMotion/usePlayMotion';
 import '../../styles/match.css';
@@ -79,15 +81,18 @@ function PlayerBar({ data }: { data: GameSnapshot }) {
   </GameHorizontalRail>;
 }
 
-function ResolutionQueue({ data, active }: { data: GameSnapshot; active?: ActivePlacement }) {
+function ResolutionQueue({ data, active, completedCards }: { data: GameSnapshot; active?: ActivePlacement; completedCards?: number[] }) {
   const resolution = data.roomData.lastResolution;
   if (!resolution?.selections.length) return <section className="sn-reveal-queue sn-empty-queue"><span>待亮牌</span><small>锁定后统一亮牌</small></section>;
   const current = resolution.turnNo === data.roomData.turnNo;
-  return <section className="sn-reveal-queue"><span>{active?.replay ? '回放' : data.roomData.gameStatus === 'revealing' ? '亮牌' : current ? '入列' : '上轮'}</span>
+  return <section className="sn-reveal-queue"><span>{active?.replay ? '回放' : active ? '入列' : data.roomData.gameStatus === 'revealing' ? '亮牌' : current ? '入列' : '上轮'}</span>
     <GameHorizontalRail name="sixnimmt-reveal-order" label="公开入列顺序" activeID={String(active?.placement.card ?? data.roomData.pendingChoice?.card ?? '')} itemIDs={resolution.selections.map(item => String(item.card))} itemAttribute="data-sn-queue-card" className="sn-queue-rail" railClassName="sn-queue-cards" reduced>
-      {resolution.selections.map((selection, index) => <div key={selection.playerID + ':' + selection.card} data-sn-queue-card={selection.card} title={playerName(selection.playerID, data.roomData.players) + ' · ' + selection.card} className={active?.placement.card === selection.card ? 'current' : resolution.placements[index] ? 'resolved' : ''}>
-        <strong>{selection.card}</strong><small>{playerName(selection.playerID, data.roomData.players)}</small>{resolution.placements[index] && <Check size={10} />}
-      </div>)}
+      {resolution.selections.map((selection, index) => {
+        const resolved = completedCards == null ? !!resolution.placements[index] : completedCards.includes(selection.card);
+        return <div key={selection.playerID + ':' + selection.card} data-sn-queue-card={selection.card} title={playerName(selection.playerID, data.roomData.players) + ' · ' + selection.card} className={active?.placement.card === selection.card ? 'current' : resolved ? 'resolved' : ''}>
+          <strong>{selection.card}</strong><small>{playerName(selection.playerID, data.roomData.players)}</small>{resolved && <Check size={10} />}
+        </div>;
+      })}
     </GameHorizontalRail><small>小→大</small>
   </section>;
 }
@@ -96,24 +101,23 @@ function Table({
   data,
   selectedCard,
   selectedRow,
-  onSelectRow, active,
+  onSelectRow, active, rows,
 }: {
   data: GameSnapshot;
   selectedCard?: number;
   selectedRow?: number;
-  onSelectRow: (index: number) => void; active?: ActivePlacement;
+  onSelectRow: (index: number) => void; active?: ActivePlacement; rows: SixNimmtRow[];
 }) {
   const choosing = isMyRowChoice(data);
-  const previewRow = selectedCard != null && isSelecting(data)
+  const previewRow = selectedCard != null && isSelecting(data) && !active
     ? targetRow(data.roomData.rows.map(row => row.cards), selectedCard)
     : -2;
   return <section className={`sn-table ${choosing ? 'sn-choosing-row' : ''}`}>
     <header><span><Grid2X2 size={15} />公共牌桌
       <small>4 行 · 每行最多 5 张</small></span>
       <span>第 6 张，收走前 5 张 <Bull size={14} /></span></header>
-    <div>{data.roomData.rows.map(row => {
-      const cost = data.roomData.pendingChoice?.rowPenalties[row.index]
-        ?? row.bullheads;
+    <div>{rows.map(row => {
+      const cost = choosing ? data.roomData.pendingChoice?.rowPenalties[row.index] ?? row.bullheads : row.bullheads;
       const predicted = previewRow === row.index;
       const chosen = selectedRow === row.index;
       return <button type="button" key={row.index}
@@ -133,7 +137,7 @@ function Table({
         <span className="sn-row-id"><b>{rowLetters[row.index]}</b>
           <small>{row.cards.length}/5</small></span>
         <span className="sn-row-cards">
-          {Array.from({ length: 5 }, (_, index) => <span className={'sn-table-slot' + (active && active.placement.card === row.cards[index] && active.stage !== 'land' ? ' sn-arriving-card' : '')} data-sn-slot={row.index + '-' + index} data-sn-table-card={row.cards[index]} key={index}>
+          {Array.from({ length: 5 }, (_, index) => <span className={'sn-table-slot' + (active?.placement.rowIndex === row.index && active.stage === 'collect' ? ' sn-collected-card' : '')} data-sn-slot={row.index + '-' + index} data-sn-table-card={row.cards[index]} key={index}>
             {row.cards[index] ? <NumberCard value={row.cards[index]} compact /> : <i aria-hidden="true">{index + 1}</i>}
           </span>)}
           <span className="sn-sixth-slot"><b>6</b><small>收牛</small></span>
@@ -150,10 +154,13 @@ function Table({
 interface ActionProps {
   data: GameSnapshot; selectedCard?: number; selectedRow?: number; enabled: boolean;
   onLock: () => void; onUnlock: () => void; onChooseRow: () => void; onRules: () => void; onResults: () => void;
+  onSkipMotion?: () => void;
+  motionInfo?: { summary: string; detail: string; penalty?: number };
 }
-function MainAction({ data, selectedCard, selectedRow, enabled, onLock, onUnlock, onChooseRow, onRules, onResults }: ActionProps) {
+function MainAction({ data, selectedCard, selectedRow, enabled, onLock, onUnlock, onChooseRow, onRules, onResults, onSkipMotion }: ActionProps) {
   const phase = data.roomData.gameStatus, locked = data.playerData[data.playerId]?.locked;
   if (phase === 'roundEnd' || phase === 'end') return <ActionButton onClick={onResults}>返回结算<ArrowRight size={16} /></ActionButton>;
+  if (onSkipMotion) return <ActionButton onClick={onSkipMotion} aria-label="跳过入列动画">跳过动画<SkipForward size={16} /></ActionButton>;
   if (phase === 'selecting' && locked) return <ActionButton disabled={!enabled} onClick={onUnlock}><RotateCcw size={14} />撤回选择</ActionButton>;
   if (phase === 'selecting') return <ActionButton variant="primary" disabled={!enabled || selectedCard == null} onClick={onLock}>{selectedCard == null ? '选择手牌' : '锁定 ' + selectedCard}<LockKeyhole size={14} /></ActionButton>;
   if (isMyRowChoice(data)) return <ActionButton variant="primary" disabled={!enabled || selectedRow == null} onClick={onChooseRow}>{selectedRow == null ? '选择一行' : '确认 ' + rowLetters[selectedRow] + ' 行'}<ArrowRight size={14} /></ActionButton>;
@@ -163,7 +170,8 @@ function ActionPanel(props: ActionProps) {
   const { data, selectedCard, selectedRow } = props, phase = data.roomData.gameStatus, self = data.playerData[data.playerId];
   const preview = selectedCard == null ? -1 : targetRow(data.roomData.rows.map(row => row.cards), selectedCard);
   return <GameActionPanel className="sn-action-panel" name="sixnimmt-current-action" label="当前行动" primary={<MainAction {...props} />}>
-    {phase === 'chooseRow' ? <><h2>{isMyRowChoice(data) ? '牌太小，选择收行。' : playerName(data.roomData.pendingChoice?.playerID ?? '', data.roomData.players) + '正在收行'}</h2>
+    {props.motionInfo ? <><h2 className={props.motionInfo.penalty != null ? 'sn-motion-notice' : undefined} data-sn-penalty={props.motionInfo.penalty}>{props.motionInfo.summary}</h2><p>{props.motionInfo.detail}</p></>
+      : phase === 'chooseRow' ? <><h2>{isMyRowChoice(data) ? '牌太小，选择收行。' : playerName(data.roomData.pendingChoice?.playerID ?? '', data.roomData.players) + '正在收行'}</h2>
       <p>{data.roomData.pendingChoice?.card} 小于所有行尾，后续入列等待选择。</p>
       {isMyRowChoice(data) && <div className="sn-choice-preview"><NumberCard value={data.roomData.pendingChoice?.card ?? 1} compact /><span><Bull size={24} /><b>{selectedRow == null ? '?' : '+' + (data.roomData.pendingChoice?.rowPenalties[selectedRow] ?? 0)}</b><small>{selectedRow == null ? '点击牌桌选择一行' : '收取 ' + rowLetters[selectedRow] + ' 行'}</small></span></div>}</>
       : phase === 'selecting' ? <><h2>{self?.locked ? '已锁定，等待亮牌。' : selectedCard == null ? '选一张，藏住心思。' : '确认锁定这张牌？'}</h2>
@@ -182,8 +190,9 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const [selectedCard, setSelectedCard] = useState<number>(), [selectedRow, setSelectedRow] = useState<number>();
   const [panel, setPanel] = useState<'rules' | 'scores' | 'log' | 'style'>(), [reviewing, setReviewing] = useState(false);
   const [style, setStyle] = useState<PlayStyle>(storedPlayStyle);
-  const key = turnKey(data), phase = data.roomData.gameStatus, enabled = session.connection.status === 'connected' && !session.pending;
+  const key = turnKey(data), phase = data.roomData.gameStatus;
   const motion = usePlayMotion(data, style, session.connection.status === 'connected', session.connection.epoch?.current ?? 0);
+  const enabled = session.connection.status === 'connected' && !session.pending && !motion.active && !motion.pending;
   const turnCountdown = useCountdown(data.roomData.turnDeadline), revealCountdown = useCountdown(data.roomData.revealDeadline), roundCountdown = useCountdown(data.roomData.roundTransitionDeadline);
   const countdown = phase === 'revealing' ? revealCountdown : turnCountdown;
   const self = data.playerData[data.playerId], countdownActive = phase === 'selecting' || phase === 'revealing' || isMyRowChoice(data);
@@ -195,15 +204,20 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const unlock = () => { session.submit('game_unlock_card'); };
   const chooseRow = () => { if (selectedRow != null) { motion.stop(); session.submit('game_choose_row', { rowIndex: selectedRow }); } };
   const showResults = () => { motion.stop(); setReviewing(false); };
-  const actions: ActionProps = { data, selectedCard, selectedRow, enabled, onLock: lock, onUnlock: unlock, onChooseRow: chooseRow, onRules: () => setPanel('rules'), onResults: showResults };
+  const motionInfo = motion.active ? {
+    summary: playerName(motion.active.placement.playerID, data.roomData.players) + (motion.notice && motion.active.placement.kind !== 'place' ? ' · 收行 +' + motion.active.placement.penalty + ' 牛头' : ' · 出牌 ' + motion.active.placement.card),
+    detail: motion.active.stage === 'collect' ? '旧牌先归拢，再收走。' : motion.active.stage === 'land' ? '本张已落位，稍后继续下一张。' : '将 ' + motion.active.placement.card + ' 放入 ' + rowLetters[motion.active.placement.rowIndex] + ' 行。',
+    penalty: motion.active.placement.kind !== 'place' ? motion.active.placement.penalty : undefined,
+  } : undefined;
+  const actions: ActionProps = { data, selectedCard, selectedRow, enabled, onLock: lock, onUnlock: unlock, onChooseRow: chooseRow, onRules: () => setPanel('rules'), onResults: showResults, onSkipMotion: motion.active || motion.pending ? motion.stop : undefined, motionInfo };
   if ((phase === 'roundEnd' || phase === 'end') && !reviewing && !motion.active && !motion.pending) return <Results data={data} enabled={enabled} countdown={roundCountdown} onExit={onLeave} onReview={() => setReviewing(true)} onNextRound={() => session.submit('game_next_round')} onRematch={onStartNextMatch} rematchPending={startNextMatchPending} />;
-  const summary = phase === 'selecting' ? self?.locked ? '已锁定，等待亮牌' : selectedCard == null ? '选择1张手牌' : '已选 ' + selectedCard
+  const summary = motionInfo?.summary ?? (phase === 'selecting' ? self?.locked ? '已锁定，等待亮牌' : selectedCard == null ? '选择1张手牌' : '已选 ' + selectedCard
     : isMyRowChoice(data) ? '小牌 ' + data.roomData.pendingChoice?.card + '，选择收行'
-      : phase === 'revealing' ? '统一亮牌' : phase === 'chooseRow' ? '等待玩家收行' : phase === 'waiting' ? '正在同步牌桌' : '查看终局牌桌';
-  const detail = phase === 'selecting' ? self?.locked ? data.roomData.lockedPlayerIDs.length + '/' + data.roomData.playerOrder.length + ' 人已锁定' : selectedCard == null ? '先选牌，再确认' : bullheads(selectedCard) + ' 牛头 · 预计落点非最终结果'
+      : phase === 'revealing' ? '统一亮牌' : phase === 'chooseRow' ? '等待玩家收行' : phase === 'waiting' ? '正在同步牌桌' : '查看终局牌桌');
+  const detail = motionInfo?.detail ?? (phase === 'selecting' ? self?.locked ? data.roomData.lockedPlayerIDs.length + '/' + data.roomData.playerOrder.length + ' 人已锁定' : selectedCard == null ? '先选牌，再确认' : bullheads(selectedCard) + ' 牛头 · 预计落点非最终结果'
     : isMyRowChoice(data) ? selectedRow == null ? '点击 A–D 行选择' : '收取 ' + rowLetters[selectedRow] + ' 行，+' + (data.roomData.pendingChoice?.rowPenalties[selectedRow] ?? 0) + ' 牛头'
-      : phase === 'chooseRow' ? playerName(data.roomData.pendingChoice?.playerID ?? '', data.roomData.players) : '从小到大，依次入列';
-  const dock = <footer className="sn-mobile-dock"><div><b>{summary}</b><small>{detail}</small></div><MainAction {...actions} /></footer>;
+      : phase === 'chooseRow' ? playerName(data.roomData.pendingChoice?.playerID ?? '', data.roomData.players) : '从小到大，依次入列');
+  const dock = <footer className="sn-mobile-dock"><div><b className={motionInfo?.penalty != null ? 'sn-motion-notice' : undefined} data-sn-penalty={motionInfo?.penalty}>{summary}</b><small>{detail}</small></div><MainAction {...actions} /></footer>;
   const chooseStyle = (next: PlayStyle) => { setStyle(next); try { localStorage.setItem(styleStorageKey, next); } catch { /* Optional local preference. */ } setPanel(undefined); };
   const replay = () => { setPanel(undefined); motion.replay(); };
   return <GameMatchViewport className={'sn-play-match sn-style-' + style} actions={matchMobile ? dock : undefined} topbar={<GameMatchTopbar
@@ -211,14 +225,13 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     title={'第 ' + data.roomData.roundNo + ' 局 · 第 ' + data.roomData.turnNo + ' / 10 轮'}
     status={countdownActive && countdown ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown> : undefined}
     actions={[{ id: 'result', label: '打开记分板', onAction: () => setPanel('scores'), icon: <Trophy size={18} /> }, { id: 'rules', label: '玩法速查', onAction: () => setPanel('rules'), icon: <BookOpen size={18} /> }]} />}>
-    <div ref={motion.root} className="sn-play" data-testid="sixnimmt-play" data-game-play-content data-game-match-flow="column" data-sn-style={style} data-sn-motion-active={!!motion.active} data-sn-active-card={motion.active?.stage === 'flight' ? motion.active.placement.card : undefined}>
+    <div ref={motion.root} className="sn-play" data-testid="sixnimmt-play" data-game-play-content data-game-match-flow="column" data-sn-style={style} data-sn-motion-active={!!motion.active} data-sn-stage={motion.active?.stage} data-sn-placement-card={motion.active?.placement.card} data-sn-active-card={motion.active?.stage === 'flight' ? motion.active.placement.card : undefined}>
       <GameMatchLayout variant="table" preserve><main className="sn-game-layout">
         <div className="sn-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <PlayerBar data={data} />
           <section className="sn-board-region" aria-label="公共牌桌与入列顺序">
-            <div className="sn-board-band"><ResolutionQueue data={data} active={motion.active} /></div>
-            <Table data={data} selectedCard={selectedCard} selectedRow={selectedRow} onSelectRow={setSelectedRow} active={motion.active} />
-            {motion.notice && <div className={'sn-motion-notice' + (motion.notice.kind === 'safe' ? ' sn-safe-moment' : '')} role="status" data-sn-penalty={motion.notice.penalty}><Bull size={16} /><b>{motion.notice.kind === 'safe' ? '本轮安全' : motion.notice.kind === 'sixth' ? '第六张收牛' : '主动收行'}</b><span>{playerName(motion.notice.playerID, data.roomData.players)} +{motion.notice.penalty}</span></div>}
+            <div className="sn-board-band"><ResolutionQueue data={data} active={motion.active} completedCards={motion.completedCards} /></div>
+            <Table data={data} rows={motion.presentedRows ?? data.roomData.rows} selectedCard={selectedCard} selectedRow={selectedRow} onSelectRow={setSelectedRow} active={motion.active} />
           </section>
           <section className="sn-hand-panel" aria-label="你的手牌">
             <header><div><Hand size={16} /><h2>你的手牌</h2><span>{hand.length}</span></div><nav>

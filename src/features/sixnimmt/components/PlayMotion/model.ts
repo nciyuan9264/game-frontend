@@ -1,8 +1,9 @@
 import type { SixNimmtPlacement, SixNimmtRow, SixNimmtTurnResolution } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
+import { bullheads } from '../../model/cards';
 
 export type PlayStyle = 'b' | 'c';
-export interface PlacementScene { key: string; placement: SixNimmtPlacement; before: SixNimmtRow[]; slot: number }
+export interface PlacementScene { key: string; placement: SixNimmtPlacement; before: SixNimmtRow[]; after: SixNimmtRow[]; slot: number }
 export interface ResolutionBatch { key: string; resolution: SixNimmtTurnResolution; scenes: PlacementScene[] }
 export const styleNames: Record<PlayStyle, string> = { b: 'B · 霓虹竞技场', c: 'C · 牧场派对' };
 export const styleStorageKey = 'gamebus.sixnimmt.play-style';
@@ -18,8 +19,10 @@ export function resolutionScenes(resolution: SixNimmtTurnResolution, start = 0):
   for (const [index, placement] of resolution.placements.entries()) {
     const row = rows[placement.rowIndex];
     if (!row || placement.card < 1 || placement.card > 104 || !['place', 'low', 'sixth'].includes(placement.kind)) return [];
-    if (index >= start) scenes.push({ key: resolution.resolutionID + ':' + index, placement, before: rowsCopy(rows), slot: placement.kind === 'place' ? Math.min(4, row.cards.length) : 0 });
+    const before = rowsCopy(rows), slot = placement.kind === 'place' ? Math.min(4, row.cards.length) : 0;
     row.cards = placement.kind === 'place' ? [...row.cards, placement.card] : [placement.card];
+    row.bullheads = row.cards.reduce((total, card) => total + bullheads(card), 0);
+    if (index >= start) scenes.push({ key: resolution.resolutionID + ':' + index, placement, before, after: rowsCopy(rows), slot });
   }
   return scenes;
 }
