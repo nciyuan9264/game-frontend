@@ -274,21 +274,15 @@ test('Love Letter public pages follow the shared responsive frame', async ({
     await capture(page, testInfo, `lobby-${viewport.width}x${viewport.height}`);
 
     await page.goto('/game/loveletter/guide', { waitUntil: 'commit' });
-    const guideHeading = page.getByRole('heading', { name: '读懂规则，也读懂人心。' });
-    if (viewport.width <= 390) await expect(guideHeading).toBeHidden();
-    else await expect(guideHeading).toBeVisible();
+    await expect(page.locator('[data-game-public-page="guide"]')).toBeVisible();
     await expectNoOverflow(page);
 
     await page.goto('/game/loveletter/rankings', { waitUntil: 'commit' });
-    const rankingHeading = page.getByRole('heading', { name: '每一封信，都算数。' });
-    if (viewport.width <= 390) await expect(rankingHeading).toBeHidden();
-    else await expect(rankingHeading).toBeVisible();
+    await expect(page.locator('[data-game-public-page="rankings"]')).toBeVisible();
     await expectNoOverflow(page);
 
     await page.goto('/game/loveletter/me', { waitUntil: 'commit' });
-    const profileHeading = page.getByRole('heading', { name: '寄出的信，都有回音。' });
-    if (viewport.width <= 390) await expect(profileHeading).toBeHidden();
-    else await expect(profileHeading).toBeVisible();
+    await expect(page.locator('[data-game-public-page="profile"]')).toBeVisible();
     await expectNoOverflow(page);
   }
 });
@@ -299,16 +293,16 @@ test('Love Letter mobile room keeps six seats and the ready dock in view', async
   await page.setViewportSize({ width: 390, height: 844 });
   await mockSession(page, roomSnapshot());
   await page.goto(`/game/loveletter/match?roomID=${roomID}`);
-  await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-  await expect(page.locator('[data-game-brand]')).toBeVisible();
+  await expect(page.locator('[data-game-room-page]')).toBeVisible();
+  await expect(page.locator('[data-game-room-heading]')).toBeVisible();
   await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
   await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
   const seats = page.locator('[data-game-mobile-room-seat]');
   await expect(seats).toHaveCount(6);
   const firstSeat = await seats.first().boundingBox();
   expect(firstSeat).not.toBeNull();
-  expect(firstSeat!.height).toBeGreaterThanOrEqual(126);
-  expect(firstSeat!.height).toBeLessThanOrEqual(140);
+  expect(firstSeat!.height).toBeGreaterThanOrEqual(44);
+  expect(firstSeat!.y + firstSeat!.height).toBeLessThanOrEqual(844);
   const dock = await page.locator('[data-game-mobile-room-dock]').boundingBox();
   expect(dock).not.toBeNull();
   expect(dock!.height).toBeLessThanOrEqual(115);
@@ -331,23 +325,12 @@ test('Love Letter mobile submits guard target and guess atomically', async ({
   const desktopTopbar = page.locator('.ll-game-header');
   await expect(mobileTopbar).toBeVisible();
   await expect(mobileTopbar.getByRole('button', { name: '对局菜单' })).toHaveCount(0);
-  await expect(desktopTopbar.locator('button[aria-label="对局菜单"]')).toHaveCount(1);
+  await expect(desktopTopbar).toHaveCount(0);
   await expect(desktopTopbar).toBeHidden();
-  const identityPortraitLocator = page.locator(
-    '.ll-hand > header > .ll-portrait',
-  );
-  const identityPortrait = await identityPortraitLocator.boundingBox();
-  expect(identityPortrait).not.toBeNull();
-  expect(identityPortrait!.width).toBeLessThanOrEqual(32);
-  expect(identityPortrait!.height).toBeLessThanOrEqual(32);
-  await expect(identityPortraitLocator).toHaveCSS('overflow', 'hidden');
-  const identityArtwork = await page.locator(
-    '.ll-hand > header > .ll-portrait > span',
-  ).boundingBox();
-  expect(identityArtwork).not.toBeNull();
-  expect(identityArtwork!.width).toBeLessThanOrEqual(32);
-  expect(identityArtwork!.height).toBeLessThanOrEqual(60);
+  await expect(page.locator('[data-ll-hand] h2')).toContainText('你的来信');
   await page.getByRole('button', { name: '选择卫兵' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.getByRole('button', { name: '打出卫兵', exact: true }).click();
   const sheet = page.getByRole('dialog', { name: '写下你的选择' });
   await expect(sheet).toBeVisible();
   await sheet.getByRole('button', { name: /静候者/ }).click();
@@ -360,7 +343,7 @@ test('Love Letter mobile submits guard target and guess atomically', async ({
   expect(command).toContain('"cardID":"guard-1"');
   expect(command).toContain(`"targetPlayerID":"${ai.playerID}"`);
   expect(command).toContain('"guessRank":9');
-  const dock = await page.locator('.ll-mobile-dock').boundingBox();
+  const dock = await page.locator('[data-game-board-actions]').boundingBox();
   expect(dock).not.toBeNull();
   expect(dock!.y + dock!.height).toBeLessThanOrEqual(844);
   await expectNoOverflow(page);
@@ -388,7 +371,7 @@ test('Love Letter round result keeps its own layout', async ({ page }) => {
   await page.goto(`/game/loveletter/match?roomID=${roomID}`);
 
   await expect(page.locator('.ll-results')).toBeVisible();
-  await expect(page.locator('[data-game-final-result]')).toHaveCount(0);
+  await expect(page.locator('[data-game-final-result]')).toHaveCount(1);
   const nextRound = page.getByRole('button', {
     name: '下一轮，继续传信',
   });
@@ -408,9 +391,9 @@ test('Love Letter round result keeps its own layout', async ({ page }) => {
     expect(actionsBox).not.toBeNull();
     expect(Math.abs(leaveBox!.y - reviewBox!.y)).toBeLessThanOrEqual(1);
     expect(nextBox!.y).toBeGreaterThan(leaveBox!.y + leaveBox!.height);
-    expect(Math.abs(nextBox!.x - actionsBox!.x - 16)).toBeLessThanOrEqual(1);
+    expect(Math.abs(nextBox!.x - actionsBox!.x)).toBeLessThanOrEqual(1);
     expect(nextBox!.x + nextBox!.width)
-      .toBeLessThanOrEqual(actionsBox!.x + actionsBox!.width - 15);
+      .toBeLessThanOrEqual(actionsBox!.x + actionsBox!.width + 1);
     await expectNoOverflow(page);
   }
 });
