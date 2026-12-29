@@ -1,4 +1,5 @@
-import { predictedPose, type HookIntent, type HookController } from '../model/prediction';
+import { MiningMotion } from '../model/motion';
+import { swingAngle, predictedPose, type HookIntent, type HookController } from '../model/prediction';
 import { hookPose } from '../model/hook';
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { GoldMinerRoomData } from '@/api/generated/game-platform';
@@ -30,9 +31,11 @@ export function Board({ data, self, readonly = false, controller }: {
     const [fit, setFit] = useState({ width: 0, height: 0, scores: false });
     const canvas = useRef<HTMLCanvasElement>(null), host = useRef<HTMLDivElement>(null), images = useRef<Record<string, HTMLImageElement>>({});
     const intent=useRef<HookIntent>();
+ const motion=useRef(new MiningMotion());
  const latest = useRef({ data, received: performance.now() });
     if (latest.current.data !== data)
         latest.current = { data, received: performance.now() };
+    motion.current.accept(data,performance.now());
     const [zoom, setZoom] = useState(1);
     const [seconds,setSeconds]=useState(0);
     useEffect(()=>{const update=()=>{const current=latest.current;setSeconds(Math.max(0,Math.ceil((Date.parse(current.data.turnDeadline||current.data.serverTime)-Date.parse(current.data.serverTime)-(readonly?0:performance.now()-current.received))/1000)))};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer)},[readonly]);
@@ -92,7 +95,8 @@ export function Board({ data, self, readonly = false, controller }: {
             ctx.fillRect(0, 0, w, h);
             const current = latest.current, d = current.data;
             const dt = readonly || d.gameStatus !== 'play' ? 0 : Math.max(0, Math.min((performance.now() - current.received) / 1000, (Date.parse(d.turnDeadline || d.serverTime) - Date.parse(d.serverTime)) / 1000));
-            const now = Date.parse(d.serverTime) + dt * 1000;
+            const frameNow=performance.now();motion.current.advance(frameNow);
+            const now = readonly?Date.parse(d.serverTime):motion.current.time(frameNow);
             const base = Math.min(w / 960, h / 600);
             const scale = base * zoom;
             view.current = { scale, width: w, height: h };
@@ -123,12 +127,13 @@ export function Board({ data, self, readonly = false, controller }: {
                 const p = d.miners[id];
                 if (!p || p.eliminated)
                     continue;
-                let pose=hookPose(d,id,dt);
+                let pose=readonly?hookPose(d,id,0):motion.current.render(id)??hookPose(d,id,0);
                 if(id===self) {
                  const time=performance.now();
-                 if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||time-intent.current.started>12000||intent.current.confirmed&&p.hook.phase==='swing'))intent.current=undefined;
+                 if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||time-intent.current.started>12000||intent.current.finished&&p.hook.phase==='swing'))intent.current=undefined;
+                 if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*48,y:p.y+Math.cos(angle)*48,length:48,angle};}
                  if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:48,confirmed:false,last:performance.now()};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
-                 if(intent.current)pose=predictedPose(d,id,dt,time,intent.current);
+                 if(intent.current)pose=predictedPose(d,id,dt,time,intent.current,now);
                  el.dataset.hookPhase=intent.current&&!intent.current.confirmed?'predicted':p.hook.phase;
                  el.dataset.hookLength=String(pose.length);
                 }
@@ -146,14 +151,18 @@ export function Board({ data, self, readonly = false, controller }: {
                 ctx.fillStyle = id === self ? '#fff' : '#ffe333';
                 if(d.playerOrder.length>1){const label=id===self?'你':`${index+1}`;ctx.strokeStyle='#38230d';ctx.lineWidth=2/scale;ctx.strokeText(label,p.x,126);ctx.fillText(label,p.x,126);}
             }
-            for (const m of d.minerals) {
+            el.dataset.miningHooks=JSON.stringify(hooks);
+            const renderedData=readonly?d:motion.current.snapshot()??d;
+            for (const buffered of renderedData.minerals) {
+                const current=d.minerals.find(m=>m.id===buffered.id);
+                const m=current?.owner===self||buffered.owner===self?current??buffered:buffered;
                 if (m.removed)
                     continue;
                 let x = m.x, y = stageY(m.y);
                 if (m.owner && hooks[m.owner])
                     ({ x, y } = hooks[m.owner]);
                 else if (m.kind === 'mole' || m.kind === 'diamond-mole')
-                    x = Math.max(25, Math.min(935, m.baseX + Math.sin((now - Date.parse(d.roundStart)) / 1000 * .9 + m.id) * 65));
+                    x = Math.max(25, Math.min(935, m.baseX + Math.sin(((readonly?now:motion.current.playbackTime()) - Date.parse(d.roundStart)) / 1000 * .9 + m.id) * 65));
                 const img = images.current[m.kind];
                 if (img?.complete && img.naturalWidth)
                     ctx.drawImage(img, x - m.radius, y - m.radius * img.naturalHeight / img.naturalWidth, m.radius * 2, m.radius * 2 * img.naturalHeight / img.naturalWidth);
