@@ -32,7 +32,7 @@ export function Result({ data, onViewBoard, onLeave, onRestart, restartPending, 
         hero={<GameFinalResultHero mark={<Gem size={36} />} kicker={`黄金矿工 · ${cooperative ? '合作结算' : '对抗结算'}`}
             title={title} description={`${cooperative ? `团队现金 $${teamMoney}` : `你的现金 $${money}`} · 最终目标 $${target} · 完成 ${d.roundResults.length} 回合`} />}
         standings={<><GameFinalResultStandings title="现金排行" players={players} />
-            <p className="gm-result-caption">{cooperative ? '合作胜负以团队目标为准，现金名次用于比较个人积累。' : '按服务端最终名次排序，显示每位矿友的累计现金。'}</p></>}
+            <p className="gm-result-caption">{cooperative ? '合作胜负以团队目标为准，现金名次用于比较个人积累。' : '按最终名次排列，显示每位矿友的累计现金。'}</p></>}
         summary={<section className="gm-result-rounds" aria-label="回合明细">
             <h2>回合明细</h2><p>{cooperative ? '目标为团队目标；入账和结余为你的现金。' : '每回合的目标、你的入账与结束现金。'}</p>
             <table><thead><tr><th scope="col">回合</th><th scope="col">目标</th><th scope="col">入账</th><th scope="col">结余</th></tr></thead>
