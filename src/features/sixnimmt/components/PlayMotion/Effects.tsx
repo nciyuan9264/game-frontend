@@ -35,7 +35,7 @@ export const Effects = forwardRef<EffectsAPI, { style: PlayStyle; reduced: boole
     cancel,
     fly(card, from, to, collect = false) {
       if (latest.current.reduced || document.hidden || !canvas.current?.getContext('2d')) return Promise.resolve();
-      const scheme = latest.current.style, duration = collect ? 360 : scheme === 'b' ? 330 : 440;
+      const scheme = latest.current.style, duration = collect ? 360 : scheme === 'b' ? 650 : 760;
       return new Promise<void>(finish => add({ start: performance.now(), duration, finish, draw(progress, context) {
         const value = ease(progress), ax = from.x + from.width / 2, ay = from.y + from.height / 2, bx = to.x + to.width / 2, by = to.y + to.height / 2;
         const arc = Math.sin(progress * Math.PI) * (collect ? 24 : scheme === 'c' ? 42 : 0), x = ax + (bx - ax) * value, y = ay + (by - ay) * value - arc;
