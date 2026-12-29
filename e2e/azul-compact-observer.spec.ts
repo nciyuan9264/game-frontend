@@ -19,7 +19,7 @@ async function install(page: Page, initial = '4_initial') {
         players: Object.values(v.roomData.players), metrics: { azul: { progressCurrent: 0, progressTotal: 0 } } };
     return route.fulfill({ json: { status_code: 0, message: 'ok', data } });
   });
-  await page.routeWebSocket(() => true, async ws => { socket = ws; await new Promise(resolve => setTimeout(resolve, 100)); ws.send(JSON.stringify(p)); });
+  await page.routeWebSocket('**/ws?**', ws => { socket = ws; ws.send(JSON.stringify(p)); });
   await page.goto(`/game/azul/match?roomID=${p.roomID}`);
   await expect(page.locator('[data-game-match-topbar]')).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
