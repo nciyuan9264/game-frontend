@@ -1,6 +1,6 @@
 import type {GoldMinerRoomData} from '@/api/generated/game-platform';
 import {predictedPose,swingAngle,type HookIntent} from './prediction';
-type Pose={x:number;y:number;length:number;angle:number;phase:string};
+type Pose={x:number;y:number;length:number;angle:number;phase:string;itemID?:number};
 type Track={key:string;intent:HookIntent;fromAngle:number;pendingContact?:number};
 /** Buffer authoritative phase events and replay continuous shots, including skipped drop packets. */
 export class MiningMotion {
@@ -37,7 +37,7 @@ export class MiningMotion {
    if(track.pendingContact!==undefined&&(track.intent.length<track.pendingContact)){
     track.intent.length=Math.min(track.pendingContact,track.intent.length+420*Math.max(0,this.playhead-track.intent.last)/1000);track.intent.last=this.playhead;
     result={x:0,y:0,length:track.intent.length,angle:track.intent.angle,phase:'extend'};
-   }else {track.pendingContact=undefined;result={...predictedPose(data,id,0,this.playhead,track.intent,this.playhead),phase:track.intent.returning?'return':track.intent.blocked?(track.intent.contactItem?'contact':'boundary'):'extend'};}
+   }else {track.pendingContact=undefined;result={...predictedPose(data,id,0,this.playhead,track.intent,this.playhead),phase:track.intent.phase??'extend',itemID:track.intent.itemID};}
    }
    result.angle=track.fromAngle+(result.angle-track.fromAngle)*progress;
    result.x=p.x+Math.sin(result.angle)*result.length;result.y=p.y+Math.cos(result.angle)*result.length;

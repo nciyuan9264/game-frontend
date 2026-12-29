@@ -21,17 +21,20 @@ import mine from '../assets/backgrounds/mine-day.png';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 const sources: Record<string, string> = { clawLeft, clawRight, miner, small, medium, large, diamond, rock, boulder: rock, bag, mole, 'diamond-mole': diamondMole, bone, skull, tnt, mine };
 const colors = ['#ffe333', '#5ad2ff', '#fc8d82', '#b0e482', '#d29cfa', '#ffb05d', '#83e2d0', '#eb9acb'];
-export function Board({ data, self, readonly = false, controller }: {
+export function Board({ data, self, readonly = false, controller, onPhase }: {
     data: GoldMinerRoomData;
     self: string;
     readonly?: boolean;
  controller?: MutableRefObject<HookController | undefined>;
+ onPhase?:(phase:string)=>void;
 }) {
     const stage = useRef<HTMLDivElement>(null);
     const hud = useRef<HTMLDivElement>(null), tools = useRef<HTMLDivElement>(null);
     const [fit, setFit] = useState({ width: 0, height: 0, scores: false });
     const canvas = useRef<HTMLCanvasElement>(null), host = useRef<HTMLDivElement>(null), images = useRef<Record<string, HTMLImageElement>>({});
     const intent=useRef<HookIntent>();
+ const reportedPhase=useRef<string>();
+ const held=useRef<Record<string,GoldMinerRoomData["minerals"][number]>>({});
  const grips=useRef<Record<string,{value:number;last:number}>>({});
  const motion=useRef(new MiningMotion());
  const latest = useRef({ data, received: performance.now() });
@@ -126,6 +129,7 @@ export function Board({ data, self, readonly = false, controller }: {
                 angle: number;
                 phase:string;
                 grip:number;
+                itemID?:number;
             }> = {};
             for (const [index, id] of d.playerOrder.entries()) {
                 const p = d.miners[id];
@@ -136,16 +140,19 @@ export function Board({ data, self, readonly = false, controller }: {
                  const time=performance.now();
                  if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||time-intent.current.started>12000||intent.current.finished&&p.hook.phase==='swing'))intent.current=undefined;
                  if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*48,y:p.y+Math.cos(angle)*48,length:48,angle};}
-                 if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:48,confirmed:false,last:performance.now()};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
-                 if(intent.current)pose=predictedPose(d,id,dt,time,intent.current,now);
-                 el.dataset.hookPhase=intent.current&&!intent.current.confirmed?'predicted':p.hook.phase;
+                 if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:48,confirmed:false,last:performance.now(),initialIdleAt:String(p.hook.idleAt)};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
+                 if(intent.current){pose=predictedPose(d,id,dt,time,intent.current,now);if(intent.current.finished&&p.hook.phase==='swing')intent.current=undefined;}
+                 el.dataset.hookPhase=intent.current&&!intent.current.confirmed?'predicted':intent.current?.phase??p.hook.phase;
                  el.dataset.hookLength=String(pose.length);
                 }
                 const {x,y,length,angle}=pose;
-                const phase=id===self&&intent.current?(intent.current.returning?'return':intent.current.blocked?(intent.current.contactItem?'contact':'boundary'):'extend'):('phase' in pose?String(pose.phase):p.hook.phase);
-                const state=grips.current[id]??{value:0,last:frameNow};const closing=phase==='contact'||phase==='return'&&p.hook.itemID>0;
-                state.value=Math.max(0,Math.min(1,state.value+(closing?1:-1)*Math.max(0,frameNow-state.last)/(closing?300:160)));state.last=frameNow;grips.current[id]=state;
-                hooks[id] = { x, y:stageY(y), length, angle, phase, grip:state.value };
+                const phase=id===self&&intent.current?(intent.current.phase??'extend'):('phase' in pose?String(pose.phase):p.hook.phase);
+                const itemID=id===self&&intent.current?intent.current.itemID:('itemID' in pose?Number(pose.itemID)||undefined:undefined);
+                if(itemID){const item=d.minerals.find(m=>m.id===itemID)??motion.current.snapshot()?.minerals.find(m=>m.id===itemID);if(item)held.current[id]={...item};}
+                if(id===self&&reportedPhase.current!==phase){reportedPhase.current=phase;onPhase?.(phase);}
+                const state=grips.current[id]??{value:0,last:frameNow};const closing=phase==='contact'||['return','deposit'].includes(phase)&&!!(itemID||id===self&&intent.current?.pickupCandidate);
+                state.value=Math.max(0,Math.min(1,state.value+(closing?1:-1)*Math.max(0,frameNow-state.last)/(closing?80:160)));state.last=frameNow;grips.current[id]=state;
+                hooks[id] = { x, y:stageY(y), length, angle, phase, grip:state.value, itemID };
                 ctx.fillStyle = '#273d96';
                 ctx.beginPath();
                 ctx.arc(p.x, 136, Math.min(101, 960 / (d.playerOrder.length + 1) * .42), Math.PI, 0);
@@ -160,9 +167,11 @@ export function Board({ data, self, readonly = false, controller }: {
             }
             el.dataset.miningHooks=JSON.stringify(hooks);
             const renderedData=readonly?d:motion.current.snapshot()??d;
-            for (const buffered of renderedData.minerals) {
+            const heldItems=Object.entries(hooks).flatMap(([id,hook])=>hook.itemID&&held.current[id]?[{...held.current[id],owner:id,removed:false}]:[]);
+            const visibleMinerals=[...renderedData.minerals.filter(m=>!heldItems.some(item=>item.id===m.id)),...heldItems];
+            for (const buffered of visibleMinerals) {
                 const current=d.minerals.find(m=>m.id===buffered.id);
-                const m=current?.owner===self||buffered.owner===self?current??buffered:buffered;
+                const m=heldItems.some(item=>item.id===buffered.id)?buffered:current?.owner===self||buffered.owner===self?current??buffered:buffered;
                 if (m.removed)
                     continue;
                 let x = m.x, y = stageY(m.y);
@@ -199,7 +208,7 @@ export function Board({ data, self, readonly = false, controller }: {
         };
         draw();
         return () => cancelAnimationFrame(frame);
-    }, [zoom, readonly, controller, self]);
+    }, [zoom, readonly, controller, self, onPhase]);
     const me = data.miners[self];
     const money = data.mode==='cooperative' ? Object.values(data.miners).reduce((sum,p)=>sum+p.money,0) : me?.money??0;
     return <div className="gm-board-stage" ref={stage}><section className="gm-board" data-mining-surface aria-label="共享矿场" style={{width:fit.width||'100%',height:fit.height||'auto'}}><div ref={host} className="gm-canvas-host"><canvas ref={canvas} role="img" aria-label={`第${data.round}回合共享矿场，${data.minerals.filter(m => !m.removed).length}件矿物；下钩和炸药使用下方按钮`} tabIndex={0} onKeyDown={e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
