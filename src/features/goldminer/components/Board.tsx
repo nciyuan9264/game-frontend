@@ -40,11 +40,10 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
  const mineralRound=useRef(data.round);
  const grips=useRef<Record<string,{value:number;last:number}>>({});
  const motion=useRef(new MiningMotion());
- const latest = useRef({ data, received: performance.now() });
-    if (latest.current.data !== data)
-        latest.current = { data, received: performance.now() };
-    motion.current.accept(data,performance.now());
     const [zoom, setZoom] = useState(1);
+ const latest = useRef({ data, received: performance.now(), zoom, readonly, self, controller, onPhase });
+    latest.current = { data, received: latest.current.data === data ? latest.current.received : performance.now(), zoom, readonly, self, controller, onPhase };
+    motion.current.accept(data,performance.now());
     const [seconds,setSeconds]=useState(0);
     useEffect(()=>{const update=()=>{const current=latest.current;setSeconds(Math.max(0,Math.ceil((Date.parse(current.data.turnDeadline||current.data.serverTime)-Date.parse(current.data.serverTime)-(readonly?0:performance.now()-current.received))/1000)))};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer)},[readonly]);
     const pan = useRef({ x: 480, y: 300 });
@@ -79,15 +78,22 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
         images.current[key] = img;
     } }, []);
     useEffect(() => {
+        const el = canvas.current, node = host.current;
+        const ctx = el?.getContext('2d');
+        if (!el || !node || !ctx) return;
+        // Keep layout reads outside the rendering loop.
+        let width = node.clientWidth, height = node.clientHeight;
+        const observer = new ResizeObserver(entries => {
+            width = entries[0].contentRect.width;
+            height = entries[0].contentRect.height;
+        });
+        observer.observe(node);
         let frame = 0;
         const draw = () => {
-            const el = canvas.current, node = host.current;
-            if (!el || !node)
-                return;
-            const ctx = el.getContext('2d');
-            if (!ctx)
-                return;
-            const w = node.clientWidth, h = node.clientHeight;
+            const frameNow = performance.now();
+            const current = latest.current, d = current.data;
+            const { zoom, readonly, self, controller, onPhase } = current;
+            const w = width, h = height;
             if (w === 0 || h === 0) {
                 frame = requestAnimationFrame(draw);
                 return;
@@ -101,10 +107,9 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
             ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = '#33240d';
             ctx.fillRect(0, 0, w, h);
-            const current = latest.current, d = current.data;
             if(mineralRound.current!==d.round){mineralRound.current=d.round;minerals.current=new MineralMotion();held.current={};}
-            const dt = readonly || d.gameStatus !== 'play' ? 0 : Math.max(0, Math.min((performance.now() - current.received) / 1000, (Date.parse(d.turnDeadline || d.serverTime) - Date.parse(d.serverTime)) / 1000));
-            const frameNow=performance.now();motion.current.advance(frameNow);
+            const dt = readonly || d.gameStatus !== 'play' ? 0 : Math.max(0, Math.min((frameNow - current.received) / 1000, (Date.parse(d.turnDeadline || d.serverTime) - Date.parse(d.serverTime)) / 1000));
+            motion.current.advance(frameNow);
             const now = readonly?Date.parse(d.serverTime):motion.current.time(frameNow);
             const base = Math.min(w / 960, h / 600);
             const scale = base * zoom;
@@ -126,6 +131,7 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
             ctx.fillStyle='#ffd535';ctx.fillRect(0,0,960,136);
             ctx.strokeStyle='#b98316';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,136);ctx.lineTo(960,136);ctx.stroke();
             const stageY=(y:number)=>136+(y-66)*464/534;
+            const mineralByID = new Map(d.minerals.map(item => [item.id, item]));
             const hooks: Record<string, {
                 x: number;
                 y: number;
@@ -142,7 +148,7 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                     continue;
                 let pose=readonly?hookPose(d,id,0):motion.current.render(id)??hookPose(d,id,0);
                 if(id===self) {
-                 const time=performance.now();
+                 const time=frameNow;
                  if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||!intent.current.confirmed&&time-intent.current.started>12000||intent.current.finished&&p.hook.phase==='swing'))intent.current=undefined;
                  if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*48,y:p.y+Math.cos(angle)*48,length:48,angle};}
                  if(controller)controller.current={drop:()=>{if(readonly||d.gameStatus!=='play'||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks)return;const aimAt=Math.round(now),angle=pose.angle;intent.current={round:d.round,angle,aimAt,started:performance.now(),length:48,confirmed:false,last:performance.now(),initialIdleAt:String(p.hook.idleAt)};return {angle,aimAt}},cancel:()=>{intent.current=undefined}};
@@ -156,7 +162,7 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 const candidate=id===self&&intent.current?intent.current.pickupCandidate:('pickupCandidate' in pose?Number(pose.pickupCandidate)||undefined:undefined);
                 const candidateItem=(id===self?d:motion.current.snapshot()??d).minerals.find(m=>m.id===candidate);
                 const itemID=confirmedItemID??(candidateItem&&!candidateItem.removed&&(!candidateItem.owner||candidateItem.owner===id)?candidate:undefined);
-                if(itemID){const item=d.minerals.find(m=>m.id===itemID)??motion.current.snapshot()?.minerals.find(m=>m.id===itemID);if(item)held.current[id]={...item};}
+                if(itemID){const item=mineralByID.get(itemID)??motion.current.snapshot()?.minerals.find(m=>m.id===itemID);if(item)held.current[id]={...item};}
                 if(id===self&&reportedPhase.current!==phase){reportedPhase.current=phase;onPhase?.(phase);}
                 const state=grips.current[id]??{value:0,last:frameNow};const closing=phase==='contact'||['return','deposit'].includes(phase)&&!!(itemID||id===self&&intent.current?.pickupCandidate);
                 state.value=Math.max(0,Math.min(1,state.value+(closing?1:-1)*Math.max(0,frameNow-state.last)/(closing?80:160)));state.last=frameNow;grips.current[id]=state;
@@ -176,17 +182,20 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
             el.dataset.miningHooks=JSON.stringify(hooks);
             const renderedData=readonly?d:motion.current.snapshot()??d;
             const heldItems=Object.entries(hooks).flatMap(([id,hook])=>hook.itemID&&held.current[id]?[{...held.current[id],owner:id,removed:false}]:[]);
-            const visibleMinerals=[...renderedData.minerals.filter(m=>!heldItems.some(item=>item.id===m.id)),...heldItems];
+            const heldIDs = new Set(heldItems.map(item => item.id));
+            const carriers = new Map<number, [string, typeof hooks[string]]>();
+            for (const [id, hook] of Object.entries(hooks)) if (hook.itemID && !carriers.has(hook.itemID)) carriers.set(hook.itemID, [id, hook]);
+            const visibleMinerals=[...renderedData.minerals.filter(m=>!heldIDs.has(m.id)),...heldItems];
             const mineralPositions:Record<number,{x:number;y:number;owner?:string}>={};
             for (const buffered of visibleMinerals) {
-                const current=d.minerals.find(m=>m.id===buffered.id);
-                const m=heldItems.some(item=>item.id===buffered.id)?buffered:current?.owner===self||buffered.owner===self?current??buffered:buffered;
+                const current=mineralByID.get(buffered.id);
+                const m=heldIDs.has(buffered.id)?buffered:current?.owner===self||buffered.owner===self?current??buffered:buffered;
                 if (m.removed)
                     continue;
                 let x = m.x, y = stageY(m.y);
                 if (!m.owner&&(m.kind === 'mole' || m.kind === 'diamond-mole'))
                     x = Math.max(25, Math.min(935, m.baseX + Math.sin(((readonly?now:motion.current.playbackTime()) - Date.parse(d.roundStart)) / 1000 * .9 + m.id) * 65));
-                const carrier=Object.entries(hooks).find(([,hook])=>hook.itemID===m.id);
+                const carrier=carriers.get(m.id);
                 const ground=!readonly&&m.owner&&!carrier?minerals.current.position(m.id)??{x,y}:{x,y};
                 if(!readonly)({x,y}=minerals.current.move(m.id,ground,carrier?{owner:carrier[0],x:carrier[1].x,y:carrier[1].y}:undefined));
                 mineralPositions[m.id]={x,y,owner:carrier?.[0]};
@@ -217,8 +226,8 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
             frame = requestAnimationFrame(draw);
         };
         draw();
-        return () => cancelAnimationFrame(frame);
-    }, [zoom, readonly, controller, self, onPhase]);
+        return () => { cancelAnimationFrame(frame); observer.disconnect(); };
+    }, []);
     const me = data.miners[self];
     const money = data.mode==='cooperative' ? Object.values(data.miners).reduce((sum,p)=>sum+p.money,0) : me?.money??0;
     return <div className="gm-board-stage" ref={stage}><section className="gm-board" data-mining-surface aria-label="共享矿场" style={{width:fit.width||'100%',height:fit.height||'auto'}}><div ref={host} className="gm-canvas-host"><canvas ref={canvas} role="img" aria-label={`第${data.round}回合共享矿场，${data.minerals.filter(m => !m.removed).length}件矿物；下钩和炸药使用下方按钮`} tabIndex={0} onKeyDown={e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {

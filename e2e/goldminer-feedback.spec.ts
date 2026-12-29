@@ -7,6 +7,42 @@ let process:ChildProcess|undefined,directory='',engine='';
 test.beforeEach(async()=>{directory=mkdtempSync(path.join(tmpdir(),'goldminer-feedback-'));const binary=path.join(directory,'engine');const env={...globalThis.process.env,GOROOT:'/usr/local/go',GOFLAGS:'-buildvcs=false',GOCACHE:'/tmp/goldminer-go-cache',GOLDMINER_PREVIEW_ADDR:'127.0.0.1:0'};await new Promise<void>((resolve,reject)=>{const child=spawn('go',['build','-o',binary,'./cmd/goldminer-preview'],{cwd:'../game-platform',env});let error='';child.stderr.on('data',s=>error+=String(s));child.on('exit',code=>code===0?resolve():reject(Error(error)))});process=spawn(binary,[],{env});engine=await new Promise<string>((resolve,reject)=>{process!.stdout!.on('data',s=>{const match=String(s).match(/GOLDMINER_PREVIEW_WS=(\S+)/);if(match)resolve(match[1])});process!.on('error',reject)});});
 test.afterEach(()=>{process?.kill();if(directory)rmSync(directory,{recursive:true,force:true})});
 async function api(page:import('@playwright/test').Page,maxPlayers:number,matchID:string){await page.route('**/pam-api/**',route=>{const url=new URL(route.request().url());const data=url.pathname.endsWith('/auth/profile')?{user_id:'preview-player',display_name:'矿友',roles:['player']}: {roomID:'PREVIEW-GOLDMINER',gameType:'goldminer',currentMatchID:matchID,maxPlayers,ownerPlayerID:'preview-player',visibility:'private',players:[],metrics:{goldminer:{progressCurrent:0,progressTotal:8}}};return route.fulfill({json:{status_code:200,message:'ok',data}})});}
+test('render loop caches geometry while release ack precedes the authoritative view',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  const state=window as unknown as {mineLayoutReads:number};state.mineLayoutReads=0;
+  for(const property of ['clientWidth','clientHeight']){
+   const descriptor=Object.getOwnPropertyDescriptor(Element.prototype,property)!;
+   Object.defineProperty(Element.prototype,property,{...descriptor,get(){if((this as Element).classList.contains('gm-canvas-host'))state.mineLayoutReads++;return descriptor.get!.call(this)}});
+  }
+ });
+ const frame=JSON.parse(readFileSync(new URL('../src/features/dev-preview/goldminer-single-fixture.json',import.meta.url),'utf8'));
+ const d=frame.view.goldminer.roomData,p=d.miners['preview-player'];
+ const now=Date.now();d.serverTime=new Date(now).toISOString();d.roundStart=d.serverTime;d.turnDeadline=new Date(now+60000).toISOString();d.rules.instantHooks=true;
+ p.hook={phase:'swing',angle:0,length:48,speed:420,itemID:0,idleAt:String(now)};d.minerals=[];
+ await api(page,1,frame.matchID);
+ let confirmView:undefined|(()=>void),commandCount=0;
+ await page.routeWebSocket(()=>true,socket=>{
+  socket.send(JSON.stringify(frame));
+  socket.onMessage(message=>{
+   const command=JSON.parse(String(message));if(command.type!=='game_drop')return;commandCount++;
+   socket.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:frame.roomID,matchID:frame.matchID,seq:frame.seq,commandID:command.commandID,accepted:true}));
+   confirmView=()=>{d.serverTime=new Date().toISOString();frame.seq++;p.hook={...p.hook,phase:'extend',length:48,angle:command.payload.goldminer.drop.angle};socket.send(JSON.stringify(frame))};
+  });
+ });
+ await page.goto('/game/goldminer/match?roomID=PREVIEW-GOLDMINER');await expect(page.locator('canvas')).toBeVisible();
+ await page.evaluate(()=>document.fonts.ready);
+ const measure=()=>page.evaluate(()=>['[data-game-board-area]','[data-game-board-actions]'].map(selector=>{const r=document.querySelector(selector)!.getBoundingClientRect();return[r.x,r.y,r.width,r.height]}));
+ const before=await measure();await page.getByRole('button',{name:'下钩',exact:true}).click();
+ await expect.poll(()=>commandCount).toBe(1);await expect(page.getByRole('button',{name:'下钩',exact:true})).toBeDisabled();
+ const reads=await page.evaluate(async()=>{const state=window as unknown as {mineLayoutReads:number};state.mineLayoutReads=0;for(let i=0;i<20;i++)await new Promise(requestAnimationFrame);return state.mineLayoutReads});
+ expect(reads).toBe(0);
+ await page.getByRole('button',{name:'放大矿场',exact:true}).click();
+ await expect(page.locator('canvas')).toHaveAttribute('data-hook-phase','predicted');
+ await expect(page.getByRole('button',{name:'下钩',exact:true})).toBeDisabled();expect(commandCount).toBe(1);
+ const after=await measure();for(let i=0;i<2;i++)for(let j=0;j<4;j++)expect(Math.abs(before[i][j]-after[i][j])).toBeLessThanOrEqual(1);
+ confirmView!();await expect(page.locator('canvas')).not.toHaveAttribute('data-hook-phase','predicted');
+});
 test('mineral follows contact before delayed ownership and never jumps on confirmation',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  const frame=JSON.parse(readFileSync(new URL('../src/features/dev-preview/goldminer-single-fixture.json',import.meta.url),'utf8'));
