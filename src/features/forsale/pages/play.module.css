@@ -170,7 +170,7 @@
 .cardBack b { font:600 12px/1.4 Georgia,serif; letter-spacing:1px; }
 .denseCard > header { height:22px; }
 .denseCard > header > b { font-size:18px; line-height:22px; }
-.tinyCard .cardPicture { position:absolute; inset:4px 4px 4px 32px; }
+.tinyCard .cardPicture { position:absolute; inset:28px 4px 4px; }
 .tinyCard > strong,.denseCard .cardFocusBadge,.tinyCard .cardStamp { display:none; }
 .tableInfo span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .root { color:var(--fs-ink); color-scheme:light; }

@@ -14,7 +14,7 @@ export function PlayTable({ values, selected, owners, fresh, hiddenCount, canCho
   const count = hiddenCount || values.length;
   const width = size?.width || 320, height = size?.height || 240;
   const dense = count > 6 || count >= 6 && width < 324 && height < 240;
-  const columns = count > 6 ? 4 : 3, rows = Math.ceil(count/columns);
+  const columns = count > 6 ? height < 240 ? 5 : 4 : 3, rows = Math.ceil(count/columns);
   const cardHeight = dense ? Math.max(60, Math.min(200,(height-22-(rows-1)*6)/rows)) : Math.min(216, Math.max(100, height-26));
   const maxFanWidth = width-32-Math.max(0,count-1)*48;
   const cardWidth = dense ? (width-32-(columns-1)*6)/columns : Math.min(144,Math.max(80,Math.min(Math.max(96,cardHeight*.64),maxFanWidth)));
