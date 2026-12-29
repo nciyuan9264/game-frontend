@@ -1,0 +1,42 @@
+/* GameAppShell owns header/nav geometry; this adapter supplies War Chest colors. */
+.warchest-root .warchest-shell-brand > .brand {
+  display:flex;align-items:center;min-width:0;gap:inherit;
+}
+.warchest-root .warchest-shell-brand [data-game-brand-copy] {
+  display:flex;min-width:0;flex-direction:column;gap:3px;
+}
+.warchest-root .warchest-shell-brand [data-game-brand-title] {color:var(--game-text);}
+.warchest-root .warchest-shell-brand [data-game-brand-copy]>span {color:var(--game-muted);}
+.warchest-root .warchest-shell-brand [data-game-brand-mark]>.crest {
+  width:100%!important;height:100%!important;
+  background:#193039;color:var(--game-accent);border-color:var(--game-line);
+}
+.warchest-root .warchest-shell-brand [data-game-brand-mark]>.crest>svg {width:65%;height:65%;}
+.warchest-root.app-shell .app-header,
+.warchest-root.app-shell .sidebar,
+.warchest-root .warchest-shell-navigation {
+  background:#0d1c24;border-color:var(--game-line);color:var(--game-text);
+}
+.warchest-root .warchest-shell-navigation>a {color:var(--game-muted);}
+.warchest-root .warchest-shell-navigation>a.active {color:var(--game-accent);}
+.warchest-root[data-game-shell='app'] .commander-card,
+.warchest-root[data-game-shell='app'] .learning-card {
+  background:var(--game-panel);border-color:var(--game-line);color:var(--game-text);
+}
+.warchest-root[data-game-shell='app'] .commander-card h3,
+.warchest-root[data-game-shell='app'] .commander-stats b,
+.warchest-root[data-game-shell='app'] .learning-card h3 {color:var(--game-text);}
+.warchest-root[data-game-shell='app'] .commander-card small,
+.warchest-root[data-game-shell='app'] .commander-stats span,
+.warchest-root[data-game-shell='app'] .learning-card p {color:var(--game-muted);}
+.warchest-root[data-game-shell='app'] .commander-card>a,
+.warchest-root[data-game-shell='app'] .learning-card span {color:var(--game-accent);border-color:var(--game-line);}
+/* Keep the original paper illustrations; their surrounding copy uses the dark theme. */
+.warchest-root .warchest-lineup .lineup-cards>div,
+.warchest-root[data-game-shell='app'] .library-card {background:var(--game-panel);border-color:var(--game-line);}
+.warchest-root .warchest-lineup .lineup-cards>div>h3,
+.warchest-root[data-game-shell='app'] .library-card-copy h3 {color:var(--game-text);}
+.warchest-root .warchest-lineup .lineup-cards>div>span:not(.coin),
+.warchest-root .warchest-lineup .lineup-cards>div>small,
+.warchest-root[data-game-shell='app'] .library-card-copy p {color:var(--game-muted);}
+.warchest-root[data-game-shell='app'] .library-ability {background:var(--game-raised);color:var(--game-accent);}
