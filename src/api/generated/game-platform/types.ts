@@ -1037,6 +1037,7 @@ export interface GoldMinerRules {
   targets: number[];
   cooperativeTargets: number[];
   cooperativeSharedWallet?: boolean;
+  instantHooks?: boolean;
 }
 
 export interface GoldMinerSetup {
@@ -1148,6 +1149,8 @@ export interface GoldMinerRoomView {
 export interface GoldMinerActionPayload {
   round: number;
   item?: string;
+  angle?: number;
+  aimAt?: string;
 }
 
 export interface GoldMinerReplaySnapshot {

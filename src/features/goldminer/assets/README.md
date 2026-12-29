@@ -25,3 +25,5 @@
 - 另一个公开素材入口：[The Spriters Resource — Gold Miner](https://www.spriters-resource.com/browser_games/goldminer/)，搜索索引列出 Backgrounds；本包素材不取自该站。
 
 原游戏画面注明 GameRival / eUniverse 2003 版权所有。以上是原游戏素材的整理包，未查到开放或可商用授权。
+
+钩爪 claw-open.svg 从同版原 SWF（SHA-1 1b54424d1fb98544869ef107d393c065e58cc756）的 DefineShape 257 提取灰色填充与描边。原 sprite 292/293 使用该形状构成钩爪；绳索独立绘制，保持玩家身份可辨。
