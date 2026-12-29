@@ -10,6 +10,7 @@ export function Dialog({
   dismissible,
   wide,
   className,
+  contentLayout,
 }: {
   title: string;
   eyebrow?: string;
@@ -19,6 +20,7 @@ export function Dialog({
   dismissible?: boolean;
   wide?: boolean;
   className?: string;
+  contentLayout?: 'default' | 'stack';
 }) {
   return <ResponsiveDialog
     title={title}
@@ -28,5 +30,6 @@ export function Dialog({
     dismissible={dismissible}
     wide={wide}
     className={className}
+    contentLayout={contentLayout}
   >{children}</ResponsiveDialog>;
 }

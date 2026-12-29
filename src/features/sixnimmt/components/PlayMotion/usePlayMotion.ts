@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { SixNimmtPlacement, SixNimmtRow } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
 import { isMyRowChoice } from '../../model/selectors';
-import { confirmedResolution, resolutionScenes, type PlacementScene, type PlayStyle } from './model';
+import { confirmedResolution, resolutionScenes, scoreAfterPlacement, scoresBeforePlacements, type PlacementScene, type PlayStyle, type PresentedScores } from './model';
 import type { EffectBox, EffectsAPI } from './Effects';
 
 export function useMotionPreference() {
@@ -22,13 +22,14 @@ export function usePlayMotion(data: GameSnapshot, style: PlayStyle, connected: b
   const [active, setActive] = useState<ActivePlacement>(), [notice, setNotice] = useState<{ key: string; playerID: string; card: number; penalty: number; kind: string }>();
   const [presentedRows, setPresentedRows] = useState<SixNimmtRow[]>();
   const [completedCards, setCompletedCards] = useState<number[]>();
+  const [presentedScores, setPresentedScores] = useState<PresentedScores>();
   const pending = !!connected && !reduced && !document.hidden && !isMyRowChoice(data) && !!previous.current?.connected && previous.current.epoch === epoch && !!confirmedResolution(previous.current.data, data);
   const lockOrigin = useRef<{ card: number; box: EffectBox }>();
   const box = useCallback((selector: string, fallback?: EffectBox): EffectBox => {
     const parent = root.current?.getBoundingClientRect(), node = root.current?.querySelector<HTMLElement>(selector), rect = node?.getBoundingClientRect();
     return rect && parent && rect.width && rect.height && rect.right > parent.left && rect.left < parent.right && rect.bottom > parent.top && rect.top < parent.bottom ? { x: rect.left - parent.left, y: rect.top - parent.top, width: rect.width, height: rect.height } : fallback ?? { x: 60, y: 80, width: 40, height: 56 };
   }, []);
-  const stop = useCallback(() => { generation.current++; queue.current = []; running.current = false; effects.current?.cancel(); lockOrigin.current = undefined; setActive(undefined); setNotice(undefined); setPresentedRows(undefined); setCompletedCards(undefined); }, []);
+  const stop = useCallback(() => { generation.current++; queue.current = []; running.current = false; effects.current?.cancel(); lockOrigin.current = undefined; setActive(undefined); setNotice(undefined); setPresentedRows(undefined); setCompletedCards(undefined); setPresentedScores(undefined); }, []);
   const run = useCallback(async () => {
     if (running.current || !queue.current.length) return;
     running.current = true; const token = generation.current; let ownScene: PlacementScene | undefined; let replaying = false;
@@ -55,11 +56,12 @@ export function usePlayMotion(data: GameSnapshot, style: PlayStyle, connected: b
       if (token !== generation.current) return;
       setPresentedRows(scene.after);
       setCompletedCards(cards => [...(cards ?? []), placement.card]);
+      if (!replay) setPresentedScores(scores => token === generation.current && scores ? scoreAfterPlacement(scores, placement) : scores);
       setActive({ key: scene.key, placement, stage: 'land', replay }); effects.current?.burst(target, 'land');
       if (placement.kind !== 'place') setNotice({ key: scene.key + ':land', playerID: placement.playerID, card: placement.card, penalty: placement.penalty, kind: placement.kind });
       await new Promise(resolve => setTimeout(resolve, 320));
     }
-    if (token === generation.current) { if (!replaying && ownScene?.placement.penalty === 0 && latest.current.roomData.lastResolution?.complete) { effects.current?.burst(box('[data-sn-score="' + CSS.escape(latest.current.playerId) + '"]'), 'safe'); setNotice({ key: ownScene.key, playerID: latest.current.playerId, card: ownScene.placement.card, penalty: 0, kind: 'safe' }); } if (['roundEnd', 'end'].includes(latest.current.roomData.gameStatus)) await new Promise(resolve => setTimeout(resolve, 500)); if (token === generation.current) { running.current = false; setActive(undefined); setPresentedRows(undefined); setCompletedCards(undefined); } }
+    if (token === generation.current) { if (!replaying && ownScene?.placement.penalty === 0 && latest.current.roomData.lastResolution?.complete) { effects.current?.burst(box('[data-sn-score="' + CSS.escape(latest.current.playerId) + '"]'), 'safe'); setNotice({ key: ownScene.key, playerID: latest.current.playerId, card: ownScene.placement.card, penalty: 0, kind: 'safe' }); } if (['roundEnd', 'end'].includes(latest.current.roomData.gameStatus)) await new Promise(resolve => setTimeout(resolve, 500)); if (token === generation.current) { running.current = false; setActive(undefined); setPresentedRows(undefined); setCompletedCards(undefined); setPresentedScores(undefined); } }
   }, [box]);
   useLayoutEffect(() => {
     const before = previous.current; previous.current = { data, epoch, connected };
@@ -67,7 +69,7 @@ export function usePlayMotion(data: GameSnapshot, style: PlayStyle, connected: b
     const lock = data.privateData.lockedCard;
     if (lock != null && lock !== before.data.privateData.lockedCard && lockOrigin.current?.card === lock) { effects.current?.burst(lockOrigin.current.box, 'lock'); lockOrigin.current = undefined; }
     const batch = confirmedResolution(before.data, data);
-    if (batch) { if (!running.current) setCompletedCards(batch.resolution.placements.slice(0, batch.resolution.placements.length - batch.scenes.length).map(item => item.card)); queue.current.push(...batch.scenes.map(scene => ({ scene, replay: false }))); void run(); }
+    if (batch) { if (!running.current) { setCompletedCards(batch.resolution.placements.slice(0, batch.resolution.placements.length - batch.scenes.length).map(item => item.card)); setPresentedScores(scoresBeforePlacements(data.playerData, batch.scenes.map(scene => scene.placement))); } queue.current.push(...batch.scenes.map(scene => ({ scene, replay: false }))); void run(); }
   }, [data, connected, epoch, reduced, run, stop]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(undefined), 3000); return () => clearTimeout(timer); }, [notice]);
   useEffect(() => {
@@ -79,5 +81,5 @@ export function usePlayMotion(data: GameSnapshot, style: PlayStyle, connected: b
   }, [stop, rootNode]);
   const captureLock = (card: number) => { lockOrigin.current = { card, box: box('[data-sn-hand-card="' + card + '"]') }; };
   const replay = () => { const resolution = latest.current.roomData.lastResolution; if (!resolution?.complete || !resolution.placements.length || isMyRowChoice(latest.current)) return; stop(); setCompletedCards([]); queue.current = resolutionScenes(resolution).map(scene => ({ scene: { ...scene, key: scene.key + ':replay:' + generation.current }, replay: true })); void run(); };
-  return { root: bindRoot, effects, active, pending, notice, presentedRows, completedCards, reduced, stop, captureLock, replay, canReplay: !reduced && !!data.roomData.lastResolution?.complete && !!data.roomData.lastResolution.placements.length };
+  return { root: bindRoot, effects, active, pending, notice, presentedRows, completedCards, presentedScores, reduced, stop, captureLock, replay, canReplay: !reduced && !!data.roomData.lastResolution?.complete && !!data.roomData.lastResolution.placements.length };
 }

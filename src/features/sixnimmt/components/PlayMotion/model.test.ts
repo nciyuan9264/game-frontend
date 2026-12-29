@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { SixNimmtTurnResolution } from '@/api/generated/game-platform';
 import { parseServerMessage, type GameSnapshot } from '../../model/session';
-import { confirmedResolution, resolutionScenes, storedPlayStyle, styleStorageKey } from './model';
+import { confirmedResolution, resolutionScenes, scoreAfterPlacement, scoresBeforePlacements, storedPlayStyle, styleStorageKey } from './model';
 
 const frame = JSON.parse(readFileSync('src/features/dev-preview/game-ui-states.json', 'utf8')).sixnimmt.find((state: { key: string }) => state.key === 'selecting').view;
 function data(): GameSnapshot { return parseServerMessage(JSON.stringify(structuredClone(frame))) as GameSnapshot; }
@@ -47,4 +47,16 @@ describe('Six Nimmt confirmed presentation records', () => {
     localStorage.setItem(styleStorageKey, 'b'); expect(storedPlayStyle()).toBe('b');
     localStorage.setItem(styleStorageKey, 'invalid'); expect(storedPlayStyle()).toBe('c'); localStorage.removeItem(styleStorageKey);
   });
+});
+
+describe('Six Nimmt score presentation', () => {
+ it('withholds only unlanded recorded penalties, then applies each exactly once to display values', () => {
+  const state=data(),id=state.playerId,placement=resolution(id).placements[0];state.playerData[id].totalPenalty=20;state.playerData[id].roundPenalty=12;
+  const original=structuredClone(state.playerData),before=scoresBeforePlacements(state.playerData,[placement]);expect(before[id]).toEqual({totalPenalty:12,roundPenalty:4});
+  const after=scoreAfterPlacement(before,placement);expect(after[id]).toEqual({totalPenalty:20,roundPenalty:12});expect(before[id]).toEqual({totalPenalty:12,roundPenalty:4});expect(state.playerData).toEqual(original);
+ });
+ it('keeps already completed penalties when a paused resolution appends a new placement', () => {
+  const state=data(),id=state.playerId,placement={...resolution(id).placements[0],penalty:3};state.playerData[id].totalPenalty=11;state.playerData[id].roundPenalty=11;
+  const before=scoresBeforePlacements(state.playerData,[placement]);expect(before[id].totalPenalty).toBe(8);expect(scoreAfterPlacement(before,placement)[id].totalPenalty).toBe(11);
+ });
 });
