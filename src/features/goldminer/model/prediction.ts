@@ -1,4 +1,5 @@
 import type { GoldMinerRoomData } from '@/api/generated/game-platform';
+import { idleHookLength } from './hook';
 export interface HookIntent { round:number; angle:number; aimAt:number; started:number; length:number; confirmed:boolean; last:number; returning?:boolean; returnAt?:number; haulSpeed?:number; displayAngle?:number; blocked?:boolean; contactItem?:number; contactLength?:number; finished?:boolean; itemID?:number; pickupCandidate?:number; initialIdleAt?:string; dockedAt?:number; releasedAt?:number; phase?:string }
 export interface HookController { drop:()=>{angle:number;aimAt:number}|undefined; cancel:()=>void }
 export function swingAngle(data:GoldMinerRoomData,id:string,at:number) {
@@ -6,7 +7,7 @@ export function swingAngle(data:GoldMinerRoomData,id:string,at:number) {
 }
 function hookLimit(data:GoldMinerRoomData,id:string,angle:number) {
  const p=data.miners[id],sx=Math.sin(angle),sy=Math.cos(angle);let limit=Math.min(650,(590-p.y)/sy,sx>0?(955-p.x)/sx:sx<0?(5-p.x)/sx:650);
- let item=0;for(const m of data.minerals) {if(m.removed||m.owner)continue;const x=m.x-p.x,y=m.y-p.y,along=x*sx+y*sy,cross=x*sy-y*sx,r=m.radius+5;if(along>0&&Math.abs(cross)<r){const at=Math.max(48,along-Math.sqrt(r*r-cross*cross));if(at<limit){limit=at;item=m.id;}}}
+ let item=0;for(const m of data.minerals) {if(m.removed||m.owner||m.kind==='mole'||m.kind==='diamond-mole')continue;const x=m.x-p.x,y=m.y-p.y,along=x*sx+y*sy,cross=x*sy-y*sx,r=m.radius+5;if(along>0&&Math.abs(cross)<r){const at=Math.max(idleHookLength,along-Math.sqrt(r*r-cross*cross));if(at<limit){limit=at;item=m.id;}}}
  return {length:limit,item};
 }
 export function predictedLength(data:GoldMinerRoomData,id:string,angle:number,length:number){return Math.min(length,hookLimit(data,id,angle).length);}
@@ -16,13 +17,18 @@ export function predictedPose(data:GoldMinerRoomData,id:string,_elapsed:number,n
  if(p.hook.phase!=='swing'||intent.initialIdleAt!==undefined&&String(p.hook.idleAt)!==intent.initialIdleAt)intent.confirmed=true;
  if(p.hook.itemID>0&&intent.itemID===undefined&&intent.releasedAt===undefined){intent.itemID=p.hook.itemID;if(intent.dockedAt!==undefined)intent.dockedAt=now;}
  const candidate=data.minerals.find(m=>m.id===intent.pickupCandidate);
- if(candidate&&(candidate.owner&&candidate.owner!==id||candidate.removed&&!intent.itemID))intent.pickupCandidate=undefined;
+ if(candidate&&(candidate.owner&&candidate.owner!==id||candidate.removed&&!intent.itemID)){
+  intent.pickupCandidate=undefined;
+  if(!intent.itemID&&(p.hook.phase==='extend'||!intent.confirmed&&p.hook.phase==='swing')){
+   intent.returning=false;intent.returnAt=undefined;intent.haulSpeed=undefined;intent.dockedAt=undefined;intent.contactLength=undefined;
+  }
+ }
  if(p.hook.phase==='return'&&p.hook.itemID===0){intent.pickupCandidate=undefined;intent.itemID=undefined;}
  if(p.hook.phase==='return'||intent.confirmed&&p.hook.phase==='swing'){intent.returning=true;intent.returnAt??=now;}
  if(intent.returning) {
   intent.blocked=false;intent.contactItem=undefined;
   if(p.hook.phase==='return')intent.haulSpeed=p.hook.speed*(p.hook.itemID>0&&p.buffs.strength?1.5:1);
-  intent.length=Math.max(0,intent.length-(intent.haulSpeed??530)*dt);
+  intent.length=Math.max(idleHookLength,intent.length-(intent.haulSpeed??530)*dt);
  } else {
   const limit=hookLimit(data,id,intent.angle),requested=intent.length+420*dt;
   intent.length=Math.max(intent.length,Math.min(limit.length,requested));intent.blocked=intent.length>=limit.length-1e-6;
@@ -32,18 +38,18 @@ export function predictedPose(data:GoldMinerRoomData,id:string,_elapsed:number,n
  }
  const previousTime=intent.last;intent.last=now;intent.phase=intent.returning?'return':'extend';
  let length=intent.length,angle=intent.angle;
- if(intent.returning&&length===0){
+ if(intent.returning&&length===idleHookLength){
   intent.dockedAt??=now;intent.phase='deposit';
   const collected=p.hook.phase==='swing'&&intent.confirmed||!!intent.itemID&&data.minerals.find(m=>m.id===intent.itemID)?.removed;
   if(now-intent.dockedAt>=(intent.itemID?250:80)&&collected){intent.releasedAt??=now;intent.itemID=undefined;intent.pickupCandidate=undefined;intent.phase='settle';}
  }
  if(intent.releasedAt!==undefined){
-  const elapsed=now-intent.releasedAt;length=48*Math.min(1,elapsed/120);
+  const elapsed=now-intent.releasedAt;length=idleHookLength;
   // Rejoin the normal swing at a fixed angular speed, without chasing it with easing.
   const idle=swingAngle(data,id,serverNow),previous=intent.displayAngle??intent.angle;
-  const step=3*Math.max(0,now-Math.max(previousTime,intent.releasedAt+120))/1000;
+  const step=3*Math.max(0,now-Math.max(previousTime,intent.releasedAt))/1000;
   angle=previous+Math.max(-step,Math.min(step,idle-previous));
-  intent.finished=elapsed>=120&&Math.abs(angle-idle)<1e-6;intent.phase=intent.finished?'swing':'settle';
+  intent.finished=elapsed>=0&&Math.abs(angle-idle)<1e-6;intent.phase=intent.finished?'swing':'settle';
  }
  intent.displayAngle=angle;
  return {x:p.x+Math.sin(angle)*length,y:p.y+Math.cos(angle)*length,length,angle};
