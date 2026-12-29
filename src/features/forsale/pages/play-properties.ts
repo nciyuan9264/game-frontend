@@ -1,11 +1,8 @@
-import sheet1 from './play-assets/properties-01-06.webp';
-import sheet2 from './play-assets/properties-07-12.webp';
-import sheet3 from './play-assets/properties-13-18.webp';
-import sheet4 from './play-assets/properties-19-24.webp';
-import sheet5 from './play-assets/properties-25-30.webp';
-import house21 from './play-assets/property-21.webp';
-import house27 from './play-assets/property-27.webp';
-import house28 from './play-assets/property-28.webp';
+import table0 from './play-assets/table/houses-0.webp';
+import table1 from './play-assets/table/houses-1.webp';
+import table2 from './play-assets/table/houses-2.webp';
+import table3 from './play-assets/table/houses-3.webp';
+import table4 from './play-assets/table/houses-4.webp';
 
 export const PLAY_PROPERTIES = [
   { value: 1, name: '林边棚屋', caption: '一扇窗，也装得下理想' },
@@ -39,12 +36,13 @@ export const PLAY_PROPERTIES = [
   { value: 29, name: '皇家行宫', caption: '从此，归家也有仪式感' },
   { value: 30, name: '星冠宫殿', caption: '这一夜，星冠为你加冕' },
 ];
-const sheets = [sheet1, sheet2, sheet3, sheet4, sheet5];
-const singles: Record<number, string> = { 21: house21, 27: house27, 28: house28 };
+const sheets = [table1, table2, table3, table4];
+const originals: Record<number,number> = {2:0,7:1,19:2,21:3,27:4,24:5};
+const ranks = [[1,3,4,5,6,8],[9,10,11,12,13,14],[15,16,17,18,20,22],[23,25,26,28,29,30]];
 export function playProperty(value: number) { return PLAY_PROPERTIES[value - 1] ?? { value, name: '房产', caption: '房产数字表示等级' }; }
 export function propertyArtwork(value: number) {
-  if (singles[value]) return { url: singles[value], cols: 1, rows: 1, slot: 0, shiftY: 0, trimBottom: 0 };
-  const group = value <= 24 ? Math.floor((value - 1) / 6) : 4;
-  const slot = value <= 24 ? (value - 1) % 6 : [25, 26, 28, 29, 30].indexOf(value);
-  return { url: sheets[group] ?? sheet1, cols: 3, rows: 2, slot: Math.max(0, slot), shiftY: value === 5 ? -.06 : value === 6 ? -.03 : 0, trimBottom: value === 2 ? .065 : value === 3 ? .035 : 0 };
+  const group = ranks.findIndex(values=>values.includes(value));
+  const shiftY = ({5:-.04,21:-.03,24:-.06,28:-.025,30:-.02} as Record<number,number>)[value] || 0;
+  const trimBottom = ({1:.05,2:.035,19:.06,23:.04,26:.025} as Record<number,number>)[value] || 0;
+  return {url:value in originals?table0:sheets[Math.max(0,group)],cols:3,rows:2,slot:value in originals?originals[value]:Math.max(0,ranks[Math.max(0,group)].indexOf(value)),shiftY,trimBottom};
 }

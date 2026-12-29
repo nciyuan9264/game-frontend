@@ -42,7 +42,7 @@
     "e2e/game-session-terminal.spec.ts",
     "e2e/catan-play-feedback.spec.ts",
     "e2e/quoridor-quiet-result.spec.ts",
-    "e2e/forsale-play-scheme-b.spec.ts",
+    "e2e/forsale-play-scheme-a.spec.ts",
     "e2e/sixnimmt-match-feel.spec.ts"
   ],
   "productionSpecs": [
@@ -69,7 +69,7 @@
     "e2e/game-session-terminal.spec.ts",
     "e2e/catan-play-feedback.spec.ts",
     "e2e/quoridor-quiet-result.spec.ts",
-    "e2e/forsale-play-scheme-b.spec.ts",
+    "e2e/forsale-play-scheme-a.spec.ts",
     "e2e/sixnimmt-match-feel.spec.ts"
   ]
 }

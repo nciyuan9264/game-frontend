@@ -15,6 +15,7 @@ import { playerLabel, playerName, type GameSnapshot } from '../model/session';
 import { chequeMoney, refund } from '../model/types';
 import { Results } from './Results';
 import { PlayArtwork } from './PlayArtwork';
+import { PlayTable } from './PlayTable';
 import { playProperty } from './play-properties';
 import { PlayParticles, useForSalePlayMotion } from './play-motion';
 import styles from './play.module.css';
@@ -31,11 +32,12 @@ export const Play = ({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const viewport = useGameViewport(), mobile = viewport.width < 768;
   const detailBudget = mobile && viewport.height > 640 && viewport.height <= 760 ? 124 : 148;
   const root = useRef<HTMLElement>(null);
-  const galleryRef = useRef<HTMLDivElement>(null), latestData = useRef(data); latestData.current = data;
+  const latestData = useRef(data); latestData.current = data;
   const passContext = useRef<string>();
   const interaction = useForSaleInteraction(session, data);
   const { events, reduced } = useForSalePlayMotion(data, session.connection.status === 'connected', session.connection.epoch?.current ?? 0);
   const [panel, setPanel] = useState<Panel>(), [reviewing, setReviewing] = useState(false), [focused, setFocused] = useState<number>();
+  const [inspection,setInspection] = useState<number>();
   const panelGeneration = useRef(0), awaitingPass = useRef<{ generation: number; matchID: string; round: number }>();
   const d = data.roomData, self = data.playerData[data.playerId], phase = d.gameStatus;
   const auction = phase === 'auction', buying = auction || phase === 'buyResult';
@@ -56,16 +58,9 @@ export const Play = ({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const gallery = buying ? roundProperties : phase === 'sellReveal' || phase === 'end' ? currentSale?.trades.map(t => t.property).sort((a, b) => a - b) ?? [] : self?.properties ?? [];
   const choice = phase === 'sellSelect' ? self?.locked ? self.lockedProperty : interaction.property : phase === 'sellLocked' ? self?.lockedProperty : mySale?.property;
   const figure = phase === 'sellSelect' || phase === 'sellLocked' ? choice : gallery.includes(focused ?? 0) ? focused : selling ? mySale?.property ?? gallery.at(-1) : self?.wonProperty && gallery.includes(self.wonProperty) ? self.wonProperty : gallery.at(-1);
-  const figureOwner = figure ? owners.get(figure) : undefined;
   const group = buying ? 'buy' : phase === 'bridge' ? 'bridge' : 'sell';
   useEffect(() => { setFocused(undefined); }, [data.matchID, d.round, group]);
   useLayoutEffect(() => { if (buying && self?.wonProperty) setFocused(self.wonProperty); }, [buying, self?.wonProperty, data.matchID, d.round]);
-  useLayoutEffect(() => {
-    const owner = galleryRef.current, target = owner?.querySelector(`[data-fs-property="${figure}"]`);
-    if (!owner || !target || !owner.clientWidth) return;
-    const a = owner.getBoundingClientRect(), b = target.getBoundingClientRect();
-    owner.scrollTo({ left: owner.scrollLeft + b.x - a.x - (a.width - b.width) / 2, behavior: 'auto' });
-  }, [figure, mobile, viewport.width]);
   useEffect(() => {
     const current = latestData.current;
     if (current.roomData.gameStatus !== 'auction' || current.playerData[current.playerId]?.passed || passContext.current !== `${current.matchID}:${current.roomData.round}`) setPanel(value => value === 'pass' ? undefined : value);
@@ -88,7 +83,6 @@ export const Play = ({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const orderIndex = d.playerOrder.indexOf(data.playerId);
   const order = mobile && orderIndex > 0 ? [...d.playerOrder.slice(orderIndex), ...d.playerOrder.slice(0, orderIndex)] : d.playerOrder;
   const pendingSellers = d.playerOrder.filter(id => !data.playerData[id]?.locked).length;
-  const trade = figure ? currentSale?.trades.find(t => t.property === figure) : undefined;
   const wallet = <span className={styles.wallet} data-fs-wallet data-fs-protected aria-label={`可用金币 ${self?.coins ?? '未知'} 枚`}><Coins size={15} /><b>{self?.coins ?? '—'}</b></span>;
   const title = auction ? myTurn ? '轮到你出价' : self?.passed ? '房产已入库，等待本轮结束' : `等待 ${playerLabel(d.currentPlayer, d.players)} 出价`
     : phase === 'buyResult' ? '本轮房产各有所属' : phase === 'bridge' ? '买房完成，准备卖个好价钱'
@@ -116,14 +110,18 @@ export const Play = ({ session, data, onLeave, onStartNextMatch, startNextMatchP
     : (phase === 'sellReveal' || phase === 'end') && !sealed ? <div className={styles.saleResults} aria-label="本轮出售结果">{currentSale?.trades.slice().sort((a, b) => Number(b.playerID === data.playerId) - Number(a.playerID === data.playerId) || b.property - a.property).map(t => <div key={t.playerID} className={t.playerID === data.playerId ? styles.ownTrade : ''}><PlayerAvatar name={playerName(t.playerID, d.players)} avatar={d.players[t.playerID]?.avatar} ai={d.players[t.playerID]?.ai} size={22} /><span>{playerLabel(t.playerID, d.players)}<small>{t.property} 号房产</small></span><b>{chequeMoney(t.amount)}</b></div>)}</div>
     : <div className={styles.summary}><LockKeyhole /><h3>{title}</h3><p>{phase === 'sellLocked' || sealed ? '全部玩家确认后自动揭晓。' : '请稍候，房产与行动将随牌局同步。'}</p></div>;
 
-  const board = <section className={styles.board} data-fs-board data-game-scroll-region="forsale-property-stage"><header className={styles.boardTitle} data-fs-protected><div><small>{buying ? phase === 'buyResult' ? '本轮房产归属' : '本轮房产预览' : phase === 'sellSelect' || phase === 'sellLocked' ? '你的暗牌选择' : selling ? '本轮出售结果' : '你的房产街区'}</small><h2>{figure && !sealed ? playProperty(figure).name : phase === 'bridge' ? '把眼光，变成回报' : '选一处好房产'}</h2></div><span>{figure && !sealed ? `等级 ${String(figure).padStart(2, '0')}` : <Home size={18} />}</span></header>
-    <div className={styles.hero} data-fs-hero data-reveal-stage={sealed ? 'sealed' : 'revealed'}>{figure && !sealed ? <><span className={styles.watermark}>{String(figure).padStart(2, '0')}</span><div className={`${styles.heroArt} ${phase === 'sellReveal' && revealKey && !reduced ? styles.revealing : ''}`} key={`${figure}:${sealed}`}><PlayArtwork value={figure} /></div><i className={styles.orbit} /><i className={styles.orbitOuter} />
-      {(figureOwner || trade) && <span className={styles.ownerBadge}><Check size={13} />{trade ? `${trade.playerID === data.playerId ? '你' : playerLabel(trade.playerID, d.players)} · ${chequeMoney(trade.amount)}` : figureOwner === data.playerId ? '已加入你的房产' : `${playerLabel(figureOwner!, d.players)}已获得`}</span>}</>
-      : <div className={styles.emptyHero}><LockKeyhole size={48} /><b>{sealed ? '所有暗牌已锁定' : phase === 'sellSelect' ? '选择一张房产' : '准备下一程好买卖'}</b><small>{sealed ? '正在揭晓本轮支票' : '点下方房产，查看完整插画与等级'}</small></div>}</div>
-    <div ref={galleryRef} className={styles.gallery} tabIndex={0} role="group" aria-label={buying ? '本轮房产预览' : '你的房产选择'} data-game-scroll-region="x">{gallery.map(value => <button key={value} type="button" data-fs-property={value} className={`${styles.thumb} ${figure === value ? styles.focusedThumb : ''} ${owners.has(value) ? styles.ownedThumb : ''}`}
-      aria-label={phase === 'sellSelect' ? `选择${value}号房产` : `预览${value}号房产，${playProperty(value).name}`} aria-pressed={phase === 'sellSelect' ? interaction.property === value || self?.lockedProperty === value : figure === value}
-      disabled={phase === 'sellSelect' && (!enabled || !!self?.locked)} onClick={() => phase === 'sellSelect' ? interaction.setProperty(interaction.property === value ? undefined : value) : setFocused(value)} data-click-sound="false"><PlayArtwork value={value} small /><b>{String(value).padStart(2, '0')}</b>{owners.has(value) && <Check className={styles.thumbCheck} size={12} />}</button>)}</div>
-    <p className={styles.boardNote}>{buying ? '退出拿最小 · 留到最后拿最大' : selling ? '暗牌锁定后不能更换' : '房产与余币来自真实牌局'}</p></section>;
+  const tableOwners = new Map(owners);
+  if (buying && currentPurchase) for (const item of currentPurchase.trades) tableOwners.set(item.property,item.playerID);
+  if (selling && currentSale) for (const item of currentSale.trades) tableOwners.set(item.property,item.playerID);
+  const freshCards = new Set(events.filter(event=>event.kind==='purchase'||event.kind==='reveal').map(event=>event.property).filter((value):value is number=>value!=null));
+  const board = <section className={styles.board} data-fs-board>
+    <header className={styles.boardTitle} data-fs-protected><span><Home size={15}/>{buying?'本轮房产':selling?'暗牌出售':'我的房产街区'}</span><small>{figure?`${figure} 号 · ${playProperty(figure).name}`:'选择一张房产'}</small></header>
+    <PlayTable values={gallery} selected={figure} owners={tableOwners} fresh={freshCards} hiddenCount={sealed||phase==='sellLocked'?d.playerOrder.length:0}
+      canChoose={phase!=='sellSelect'||enabled&&!self?.locked} sale={phase==='sellSelect'} sold={phase==='sellReveal'||phase==='end'}
+      onChoose={value=>phase==='sellSelect'?interaction.setProperty(interaction.property===value?undefined:value):setFocused(value)}
+      onInspect={setInspection} ownerName={id=>id===data.playerId?'你':playerLabel(id,d.players)}/>
+    <footer className={styles.tableInfo}>{buying?<><span>先退出，拿 <b>{d.propertyMarket[0]??'—'}</b></span><span>留到最后，拿 <b>{d.propertyMarket.at(-1)??'—'}</b></span></>:<><span>{self?.locked?'暗牌已锁定':'只展示自己的出售选择'}</span><span>{selling?'支票按等级匹配':'余币保留计分'}</span></>}</footer>
+  </section>;
 
   return <section ref={root} className={styles.root}><GameMatchViewport variant="table" className={styles.scene} actions={mobile ? primary : undefined}
     topbar={<GameMatchTopbar onBack={onLeave} backLabel="离开对局" kicker="FOR SALE · 房间号" title={data.roomID} status={wallet} actions={[
@@ -142,6 +140,7 @@ export const Play = ({ session, data, onLeave, onStartNextMatch, startNextMatchP
         actions={mobile ? <GameScrollRegion name="forsale-action-details" aria-label="当前行动详情" className={styles.actionDetails}>{detail}{session.feedback && <p className={styles.feedback} role="alert">{session.feedback}</p>}</GameScrollRegion>
           : <GameActionPanel name="forsale-action-details" label="当前行动" className={styles.actionPanel} primary={primary}><h2 className={styles.actionTitle}>{title}</h2>{detail}{session.feedback && <p className={styles.feedback} role="alert">{session.feedback}</p>}</GameActionPanel>} /></div>
     </div></GameMatchViewport><PlayParticles events={events} reduced={reduced} selfID={data.playerId} root={root} />
+    {inspection!=null&&<ResponsiveDialog title={`${inspection} 号 · ${playProperty(inspection).name}`} onClose={()=>setInspection(undefined)} themeClassName={styles.dialogTheme} footer={<ActionButton onClick={()=>setInspection(undefined)}>回到牌桌</ActionButton>}><div className={styles.inspection}><PlayArtwork value={inspection}/></div><p>这是房产预览。竞价作用于整轮房产，退出与落槌归属由服务端决定。</p></ResponsiveDialog>}
     {panel && <ResponsiveDialog title={panel === 'pass' ? '这轮收手，也是一笔好买卖。' : panel === 'assets' ? '我的房产与支票' : panel === 'rules' ? '桌边规则卡' : '公开记录'}
       onClose={close} themeClassName={styles.dialogTheme} footer={panel === 'pass' ? <><ActionButton onClick={close}>继续竞价</ActionButton><ActionButton variant="primary" pending={!!session.pending} disabled={!canPass} onClick={confirmPass}>确认退出本轮</ActionButton></> : <ActionButton onClick={close}>回到牌桌</ActionButton>}>
       {panel === 'pass' && <><p>退出本轮后，获得剩余最小房产；最后留场者获得最大的房产。</p><div className={styles.passProperty}>{d.propertyMarket[0] && <PlayArtwork value={d.propertyMarket[0]} />}<b>{d.propertyMarket[0] ?? '—'} 号 · {d.propertyMarket[0] ? playProperty(d.propertyMarket[0]).name : '房产'}</b></div><div className={styles.refund}><span>已暂押<b>{self?.bid ?? 0} 枚</b></span><span>退回钱包<b>{refund(self?.bid ?? 0)} 枚</b></span><span>实际支出<b>{(self?.bid ?? 0) - refund(self?.bid ?? 0)} 枚</b></span></div></>}
