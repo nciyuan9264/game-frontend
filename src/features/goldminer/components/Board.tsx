@@ -3,7 +3,8 @@ import { swingAngle, predictedPose, type HookIntent, type HookController } from 
 import { hookPose } from '../model/hook';
 import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { GoldMinerRoomData } from '@/api/generated/game-platform';
-import claw from '../assets/characters/claw-open.svg';
+import clawLeft from '../assets/characters/claw-left.svg';
+import clawRight from '../assets/characters/claw-right.svg';
 import miner from '../assets/characters/miner.png';
 import small from '../assets/game-icons/gold-small.png';
 import medium from '../assets/game-icons/gold-medium.png';
@@ -18,7 +19,7 @@ import skull from '../assets/game-icons/skull.png';
 import tnt from '../assets/game-icons/tnt-barrel.png';
 import mine from '../assets/backgrounds/mine-day.png';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
-const sources: Record<string, string> = { claw, miner, small, medium, large, diamond, rock, boulder: rock, bag, mole, 'diamond-mole': diamondMole, bone, skull, tnt, mine };
+const sources: Record<string, string> = { clawLeft, clawRight, miner, small, medium, large, diamond, rock, boulder: rock, bag, mole, 'diamond-mole': diamondMole, bone, skull, tnt, mine };
 const colors = ['#ffe333', '#5ad2ff', '#fc8d82', '#b0e482', '#d29cfa', '#ffb05d', '#83e2d0', '#eb9acb'];
 export function Board({ data, self, readonly = false, controller }: {
     data: GoldMinerRoomData;
@@ -31,6 +32,7 @@ export function Board({ data, self, readonly = false, controller }: {
     const [fit, setFit] = useState({ width: 0, height: 0, scores: false });
     const canvas = useRef<HTMLCanvasElement>(null), host = useRef<HTMLDivElement>(null), images = useRef<Record<string, HTMLImageElement>>({});
     const intent=useRef<HookIntent>();
+ const grips=useRef<Record<string,{value:number;last:number}>>({});
  const motion=useRef(new MiningMotion());
  const latest = useRef({ data, received: performance.now() });
     if (latest.current.data !== data)
@@ -123,6 +125,7 @@ export function Board({ data, self, readonly = false, controller }: {
                 length: number;
                 angle: number;
                 phase:string;
+                grip:number;
             }> = {};
             for (const [index, id] of d.playerOrder.entries()) {
                 const p = d.miners[id];
@@ -139,7 +142,10 @@ export function Board({ data, self, readonly = false, controller }: {
                  el.dataset.hookLength=String(pose.length);
                 }
                 const {x,y,length,angle}=pose;
-                hooks[id] = { x, y:stageY(y), length, angle, phase:id===self&&intent.current?(intent.current.returning?'return':'extend'):('phase' in pose?String(pose.phase):p.hook.phase) };
+                const phase=id===self&&intent.current?(intent.current.returning?'return':intent.current.blocked?(intent.current.contactItem?'contact':'boundary'):'extend'):('phase' in pose?String(pose.phase):p.hook.phase);
+                const state=grips.current[id]??{value:0,last:frameNow};const closing=phase==='contact'||phase==='return'&&p.hook.itemID>0;
+                state.value=Math.max(0,Math.min(1,state.value+(closing?1:-1)*Math.max(0,frameNow-state.last)/(closing?300:160)));state.last=frameNow;grips.current[id]=state;
+                hooks[id] = { x, y:stageY(y), length, angle, phase, grip:state.value };
                 ctx.fillStyle = '#273d96';
                 ctx.beginPath();
                 ctx.arc(p.x, 136, Math.min(101, 960 / (d.playerOrder.length + 1) * .42), Math.PI, 0);
@@ -185,7 +191,8 @@ export function Board({ data, self, readonly = false, controller }: {
 
                 };
                 stroke('#38230d',id===self?3:2);stroke(colors[index%8],id===self?1.5:1);
-                const image=images.current.claw;if(image?.complete&&image.naturalWidth){ctx.save();ctx.translate(hook.x,hook.y);ctx.rotate(-Math.atan2(Math.sin(hook.angle),Math.cos(hook.angle)*464/534));const width=Math.max(14/scale,40);ctx.drawImage(image,-width/2,-width*7/24,width,width*14/24);ctx.restore();}
+                const left=images.current.clawLeft,right=images.current.clawRight;if(left?.complete&&left.naturalWidth&&right?.complete&&right.naturalWidth){ctx.save();ctx.translate(hook.x,hook.y);ctx.rotate(-Math.atan2(Math.sin(hook.angle),Math.cos(hook.angle)*464/534));const width=Math.max(14/scale,40),hinge=-width*6.5/24;
+                for(const [image,sign] of [[left,1],[right,-1]] as const){ctx.save();ctx.translate(0,hinge);ctx.rotate(sign*hook.grip*Math.PI/12);ctx.drawImage(image,-width/2,-width*7/24-hinge,width,width*14/24);ctx.restore();}ctx.restore();}
             }
             ctx.restore();
             frame = requestAnimationFrame(draw);

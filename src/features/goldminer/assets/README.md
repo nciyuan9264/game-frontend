@@ -27,3 +27,5 @@
 原游戏画面注明 GameRival / eUniverse 2003 版权所有。以上是原游戏素材的整理包，未查到开放或可商用授权。
 
 钩爪 claw-open.svg 从同版原 SWF（SHA-1 1b54424d1fb98544869ef107d393c065e58cc756）的 DefineShape 257 提取灰色填充与描边。原 sprite 292/293 使用该形状构成钩爪；绳索独立绘制，保持玩家身份可辨。
+
+claw-left.svg / claw-right.svg 保留同一原始矢量的两瓣图层，围绕原始铰点连续收拢；接触和回收阶段使用同一素材，不更换钩爪图形。
