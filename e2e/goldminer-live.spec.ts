@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {test,expect} from '@playwright/test';
 import type {GoldMinerRoomView} from '../src/api/generated/game-platform';
+test.setTimeout(180000);
 let server:ChildProcess|undefined,buildDir='',engine='';
 test.beforeAll(async()=>{buildDir=mkdtempSync(path.join(tmpdir(),'goldminer-live-'));const binary=path.join(buildDir,'engine');const env={...process.env,GOROOT:'/usr/local/go',GOCACHE:'/tmp/goldminer-go-cache',GOLDMINER_PREVIEW_ADDR:'127.0.0.1:0'};await new Promise<void>((resolve,reject)=>{const build=spawn('go',['build','-o',binary,'./cmd/goldminer-preview'],{cwd:'../game-platform',env});let output='';build.stderr.on('data',data=>output+=String(data));build.on('error',reject);build.on('exit',code=>code===0?resolve():reject(Error(output)))});server=spawn(binary,[],{env});engine=await new Promise<string>((resolve,reject)=>{server!.stdout!.on('data',data=>{const m=String(data).match(/GOLDMINER_PREVIEW_WS=(\S+)/);if(m)resolve(m[1])});server!.on('error',reject);server!.on('exit',code=>reject(Error(`engine exited ${code}`)))});});
 test.afterAll(()=>{server?.kill();if(buildDir)rmSync(buildDir,{recursive:true,force:true})});
