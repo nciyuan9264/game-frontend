@@ -6,6 +6,18 @@
 
 .gm-player-dialog .gm-miners{display:grid}
 
+.gm-result-caption{margin-top:14px!important;color:var(--game-muted);font-size:12px;line-height:1.6}
+.gm-result-rounds{min-width:0;color:var(--game-text)}
+.gm-result-rounds h2{font-size:20px;line-height:1.4}
+.gm-result-rounds>p{margin-top:10px!important;color:var(--game-muted);font-size:12px;line-height:1.6}
+.gm-result-rounds table{width:100%;margin-top:14px;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.gm-result-rounds th,.gm-result-rounds td{padding:12px 4px;border-bottom:1px solid var(--game-line);text-align:right;white-space:nowrap}
+.gm-result-rounds th:first-child{text-align:left;color:var(--game-muted)}
+.gm-result-rounds thead th{font-weight:500;color:var(--game-muted);font-size:12px}
+.gm-result-rounds tbody tr:last-child th,.gm-result-rounds tbody tr:last-child td{border-bottom:0}
+.gm-result-rounds td:last-child{font-weight:600;color:var(--game-accent)}
+@media(max-width:767px){.gm-result-rounds h2{font-size:18px}.gm-result-rounds th,.gm-result-rounds td{padding:10px 2px}}
+
 /* A landscape mine owns its ratio; unused height belongs to separate score details. */
 .gm-board-stage{display:flex;flex-direction:column;align-items:center;gap:14px;height:100%;min-height:0;min-width:0;overflow:hidden}
 .gm-board-stage>.gm-board{flex:none;max-width:100%;max-height:100%;height:auto}

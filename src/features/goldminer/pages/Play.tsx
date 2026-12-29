@@ -1,5 +1,5 @@
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
-import { GameFinalResult, GameFinalResultStandings, GameFinalResultActions } from "@/components/GameUI/GameFinalResult";
+import { Result } from '../components/Result';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Gem, Flame } from 'lucide-react';
 import { GameMatchViewport, GameBoardActionLayout, GameActionPanel } from '@/components/GameUI/GameUI';
@@ -44,8 +44,8 @@ export function Play({ data, session, onLeave, onRestart, restartPending }: {
         blast();
     } }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); });
     if (d.gameStatus === 'end' && data.result && !review) {
-        const result = data.result;
-        return <GameFinalResult variant="quiet" className="gm-final" heading="矿场成绩" mobileInset="self" hero={<><Gem size={44}/><h1>{result.winnerIDs.includes(data.playerId) ? '满载而归！' : result.winnerIDs.length ? '本次采矿结束' : '未达到目标'}</h1><p>累计现金 ${self.money} · 完成 {d.roundResults.length} 回合</p></>} standings={<GameFinalResultStandings title="矿友成绩" players={d.playerOrder.map(id => ({ id, name: nameOf(id, d.players), avatar: <Avatar name={nameOf(id, d.players)} avatar={d.players[id].avatar} ai={d.players[id].ai}/>, detail: `累计现金 $${d.miners[id].money}`, self: id === data.playerId, rank: result.ranks[id], value: d.miners[id].money, unit: "现金", winner: result.winnerIDs.includes(id), badge: d.miners[id].eliminated ? `第${d.miners[id].eliminatedRound}回合出局` : `第${result.ranks[id]}名` }))}/>} summary={<div className="gm-rounds">{d.roundResults.map(r => <article key={r.round}><h3>第{r.round}回合 · 目标 ${r.target}</h3><p>本回合入账 ${r.earned[data.playerId] ?? 0} · 回合结束现金 ${r.money[data.playerId] ?? 0}</p></article>)}</div>} actions={<GameFinalResultActions variant="quiet" mode="live" share={{ gameType: 'goldminer', matchID: data.matchID }} onViewBoard={() => setReview(true)} viewBoardLabel="回看矿场" onLeave={onLeave} canRestart={data.ownerID === data.playerId} onRestart={onRestart} restartPending={restartPending} restartDisabled={!connected}/>}/>;
+        return <Result data={data} onViewBoard={() => setReview(true)} onLeave={onLeave}
+            onRestart={onRestart} restartPending={restartPending} restartDisabled={!connected} />;
     }
     const team = Object.values(d.miners).reduce((a, p) => a + p.money, 0), value = d.mode === 'cooperative' ? team : self.money;
     const sharedWallet=d.mode==='cooperative'&&d.rules.cooperativeSharedWallet===true;
