@@ -1,5 +1,6 @@
 import type {GoldMinerRoomData} from '@/api/generated/game-platform';
 import {predictedPose,swingAngle,type HookIntent} from './prediction';
+import {idleHookLength} from './hook';
 type Pose={x:number;y:number;length:number;angle:number;phase:string;itemID?:number;pickupCandidate?:number};
 type Track={key:string;intent:HookIntent;fromAngle:number;pendingContact?:number};
 /** Buffer authoritative phase events and replay continuous shots, including skipped drop packets. */
@@ -24,7 +25,7 @@ export class MiningMotion {
   const h=p.hook,key=`${data.round}:${h.idleAt}`;let track=this.hooks.get(id);const previous=this.displayed.get(id);
   if(track?.intent.finished&&(h.phase==='swing'||track.key!==key)){this.hooks.delete(id);track=undefined;}
   if(!track&&h.phase!=='swing'){
-   const length=previous?.length??Math.max(48,h.length);
+   const length=previous?.length??Math.max(idleHookLength,h.length);
    track={key,fromAngle:previous?.angle??h.angle,pendingContact:h.phase==='return'?Math.max(length,h.length):undefined,intent:{round:data.round,angle:h.angle,aimAt:this.playhead,started:this.playhead,length,confirmed:true,last:this.playhead}};this.hooks.set(id,track);
   }
   let result:Pose;
@@ -41,7 +42,7 @@ export class MiningMotion {
    }
    result.angle=track.fromAngle+(result.angle-track.fromAngle)*progress;
    result.x=p.x+Math.sin(result.angle)*result.length;result.y=p.y+Math.cos(result.angle)*result.length;
-  }else {const angle=swingAngle(data,id,this.playhead);result={x:p.x+Math.sin(angle)*48,y:p.y+Math.cos(angle)*48,length:48,angle,phase:'swing'};}
+  }else {const angle=swingAngle(data,id,this.playhead);result={x:p.x+Math.sin(angle)*idleHookLength,y:p.y+Math.cos(angle)*idleHookLength,length:idleHookLength,angle,phase:'swing'};}
   this.displayed.set(id,result);return result;
  }
 }
