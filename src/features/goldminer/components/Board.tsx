@@ -1,0 +1,185 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { GoldMinerRoomData } from '@/api/generated/game-platform';
+import miner from '../assets/characters/miner.png';
+import small from '../assets/game-icons/gold-small.png';
+import medium from '../assets/game-icons/gold-medium.png';
+import large from '../assets/game-icons/gold-large.png';
+import diamond from '../assets/game-icons/diamond.png';
+import rock from '../assets/game-icons/rock.png';
+import bag from '../assets/game-icons/mystery-bag.png';
+import mole from '../assets/game-icons/mole.png';
+import diamondMole from '../assets/game-icons/mole-with-diamond.png';
+import bone from '../assets/game-icons/bone.png';
+import skull from '../assets/game-icons/skull.png';
+import tnt from '../assets/game-icons/tnt-barrel.png';
+import mine from '../assets/backgrounds/mine-day.png';
+import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
+const sources: Record<string, string> = { miner, small, medium, large, diamond, rock, boulder: rock, bag, mole, 'diamond-mole': diamondMole, bone, skull, tnt, mine };
+const colors = ['#ffe333', '#5ad2ff', '#fc8d82', '#b0e482', '#d29cfa', '#ffb05d', '#83e2d0', '#eb9acb'];
+export function Board({ data, self, readonly = false }: {
+    data: GoldMinerRoomData;
+    self: string;
+    readonly?: boolean;
+}) {
+    const stage = useRef<HTMLDivElement>(null);
+    const hud = useRef<HTMLDivElement>(null), tools = useRef<HTMLDivElement>(null);
+    const [fit, setFit] = useState({ width: 0, height: 0, scores: false });
+    const canvas = useRef<HTMLCanvasElement>(null), host = useRef<HTMLDivElement>(null), images = useRef<Record<string, HTMLImageElement>>({});
+    const latest = useRef({ data, received: performance.now() });
+    if (latest.current.data !== data)
+        latest.current = { data, received: performance.now() };
+    const [zoom, setZoom] = useState(1);
+    const [seconds,setSeconds]=useState(0);
+    useEffect(()=>{const update=()=>{const current=latest.current;setSeconds(Math.max(0,Math.ceil((Date.parse(current.data.turnDeadline||current.data.serverTime)-Date.parse(current.data.serverTime)-(readonly?0:performance.now()-current.received))/1000)))};update();const timer=window.setInterval(update,250);return()=>window.clearInterval(timer)},[readonly]);
+    const pan = useRef({ x: 480, y: 300 });
+    const drag = useRef<{
+        x: number;
+        y: number;
+        px: number;
+        py: number;
+    }>();
+    const view = useRef({ scale: 1, width: 0, height: 0 });
+    useEffect(() => { pan.current = { x: 480, y: 300 }; }, [self, data.round]);
+    useLayoutEffect(() => {
+        const node = stage.current;
+        if (!node) return;
+        const measure = () => {
+            const chrome = (tools.current?.offsetHeight ?? 44) + 2;
+            const available = Math.max(0, node.clientHeight - chrome);
+            const width = Math.max(0, Math.min(node.clientWidth, 962, available * 1.6 + 2));
+            const height = (width - 2) / 1.6 + chrome;
+            setFit(previous => Math.abs(previous.width-width)<.5 && Math.abs(previous.height-height)<.5 && previous.scores===(data.playerOrder.length>1&&window.matchMedia('(max-width:767px)').matches&&node.clientHeight-height>=72) ? previous : {width,height,scores:data.playerOrder.length>1&&window.matchMedia('(max-width:767px)').matches&&node.clientHeight-height>=72});
+        };
+        const observer = new ResizeObserver(measure);
+        observer.observe(node);
+        
+        if (tools.current) observer.observe(tools.current);
+        measure();
+        return () => observer.disconnect();
+    }, [data.playerOrder.length]);
+    useEffect(() => { for (const [key, src] of Object.entries(sources)) {
+        const img = new Image();
+        img.src = src;
+        images.current[key] = img;
+    } }, []);
+    useEffect(() => {
+        let frame = 0;
+        const draw = () => {
+            const el = canvas.current, node = host.current;
+            if (!el || !node)
+                return;
+            const ctx = el.getContext('2d');
+            if (!ctx)
+                return;
+            const w = node.clientWidth, h = node.clientHeight;
+            if (w === 0 || h === 0) {
+                frame = requestAnimationFrame(draw);
+                return;
+            }
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) {
+                el.width = Math.round(w * dpr);
+                el.height = Math.round(h * dpr);
+            }
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#33240d';
+            ctx.fillRect(0, 0, w, h);
+            const current = latest.current, d = current.data;
+            const dt = readonly || d.gameStatus !== 'play' ? 0 : Math.max(0, Math.min((performance.now() - current.received) / 1000, (Date.parse(d.turnDeadline || d.serverTime) - Date.parse(d.serverTime)) / 1000));
+            const now = Date.parse(d.serverTime) + dt * 1000;
+            const base = Math.min(w / 960, h / 600);
+            const scale = base * zoom;
+            view.current = { scale, width: w, height: h };
+            const vw = w / scale, vh = h / scale;
+            pan.current.x = Math.max(Math.min(vw / 2, 480), Math.min(960 - Math.min(vw / 2, 480), pan.current.x));
+            pan.current.y = Math.max(Math.min(vh / 2, 300), Math.min(600 - Math.min(vh / 2, 300), pan.current.y));
+            const ox = w / 2 - pan.current.x * scale, oy = h / 2 - pan.current.y * scale;
+            ctx.save();
+            ctx.translate(ox, oy);
+            ctx.scale(scale, scale);
+            const bg = images.current.mine;
+            if (bg?.complete && bg.naturalWidth)
+                ctx.drawImage(bg, 0, 136, 960, 464);
+            else {
+                ctx.fillStyle = '#bd892c';
+                ctx.fillRect(0, 136, 960, 464);
+            }
+            ctx.fillStyle='#ffd535';ctx.fillRect(0,0,960,136);
+            ctx.strokeStyle='#b98316';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,136);ctx.lineTo(960,136);ctx.stroke();
+            const stageY=(y:number)=>136+(y-66)*464/534;
+            const hooks: Record<string, {
+                x: number;
+                y: number;
+                length: number;
+                angle: number;
+            }> = {};
+            for (const [index, id] of d.playerOrder.entries()) {
+                const p = d.miners[id];
+                if (!p || p.eliminated)
+                    continue;
+                const hook = p.hook;
+                let length = hook.length;
+                let angle = hook.angle;
+                if (hook.phase === 'swing')
+                    angle = Math.sin((now - Date.parse(d.roundStart)) / 1000 * 1.45 + (d.players[id]?.seatIndex ?? index) * .37) * 1.15;
+                else if (hook.phase === 'extend')
+                    length = Math.min(650, length + hook.speed * dt);
+                else
+                    length = Math.max(0, length - hook.speed * dt * (hook.itemID > 0 && p.buffs.strength ? 1.5 : 1));
+                const x = p.x + Math.sin(angle) * length, y = p.y + Math.cos(angle) * length;
+                hooks[id] = { x, y:stageY(y), length, angle };
+                ctx.fillStyle = '#273d96';
+                ctx.beginPath();
+                ctx.arc(p.x, 136, Math.min(101, 960 / (d.playerOrder.length + 1) * .42), Math.PI, 0);
+                ctx.closePath();ctx.fill();ctx.strokeStyle='#ffb61c';ctx.lineWidth=5;ctx.stroke();
+                const img = images.current.miner;
+                if (img?.complete && img.naturalWidth)
+                    { const size = d.playerOrder.length===1?129:Math.min(70,720/d.playerOrder.length); ctx.drawImage(img, p.x - size * .34, 136-size, size, size); }
+                ctx.strokeStyle = colors[index % 8];
+                ctx.lineWidth = id === self ? 4 : 2.5;
+                ctx.beginPath();
+                ctx.moveTo(p.x, stageY(p.y));
+                ctx.lineTo(x, stageY(y));
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(x, stageY(y), 8, 0, Math.PI);
+                ctx.stroke();
+                ctx.font = `bold ${Math.max(15, 12 / scale)}px sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.fillStyle = id === self ? '#fff' : '#ffe333';
+                if(d.playerOrder.length>1)ctx.fillText(id === self ? '你' : `${index + 1}`, p.x, 158);
+            }
+            for (const m of d.minerals) {
+                if (m.removed)
+                    continue;
+                let x = m.x, y = stageY(m.y);
+                if (m.owner && hooks[m.owner])
+                    ({ x, y } = hooks[m.owner]);
+                else if (m.kind === 'mole' || m.kind === 'diamond-mole')
+                    x = Math.max(25, Math.min(935, m.baseX + Math.sin((now - Date.parse(d.roundStart)) / 1000 * .9 + m.id) * 65));
+                const img = images.current[m.kind];
+                if (img?.complete && img.naturalWidth)
+                    ctx.drawImage(img, x - m.radius, y - m.radius * img.naturalHeight / img.naturalWidth, m.radius * 2, m.radius * 2 * img.naturalHeight / img.naturalWidth);
+                else {
+                    ctx.fillStyle = m.kind.includes('rock') ? '#777' : '#ffd832';
+                    ctx.beginPath();
+                    ctx.arc(x, y, m.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            ctx.restore();
+            frame = requestAnimationFrame(draw);
+        };
+        draw();
+        return () => cancelAnimationFrame(frame);
+    }, [zoom, readonly]);
+    const me = data.miners[self];
+    const money = data.mode==='cooperative' ? Object.values(data.miners).reduce((sum,p)=>sum+p.money,0) : me?.money??0;
+    return <div className="gm-board-stage" ref={stage}><section className="gm-board" data-mining-surface aria-label="共享矿场" style={{width:fit.width||'100%',height:fit.height||'auto'}}><div ref={host} className="gm-canvas-host"><canvas ref={canvas} role="img" aria-label={`第${data.round}回合共享矿场，${data.minerals.filter(m => !m.removed).length}件矿物；下钩和炸药使用下方按钮`} tabIndex={0} onKeyDown={e => { if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        pan.current.x += e.key === 'ArrowLeft' ? -50 : e.key === 'ArrowRight' ? 50 : 0;
+        pan.current.y += e.key === 'ArrowUp' ? -50 : e.key === 'ArrowDown' ? 50 : 0;
+    } }} onPointerDown={e => { e.currentTarget.setPointerCapture(e.pointerId); drag.current = { x: e.clientX, y: e.clientY, px: pan.current.x, py: pan.current.y }; }} onPointerMove={e => { if (drag.current)
+        pan.current = { x: drag.current.px - (e.clientX - drag.current.x) / view.current.scale, y: drag.current.py - (e.clientY - drag.current.y) / view.current.scale }; }} onPointerUp={() => { drag.current = undefined; }} onPointerCancel={() => { drag.current = undefined; }}/><div ref={hud} className={`gm-classic-hud ${data.playerOrder.length===1?'gm-hud-single':'gm-hud-multi'}`}><div><span>{data.mode==='cooperative'?'团队':'现金'}</span><strong>${money}</strong></div><div><span>目标</span><strong>${data.target}</strong></div>{data.playerOrder.length>1&&<div><span>本人</span><strong>${me?.money??0}</strong></div>}{data.playerOrder.length===1&&<div className="gm-hud-time"><span>时间</span><strong>{seconds}</strong></div>}{data.playerOrder.length===1&&<div className="gm-hud-level"><span>回合</span><strong>{data.round} / {data.totalRounds}</strong></div>}</div></div><div ref={tools} className="gm-board-tools"><span>{zoom===1?'完整矿场 · 960 × 600':'已放大 · 拖动查看'}</span><div><button type="button" aria-label="缩小矿场" disabled={zoom <= 1} onClick={() => setZoom(z => Math.max(1, z - .5))}>−</button><button type="button" aria-label="定位我的钩子" onClick={() => { pan.current = { x: zoom > 1 ? data.miners[self]?.x ?? 480 : 480, y: 300 }; setZoom(1); }}>定位</button><button type="button" aria-label="放大矿场" disabled={zoom >= 3} onClick={() => setZoom(z => Math.min(3, z + .5))}>＋</button></div></div></section>{fit.scores&&<GameScrollRegion name="goldminer-miner-scores" aria-label="矿友现金" className="gm-compact-scores"><header>矿友现金 <span>{data.playerOrder.length} 人同图</span></header><div>{data.playerOrder.map((id,index)=><article key={id}><i style={{background:colors[index%8]}}/><span>{data.players[id]?.displayName??`矿友${index+1}`}{id===self?' · 你':''}<small>{data.miners[id].eliminated?'已出局':data.players[id]?.ai?'AI矿友':data.players[id]?.online?'在线':'离线'}</small></span><strong>${data.miners[id].money}</strong></article>)}</div></GameScrollRegion>}</div>;
+}

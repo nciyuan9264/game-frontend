@@ -199,6 +199,14 @@ function gamePayload(
     if (commandType === 'game_choose_starter') return { sevenwonders: { chooseStarter: decision } };
     if (commandType === 'game_resolve_wonder') return { sevenwonders: { resolveWonder: decision } };
   }
+  if (gameType === 'goldminer') {
+ const action = objectPayload as unknown as import('@/api/generated/game-platform').GoldMinerActionPayload;
+ if (commandType === 'game_configure') return { goldminer: { configure: objectPayload as unknown as import('@/api/generated/game-platform').GoldMinerSetup } };
+ if (commandType === 'game_drop') return { goldminer: { drop: action } };
+ if (commandType === 'game_dynamite') return { goldminer: { dynamite: action } };
+ if (commandType === 'game_buy') return { goldminer: { buy: action } };
+ if (commandType === 'game_shop_ready') return { goldminer: { shopReady: action } };
+ }
   if (gameType === 'yahtzee') {
  const action = objectPayload as { turnNumber: number; phaseVersion: number; index?: number; category?: string };
  if (commandType === 'game_roll_dice') return { yahtzee: { rollDice: action } };

@@ -1,7 +1,8 @@
+import goldminerImage from '@/features/goldminer/assets/characters/miner.png';
 import { gamePresentation } from "./presentation";
 import { originalHeroAppearance } from "./heroAppearance";
 import { originalGameThemes } from "./themes";
-import { Beef, Building2, CircleDot, Dices, Flower2, Footprints, Gem, Grid3X3, Heart, House, Hexagon, KeyRound, Landmark, Mountain, Move, Puzzle, Shield, Ship, Swords, TrainFront } from 'lucide-react';
+import { Pickaxe, Beef, Building2, CircleDot, Dices, Flower2, Footprints, Gem, Grid3X3, Heart, House, Hexagon, KeyRound, Landmark, Mountain, Move, Puzzle, Shield, Ship, Swords, TrainFront } from 'lucide-react';
 import { gameCatalog } from '@/features/home/model/gameCatalog';
 import type { GameUIConfig, GameUIID, GameMarkProps, GameThemeStyle } from './types';
 import acquireImage from '@/features/acquire/assets/city-art.webp';
@@ -21,13 +22,16 @@ import tickettorideImage from '@/features/tickettoride/assets/hero.webp';
 import yahtzeeImage from '@/features/yahtzee/assets/hero.webp';
 function OthelloMark({ size = 24, className }: GameMarkProps) { return <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg>; }
 const marks: Record<GameUIID, GameUIConfig['Mark']> = {
+ goldminer: Pickaxe,
  acquire: Building2, davinci: KeyRound, splendor: Gem, yinsh: CircleDot, othello: OthelloMark,
  hex: Hexagon, quoridor: Move, hive: Flower2, onitama: Swords, fugitive: Footprints, warchest: Shield,
  loveletter: Heart, sixnimmt: Beef, cantstop: Mountain, forsale: House, azul: Grid3X3, catan: Ship,
  carcassonne: Puzzle, sevenwonders: Landmark, tickettoride: TrainFront, yahtzee: Dices,
 };
-const images: Partial<Record<GameUIID, string>> = { acquire: acquireImage, davinci: davinciImage, splendor: splendorImage, fugitive: fugitiveImage, warchest: warchestImage, loveletter: loveletterImage, sixnimmt: sixnimmtImage, cantstop: cantstopImage, forsale: forsaleImage, azul: azulImage, catan: catanImage, carcassonne: carcassonneImage, sevenwonders: sevenwondersImage, tickettoride: tickettorideImage, yahtzee: yahtzeeImage };
+const images: Partial<Record<GameUIID, string>> = {
+ goldminer: goldminerImage, acquire: acquireImage, davinci: davinciImage, splendor: splendorImage, fugitive: fugitiveImage, warchest: warchestImage, loveletter: loveletterImage, sixnimmt: sixnimmtImage, cantstop: cantstopImage, forsale: forsaleImage, azul: azulImage, catan: catanImage, carcassonne: carcassonneImage, sevenwonders: sevenwondersImage, tickettoride: tickettorideImage, yahtzee: yahtzeeImage };
 const lobbyCopy = {
+ goldminer:{eyebrow:"CLASSIC GOLD MINER",titleLines:["瞄准金脉，","一起开工。"],description:"同图抢矿，合作达标或争夺最多财富。"},
   "acquire": {
     "eyebrow": "YOUR NEXT CITY STARTS HERE",
     "titleLines": [
@@ -218,6 +222,7 @@ const lobbyCopy = {
 } satisfies Record<GameUIID, { titleLines: readonly string[]; description: string; eyebrow?: string; caption?: string }>;
 const tableGames = new Set<GameUIID>(['davinci', 'loveletter', 'sixnimmt', 'cantstop', 'forsale', 'yahtzee', 'sevenwonders']);
 const capabilities: Record<GameUIID, GameUIConfig['play']['capabilities']> = {
+ goldminer:['rules','activity','result'],
   "forsale": [
     "activity",
     "rules"

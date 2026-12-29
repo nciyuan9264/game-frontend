@@ -7,7 +7,8 @@
     "tickettoride",
     "sevenwonders",
     "yahtzee",
-    "carcassonne"
+    "carcassonne",
+    "goldminer"
   ],
   "legacyGames": [
     "davinci",
@@ -95,7 +96,10 @@
     "e2e/game-match-spacing.spec.ts",
     "e2e/svg-board-press.spec.ts",
     "e2e/carcassonne-map-interaction.spec.ts",
-    "e2e/carcassonne-meeple-compact.spec.ts"
+    "e2e/carcassonne-meeple-compact.spec.ts",
+    "e2e/goldminer-responsive.spec.ts",
+    "e2e/goldminer-live.spec.ts",
+    "e2e/goldminer-production.spec.ts"
   ],
   "nativeSelectExceptions": {
     "src/features/othello/dev/Preview.tsx": 1,
@@ -107,6 +111,7 @@
     "tickettoride": ".tr-play",
     "sevenwonders": ".sw-play",
     "yahtzee": ".yz-play",
-    "carcassonne": ".cc-play"
+    "carcassonne": ".cc-play",
+    "goldminer": ".gm-match"
   }
 }

@@ -17,6 +17,7 @@ import type {
 export type GameID = string | number;
 export type HistoryGameType =
   | 'yahtzee'
+ | 'goldminer'
   | 'acquire'
   | 'davinci'
   | 'splendor'

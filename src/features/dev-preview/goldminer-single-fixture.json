@@ -1,0 +1,224 @@
+{
+  "matchID": "preview-goldminer-r1",
+  "roomID": "PREVIEW-GOLDMINER",
+  "schemaVersion": 2,
+  "seq": 2,
+  "type": "ROOM_SYNC",
+  "view": {
+    "goldminer": {
+      "matchID": "preview-goldminer-r1",
+      "ownerID": "preview-player",
+      "playerId": "preview-player",
+      "result": null,
+      "roomData": {
+        "activityLog": [
+          {
+            "id": 1,
+            "round": 1,
+            "at": 1800000003000,
+            "playerID": "",
+            "kind": "round-start",
+            "value": 650
+          }
+        ],
+        "gameStatus": "play",
+        "minerals": [
+          {
+            "id": 1,
+            "kind": "small",
+            "x": 811,
+            "y": 525,
+            "baseX": 811,
+            "radius": 13,
+            "value": 50,
+            "speed": 230,
+            "owner": "",
+            "removed": false
+          },
+          {
+            "id": 2,
+            "kind": "small",
+            "x": 160,
+            "y": 450,
+            "baseX": 160,
+            "radius": 13,
+            "value": 50,
+            "speed": 230,
+            "owner": "",
+            "removed": false
+          },
+          {
+            "id": 3,
+            "kind": "medium",
+            "x": 277,
+            "y": 198,
+            "baseX": 277,
+            "radius": 20,
+            "value": 100,
+            "speed": 165,
+            "owner": "",
+            "removed": false
+          },
+          {
+            "id": 4,
+            "kind": "large",
+            "x": 303,
+            "y": 389,
+            "baseX": 303,
+            "radius": 31,
+            "value": 500,
+            "speed": 73,
+            "owner": "",
+            "removed": false
+          },
+          {
+            "id": 5,
+            "kind": "rock",
+            "x": 547,
+            "y": 433,
+            "baseX": 547,
+            "radius": 20,
+            "value": 10,
+            "speed": 88,
+            "owner": "",
+            "removed": false
+          },
+          {
+            "id": 6,
+            "kind": "medium",
+            "x": 759,
+            "y": 143,
+            "baseX": 759,
+            "radius": 20,
+            "value": 100,
+            "speed": 165,
+            "owner": "",
+            "removed": false
+          },
+          {
+            "id": 7,
+            "kind": "large",
+            "x": 669,
+            "y": 234,
+            "baseX": 669,
+            "radius": 31,
+            "value": 500,
+            "speed": 73,
+            "owner": "",
+            "removed": false
+          }
+        ],
+        "miners": {
+          "preview-player": {
+            "buffs": {},
+            "dynamite": 0,
+            "earned": 0,
+            "eliminated": false,
+            "eliminatedRound": 0,
+            "hook": {
+              "phase": "swing",
+              "angle": 0,
+              "length": 0,
+              "speed": 0,
+              "itemID": 0,
+              "idleAt": 1800000003000
+            },
+            "money": 0,
+            "nextBuffs": {},
+            "roundEarned": 0,
+            "shopReady": false,
+            "x": 480,
+            "y": 66
+          }
+        },
+        "mode": "cooperative",
+        "phaseVersion": 3,
+        "playerOrder": [
+          "preview-player"
+        ],
+        "players": {
+          "preview-player": {
+            "ai": false,
+            "avatar": "",
+            "displayName": "预览矿友",
+            "online": true,
+            "playerID": "preview-player",
+            "ready": true,
+            "seatIndex": 0,
+            "userID": "preview-player"
+          }
+        },
+        "round": 1,
+        "roundName": "初探金脉",
+        "roundResults": [],
+        "roundStart": "2027-01-15T08:00:03Z",
+        "rules": {
+          "roundSeconds": 60,
+          "shopSeconds": 20,
+          "targets": [
+            550,
+            1300,
+            2350,
+            3300,
+            4500,
+            5900,
+            7500,
+            9600
+          ],
+          "cooperativeTargets": [
+            650,
+            1550,
+            2850,
+            3950,
+            5450,
+            7150,
+            9150,
+            11650
+          ]
+        },
+        "serverTime": "2027-01-15T08:00:03Z",
+        "shop": [
+          {
+            "id": "dynamite",
+            "name": "炸药",
+            "price": 100,
+            "description": "丢弃自己正在回收的物品，库存跨回合保留"
+          },
+          {
+            "id": "strength",
+            "name": "力量药水",
+            "price": 250,
+            "description": "下一回合回收速度提高 50%"
+          },
+          {
+            "id": "clover",
+            "name": "幸运草",
+            "price": 150,
+            "description": "下一回合神秘袋更容易获得高额现金"
+          },
+          {
+            "id": "rock",
+            "name": "石头收藏书",
+            "price": 100,
+            "description": "下一回合石头价值变为三倍"
+          },
+          {
+            "id": "diamond",
+            "name": "钻石抛光剂",
+            "price": 300,
+            "description": "下一回合钻石价值提高 50%"
+          }
+        ],
+        "target": 650,
+        "totalRounds": 8,
+        "turnDeadline": "2027-01-15T08:01:03Z",
+        "turnNumber": 1,
+        "turnTimeoutMs": 60000
+      },
+      "roomID": "PREVIEW-GOLDMINER",
+      "seq": 2,
+      "type": "ROOM_SYNC",
+      "visibility": "public"
+    }
+  }
+}

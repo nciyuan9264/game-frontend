@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 
 export type GameType =
   | 'yahtzee'
+ | 'goldminer'
   | 'acquire'
   | 'splendor'
   | 'davinci'
@@ -44,6 +45,7 @@ export enum GameTypeEnum {
   Catan = 'catan',
   Carcassonne = 'carcassonne',
   Yahtzee = 'yahtzee',
+ GoldMiner = 'goldminer',
   TicketToRide = 'tickettoride',
 }
 
@@ -68,6 +70,7 @@ const gameTypes: GameType[] = [
   GameTypeEnum.Catan,
   GameTypeEnum.TicketToRide,
   GameTypeEnum.Yahtzee,
+ GameTypeEnum.GoldMiner,
 ];
 
 export const useGameType = () => {

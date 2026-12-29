@@ -75,7 +75,7 @@ function unwrapReplaySnapshot<TSnapshot>(
   value: ReplaySnapshot,
   gameType: HistoryGameType,
 ): TSnapshot {
-  const snapshot = gameType === 'yahtzee' ? value.yahtzee : gameType === 'sevenwonders' ? value.sevenwonders : gameType === 'tickettoride' ? value.tickettoride : gameType === 'carcassonne' ? value.carcassonne : gameType === 'catan' ? value.catan : gameType === 'azul' ? value.azul : gameType === 'acquire'
+  const snapshot = gameType === 'goldminer' ? value.goldminer : gameType === 'yahtzee' ? value.yahtzee : gameType === 'sevenwonders' ? value.sevenwonders : gameType === 'tickettoride' ? value.tickettoride : gameType === 'carcassonne' ? value.carcassonne : gameType === 'catan' ? value.catan : gameType === 'azul' ? value.azul : gameType === 'acquire'
     ? value.acquire
     : gameType === 'splendor'
       ? value.splendor

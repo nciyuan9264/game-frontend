@@ -1,3 +1,5 @@
+import goldminerStates from './goldminer-fixtures.json';
+import goldminerSingle from './goldminer-single-fixture.json';
 import gameUIStates from './game-ui-states.json';
 import gameUIFixtures from './game-ui-fixtures.json';
 import type { SevenWondersRoomView } from '@/api/generated/game-platform';
@@ -37,6 +39,7 @@ const maxPlayers: Record<PreviewGame, number> = {
   sevenwonders: 2,
   acquire: 6,
   yahtzee: 4,
+ goldminer: 8,
   azul: 4,
   catan: 4,
   tickettoride: 5,
@@ -84,6 +87,7 @@ function roomMetrics(game: PreviewGame) {
   if (game === 'tickettoride') return { tickettoride: { progressCurrent: 0, progressTotal: 0 } };
   if (game === 'catan') return { catan: { progressCurrent: 0, progressTotal: 0 } };
   const metrics = {
+    goldminer:{progressCurrent:0,progressTotal:8},
     yahtzee: { progressCurrent: 8, progressTotal: 52 },
     sevenwonders: { progressCurrent: 8, progressTotal: 60 },
     catan: {},
@@ -183,6 +187,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
 }
 
 const rankGames = new Set<PreviewGame>([
+ 'goldminer',
   'sevenwonders',
   'yahtzee',
   'acquire',
@@ -429,7 +434,7 @@ function matchSnapshot(game: PreviewGame, scene: PreviewScene) {
     maxPlayers: current.maxPlayers,
     playerOrder: current.players.map(item => item.playerID),
     players,
-    setup: game === 'warchest'
+    setup: game === 'goldminer' ? (goldminerStates.find(s=>s.key==='room')?.view as {setup?:unknown})?.setup : game === 'warchest'
       ? warChestSetup(current.players)
       : undefined,
   };
@@ -480,9 +485,9 @@ function sevenWondersSnapshot(scene: PreviewScene) {
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const NativeWebSocket = window.WebSocket;
   const engine = new URLSearchParams(window.location.search).get('engine');
-  if (game === 'yahtzee' && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
+  if ((game === 'goldminer'||game === 'yahtzee') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
     class YahtzeeEngineWebSocket extends NativeWebSocket {
-      constructor(_url: string | URL) { const url = new URL(engine!); url.searchParams.set('scene', scene); super(url); }
+      constructor(_url: string | URL) { const url = new URL(engine!); url.searchParams.set('scene',scene);const player=new URLSearchParams(location.search).get('player');if(player)url.searchParams.set('player',player);super(url); }
     }
     window.WebSocket = YahtzeeEngineWebSocket;
     return () => { window.WebSocket = NativeWebSocket; };
@@ -497,8 +502,9 @@ function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const yahtzeeView = game === 'yahtzee' && ['play', 'roll', 'result'].includes(scene) ? structuredClone(yahtzeeFixtures[scene as 'play' | 'roll' | 'result']) as unknown as YahtzeeRoomView : undefined;
   if (yahtzeeView && yahtzeeView.roomData.gameStatus !== 'end') yahtzeeView.roomData.turnDeadline = new Date(Date.now() + 120000).toISOString();
   const selectedState = (gameUIStates as unknown as Record<string, { key: string; view: unknown }[]>)[game]?.find(value => value.key === new URLSearchParams(window.location.search).get('state'));
-  const uiFixture=scene==='ui-state' && selectedState ? structuredClone(selectedState.view) : (scene==='ui-play'||scene==='ui-state')?structuredClone((gameUIFixtures as unknown as Record<string,unknown>)[game]):undefined;
-  const refreshDeadlines=(value:unknown):void=>{if(!value||typeof value!=='object')return;for(const [key,v]of Object.entries(value)){if(/deadline$/i.test(key)&&typeof v==='string')(value as Record<string,unknown>)[key]=new Date(Date.now()+120000).toISOString();else refreshDeadlines(v)}};if(uiFixture)refreshDeadlines(uiFixture);
+  const goldminerFixture=game==='goldminer' ? new URLSearchParams(location.search).get('miners')==='1'?structuredClone(goldminerSingle):structuredClone((goldminerStates as {key:string;view:unknown}[]).find(s=>s.key===(new URLSearchParams(location.search).get('state')||'play-1'))?.view):undefined;
+  const uiFixture=game==='goldminer'&&(scene==='ui-play'||scene==='ui-state')?goldminerFixture:scene==='ui-state' && selectedState ? structuredClone(selectedState.view) : (scene==='ui-play'||scene==='ui-state')?structuredClone((gameUIFixtures as unknown as Record<string,unknown>)[game]):undefined;
+  const refreshDeadlines=(value:unknown):void=>{if(!value||typeof value!=='object')return;for(const [key,v]of Object.entries(value)){if(/deadline$/i.test(key)&&typeof v==='string')(value as Record<string,unknown>)[key]=new Date(Date.now()+120000).toISOString();else refreshDeadlines(v)}};if(uiFixture){if(game==='goldminer'){const room=(uiFixture as {view?:{goldminer?:{roomData?:{serverTime:string;roundStart:string;turnDeadline?:string}}}}).view?.goldminer?.roomData;if(room){const shift=Date.now()-Date.parse(room.serverTime);for(const key of ['serverTime','roundStart','turnDeadline']as const){const value=room[key];if(value&&Number.isFinite(Date.parse(value)))room[key]=new Date(Date.parse(value)+shift).toISOString()}}}else refreshDeadlines(uiFixture);}
   if(uiFixture && new URLSearchParams(window.location.search).get('long')==='1') {
    const names=(value:unknown):void=>{if(!value||typeof value!=='object')return;for(const [key,item]of Object.entries(value)){if((key==='displayName'||key==='name')&&typeof item==='string')(value as Record<string,unknown>)[key]='很长的玩家名字用于验证头像与文字布局';else names(item);}};names(uiFixture);
   }

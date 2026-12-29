@@ -2,6 +2,7 @@ import type { GameUIID, GameSemanticTheme } from "./types";
 
 // Values come from each game's existing theme, never from the homepage promo palette.
 export const originalGameThemes = {
+ goldminer:{background:"#080705",text:"#fff3c0",muted:"#c0ae78",accent:"#ffe333",panel:"#211b0d",line:"#665320"},
   "acquire": {
     "background": "#0c1923",
     "text": "#e9e8df",

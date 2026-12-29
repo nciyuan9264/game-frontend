@@ -3,6 +3,8 @@ import styles from './ResultCardVisual.module.less';
 
 function GameEmblem({ design }: { design: ResultCardTheme }) {
   switch (design.emblem) {
+    case 'goldminer':
+      return <svg viewBox="0 0 120 120"><path d="M60 12v38M60 50 34 84l14 20h25l14-20ZM34 84h53M48 104l12-54 13 54"/></svg>;
     case 'yahtzee':
       return <svg viewBox="0 0 120 120"><rect x="24" y="24" width="72" height="72" rx="16" /><circle cx="43" cy="43" r="5" /><circle cx="77" cy="43" r="5" /><circle cx="60" cy="60" r="5" /><circle cx="43" cy="77" r="5" /><circle cx="77" cy="77" r="5" /></svg>;
     case 'carcassonne':
