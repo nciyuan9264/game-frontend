@@ -79,8 +79,8 @@
   }
 }
 
-@media (max-width: 767px) {
-  .warchest-root:not(.battle-app) {
+/* Shared public theme: desktop follows the current mobile palette. */
+.warchest-root:not(.battle-app) {
     --paper: #0b1820;
     --surface: #132831;
     --ink: #ece8dc;
@@ -119,6 +119,8 @@
     --game-dialog-handle: #6e85884d;
     color-scheme: dark;
   }
+
+@media (max-width: 767px) {
 
   .warchest-root.app-shell {
     min-height: 100dvh;
@@ -176,13 +178,13 @@
     background: var(--game-accent);
   }
 
-  .warchest-root.compact-mobile-footer.app-shell {
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) {
     display: flex;
     min-height: 100dvh;
     flex-direction: column;
   }
 
-  .warchest-root.compact-mobile-footer.app-shell > .page {
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) > .page {
     display: flex;
     min-height: calc(100dvh - 57px);
     flex: 1;
@@ -190,7 +192,7 @@
     padding-bottom: calc(66px + env(safe-area-inset-bottom));
   }
 
-  .warchest-root.compact-mobile-footer.app-shell
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned])
   > .page > [data-game-public-mobile='profile'] {
     flex: 1;
   }
@@ -433,17 +435,17 @@
 }
 
 @media (min-width: 768px) {
-  body .warchest-root.compact-mobile-footer.app-shell {
+  body .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) {
     display: block;
   }
 
-  .warchest-root.compact-mobile-footer.app-shell > .profile-page {
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) > .profile-page {
     display: block;
     min-height: calc(100dvh - 120px);
     flex: 0 0 auto;
   }
 
-  .warchest-root.compact-mobile-footer.app-shell > .profile-page > .profile-about {
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) > .profile-page > .profile-about {
     margin-top: 18px;
   }
 }
@@ -576,7 +578,7 @@
 }
 
 @media (max-width: 767px) {
-  .warchest-root[data-game-shell='app'] {
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) {
     display: grid;
     block-size: 100dvh;
     min-width: 0;
@@ -584,10 +586,10 @@
     grid-template-rows: auto minmax(0, 1fr) auto;
     overflow: hidden;
   }
-  .warchest-root[data-game-shell='app'] > .app-top {
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) > .app-top {
     min-height: var(--game-mobile-header-min-height);
   }
-  .warchest-root[data-game-shell='app'] > .page {
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) > .page {
     display: flex;
     width: 100%;
     height: 100%;
@@ -598,8 +600,8 @@
     padding: var(--game-mobile-page-gutter) !important;
     overflow: hidden;
   }
-  .warchest-root[data-game-shell='app'] > .app-footer { display: none; }
-  .warchest-root[data-game-shell='app'] > .mobile-bottom {
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) > .app-footer { display: none; }
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) > .mobile-bottom {
     position: static;
     inset: auto;
     min-height: calc(
@@ -607,34 +609,34 @@
       + env(safe-area-inset-bottom)
     );
   }
-  .warchest-root[data-game-shell='app'] > .mobile-bottom nav {
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) > .mobile-bottom nav {
     height: auto;
     min-height: var(--game-mobile-nav-min-height);
   }
-  .warchest-root.compact-mobile-footer.app-shell,
-  body .warchest-root.compact-mobile-footer.app-shell {
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]),
+  body .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) {
     display: grid;
     min-height: 0;
     flex-direction: initial;
   }
-  .warchest-root.compact-mobile-footer.app-shell > .page,
-  body .warchest-root.compact-mobile-footer.app-shell > .profile-page {
+  .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) > .page,
+  body .warchest-root.compact-mobile-footer.app-shell:not([data-game-ui-owned]) > .profile-page {
     min-height: 0;
     padding-bottom: var(--game-mobile-page-gutter) !important;
   }
-  .warchest-root[data-game-shell='app'] > .page.army-page {
+  .warchest-root[data-game-shell='app']:not([data-game-ui-owned]) > .page.army-page {
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .warchest-root[data-game-shell='match']:has([data-game-room-mobile]) {
+  .warchest-root[data-game-shell='match']:not([data-game-ui-owned]):has([data-game-room-mobile]) {
     display: grid;
     block-size: 100dvh;
     min-height: 0;
     grid-template-rows: auto minmax(0, 1fr);
     overflow: hidden;
   }
-  .warchest-root[data-game-shell='match']:has([data-game-room-mobile]) > .page {
+  .warchest-root[data-game-shell='match']:not([data-game-ui-owned]):has([data-game-room-mobile]) > .page {
     display: flex;
     min-height: 0;
     flex-direction: column;
@@ -642,7 +644,7 @@
     padding: var(--game-mobile-page-gutter) !important;
     overflow: hidden;
   }
-  .warchest-root[data-game-shell='match']:has([data-game-room-mobile]) > .mobile-bottom {
+  .warchest-root[data-game-shell='match']:not([data-game-ui-owned]):has([data-game-room-mobile]) > .mobile-bottom {
     display: none;
   }
 }
