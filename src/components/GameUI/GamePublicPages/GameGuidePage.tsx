@@ -1,7 +1,7 @@
 import { useGameUI } from '@/features/game-core/ui/context';
 import type { ReactNode } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { GameGuideHint, GameGuideActions } from '../GameGuideControls';
+import { GameGuideActions } from '../GameGuideControls';
 import { ActionButton } from '../ActionButton';
 import { GameTabs } from '../GameTabs';
 import type { GamePublicFact } from '../GamePublicMobile/types';
@@ -20,7 +20,8 @@ export interface GameGuidePageProps {
   description: ReactNode;
   points?: readonly ReactNode[];
   detail?: ReactNode;
-  hint: ReactNode;
+  /** @deprecated Guide hints are no longer displayed. */
+  hint?: ReactNode;
   primaryLabel: ReactNode;
   onPrimary: () => void;
   secondaryAction?: ReactNode;
@@ -38,7 +39,6 @@ export function GameGuidePage({
   description,
   points,
   detail,
-  hint,
   primaryLabel,
   onPrimary,
   secondaryAction,
@@ -56,17 +56,16 @@ export function GameGuidePage({
       </div>
     </aside>
     <section className={styles.guidePanel} data-game-mobile-guide-panel>
-      <div className={styles.guideBody}
-        data-game-mobile-scroll-owner="guide">
-        <GameTabs items={tabs} value={index} onChange={onSelect}
+      <GameTabs items={tabs} value={index} onChange={onSelect}
           ariaLabel="玩法章节" className={styles.guideTabs}
           activeClassName={styles.activeTab} />
+      <div className={styles.guideBody}
+        data-game-mobile-scroll-owner="guide">
         <small>{eyebrow}</small><h1>{title}</h1><p>{description}</p>
         {points?.length && <ol>{points.map((point, pointIndex) =>
           <li key={pointIndex}>{point}</li>)}</ol>}
         {detail}
       </div>
-      <GameGuideHint>{hint}</GameGuideHint>
       <GameGuideActions>
         <ActionButton disabled={index === 0} onClick={() => onSelect(Math.max(0, index - 1))}>
           <ArrowLeft size={16} />上一步

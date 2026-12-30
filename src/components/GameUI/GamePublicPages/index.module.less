@@ -101,3 +101,7 @@
 
 /* Keyboard inset extends scrolling space, never compresses lobby surfaces. */
 .lobby.page > *, .lobbyAside > * {flex-shrink:0;}
+
+/* Chapters stay outside the copy scrollport and wrap without scrolling. */
+.guide.page [role=tablist] {flex:none;min-width:0;display:flex;flex-wrap:wrap;gap:4px 12px;overflow:visible;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--game-line,var(--game-ui-line));}
+.guide.page [role=tab] {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
