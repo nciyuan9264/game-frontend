@@ -2,7 +2,13 @@ import type { AzulAction, AzulWallMove } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
 import type { Board } from '../../model/types';
 
-export const PLAYBACK_RATE = .85;
+export const PLAYBACK_RATE = .7;
+export const WALL_PLAYBACK_RATE = .55;
+export const WALL_ROW_INTERVAL = 900;
+export const AI_SELECT_WAIT = 1000;
+export const AI_PICK_HOLD = 2000;
+export const AI_LANDING_HOLD = 1000;
+export const scenePlaybackRate = (scene: Scene) => scene.kind === 'take' ? PLAYBACK_RATE : WALL_PLAYBACK_RATE;
 
 export interface Point { x: number; y: number; size: number }
 export interface Anchor { selector?: string; fallback: Point }
@@ -21,6 +27,8 @@ export interface Scene {
   origin?: Point;
   geometry: Map<string, Point>;
   pickDelay?: number;
+  selectDelay?: number;
+  landingHold?: number;
   roundEnding?: boolean;
   visualBoard?: Board;
 }
@@ -132,15 +140,17 @@ export function buildPlan(scene: Scene, root: HTMLElement, mobile: boolean): Pla
       const to = `.az-center-groups [data-azul-color="${color}"] .az-tile`;
       const from = `[data-azul-factory="${a.source}"] .az-tile-${color}`;
       if (!visiblePoint(root, to) || !scene.geometry.has(from)) return;
-      plan.flights.push({ from: { fallback: scene.geometry.get(from)! }, to: anchor(to), color, delay: index * 35, duration: 360, arc: 30 });
+      plan.flights.push({ from: { fallback: scene.geometry.get(from)! }, to: anchor(to), color, delay: pickDelay + index * 35, duration: 360, arc: 30 });
     });
+    const landing = Math.max(0, ...plan.flights.map(flight => flight.delay + flight.duration));
+    plan.duration = Math.max(plan.duration, landing + (scene.landingHold ?? 0));
   } else if (scene.kind === 'wall' && scene.boardPlayer) {
     const id = scene.boardPlayer, result = scene.after.roomData.roundResults[id], before = scene.before.playerData[id];
     if (!result || !before) return plan;
     for (const [index, { move, lines }] of connectionCells(before.wall, result.moves).entries()) {
       const to = wallSelector(id, move.row, move.col);
       if (!visiblePoint(root, to)) continue;
-      const delay = 100 + index * 680, landing = delay + 420;
+      const delay = 100 + index * WALL_ROW_INTERVAL, landing = delay + 420;
       plan.flights.push({ from: anchor(patternSelector(id, move.row, move.row)), to: anchor(to), color: move.color, delay, duration: 420, arc: mobile ? 28 : 40 });
       plan.sparks.push({ anchor: anchor(to), delay: landing, color: gold, count: mobile ? 24 : 36 });
       plan.labels.push({ anchor: anchor(to), delay: landing + 35, text: `+${move.points}` });
@@ -151,7 +161,7 @@ export function buildPlan(scene: Scene, root: HTMLElement, mobile: boolean): Pla
       }
       plan.duration = Math.max(plan.duration, landing + 800);
     }
-    const floorDelay = result.moves.length * 680 + 100;
+    const floorDelay = result.moves.length * WALL_ROW_INTERVAL + 100;
     if (result.penalty > 0 && visiblePoint(root, `${boardSelector(id)} .az-floor`)) {
       plan.labels.push({ anchor: anchor(`${boardSelector(id)} .az-floor`), delay: floorDelay, text: `−${result.penalty}`, danger: true });
       plan.sparks.push({ anchor: anchor(`${boardSelector(id)} .az-floor`), delay: floorDelay, color: '#e2af78', count: 14, floor: true });

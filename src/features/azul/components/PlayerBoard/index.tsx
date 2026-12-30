@@ -3,12 +3,13 @@ import { ChevronRight } from 'lucide-react';
 import type { AzulAction, AzulWallMove } from '@/api/generated/game-platform';
 import { Tile } from '../Artwork';
 import { colorNames, penalties, wallColor, wallColumn, type Board, type MoveOption } from '../../model/types';
-import { MotionNumber, useWallEntrance } from '../PlayMotion';
+import { MotionNumber, useWallEntrance, type TakePhase } from '../PlayMotion';
 
-export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false, observedAction, playerID, motionMoves, takePhase, floorStart, compact = false }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean; observedAction?: AzulAction; playerID?: string; motionMoves?: AzulWallMove[]; takePhase?: 'selected' | 'placing' | 'landed'; floorStart?: number; compact?: boolean }) {
+export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRows, labels = false, observedAction, playerID, motionMoves, takePhase, floorStart, compact = false }: { board: Board; name: string; selection?: MoveOption; moves?: AzulWallMove[]; onRow?: (row: number) => void; legalRows?: number[]; labels?: boolean; observedAction?: AzulAction; playerID?: string; motionMoves?: AzulWallMove[]; takePhase?: TakePhase; floorStart?: number; compact?: boolean }) {
   const ref = useRef<HTMLElement>(null);
   useWallEntrance(ref, playerID, motionMoves ?? moves);
   const previewFloor = [...board.floor, ...(selection?.first ? [5] : []), ...Array<number>(selection?.overflow ?? 0).fill(selection?.color ?? 0)].slice(0, 7);
+  const beforePlacement = takePhase === 'preparing' || takePhase === 'selected';
   return <section className="az-player-board" ref={ref} data-azul-board-player={playerID} data-game-match-surface={!compact || undefined} aria-label={`${name}的花纹行与墙面`}>
     {!compact && <header><div><small>STANDARD COLOURED WALL</small><h2>{name}的作品</h2></div><strong><MotionNumber value={board.score} identity={playerID ?? name} /><small> 分</small></strong></header>}
     <div className="az-board-labels"><span>{compact ? '花纹行' : '花纹行 · 填满才上墙'}</span><span>{compact ? '墙面' : '墙面 · 相邻就连分'}</span></div>
@@ -21,7 +22,7 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
             const ghost = picked && !full && index >= row + 1 - line.count - selection.placed;
             const recent = observedAction?.row === row && full && index < row + 1 - line.count + observedAction.placed;
             const staged = recent && takePhase && takePhase !== 'landed';
-            return <Tile key={index} color={full ? line.color : selection?.color} blank={!full && !ghost || staged && takePhase === 'selected'} ghost={ghost} label={labels} recent={recent && takePhase !== 'selected'} arriving={!!staged && takePhase === 'placing'} />;
+            return <Tile key={index} color={full ? line.color : selection?.color} blank={!full && !ghost || !!staged && beforePlacement} ghost={ghost} label={labels} recent={recent && !beforePlacement} arriving={!!staged && takePhase === 'placing'} />;
           })}</span>
         </button><ChevronRight size={15} /><div className="az-wall-row">{board.wall[row].map((full, col) => {
           const pending = picked && selection.complete && wallColumn(row, selection.color) === col;
@@ -40,7 +41,7 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
       {penalties.map((cost, index) => {
         const staged = takePhase && takePhase !== 'landed' && floorStart != null && index >= floorStart && index < board.floor.length;
         return <span key={index} className={compact ? 'az-floor-slot' : undefined} data-filled={compact && previewFloor[index] !== undefined && !staged || undefined}>
-          {!compact && <small>−{cost}</small>}<Tile color={previewFloor[index]} blank={previewFloor[index] === undefined || !!staged && takePhase === 'selected'} first={previewFloor[index] === 5 && !(staged && takePhase === 'selected')} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} arriving={!!staged && takePhase === 'placing'} />{compact && <small className="az-floor-cost">−{cost}</small>}</span>;
+          {!compact && <small>−{cost}</small>}<Tile color={previewFloor[index]} blank={previewFloor[index] === undefined || !!staged && beforePlacement} first={previewFloor[index] === 5 && !(staged && beforePlacement)} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} arriving={!!staged && takePhase === 'placing'} />{compact && <small className="az-floor-cost">−{cost}</small>}</span>;
       })}
     </button>
   </section>;

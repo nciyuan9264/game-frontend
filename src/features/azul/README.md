@@ -60,7 +60,7 @@ the board area. Existing 570px artwork bounds at medium widths remain.
 
 PlayMotion/index, model, Effects and styles/motion.css reuse the original
 implementation from origin/main, checked against the live frontend assets.
-Flight easing, arcs, tile rotation, ceramic landing bounce, particles and scoring traces are preserved. Playback runs at 0.85 of the original pace, including placement stages, landing bounce and score numbers. Source geometry capture and anchor precedence adapt to the persistent table.
+Flight easing, arcs, tile rotation, ceramic landing bounce, particles and scoring traces are preserved. Flights run at 0.7 of the original pace; round scoring and wall placement use 0.55 with 900ms virtual spacing between rows. Score numbers ease over about 1.2 seconds. Source geometry capture and anchor precedence adapt to the persistent table.
 
 Every flight starts after an authoritative action. Before-frame factory tiles
 stay visible until departure; confirmed target rows follow the original
@@ -86,3 +86,19 @@ Existing observer, motion and round-flow checks now assert inline artwork instea
 ## Current refinements
 
 Factory cards keep their nine-slot dimensions and source positions as offers are depleted. Floor costs are printed within each compact floor cell; occupied cells retain a small cost label. Eligibility and selection tint ceramic cells, with neutral row and floor surfaces. RoundReview reuses the previous avatar, score totals and expandable move-table presentation, with the viewed artwork supplied inline. Player tabs, source picking and the original single bottom action are retained.
+
+Player changes fade in over 360ms on the existing artwork node, without moving
+the board or opening a dialog. AI playback waits 1s before marking the source,
+holds that selection for 2s, then flies the tiles and holds the landed board for
+at least 1s before following the next player. The active player strip follows
+the actor during this presentation; input waits for the preceding flight to end.
+Consecutive confirmed actions play in order against their own public snapshots,
+and the backend v3 six-second decision delay leaves time for this sequence.
+Center tiles and the first-player token use the
+public pre-action frame until landing.
+
+Round review displays the server's shared 30s transition deadline. All seated
+humans can confirm early; a partial confirmation never resets the timer. Only
+the authoritative next-round packet advances the frontend. Artwork inspection
+preserves expanded ledger cards. Reduced motion, reconnect and hidden pages
+continue to show the authoritative state immediately.

@@ -20,6 +20,7 @@ import { Tile } from '../../components/Artwork';
 import { PlayMotionContext, usePlayMotion } from '../../components/PlayMotion';
 import { PlayEffects } from '../../components/PlayMotion/Effects';
 import { PLAYBACK_RATE } from '../../components/PlayMotion/model';
+import { useArtworkTransition } from '../../hooks/useArtworkTransition';
 import type { AzulSession } from '../../hooks/useAzulSession';
 import { playerName, type GameSnapshot } from '../../model/session';
 import { colorNames, sourceName } from '../../model/types';
@@ -50,31 +51,33 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const [reduced, setReduced] = useState(() => localStorage.getItem('azul-reduced') === '1');
   const [autoObserve, setAutoObserve] = useState(() => localStorage.getItem(observePreferenceKey) !== '0');
   const motionRootRef = useRef<HTMLDivElement>(null);
+  const artworkRef = useRef<HTMLDivElement>(null);
   const d = data.roomData;
   const enabled = session.connection.status === 'connected' && !session.pending;
-  const myTurn = enabled && d.gameStatus === 'drafting' && d.currentPlayer === data.playerId;
   const motion = usePlayMotion(data, session.connection.status === 'connected', reduced, motionRootRef,
     !panel && (autoObserve && !manualPlayer || manualPlayer === d.lastAction?.playerID));
   const lastStatus = useRef(d.gameStatus);
   const pendingEnd = d.gameStatus === 'end' && lastStatus.current === 'drafting' && motion.enabled;
   useLayoutEffect(() => { lastStatus.current = d.gameStatus; }, [d.gameStatus]);
   const motionActor = motion.scene?.kind === 'take' ? motion.scene.action?.playerID : undefined;
+  const myTurn = enabled && d.gameStatus === 'drafting' && d.currentPlayer === data.playerId && !motionActor;
   const followedPlayer = autoObserve ? motionActor ?? (d.gameStatus === 'drafting' ? d.currentPlayer : data.playerId) : data.playerId;
   const requestedPlayer = manualPlayer ?? followedPlayer;
   const viewedPlayer = data.playerData[requestedPlayer] ? requestedPlayer : data.playerId;
   const ownBoard = viewedPlayer === data.playerId;
+  useArtworkTransition(artworkRef, viewedPlayer, motion.enabled);
   const options = d.legalMoves.filter(move => selection && move.source === selection.source && move.color === selection.color);
   const preview = options.find(move => move.row === row);
   const observedAction = motionActor === viewedPlayer ? motion.scene?.action
     : d.lastAction?.playerID === viewedPlayer ? d.lastAction : undefined;
   const taking = motion.scene?.kind === 'take';
-  const board = taking && motion.scene?.roundEnding && motionActor === viewedPlayer
-    ? motion.scene.visualBoard ?? data.playerData[viewedPlayer] : data.playerData[viewedPlayer];
+  const board = taking && motionActor === viewedPlayer
+    ? motion.scene!.visualBoard ?? motion.scene!.after.playerData[viewedPlayer] : data.playerData[viewedPlayer];
   const supplyBeforeLanding = taking && motion.takePhase !== 'landed';
   const shownFactories = supplyBeforeLanding ? motion.scene!.before.roomData.factories : d.factories;
-  const shownSourceSelection = selection ?? (taking && motion.scene?.action
+  const shownSourceSelection = selection ?? (taking && motion.takePhase !== 'preparing' && motion.scene?.action
     ? { source: motion.scene.action.source, color: motion.scene.action.color } : undefined);
-  const reviewPhase = (d.gameStatus === 'round_result' || d.gameStatus === 'end') && !(taking && motion.scene?.roundEnding);
+  const reviewPhase = (d.gameStatus === 'round_result' || d.gameStatus === 'end') && !taking;
   const reset = () => { setSelection(undefined); setRow(undefined); };
   useEffect(() => {
     setSelection(undefined); setRow(undefined);
@@ -146,15 +149,15 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     </div>
     : <div className="az-current-task">
       {reviewPhase ? <><strong>{d.gameStatus === 'end' ? '作品已完成' : '本轮已上墙'}</strong><span>下一轮由{playerName(d.nextStarter, d.players)}先选。</span></>
-        : observedAction ? <header className="az-observed-action"><Tile color={observedAction.color} /><span>
+        : observedAction && motion.takePhase !== 'preparing' ? <header className="az-observed-action"><Tile color={observedAction.color} /><span>
           {playerName(viewedPlayer, d.players)} · {colorNames[observedAction.color]} ×{observedAction.count}
           <small>{observedAction.row < 0 ? '全部进入地板行' : '第 ' + (observedAction.row + 1) + ' 行 · 放入 ' + observedAction.placed + ' 块'}</small>
         </span></header>
-          : <><strong>{myTurn ? ownBoard ? '轮到你了' : '正在查看' + playerName(viewedPlayer, d.players) : playerName(d.currentPlayer, d.players) + '正在选砖'}</strong>
+          : <><strong>{myTurn ? ownBoard ? '轮到你了' : '正在查看' + playerName(viewedPlayer, d.players) : playerName(motionActor ?? d.currentPlayer, d.players) + '正在选砖'}</strong>
             <span>{myTurn ? '点击工坊选颜色，再选花纹行。' : '工坊与作品同屏展示。'}</span></>}
     </div>;
   const actions = <section className="az-action-panel az-confirm-only az-stable-actions" aria-label="当前操作预览" data-game-action-panel>{primary}</section>;
-  const artwork = board && <div className="az-personal-board" data-azul-viewed-player={viewedPlayer} data-azul-take-stage={motionActor === viewedPlayer ? motion.takePhase : undefined}>
+  const artwork = board && <div ref={artworkRef} className="az-personal-board" data-azul-viewed-player={viewedPlayer} data-azul-take-stage={motionActor === viewedPlayer ? motion.takePhase : undefined}>
     <PlayerBoard compact board={board} playerID={viewedPlayer} name={ownBoard ? '你' : playerName(viewedPlayer, d.players)}
       selection={ownBoard && !motion.ownLanding ? preview : undefined} observedAction={observedAction}
       moves={reviewPhase ? d.roundResults[viewedPlayer]?.moves : undefined}
@@ -164,13 +167,14 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       onRow={myTurn && ownBoard && selection ? selectRow : undefined} legalRows={options.map(move => move.row)} labels={labels} />
   </div>;
   const table = reviewPhase
-    ? <RoundReview key={d.round + ':' + d.gameStatus + ':' + viewedPlayer} data={data} labels={labels}
+    ? <RoundReview key={d.round + ':' + d.gameStatus} data={data} labels={labels}
       initialBoardOpen finalReview={d.gameStatus === 'end'} onInspectPlayer={showPlayer} artwork={artwork}
       artworkName={ownBoard ? '你' : playerName(viewedPlayer, d.players)} />
     : <GameScrollRegion name="azul-table" aria-label="工坊与玩家作品" className="az-table-scroll"><div className="az-table-content">
       {d.gameStatus === 'waiting' ? <AzulLoading title="工匠们正在入场。" description="正在同步这一局的花砖与棋盘" /> : artwork}
       <div className="az-table-activity" aria-label="当前拿砖与落位">{session.feedback ? <Feedback error>{session.feedback}</Feedback> : detail}</div>
-      <FactoryOffer factories={shownFactories} center={d.center} firstAvailable={d.firstAvailable}
+      <FactoryOffer factories={shownFactories} center={supplyBeforeLanding ? motion.scene!.before.roomData.center : d.center}
+        firstAvailable={supplyBeforeLanding ? motion.scene!.before.roomData.firstAvailable : d.firstAvailable}
         selection={shownSourceSelection} enabled={myTurn} mobile={isMobile} onPick={pick} onInspect={inspect}
         departingSource={supplyBeforeLanding ? motion.scene?.action?.source : undefined} takePhase={motion.takePhase} />
     </div></GameScrollRegion>;
@@ -178,13 +182,13 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     roundScene: motion.roundScene, scoreFrame: motion.scoreFrame, scene: motion.scene, takePhase: motion.takePhase, showBoard: motion.showBoard }}>
     <GameMatchViewport variant="board-with-sidebar" topbar={<GameMatchTopbar onBack={onLeave} backLabel="离开牌桌"
       kicker={'第 ' + d.round + ' 轮'} title={data.roomID} status={myTurn ? '轮到你' : '正在对局'}
-      deadline={d.gameStatus === 'drafting' ? d.turnDeadline : undefined}
+      deadline={d.gameStatus === 'drafting' ? d.turnDeadline : d.gameStatus === 'round_result' ? d.transitionDeadline : undefined}
       actions={[{ id: 'rules', label: '玩法说明', onAction: () => setPanel('help') },
         { id: 'activity', label: '牌桌动态', onAction: () => setPanel('history') },
         { id: 'settings', label: '显示设置', onAction: () => setPanel('settings') }]} />}>
       <div ref={motionRootRef} className={'az-play az-compact-play ' + (motion.enabled ? 'az-motion-enabled' : 'az-reduced')}
         style={{ '--az-motion-rate': PLAYBACK_RATE } as CSSProperties} data-player-count={d.playerOrder.length} data-game-play-content>
-        <PlayerStrip data={data} compact={isMobile && viewport.height <= 640} reduced={!motion.enabled} onOpen={showPlayer} />
+        <PlayerStrip data={data} activePlayer={motionActor} compact={isMobile && viewport.height <= 640} reduced={!motion.enabled} onOpen={showPlayer} />
         <GameBoardActionLayout variant="sidebar" actionBudget={actionBudget} label="花砖牌桌" className="az-table-layout" board={table} actions={actions} />
         {panel === 'help' && <PlayHelp onClose={() => setPanel(undefined)} />}{panel && panel !== 'help' && <Dialog title={panel === 'source' ? sourceName(source) : panel === 'sources' ? '选择花砖' : panel === 'history' ? '牌桌动态' : panel === 'settings' ? '显示设置' : '拿整组，放一行'}
           placement={panel === 'source' || panel === 'sources' ? 'bottom' : 'adaptive'} onClose={() => setPanel(undefined)}>

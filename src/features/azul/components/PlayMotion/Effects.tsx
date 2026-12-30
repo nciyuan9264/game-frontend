@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { PLAYBACK_RATE, boardSelector, buildPlan, visiblePoint, type Anchor, type Point, type Scene } from './model';
+import { scenePlaybackRate, WALL_ROW_INTERVAL, boardSelector, buildPlan, visiblePoint, type Anchor, type Point, type Scene } from './model';
 import type { TakePhase } from './index';
 
 const ease = (n: number) => n < .5 ? 4 * n * n * n : 1 - (-2 * n + 2) ** 3 / 2;
@@ -27,6 +27,7 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
       const playerID = scene.boardPlayer ?? scene.action?.playerID;
       if (modal && (!playerID || !modal.querySelector(boardSelector(playerID)))) { finish(); return; }
       const plan = buildPlan(scene, root, innerWidth < 768);
+      const playbackRate = scenePlaybackRate(scene);
       if (!plan.flights.length && !plan.sparks.length && !plan.labels.length) { finish(); return; }
       canvas = document.createElement('canvas');
       canvas.className = `az-play-motion-canvas ${modal ? 'az-motion-modal-canvas' : ''}`;
@@ -78,15 +79,15 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
           if (!playerID || !currentModal.querySelector(boardSelector(playerID))) { finish(); return; }
           modal = currentModal; modal.append(canvas); canvas.classList.add('az-motion-modal-canvas');
         }
-        const bounds = canvas.getBoundingClientRect(), t = (now - begin) * PLAYBACK_RATE, cache = new Map<Anchor, Point>();
+        const bounds = canvas.getBoundingClientRect(), t = (now - begin) * playbackRate, cache = new Map<Anchor, Point>();
         if (scene.kind === 'take') {
-          const next: TakePhase = t < (scene.pickDelay ?? 0) ? 'selected' : t < landedAt ? 'placing' : 'landed';
+          const next: TakePhase = t < (scene.selectDelay ?? 0) ? 'preparing' : t < (scene.pickDelay ?? 0) ? 'selected' : t < landedAt ? 'placing' : 'landed';
           if (next !== stage) { stage = next; onTakeStage(scene.id, next); }
           canvas.dataset.takeStage = next;
         }
         if (result) {
-          const floorAt = scoreMoves.length * 680 + 100;
-          const beat = t >= floorAt ? scoreMoves.length + 1 : scoreMoves.filter((_, index) => t >= 520 + index * 680).length;
+          const floorAt = scoreMoves.length * WALL_ROW_INTERVAL + 100;
+          const beat = t >= floorAt ? scoreMoves.length + 1 : scoreMoves.filter((_, index) => t >= 520 + index * WALL_ROW_INTERVAL).length;
           if (beat !== scoreBeat) {
             scoreBeat = beat;
             const value = beat > scoreMoves.length ? result.after : result.before + scoreMoves.slice(0, beat).reduce((sum, move) => sum + move.points, 0);
@@ -120,7 +121,7 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
                 if (typeof node.animate === 'function') animations.push(node.animate([
                   { transform: 'scale(.91,.96)', filter: 'brightness(1.18)' },
                   { transform: 'scale(1.07,.97)', offset: .4 }, { transform: 'scale(1)' },
-                ], { duration: 380 / PLAYBACK_RATE, easing: 'cubic-bezier(.2,.75,.3,1)' }));
+                ], { duration: 380 / playbackRate, easing: 'cubic-bezier(.2,.75,.3,1)' }));
               }
             }
             return;

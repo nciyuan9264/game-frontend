@@ -20,6 +20,9 @@ describe('Azul score presentation', () => {
     rerender(view(9));
     act(() => frame(0));
     act(() => frame(350));
+    expect(Number(screen.getByTestId('score').textContent)).toBeGreaterThan(0);
+    expect(Number(screen.getByTestId('score').textContent)).toBeLessThan(9);
+    act(() => frame(1300));
     expect(screen.getByTestId('score').textContent).toBe('+9');
     expect(screen.getByTestId('score').children).toHaveLength(0);
     rerender(view(0, 'round-2'));
