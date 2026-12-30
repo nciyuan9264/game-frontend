@@ -1,20 +1,46 @@
 # Gamebus 前端发布
 
-门禁、生产构建和浏览器验收只在本地执行。CI 只下载已经验收的产物、校验其源码身份及文件摘要、上传 OSS、保存回滚入口并刷新 CDN；不再安装 pnpm/Node/Playwright，不运行 lint、单元测试、UI 回归或重新构建。
+正常流程：暂存本次改动 → 按范围验证 → 提交 → 推送 main → Actions 构建、上传 OSS、保存回滚入口、刷新 CDN。
 
-1. 在独立、干净且已提交的前端工作树运行 pnpm verify:release。它执行 lint、单元测试、生产构建、UI 静态基线、产物校验测试，以及 scripts/release-checks.json 中的开发态和生产态浏览器回归。
-2. 成功后在 /tmp/gamebus-frontend-release-* 输出日志、已验证的 frontend-dist.tar.gz 和 release-manifest.json。源码变化或任一步失败都不能生成可发布的完整产物。
-3. 按用户已有授权创建/合并 PR。源码树与验收时一致时，合并提交的 SHA 可以写入产物清单；若 main 的源码树不同，必须先集成并重新验收。
-4. 运行 pnpm release:stage /tmp/gamebus-frontend-release-…。脚本校验产物与当前工作树、main 的源码树，上传到私有的 GitHub draft release，并触发 deploy.yml，默认 notify=false。draft 仅保存部署产物，不发布 GitHub Release 公告。
-5. CI 检查 manifest 的提交与工作流提交、源码树与 checkout、产物 SHA-256 及本地检查记录，才上传已验收的字节。CI 不补跑测试、不重建；manual dispatch 必须提供 release_tag。不再通过 push 自动发布。
-6. 跟踪上传与 CDN 刷新，完成线上布局/交互核验后记录版本和证据。
+## 提交前验证
 
-本地回归清单是门禁唯一来源；新增共享布局检查加入该清单，不将浏览器或质量检查重新放回 CI。GameFinalResult 新标准场景也由此清单覆盖。需要安装依赖或 Chromium 时在本机准备。
+首次安装依赖运行 `pnpm install --frozen-lockfile`，prepare 会安装 `.githooks/pre-commit`。已有依赖可运行 `pnpm hooks:install`；已有自定义 hooksPath 时安装器保留它并提示整合，不能覆盖已有钩子。CI 和无 Git 元数据的源码快照不安装 hook。
 
-lint、单元测试、构建、UI 静态基线与产物校验测试并行执行，各自写入独立日志；全部通过后才开始浏览器检查。开发态与生产态浏览器回归同时执行，每组默认使用可用 CPU 数的一半，最多 8 个 worker。使用独立页面与只读 transport 的布局矩阵显式允许用例并行；有共享引擎或状态的测试保留原执行顺序。可用 `GAME_RELEASE_BROWSER_WORKERS` / `GAME_RELEASE_PRODUCTION_WORKERS` 设置正整数，以适应不同机器的资源。检查失败仍停止本次子进程，源码身份、完整检查清单和构建摘要校验不变。
+```bash
+git add <本次改动文件>
+pnpm release:plan
+pnpm verify:changes
+git commit -m "..."
+git push origin HEAD:main
+```
 
-Gamebus 界面实现与发布仍按本轮授权执行；已经授权的发布无需重复征求许可。仅整理文档时不触发发布。
+`release:plan` 展示本次范围、单元测试和浏览器文件清单。`verify:changes` 与 `verify:release` 使用同一套提交前检查；`--full` 可主动扩大到完整基线。只验证已经暂存的内容，未暂存的个人改动不会混入测试。脚本把暂存区导出到独立快照，执行所选用例，记录源码树和日志；检查过程中暂存区或 HEAD 变化时失败。新一轮改动必须重新验收。手动验证通过后 15 分钟内提交相同源码树，hook 复用验证记录，避免重复跑同一组检查。
 
-开发态的大量 Vite 模块和字体请求会与并行页面竞争资源，可用 `GAME_RELEASE_DEV_EXPECT_TIMEOUT=30000` 为开发态等待提供预算；默认仍为 15000，生产态固定为 15000。该选项不改变用例总时限、显式等待、规则和布局断言，不添加跳过或重试。长时间运行的本地预览需由任务独立进程管理，先预热游戏目录，再执行原始 `pnpm verify:release`。
+| 改动范围 | 提交前自动化检查 |
+| --- | --- |
+| 文档 | 显示改动范围，不启动游戏回归 |
+| 发布脚本、工作流、Git hook，仅验证命令的 package scripts | 发布选择器和 hook 集成测试、脚本语法及 shell 语法检查 |
+| 仅单元测试文件 | 改动单元测试、TypeScript 和对应 ESLint；删除用例扩大到完整基线 |
+| 管理后台 / 获客问卷 | 对应单元测试与后台 / 公共页浏览器回归 |
+| 单个游戏 | TypeScript、改动 TS/TSX 的 ESLint、该游戏单元测试、UI 静态基线、该游戏前缀的浏览器用例及生产清单中的该游戏用例 |
+| 分享组件 | TypeScript、相关单元测试、分享视觉回归、UI 静态基线与生产构建 |
+| 共享 GameUI / game-core | 共享单元测试、公共页面/对局/会话终止契约、生产基线 |
+| 首页 | 首页回归、相关单元测试、TypeScript 与 UI 静态基线 |
+| 独立 e2e 用例 | 该用例；生产清单中的用例同时在本地生产预览执行 |
+| 全局样式、协议、注册表、依赖、构建配置、e2e helper 或未知路径 | 全量 lint、单元测试、生产构建、UI 基线及 scripts/release-checks.json 中的开发/生产浏览器基线 |
 
-War Chest 的原生 GTK WebKit 运行器在本机使用软件渲染；全量并行时，大屏 Canvas 与测试时钟推进可能超过默认 60 秒用例总时限。使用 `WARCHEST_NATIVE_WEBKIT_TEST_TIMEOUT_MS=180000` 可单独增加这套运行器的真实时间预算，默认仍沿用原时限。它不改变模拟动画时间、15 秒生产断言等待、布局差值、粒子或规则检查，也不增加跳过或重试。
+游戏从 gameCatalog 注册表枚举，新增游戏的同名前缀用例自动纳入选择。没有专属浏览器用例时补公共对局契约。多个范围取并集，旧路径删除或重命名仍参与选择。没有适用单元测试的范围不伪造测试通过；计划显示实际选中文件。生产浏览器检查指向本地 build 的 preview，不操作线上房间。需要真实引擎的用例使用相邻 game-platform 仓库，或 GAMEBUS_BACKEND_DIR；需要账号的用例仍需相应测试环境，不能跳过失败后提交。
+
+验证日志和计划保存在 `/tmp/gamebus-precommit-*`，成功记录在当前 Git 工作树的 `gamebus-precommit-report.json`。失败保留日志并阻止提交，不生成可复用的成功记录。本地需准备 Chromium；按实际用例准备其他浏览器。
+
+## 自动部署
+
+`.github/workflows/deploy.yml` 在 main push 时启动，也保留 workflow_dispatch 供明确的重部署操作。正常发布不依赖 GitHub draft release、本地 tar 包或 release_tag。
+
+Actions checkout 本次提交，使用 Node 22、pnpm 9 和冻结锁文件安装依赖，执行 `pnpm build`。构建失败不会上传 OSS。构建成功后备份旧 index.html、Service Worker 等入口到 `_releases/<提交 SHA>/previous/`，同步新文件并保留旧不可变资产，最后刷新 CDN。部署使用串行队列，不取消进行中的上传。默认不发送通知。
+
+提交前的 Git hook 是本地门禁，需要每个开发者安装；不能替代服务器端分支保护，也无法防止刻意使用 --no-verify。工作区约定要求检查通过后才能提交。CI 负责构建所推送的源码，不重复运行本地 Playwright。发布后核对工作流成功及线上入口/CSS，记录版本和证据。
+
+## 失败与回滚
+
+提交前失败：查看该范围日志，修复后重新暂存并验证。main 构建或上传失败：修复后推送新提交，或明确手动重跑同一版本。线上回滚可恢复该 SHA 保存的旧入口；不要清理仍被旧入口引用的不可变资源。

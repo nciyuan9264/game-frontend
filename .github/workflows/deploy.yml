@@ -1,12 +1,10 @@
 name: Deploy to Aliyun OSS
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: Draft release containing the locally validated frontend build
-        type: string
-        required: true
       notify:
         description: Send deployment notification
         type: boolean
@@ -18,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write # Read the private draft build artifact; no release is published here.
+  contents: read
 
 jobs:
   deploy:
@@ -30,24 +28,25 @@ jobs:
         with:
           path: game/game-frontend
 
-      - name: Download locally validated build
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
-        run: |
-          mkdir -p staged
-          gh release download "${RELEASE_TAG}" --repo "${GITHUB_REPOSITORY}" --dir staged --pattern frontend-dist.tar.gz --pattern release-manifest.json
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
 
-      - name: Verify build identity and unpack
-        run: |
-          source_tree="$(git -C game/game-frontend rev-parse HEAD^{tree})"
-          python3 game/game-frontend/scripts/verify-release-artifact.py \
-            --archive staged/frontend-dist.tar.gz \
-            --manifest staged/release-manifest.json \
-            --expected-commit "${GITHUB_SHA}" \
-            --expected-tree "${source_tree}" \
-            --config game/game-frontend/scripts/release-checks.json \
-            --destination game/game-frontend/dist
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: game/game-frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: game/game-frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Build committed source
+        working-directory: game/game-frontend
+        run: pnpm build
 
       - name: Setup ossutil
         run: |

@@ -1,14 +1,6 @@
 {
-  "requiredChecks": [
-    "lint",
-    "unit",
-    "build",
-    "ui-baseline",
-    "release-artifact-tests",
-    "browser",
-    "production"
-  ],
   "browserSpecs": [
+    "e2e/result-share-visual.spec.ts",
     "e2e/warchest-public-shell.spec.ts",
     "e2e/cantstop-game-feel-live.spec.ts",
     "e2e/warchest-court.spec.ts",

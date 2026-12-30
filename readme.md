@@ -29,14 +29,18 @@ pnpm build
 
 ## 发布验证
 
-GitHub Actions 发布流水线执行 lint、单元测试、生产构建和 UI 基线静态检查。
-UI 浏览器回归在本地执行，CI 不安装 Playwright 浏览器，也不运行 UI 回归。
+提交前先暂存本次改动，再运行按范围选择的自动化检查。安装依赖时自动安装 Git pre-commit hook；检查失败会阻止提交。
 
 ```bash
-pnpm test:e2e:ui-baseline
+pnpm hooks:install
+git add <本次改动文件>
+pnpm release:plan
+pnpm verify:changes
+git commit -m "..."
+git push origin HEAD:main
 ```
 
-发布前完成与改动相关的本地浏览器检查，并保留验证日志。
+`main` 收到推送后，Actions 自动安装锁定依赖、构建源码、保存回滚入口、上传 OSS 并刷新 CDN。浏览器回归在提交前按范围执行，CI 不安装 Playwright。
 
 真实浏览器回归：
 
@@ -68,4 +72,4 @@ pnpm check:generated
 
 ## 当前前端发布方式
 
-所有门禁、生产构建和浏览器验收在本地通过 pnpm verify:release 执行；产物通过 pnpm release:stage 暂存并触发CI。CI只下载校验、上传OSS、保存回滚入口和刷新CDN，不再运行质量门禁或重新构建。完整步骤见 [前端发布](docs/frontend-release.md)。
+提交前验证暂存区源码，推送 main 后自动构建部署。无需上传本地构建包或手动触发工作流。完整范围规则与故障处理见 [前端发布](docs/frontend-release.md)。

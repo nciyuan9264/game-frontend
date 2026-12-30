@@ -15,8 +15,12 @@
     "check:ui-baseline": "node scripts/check-ui-baseline.mjs",
     "test:e2e:ui-baseline": "node scripts/run-ui-baseline.mjs",
     "preview": "vite preview",
-    "verify:release": "node scripts/verify-release.mjs",
-    "release:stage": "node scripts/stage-release.mjs"
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "hooks:install": "node scripts/install-git-hooks.mjs",
+    "release:plan": "node scripts/verify-changes.mjs --staged --plan",
+    "verify:changes": "node scripts/verify-changes.mjs --staged",
+    "verify:release": "node scripts/verify-changes.mjs --staged",
+    "test:release-tools": "node --test scripts/*.test.mjs"
   },
   "dependencies": {
     "@ant-design/icons": "^6.0.0",
