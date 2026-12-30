@@ -45,6 +45,14 @@ test('render loop caches geometry while release ack precedes the authoritative v
 });
 test('mineral follows contact before delayed ownership and never jumps on confirmation',async({page})=>{
  await page.setViewportSize({width:390,height:844});
+ await page.addInitScript(()=>{
+  const nativeFrame=requestAnimationFrame.bind(window),state=window as unknown as {miningRenderedAt?:number};
+  window.requestAnimationFrame=callback=>nativeFrame(timestamp=>{
+   const canvas=document.querySelector('canvas'),before=canvas?.dataset.miningHooks,at=performance.now();
+   callback(timestamp);
+   if(canvas&&canvas.dataset.miningHooks!==before)state.miningRenderedAt=at;
+  });
+ });
  const frame=JSON.parse(readFileSync(new URL('../src/features/dev-preview/goldminer-single-fixture.json',import.meta.url),'utf8'));
  const d=frame.view.goldminer.roomData,p=d.miners['preview-player'];
  const start=Date.now();d.serverTime=new Date(start).toISOString();d.roundStart=d.serverTime;d.turnDeadline=new Date(start+60000).toISOString();d.rules.instantHooks=true;p.hook={phase:'swing',angle:0,length:48,speed:420,itemID:0,idleAt:String(start)};d.minerals=[];
@@ -70,7 +78,7 @@ test('mineral follows contact before delayed ownership and never jumps on confir
  await page.getByRole('button',{name:'下钩',exact:true}).click();
  const samples=await page.locator('canvas').evaluate(async canvas=>{
   const frames:{at:number;hook:{x:number;y:number;phase:string;angle:number;itemID?:number;confirmedItemID?:number};item?:{x:number;y:number;owner?:string}}[]=[];const start=performance.now();
-  while(performance.now()-start<3500){await new Promise(requestAnimationFrame);const hooks=JSON.parse(canvas.dataset.miningHooks||'{}'),items=JSON.parse(canvas.dataset.miningMinerals||'{}');if(hooks['preview-player'])frames.push({at:performance.now(),hook:hooks['preview-player'],item:items['1']})}return frames;
+  while(performance.now()-start<3500){await new Promise(requestAnimationFrame);const hooks=JSON.parse(canvas.dataset.miningHooks||'{}'),items=JSON.parse(canvas.dataset.miningMinerals||'{}');if(hooks['preview-player'])frames.push({at:(window as unknown as {miningRenderedAt?:number}).miningRenderedAt??performance.now(),hook:hooks['preview-player'],item:items['1']})}return frames;
  });
  await test.info().attach('mineral-frames',{body:JSON.stringify(samples),contentType:'application/json'});
  let predicted=0,confirmed=0,following=0;const steps:number[]=[];
