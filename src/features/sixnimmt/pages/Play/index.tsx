@@ -159,7 +159,7 @@ interface ActionProps {
 }
 function MainAction({ data, selectedCard, selectedRow, enabled, onLock, onUnlock, onChooseRow, onRules, onResults, onSkipMotion }: ActionProps) {
   const phase = data.roomData.gameStatus, locked = data.playerData[data.playerId]?.locked;
-  if (phase === 'roundEnd' || phase === 'end') return <ActionButton onClick={onResults}>返回结算<ArrowRight size={16} /></ActionButton>;
+  if (phase === 'roundEnd' || phase === 'end') return <ActionButton onClick={onResults}>{phase === 'roundEnd' ? '返回小结' : '返回结算'}<ArrowRight size={16} /></ActionButton>;
   if (onSkipMotion) return <ActionButton onClick={onSkipMotion} aria-label="跳过入列动画">跳过动画<SkipForward size={16} /></ActionButton>;
   if (phase === 'selecting' && locked) return <ActionButton disabled={!enabled} onClick={onUnlock}><RotateCcw size={14} />撤回选择</ActionButton>;
   if (phase === 'selecting') return <ActionButton variant="primary" disabled={!enabled || selectedCard == null} onClick={onLock}>{selectedCard == null ? '选择手牌' : '锁定 ' + selectedCard}<LockKeyhole size={14} /></ActionButton>;
@@ -209,10 +209,10 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     penalty: motion.active.placement.kind !== 'place' ? motion.active.placement.penalty : undefined,
   } : undefined;
   const actions: ActionProps = { data, selectedCard, selectedRow, enabled, onLock: lock, onUnlock: unlock, onChooseRow: chooseRow, onRules: () => setPanel('rules'), onResults: showResults, onSkipMotion: motion.active || motion.pending ? motion.stop : undefined, motionInfo };
-  if ((phase === 'roundEnd' || phase === 'end') && !reviewing && !motion.active && !motion.pending) return <Results data={data} enabled={enabled} countdown={roundCountdown} onExit={onLeave} onReview={() => setReviewing(true)} onNextRound={() => session.submit('game_next_round')} onRematch={onStartNextMatch} rematchPending={startNextMatchPending} />;
+  if (!reviewing && (phase === 'roundEnd' || phase === 'end' && !motion.active && !motion.pending)) return <Results data={data} enabled={enabled} countdown={roundCountdown} onExit={onLeave} onReview={() => setReviewing(true)} onNextRound={() => session.submit('game_next_round')} onRematch={onStartNextMatch} rematchPending={startNextMatchPending} />;
   const summary = motionInfo?.summary ?? (phase === 'selecting' ? self?.locked ? '已锁定，等待亮牌' : selectedCard == null ? '选择1张手牌' : '已选 ' + selectedCard
     : isMyRowChoice(data) ? '小牌 ' + data.roomData.pendingChoice?.card + '，选择收行'
-      : phase === 'revealing' ? '统一亮牌' : phase === 'chooseRow' ? '等待玩家收行' : phase === 'waiting' ? '正在同步牌桌' : '查看终局牌桌');
+      : phase === 'revealing' ? '统一亮牌' : phase === 'chooseRow' ? '等待玩家收行' : phase === 'waiting' ? '正在同步牌桌' : phase === 'roundEnd' ? '查看本局牌桌' : '查看终局牌桌');
   const detail = motionInfo?.detail ?? (phase === 'selecting' ? self?.locked ? data.roomData.lockedPlayerIDs.length + '/' + data.roomData.playerOrder.length + ' 人已锁定' : selectedCard == null ? '先选牌，再确认' : bullheads(selectedCard) + ' 牛头 · 预计落点非最终结果'
     : isMyRowChoice(data) ? selectedRow == null ? '点击 A–D 行选择' : '收取 ' + rowLetters[selectedRow] + ' 行，+' + (data.roomData.pendingChoice?.rowPenalties[selectedRow] ?? 0) + ' 牛头'
       : phase === 'chooseRow' ? playerName(data.roomData.pendingChoice?.playerID ?? '', data.roomData.players) : '从小到大，依次入列');
