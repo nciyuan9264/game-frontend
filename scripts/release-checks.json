@@ -50,7 +50,8 @@
     "e2e/goldminer-live.spec.ts",
     "e2e/goldminer-feedback.spec.ts",
     "e2e/goldminer-result.spec.ts",
-    "e2e/game-public-scroll.spec.ts"
+    "e2e/game-public-scroll.spec.ts",
+    "e2e/loveletter-result-scroll.spec.ts"
   ],
   "productionSpecs": [
     "e2e/warchest-public-shell.spec.ts",
@@ -83,6 +84,7 @@
     "e2e/goldminer-production.spec.ts",
     "e2e/goldminer-feedback.spec.ts",
     "e2e/goldminer-result.spec.ts",
-    "e2e/game-public-scroll.spec.ts"
+    "e2e/game-public-scroll.spec.ts",
+    "e2e/loveletter-result-scroll.spec.ts"
   ]
 }
