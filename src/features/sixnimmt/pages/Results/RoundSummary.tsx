@@ -1,8 +1,9 @@
 import { ArrowLeft, ArrowRight, Clock3, Eye } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameFinalResult, GameFinalResultHero } from '@/components/GameUI/GameFinalResult';
-import { Bull, PlayerAvatar } from '../../components/AppShell';
+import { Bull } from '../../components/AppShell';
 import { playerName, type GameSnapshot } from '../../model/session';
+import { ScoreTable } from './ScoreTable';
 import '../../styles/round-summary.css';
 
 export function RoundSummary({ data, countdown, enabled, onExit, onReview, onNextRound }: {
@@ -29,19 +30,10 @@ export function RoundSummary({ data, countdown, enabled, onExit, onReview, onNex
       </>}
       standings={<>
         <header className="sn-round-board-heading"><h2>累计记分板</h2><span><Bull size={12} />越少越好</span></header>
-        <div className="sn-round-scores" role="table" aria-label="本局计分表">
-          <div role="row" className="sn-round-score-head"><span role="columnheader">排名 / 玩家</span><span role="columnheader">本局</span><span role="columnheader">累计</span></div>
-          {ranked.map(id => {
-            const player = data.roomData.players[id], name = playerName(id, data.roomData.players);
-            return <div role="row" className="sn-round-score-row" key={id} data-self={id === data.playerId || undefined}>
-              <span role="cell" className="sn-round-rank">#{rank(id)}</span>
-              <span role="cell"><PlayerAvatar name={name} avatar={player?.avatar} ai={player?.ai} size={32} /></span>
-              <span role="cell" className="sn-round-player"><b title={name}>{name}</b>{id === data.playerId && <small>你</small>}</span>
-              <span role="cell" className="sn-round-penalty">+{penalty(id)}</span>
-              <strong role="cell" className="sn-round-total">{total(id)}</strong>
-            </div>;
-          })}
-        </div>
+        <ScoreTable label="本局计分表" players={ranked.map(id => ({ id, rank: rank(id),
+          name: playerName(id, data.roomData.players), avatar: data.roomData.players[id]?.avatar,
+          ai: data.roomData.players[id]?.ai, self: id === data.playerId,
+          roundPenalty: penalty(id), totalPenalty: total(id) }))} />
       </>}
       actions={<div className="sn-round-footer">
         <p className="sn-round-countdown"><Clock3 size={16} /><span>{countdown ? <><b>{countdown}</b> 后自动进入下一局</> : '即将进入下一局'}</span></p>

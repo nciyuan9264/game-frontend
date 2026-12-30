@@ -15,6 +15,7 @@ import { Bull, PlayerAvatar } from '../../components/AppShell';
 import { BullScore, NumberCard } from '../../components/Card';
 import { playerLabel, playerName, type GameSnapshot } from '../../model/session';
 import { RoundSummary } from './RoundSummary';
+import { ScoreTable } from './ScoreTable';
 
 export function Results({
   data,
@@ -72,7 +73,7 @@ export function Results({
         {winners.length > 1 ? ' 并列领先' : final ? ' 赢得本场' : ' 本局牛头最少'}。</p>
       {final && <span><Trophy size={14} />完整局结束后达到 66 分阈值，比赛结束</span>}
     </>;
-  const board = <><header><h2>{final ? '最终记分板' : '累计记分板'}</h2>
+  const legacyBoard = <><header><h2>{final ? '最终记分板' : '累计记分板'}</h2>
         <small><Bull size={12} />牛头越少越好</small></header>
       <div className="sn-score-head"><span>排名 / 玩家</span>
         <span>本局牛头</span><span>累计牛头</span></div>
@@ -95,6 +96,14 @@ export function Results({
           <BullScore value={total(id)} />
         </article>;
       })}</>;
+  const board = final ? <><header className="sn-round-board-heading"><h2>最终记分板</h2><span><Bull size={12} />牛头越少越好</span></header>
+      <ScoreTable label="最终计分表" variant="final" players={ranked.map(id => ({ id,
+        rank: result?.finalRanks[id] ?? 1 + ranked.filter(other => total(other) < total(id)).length,
+        name: playerName(id, data.roomData.players), avatar: data.roomData.players[id]?.avatar,
+        ai: data.roomData.players[id]?.ai, self: id === data.playerId,
+        detail: winners.includes(id) ? '本场胜者' : undefined,
+        roundPenalty: round?.roundPenalties[id] ?? data.playerData[id]?.roundPenalty ?? 0,
+        totalPenalty: total(id) }))} /></> : legacyBoard;
   const detail = <><span className="sn-eyebrow">YOUR LITTLE HERD</span>
         <h2>你的收牛小结。</h2>
         <div><span><b>{data.playerData[data.playerId]?.takenCount ?? 0}</b>
@@ -102,17 +111,18 @@ export function Results({
           <span><b>{round?.roundPenalties[data.playerId]
             ?? data.playerData[data.playerId]?.roundPenalty
             ?? 0}</b><small>本局牛头</small></span></div>
-        <div className="sn-result-cards">{[23, 25, 30, 44, 55].map(value =>
+        {!final && <><div className="sn-result-cards">{[23, 25, 30, 44, 55].map(value =>
           <NumberCard key={value} value={value} compact />)}</div>
-        <p>分数来自收取牌上的牛头总数，不是牌面数字，也不是收牌张数。</p>
+          <p>分数来自收取牌上的牛头总数，不是牌面数字，也不是收牌张数。</p></>}
       </>;
 
   if (final) return <div className="sn-results sn-final-results">
     {topbar}
     <GameFinalResult
+      presentation="standard"
+      desktopLayout="columns"
       mobileInset="self"
       heroClassName="sn-result-hero"
-      contentClassName="sn-result-layout"
       standingsClassName="sn-result-board"
       summaryClassName="sn-result-detail"
       actionsClassName="sn-result-actions"
