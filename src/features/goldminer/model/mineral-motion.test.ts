@@ -31,3 +31,5 @@ describe('mineral contact presentation', () => {
         }
     });
 });
+
+describe('confirmed moving mineral',()=>{it('binds a grabbed mole to the authoritative tip even after a stale ground prediction',()=>{const motion=new MineralMotion();motion.move(1,{x:700,y:400});expect(motion.move(1,{x:300,y:200},{owner:'self',x:300,y:200,confirmed:true})).toEqual({x:300,y:200});expect(motion.move(1,{x:300,y:200},{owner:'self',x:290,y:190,confirmed:true})).toEqual({x:290,y:190});});});

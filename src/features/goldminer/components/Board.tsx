@@ -150,10 +150,11 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 if(id===self) {
                  const time=frameNow;
                  if(intent.current&&(readonly||intent.current.round!==d.round||d.gameStatus!=='play'||!intent.current.confirmed&&time-intent.current.started>12000||intent.current.finished&&p.hook.phase==='swing'))intent.current=undefined;
+                 if(p.hook.phase==='return'&&!intent.current&&!readonly)pose=hookPose(d,id,dt);
                  if(p.hook.phase==='swing'&&!intent.current&&!readonly){const angle=swingAngle(d,id,now);pose={x:p.x+Math.sin(angle)*idleHookLength,y:p.y+Math.cos(angle)*idleHookLength,length:idleHookLength,angle};}
                  if(controller)controller.current={drop:()=>{
                   const current=latest.current,d=current.data,id=current.self,p=d.miners[id],time=performance.now(),aimAt=Math.round(motion.current.time(time));
-                  if(intent.current?.round!==d.round||intent.current?.finished&&p?.hook.phase==='swing')intent.current=undefined;
+                  if(intent.current?.round!==d.round||(intent.current?.finished||intent.current?.releasedAt!==undefined)&&p?.hook.phase==='swing')intent.current=undefined;
                   if(current.readonly||d.gameStatus!=='play'||!p||p.eliminated||p.hook.phase!=='swing'||intent.current||!d.rules.instantHooks||aimAt>=Date.parse(d.turnDeadline??''))return;
                   const angle=swingAngle(d,id,aimAt);intent.current={round:d.round,angle,aimAt,started:time,length:idleHookLength,confirmed:false,last:time,initialIdleAt:String(p.hook.idleAt)};
                   return {angle,aimAt};
@@ -164,7 +165,7 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 }
                 const {x,y,length,angle}=pose;
                 const phase=id===self&&intent.current?(intent.current.phase??'extend'):('phase' in pose?String(pose.phase):p.hook.phase);
-                const confirmedItemID=id===self&&intent.current?intent.current.itemID:('itemID' in pose?Number(pose.itemID)||undefined:undefined);
+                const confirmedItemID=id===self?(intent.current?intent.current.itemID:p.hook.itemID||undefined):('itemID' in pose?Number(pose.itemID)||undefined:undefined);
                 const candidate=id===self&&intent.current?intent.current.pickupCandidate:('pickupCandidate' in pose?Number(pose.pickupCandidate)||undefined:undefined);
                 const candidateItem=(id===self?d:motion.current.snapshot()??d).minerals.find(m=>m.id===candidate);
                 const itemID=confirmedItemID??(candidateItem&&!candidateItem.removed&&(!candidateItem.owner||candidateItem.owner===id)?candidate:undefined);
@@ -197,7 +198,7 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
             for (const buffered of visibleMinerals) {
                 const current=mineralByID.get(buffered.id);
                 const m=heldIDs.has(buffered.id)?buffered:current?.owner===self||buffered.owner===self?current??buffered:buffered;
-                if (m.removed)
+                if (m.removed || m.owner && !carriers.has(m.id))
                     continue;
                 let x = m.x, y = stageY(m.y);
                 if (!m.owner&&(m.kind === 'mole' || m.kind === 'diamond-mole'))
@@ -208,7 +209,7 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
                 }
                 const carrier=carriers.get(m.id);
                 const ground=!readonly&&m.owner&&!carrier?minerals.current.position(m.id)??{x,y}:{x,y};
-                if(!readonly)({x,y}=minerals.current.move(m.id,ground,carrier?{owner:carrier[0],x:carrier[1].x,y:carrier[1].y}:undefined));
+                if(!readonly)({x,y}=minerals.current.move(m.id,ground,carrier?{owner:carrier[0],x:carrier[1].x,y:carrier[1].y,confirmed:!!carrier[1].confirmedItemID&&(m.kind==='mole'||m.kind==='diamond-mole')}:undefined));
                 mineralPositions[m.id]={x,y,owner:carrier?.[0]};
                 const img = images.current[m.kind];
                 if (img?.complete && img.naturalWidth)

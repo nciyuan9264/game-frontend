@@ -43,7 +43,7 @@ test('render loop caches geometry while release ack precedes the authoritative v
  const after=await measure();for(let i=0;i<2;i++)for(let j=0;j<4;j++)expect(Math.abs(before[i][j]-after[i][j])).toBeLessThanOrEqual(1);
  confirmView!();await expect(page.locator('canvas')).not.toHaveAttribute('data-hook-phase','predicted');
 });
-test('mineral follows contact before delayed ownership and never jumps on confirmation',async({page})=>{
+test('mineral follows contact through delayed ownership and resumes swing without an added pause',async({page})=>{
  await page.setViewportSize({width:390,height:844});
  await page.addInitScript(()=>{
   const nativeFrame=requestAnimationFrame.bind(window),state=window as unknown as {miningRenderedAt?:number};
@@ -93,7 +93,7 @@ test('mineral follows contact before delayed ownership and never jumps on confir
   if(a.hook.phase==='settle'&&b.hook.phase==='settle'&&Math.abs(b.hook.angle-a.hook.angle)>.0001)steps.push(Math.abs(b.hook.angle-a.hook.angle)/((b.at-a.at)/1000));
  }
  expect(predicted).toBeGreaterThan(5);expect(confirmed).toBeGreaterThan(5);expect(following).toBeGreaterThan(20);
- expect(steps.length).toBeGreaterThan(2);for(const speed of steps.slice(1,-1))expect(speed).toBeCloseTo(3,0);
+ expect(steps).toHaveLength(0);
  await expect(page.getByRole('button',{name:'下钩',exact:true})).toBeEnabled();
 });
 for(const width of [390,1440])test(`round boundary blocks expired drops and reads the latest aim before a canvas frame ${width}`,async({page})=>{

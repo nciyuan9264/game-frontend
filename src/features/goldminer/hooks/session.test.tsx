@@ -115,3 +115,50 @@ describe('release confirmation and authoritative session', () => {
         },
     );
 });
+
+describe('authoritative event confirmation', () => {
+    it('allows dynamite after its own drop and grab arrive before the command ack', () => {
+        const { result, snapshot } = mount();
+        act(() => { result.current.submit('game_drop'); });
+        const next = structuredClone(snapshot);
+        next.seq++;
+        const lastID = next.roomData.activityLog.at(-1)?.id ?? 0;
+        next.roomData.activityLog.push({ id: lastID + 1, round: next.roomData.round, at: '0', playerID: next.playerId, kind: 'drop', value: 0 });
+        next.roomData.miners[next.playerId].hook = { phase: 'return', itemID: 1, length: 100, speed: 73, angle: .6, idleAt: '0' };
+        next.roomData.miners[next.playerId].dynamite = 3;
+        receive(next);
+        expect(result.current.pending).toBeUndefined();
+        expect(result.current.awaitingDropView).toBe(false);
+        act(() => { expect(result.current.submit('game_dynamite')).toBe(true); });
+    });
+
+    it('does not confirm with another miner\'s drop or an older event from this miner', () => {
+        const { result, snapshot } = mount();
+        const lastID = snapshot.roomData.activityLog.at(-1)?.id ?? 0;
+        snapshot.roomData.activityLog.push({ id: lastID + 1, round: snapshot.roomData.round, at: '0', playerID: snapshot.playerId, kind: 'drop', value: 0 });
+        receive(snapshot);
+        act(() => { result.current.submit('game_drop'); });
+        const commandID = result.current.pending!.commandID;
+        const next = structuredClone(snapshot);
+        next.seq++;
+        next.roomData.activityLog.push({ id: lastID + 2, round: next.roomData.round, at: '0', playerID: next.roomData.playerOrder[1], kind: 'drop', value: 0 });
+        receive(next);
+        expect(result.current.pending?.commandID).toBe(commandID);
+        expect(result.current.awaitingDropView).toBe(true);
+    });
+
+    it('clears the preview when a delayed snapshot already includes the full drop cycle', () => {
+        const { result, snapshot } = mount();
+        act(() => { result.current.submit('game_drop'); });
+        const next = structuredClone(snapshot);
+        next.seq++;
+        next.roomData.activityLog.push({ id: (next.roomData.activityLog.at(-1)?.id ?? 0) + 1,
+            round: next.roomData.round, at: '0', playerID: next.playerId, kind: 'drop', value: 0 });
+        receive(next);
+        expect(result.current.pending).toBeUndefined();
+        expect(result.current.awaitingDropView).toBe(false);
+        act(() => { expect(result.current.submit('game_drop')).toBe(true); });
+    });
+
+
+});
