@@ -132,7 +132,7 @@ export function Play({ data, session, interaction, onLeave, onStartNextMatch, st
     {panel === 'finish' && showEndVote && <EndGameDialog data={data} enabled={interaction.enabled}
       pending={endVotePending} onClose={() => setPanel(undefined)} onVote={submitEndVote} />}
     {priceTier != null && !motion.finishing && <StockPrices data={data} initialTier={priceTier} onClose={() => setPriceTier(undefined)} />}
-    <AcquireEffects scope={mobileFit.containerRef} scene={motion.scene} selected={!end ? interaction.draft.tile : undefined} reduced={motion.reduced} intent={motion.intent} complete={motion.complete} />
+    <AcquireEffects scope={mobileFit.containerRef} scene={motion.scene} selected={!end ? interaction.draft.tile : undefined} reduced={motion.reduced} myTurn={data.roomData.currentPlayer===data.playerId} intent={motion.intent} complete={motion.complete} />
     {toast && <div className={styles.toast} role="status" aria-live="polite"><span />{toast.text}</div>}
   </>;
 }
