@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { SixNimmtTurnResolution } from '@/api/generated/game-platform';
 import { parseServerMessage, type GameSnapshot } from '../../model/session';
-import { confirmedResolution, resolutionScenes, scoreAfterPlacement, scoresBeforePlacements, storedPlayStyle, styleStorageKey } from './model';
+import { confirmedResolution, resolutionScenes, scoreAfterPlacement, scoresBeforePlacements } from './model';
 
 const frame = JSON.parse(readFileSync('src/features/dev-preview/game-ui-states.json', 'utf8')).sixnimmt.find((state: { key: string }) => state.key === 'selecting').view;
 function data(): GameSnapshot { return parseServerMessage(JSON.stringify(structuredClone(frame))) as GameSnapshot; }
@@ -41,11 +41,6 @@ describe('Six Nimmt confirmed presentation records', () => {
   it('does not invent a row when a presentation record is invalid', () => {
     const result = resolution('self'); result.placements[0].rowIndex = 8;
     expect(resolutionScenes(result)).toEqual([]);
-  });
-  it('uses the pasture default and safely reads the local style preference', () => {
-    localStorage.removeItem(styleStorageKey); expect(storedPlayStyle()).toBe('c');
-    localStorage.setItem(styleStorageKey, 'b'); expect(storedPlayStyle()).toBe('b');
-    localStorage.setItem(styleStorageKey, 'invalid'); expect(storedPlayStyle()).toBe('c'); localStorage.removeItem(styleStorageKey);
   });
 });
 

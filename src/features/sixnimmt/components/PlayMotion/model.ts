@@ -2,11 +2,8 @@ import type { SixNimmtPlacement, SixNimmtRow, SixNimmtTurnResolution } from '@/a
 import type { GameSnapshot } from '../../model/session';
 import { bullheads } from '../../model/cards';
 
-export type PlayStyle = 'b' | 'c';
 export interface PlacementScene { key: string; placement: SixNimmtPlacement; before: SixNimmtRow[]; after: SixNimmtRow[]; slot: number }
 export interface ResolutionBatch { key: string; resolution: SixNimmtTurnResolution; scenes: PlacementScene[] }
-export const styleNames: Record<PlayStyle, string> = { b: 'B · 霓虹竞技场', c: 'C · 牧场派对' };
-export const styleStorageKey = 'gamebus.sixnimmt.play-style';
 export type PresentedScores = Record<string, { totalPenalty: number; roundPenalty: number }>;
 /** Delay only the display of already-recorded penalties; game scores remain authoritative. */
 export function scoresBeforePlacements(players: GameSnapshot['playerData'], placements: SixNimmtPlacement[]): PresentedScores {
@@ -21,9 +18,6 @@ export function scoreAfterPlacement(scores: PresentedScores, placement: SixNimmt
   const before = scores[placement.playerID];
   if (!before || !placement.penalty) return scores;
   return { ...scores, [placement.playerID]: { totalPenalty: before.totalPenalty + placement.penalty, roundPenalty: before.roundPenalty + placement.penalty } };
-}
-export function storedPlayStyle(): PlayStyle {
-  try { return localStorage.getItem(styleStorageKey) === 'b' ? 'b' : 'c'; } catch { return 'c'; }
 }
 const rowsCopy = (rows: SixNimmtRow[]) => rows.map(row => ({ ...row, cards: [...row.cards] }));
 const samePlacement = (a: SixNimmtPlacement, b: SixNimmtPlacement) => a.card === b.card && a.playerID === b.playerID && a.rowIndex === b.rowIndex && a.kind === b.kind && a.penalty === b.penalty;

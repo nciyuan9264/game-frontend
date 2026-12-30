@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { SixNimmtPlacement, SixNimmtRow } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
 import { isMyRowChoice } from '../../model/selectors';
-import { confirmedResolution, resolutionScenes, scoreAfterPlacement, scoresBeforePlacements, type PlacementScene, type PlayStyle, type PresentedScores } from './model';
+import { confirmedResolution, resolutionScenes, scoreAfterPlacement, scoresBeforePlacements, type PlacementScene, type PresentedScores } from './model';
 import type { EffectBox, EffectsAPI } from './Effects';
 
 export function useMotionPreference() {
@@ -12,12 +12,12 @@ export function useMotionPreference() {
 }
 export interface ActivePlacement { key: string; placement: SixNimmtPlacement; stage: 'prepare' | 'flight' | 'collect' | 'land'; replay: boolean }
 const nextFrame = () => new Promise<void>(resolve => { let done = false; const finish = () => { if (!done) { done = true; resolve(); } }; requestAnimationFrame(() => requestAnimationFrame(finish)); setTimeout(finish, 80); });
-export function usePlayMotion(data: GameSnapshot, style: PlayStyle, connected: boolean, epoch: number) {
+export function usePlayMotion(data: GameSnapshot, connected: boolean, epoch: number) {
   const root = useRef<HTMLDivElement>(null), effects = useRef<EffectsAPI>(null), previous = useRef<{ data: GameSnapshot; epoch: number; connected: boolean }>();
   const [rootNode, setRootNode] = useState<HTMLDivElement | null>(null);
   const bindRoot = useCallback((node: HTMLDivElement | null) => { (root as { current: HTMLDivElement | null }).current = node; setRootNode(node); }, []);
   const latest = useRef(data); latest.current = data;
-  const reduced = useMotionPreference(), preference = useRef({ reduced, style }); preference.current = { reduced, style };
+  const reduced = useMotionPreference(), preference = useRef({ reduced }); preference.current = { reduced };
   const queue = useRef<{ scene: PlacementScene; replay: boolean }[]>([]), running = useRef(false), generation = useRef(0);
   const [active, setActive] = useState<ActivePlacement>(), [notice, setNotice] = useState<{ key: string; playerID: string; card: number; penalty: number; kind: string }>();
   const [presentedRows, setPresentedRows] = useState<SixNimmtRow[]>();
