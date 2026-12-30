@@ -107,7 +107,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     const data = fixtures['4_next_round'].view.azul;
     await page.locator('[data-azul-player="' + data.playerId + '"]').click();
     const own = page.locator('.az-player-board'), footer = page.locator('[data-game-board-actions]');
-    await expect(page.locator('[data-azul-score-player="' + data.playerId + '"]')).toContainText(String(data.playerData[data.playerId].score));
+    await expect(page.locator('.az-player-strip [data-azul-score-player="' + data.playerId + '"]')).toContainText(String(data.playerData[data.playerId].score));
     const state = () => own.evaluate(node => [...node.querySelectorAll('.az-pattern-row .az-tile,.az-wall-row .az-tile,.az-floor .az-tile')].map(tile => tile.className));
     const before = await state(), frame = await footer.boundingBox();
     await page.locator('.az-player-strip > button').nth(1).click();

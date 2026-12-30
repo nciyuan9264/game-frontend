@@ -19,9 +19,10 @@ interface FactoryOfferProps {
 export function FactoryOffer({ factories, center, firstAvailable, selection, enabled, onInspect, departingSource, takePhase }: FactoryOfferProps) {
   const offers = factories.map((tiles, source) => ({ tiles, source })).filter(offer => offer.tiles.length > 0);
   return <section className="az-source-panel az-compact-sources" aria-label="公共花砖来源" data-azul-active-factories={offers.length}>
-    <div className="az-factories" data-azul-factory-columns={offers.length <= 4 ? 2 : 3}>
+    <div className="az-factories" data-azul-factory-columns={3}>
       {offers.map(({ tiles, source }) => <button type="button" key={source} data-azul-factory={source}
         className={'az-factory-card ' + (selection?.source === source ? 'az-source-selected' : '')}
+        style={{ gridColumn: source % 3 + 1, gridRow: Math.floor(source / 3) + 1 }}
         disabled={!enabled} aria-label={'查看工坊 ' + (source + 1)} title={tiles.map(color => colorNames[color]).join('、')}
         onClick={() => onInspect(source)}>
         <span className="az-factory-tiles">{tiles.map((color, index) => <Tile key={index} color={color}

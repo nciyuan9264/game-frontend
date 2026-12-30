@@ -69,6 +69,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     for (const label of ['放入第 2 行', '放入第 4 行', '全部放入地板行', '放入第 1 行']) {
       await page.getByRole('button', { name: label, exact: true }).click();
       stable(before, await geometry(page));
+      expect(await page.locator('.az-pattern-eligible').first().evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+      const costsInside = await page.locator('.az-floor-slot').evaluateAll(nodes => nodes.every(node => {
+        const tile = node.querySelector('.az-tile')!.getBoundingClientRect(), cost = node.querySelector('.az-floor-cost')!.getBoundingClientRect();
+        return cost.left >= tile.left - 1 && cost.top >= tile.top - 1 && cost.right <= tile.right + 1 && cost.bottom <= tile.bottom + 1;
+      }));
+      expect(costsInside).toBe(true);
     }
     await page.getByRole('button', { name: '重选花砖', exact: true }).click();
     await expect(page.getByRole('button', { name: '先选择一组花砖', exact: true })).toBeDisabled();
@@ -147,13 +153,13 @@ test('Azul round wall effects use authoritative scores and leave no hidden tiles
   await page.setViewportSize({ width: 390, height: 844 });
   const stream = await install(page, '4_before_settlement');
   stream.send('4_settled');
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '轮末上墙', exact: true })).toBeVisible();
   const wall = page.locator('canvas[data-azul-motion="wall"]');
   await expect(wall).toHaveAttribute('data-painted', 'true');
   await expect(wall).toHaveCount(0);
   const id = packets['4_settled'].view.azul.playerId;
   const score = packets['4_settled'].view.azul.roomData.roundResults[id].after;
-  await expect(page.locator('[data-azul-score-player="' + id + '"]')).toContainText(String(score));
+  await expect(page.locator('.az-player-strip [data-azul-score-player="' + id + '"]')).toContainText(String(score));
   stream.send('4_next_round');
   await expect(page.locator('.az-factory-card')).not.toHaveCount(0);
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);

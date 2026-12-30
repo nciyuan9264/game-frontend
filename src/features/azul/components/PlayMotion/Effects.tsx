@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react';
-import { boardSelector, buildPlan, visiblePoint, type Anchor, type Point, type Scene } from './model';
+import { PLAYBACK_RATE, boardSelector, buildPlan, visiblePoint, type Anchor, type Point, type Scene } from './model';
 import type { TakePhase } from './index';
 
 const ease = (n: number) => n < .5 ? 4 * n * n * n : 1 - (-2 * n + 2) ** 3 / 2;
@@ -78,7 +78,7 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
           if (!playerID || !currentModal.querySelector(boardSelector(playerID))) { finish(); return; }
           modal = currentModal; modal.append(canvas); canvas.classList.add('az-motion-modal-canvas');
         }
-        const bounds = canvas.getBoundingClientRect(), t = now - begin, cache = new Map<Anchor, Point>();
+        const bounds = canvas.getBoundingClientRect(), t = (now - begin) * PLAYBACK_RATE, cache = new Map<Anchor, Point>();
         if (scene.kind === 'take') {
           const next: TakePhase = t < (scene.pickDelay ?? 0) ? 'selected' : t < landedAt ? 'placing' : 'landed';
           if (next !== stage) { stage = next; onTakeStage(scene.id, next); }
@@ -120,7 +120,7 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
                 if (typeof node.animate === 'function') animations.push(node.animate([
                   { transform: 'scale(.91,.96)', filter: 'brightness(1.18)' },
                   { transform: 'scale(1.07,.97)', offset: .4 }, { transform: 'scale(1)' },
-                ], { duration: 380, easing: 'cubic-bezier(.2,.75,.3,1)' }));
+                ], { duration: 380 / PLAYBACK_RATE, easing: 'cubic-bezier(.2,.75,.3,1)' }));
               }
             }
             return;

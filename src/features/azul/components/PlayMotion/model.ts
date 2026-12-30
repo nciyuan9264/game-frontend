@@ -2,6 +2,8 @@ import type { AzulAction, AzulWallMove } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
 import type { Board } from '../../model/types';
 
+export const PLAYBACK_RATE = .85;
+
 export interface Point { x: number; y: number; size: number }
 export interface Anchor { selector?: string; fallback: Point }
 export interface Flight { from: Anchor; to: Anchor; color: number; delay: number; duration: number; arc: number; fade?: boolean }

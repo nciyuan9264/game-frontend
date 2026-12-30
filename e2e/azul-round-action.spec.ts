@@ -16,11 +16,15 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     await expect(review.locator('.az-round-card')).toHaveCount(round.roomData.playerOrder.length);
     for (const [index, id] of round.roomData.playerOrder.entries()) {
       const result = round.roomData.roundResults[id as keyof typeof round.roomData.roundResults];
-      await expect(review.locator('.az-round-card').nth(index)).toContainText(result.before + ' → ' + result.after);
+      await expect(review.locator('.az-round-card').nth(index).getByLabel(result.before + ' 分变为 ' + result.after + ' 分')).toBeVisible();
     }
     const topbar = page.locator('[data-game-match-topbar]'), action = page.locator('[data-game-board-actions]');
     await page.evaluate(() => document.fonts.ready);
     const before = { header: await topbar.boundingBox(), action: await action.boundingBox() };
+    const firstCard = review.locator('.az-round-card').first();
+    await expect(firstCard.locator('.az-round-totals dt')).toHaveCount(3);
+    await firstCard.locator('.az-round-moves > summary').click();
+    await expect(firstCard.getByRole('table', { name: '逐行上墙得分' })).toBeVisible();
     await page.locator('.az-player-strip > button').nth(1).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await review.focus(); await page.keyboard.press('End');
@@ -69,7 +73,7 @@ test('Azul round long names and enlarged text remain accessible inside the modul
   await page.setViewportSize({ width: 320, height: 568 }); await page.goto(path('round_result', true));
   const review = page.getByRole('region', { name: '轮末上墙与计分', exact: true });
   await expect(review).toBeVisible();
-  await review.locator('.az-round-results').evaluate(node => { (node as HTMLElement).style.fontSize = '28px'; });
+  await review.locator('.az-round-summary').evaluate(node => { (node as HTMLElement).style.fontSize = '28px'; });
   const last = review.locator('.az-round-card').last().locator('h3'); await last.scrollIntoViewIfNeeded();
   await expect(last).toBeInViewport(); await expect(page.getByRole('button', { name: '开始下一轮' })).toBeInViewport();
   expect(await page.evaluate(() => scrollY)).toBe(0);

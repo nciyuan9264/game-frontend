@@ -209,7 +209,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 800 }
 test('Azul mobile round ledger and final review omit empty supplies', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/__dev/game?game=azul&scene=round&controls=0');
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '轮末上墙', exact: true })).toBeVisible();
   await expect(page.locator('.az-source-panel')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /开始下一轮|已确认，等待同桌/, exact: true })).toBeVisible();
   await page.screenshot({ path: '../.artifacts/azul/mobile-audit/round-390.png' });

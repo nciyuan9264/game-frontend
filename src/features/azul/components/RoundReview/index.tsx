@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, Layers3 } from 'lucide-react';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 import type { GameSnapshot } from '../../model/session';
@@ -8,20 +8,22 @@ import { PlayerBoard } from '../PlayerBoard';
 import { signedScore } from '../../model/roundScore';
 import { MotionNumber } from '../PlayMotion';
 
-export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, finalReview = false }: {
+export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, finalReview = false, artwork: suppliedArtwork, artworkName = '你' }: {
   data: GameSnapshot;
   initialBoardOpen: boolean;
   labels: boolean;
   onInspectPlayer: (id: string) => void;
   finalReview?: boolean;
+  artwork?: ReactNode;
+  artworkName?: string;
 }) {
   const [boardOpen, setBoardOpen] = useState(initialBoardOpen);
   const d = data.roomData;
   const board = data.playerData[data.playerId];
-  const artwork = board && <PlayerBoard board={board} playerID={data.playerId} name="你" moves={d.roundResults[data.playerId]?.moves} labels={labels} />;
+  const artwork = suppliedArtwork ?? (board && <PlayerBoard board={board} playerID={data.playerId} name="你" moves={d.roundResults[data.playerId]?.moves} labels={labels} />);
   return <GameScrollRegion name={finalReview ? 'azul-final-wall' : 'azul-round-review'} aria-label={finalReview ? '作品墙面与末轮计分' : '轮末上墙与计分'} className="az-round-review">
     {!finalReview && artwork && <details className="az-round-artwork" open={boardOpen} onToggle={event => setBoardOpen(event.currentTarget.open)}>
-      <summary><span>轮末上墙 · 你的作品</span><span className="az-round-confirm-progress">真人确认 {d.playerOrder.filter(id => !d.players[id]?.ai && d.players[id]?.ready).length}/{d.playerOrder.filter(id => !d.players[id]?.ai).length}</span><ChevronDown size={16} aria-hidden="true" /></summary>{artwork}
+      <summary><span>轮末上墙 · {artworkName}的作品</span><span className="az-round-confirm-progress">真人确认 {d.playerOrder.filter(id => !d.players[id]?.ai && d.players[id]?.ready).length}/{d.playerOrder.filter(id => !d.players[id]?.ai).length}</span><ChevronDown size={16} aria-hidden="true" /></summary>{artwork}
     </details>}
     {finalReview && artwork}
     <section className="az-round-summary" aria-label="本轮玩家计分">
@@ -32,7 +34,7 @@ export function RoundReview({ data, initialBoardOpen, labels, onInspectPlayer, f
         const name = playerName(id, d.players);
         return <article className={`az-round-card ${id === data.playerId ? 'az-round-self' : ''}`} key={id} aria-label={`${name}的本轮计分`}>
           <header><PlayerAvatar name={name} avatar={d.players[id]?.avatar} ai={d.players[id]?.ai} size={30} />
-            <h3><button type="button" className="az-round-inspect" aria-label={`查看${name}的墙面`} onClick={() => onInspectPlayer(id)}>{name}{id === data.playerId && <small> · 你</small>}</button></h3>
+            <h3><button type="button" className="az-round-inspect" aria-label={`查看${name}的墙面`} onClick={() => { setBoardOpen(true); onInspectPlayer(id); }}>{name}{id === data.playerId && <small> · 你</small>}</button></h3>
             {!finalReview && <span className={`az-round-ready ${d.players[id]?.ready ? 'az-round-ready-done' : ''}`}>{d.players[id]?.ai ? 'AI' : d.players[id]?.ready ? '已确认' : '待确认'}</span>}
             <div className="az-round-score" data-azul-score-player={id} aria-label={`${result.before} 分变为 ${result.after} 分`}><span>{result.before}</span><ChevronRight size={14} aria-hidden="true" /><strong><MotionNumber value={result.after} identity={id} from={result.before} /><small> 分</small></strong></div>
           </header>

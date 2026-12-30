@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameBoardActionLayout } from '@/components/GameUI/GameBoardActionLayout';
@@ -11,6 +11,7 @@ import { PlayerStrip } from '../../components/PlayerStrip';
 import { useGameViewport } from '@/components/GameUI/GameViewport';
 import { FactoryOffer, FactoryPicker } from '../../components/FactoryOffer';
 import { PlayerBoard } from '../../components/PlayerBoard';
+import { RoundReview } from '../../components/RoundReview';
 import { Dialog } from '../../components/Dialog';
 import { PlayHelp } from '../../components/PlayHelp';
 import { ObservePreference } from '../../components/ObservePreference';
@@ -18,6 +19,7 @@ import { AzulLoading } from '../../components/LoadingState';
 import { Tile } from '../../components/Artwork';
 import { PlayMotionContext, usePlayMotion } from '../../components/PlayMotion';
 import { PlayEffects } from '../../components/PlayMotion/Effects';
+import { PLAYBACK_RATE } from '../../components/PlayMotion/model';
 import type { AzulSession } from '../../hooks/useAzulSession';
 import { playerName, type GameSnapshot } from '../../model/session';
 import { colorNames, sourceName } from '../../model/types';
@@ -161,22 +163,17 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       floorStart={motionActor === viewedPlayer ? motion.scene?.before.playerData[viewedPlayer]?.floor.length : undefined}
       onRow={myTurn && ownBoard && selection ? selectRow : undefined} legalRows={options.map(move => move.row)} labels={labels} />
   </div>;
-  const table = <GameScrollRegion name={reviewPhase ? 'azul-round-results' : 'azul-table'} aria-label={reviewPhase ? '轮末上墙与计分' : '工坊与玩家作品'} className={'az-table-scroll ' + (reviewPhase ? 'az-round-review' : '')}>
-    {reviewPhase ? <div className="az-review-content">{artwork}<section className="az-round-results"><h2>轮末上墙 · 计分账本</h2><p className="az-round-confirm-progress">真人确认 {humans.filter(id => d.players[id]?.ready).length}/{humans.length}</p>
-      {d.playerOrder.map(id => {
-        const result = d.roundResults[id];
-        return result && <article className="az-round-card" key={id}><h3>{playerName(id, d.players)}：{result.before} → {result.after}</h3>
-          {result.moves.map(move => <p key={move.row}>第 {move.row + 1} 行：横向 {move.horizontal} / 纵向 {move.vertical} · +{move.points}</p>)}
-          <p>铺墙 +{result.gain} · 地板 −{result.penalty}{result.bonus.total > 0 && ' · 终局奖励 +' + result.bonus.total}</p>
-        </article>;
-      })}</section></div> : <div className="az-table-content">
+  const table = reviewPhase
+    ? <RoundReview key={d.round + ':' + d.gameStatus + ':' + viewedPlayer} data={data} labels={labels}
+      initialBoardOpen finalReview={d.gameStatus === 'end'} onInspectPlayer={showPlayer} artwork={artwork}
+      artworkName={ownBoard ? '你' : playerName(viewedPlayer, d.players)} />
+    : <GameScrollRegion name="azul-table" aria-label="工坊与玩家作品" className="az-table-scroll"><div className="az-table-content">
       {d.gameStatus === 'waiting' ? <AzulLoading title="工匠们正在入场。" description="正在同步这一局的花砖与棋盘" /> : artwork}
       <div className="az-table-activity" aria-label="当前拿砖与落位">{session.feedback ? <Feedback error>{session.feedback}</Feedback> : detail}</div>
       <FactoryOffer factories={shownFactories} center={d.center} firstAvailable={d.firstAvailable}
         selection={shownSourceSelection} enabled={myTurn} mobile={isMobile} onPick={pick} onInspect={inspect}
         departingSource={supplyBeforeLanding ? motion.scene?.action?.source : undefined} takePhase={motion.takePhase} />
-    </div>}
-  </GameScrollRegion>;
+    </div></GameScrollRegion>;
   return <PlayMotionContext.Provider value={{ enabled: motion.enabled, roundKey: data.matchID + ':' + d.round,
     roundScene: motion.roundScene, scoreFrame: motion.scoreFrame, scene: motion.scene, takePhase: motion.takePhase, showBoard: motion.showBoard }}>
     <GameMatchViewport variant="board-with-sidebar" topbar={<GameMatchTopbar onBack={onLeave} backLabel="离开牌桌"
@@ -186,7 +183,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
         { id: 'activity', label: '牌桌动态', onAction: () => setPanel('history') },
         { id: 'settings', label: '显示设置', onAction: () => setPanel('settings') }]} />}>
       <div ref={motionRootRef} className={'az-play az-compact-play ' + (motion.enabled ? 'az-motion-enabled' : 'az-reduced')}
-        data-player-count={d.playerOrder.length} data-game-play-content>
+        style={{ '--az-motion-rate': PLAYBACK_RATE } as CSSProperties} data-player-count={d.playerOrder.length} data-game-play-content>
         <PlayerStrip data={data} compact={isMobile && viewport.height <= 640} reduced={!motion.enabled} onOpen={showPlayer} />
         <GameBoardActionLayout variant="sidebar" actionBudget={actionBudget} label="花砖牌桌" className="az-table-layout" board={table} actions={actions} />
         {panel === 'help' && <PlayHelp onClose={() => setPanel(undefined)} />}{panel && panel !== 'help' && <Dialog title={panel === 'source' ? sourceName(source) : panel === 'sources' ? '选择花砖' : panel === 'history' ? '牌桌动态' : panel === 'settings' ? '显示设置' : '拿整组，放一行'}

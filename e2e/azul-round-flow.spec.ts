@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import type { GameSnapshot } from '../src/features/azul/model/session';
 
 type Packet = { roomID: string; matchID: string; seq: number; view: { azul: GameSnapshot } };
-const fixtures = JSON.parse(readFileSync(new URL('./fixtures/azul-round-flow.json', import.meta.url), 'utf8')) as Record<string, Packet>;
+const fixtures = {
+  ...JSON.parse(readFileSync(new URL('./fixtures/azul-observer.json', import.meta.url), 'utf8')),
+  ...JSON.parse(readFileSync(new URL('./fixtures/azul-round-flow.json', import.meta.url), 'utf8')),
+} as Record<string, Packet>;
 async function install(page: Page, initial: string, observe = true) {
   const p = fixtures[initial], v = p.view.azul;
   if (observe) await page.addInitScript(() => localStorage.setItem('azul-auto-observe', '1'));
@@ -47,9 +50,9 @@ test('Azul last AI placement precedes the wall-first round review', async ({ pag
   stream.send('ai_settled');
   await expect(page.locator('[data-azul-viewed-player]')).toHaveAttribute('data-azul-viewed-player', fixtures.ai_settled.view.azul.roomData.lastAction!.playerID);
   await expect(page.locator('canvas[data-azul-motion="take"]')).toHaveAttribute('data-painted', 'true');
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toBeVisible();
-  const board = await page.locator('.az-player-board').boundingBox(), ledger = await page.locator('.az-round-results').boundingBox();
+  await expect(page.getByRole('heading', { name: '轮末上墙' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '轮末上墙' })).toBeVisible();
+  const board = await page.locator('.az-player-board').boundingBox(), ledger = await page.locator('.az-round-summary').boundingBox();
   expect(board!.y).toBeLessThan(ledger!.y);
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('[data-game-match-topbar]').getByRole('timer')).toHaveCount(0);
@@ -74,4 +77,37 @@ test('Azul waits for both humans and excludes AI from round confirmation', async
   first.send('ready_1_next'); second.send('ready_2_next');
   for (const current of [page, other]) { await expect(current.locator('[data-game-match-topbar]')).toContainText('第 2 轮'); await expect(current.locator('.az-round-review')).toHaveCount(0); }
   await other.close();
+});
+
+
+test('Azul factory cards retain their size and position when five offers become four', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); const stream = await install(page, '2_initial');
+  const measure = () => page.locator('.az-factory-card').evaluateAll(nodes => Object.fromEntries(nodes.map(node => {
+    const { x, y, width, height } = node.getBoundingClientRect(); return [node.getAttribute('data-azul-factory'), { x, y, width, height }];
+  })));
+  await expect(page.locator('.az-factory-card')).toHaveCount(5);
+  const before = await measure(); stream.send('2_move_1');
+  await expect(page.locator('canvas[data-azul-motion="take"]')).toHaveAttribute('data-painted', 'true');
+  await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
+  await expect(page.locator('.az-factory-card')).toHaveCount(4);
+  for (const [id, rect] of Object.entries(await measure())) for (const key of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(rect[key] - before[id][key])).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: test.info().outputPath('four-fixed-factories.png') });
+});
+
+test('Azul flights run modestly slower while preserving selected and placing stages', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); const stream = await install(page, 'ai_move_1');
+  const clock = new Date(); await page.clock.install({ time: clock }); await page.clock.pauseAt(new Date(clock.getTime() + 1000));
+  stream.send('ai_move_2'); const canvas = page.locator('canvas[data-azul-motion="take"]');
+  for (let frame = 0; frame < 60; frame++) {
+    await page.clock.runFor(16); await page.waitForTimeout(10);
+    if (await canvas.count() === 1 && await canvas.getAttribute('data-painted') === 'true') break;
+  }
+  await expect(canvas).toHaveAttribute('data-painted', 'true');
+  const sample = () => canvas.evaluate(node => ({ time: performance.now(), elapsed: Number((node as HTMLCanvasElement).dataset.elapsed) }));
+  const before = await sample(); await page.clock.runFor(400); const after = await sample();
+  const pace = (after.elapsed - before.elapsed) / (after.time - before.time);
+  expect(pace).toBeGreaterThan(.78); expect(pace).toBeLessThan(.92);
+  await expect(canvas).toHaveAttribute('data-take-stage', 'selected');
+  await page.clock.runFor(200); await expect(canvas).toHaveAttribute('data-take-stage', 'placing');
+  await page.clock.runFor(1800); await expect(canvas).toHaveCount(0); await expect(page.locator('.az-motion-arriving')).toHaveCount(0);
 });

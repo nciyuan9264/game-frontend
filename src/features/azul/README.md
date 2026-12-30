@@ -1,7 +1,7 @@
 # Azul layout contract
 
 The current match layout follows the user's Inspire prototype
-6b34ebfab5b5dc01a8560449: artwork first, compact factory cards, the original online player rail, the center directly
+6b34ebfab5b5dc01a8560449: artwork first, fixed factory cards in three columns and three rows, the original online player rail, the center directly
 below them, and a fixed action panel. Player changes replace the artwork in place.
 They never open an opponent dialog. The previously approved removal of redundant
 artwork/source titles and visible factory numbers remains in effect.
@@ -60,9 +60,7 @@ the board area. Existing 570px artwork bounds at medium widths remain.
 
 PlayMotion/index, model, Effects and styles/motion.css reuse the original
 implementation from origin/main, checked against the live frontend assets.
-Flight easing, arcs, tile rotation, ceramic landing bounce, particles, scoring
-traces and number animation are preserved. Only source geometry capture and
-anchor precedence adapt to the persistent table.
+Flight easing, arcs, tile rotation, ceramic landing bounce, particles and scoring traces are preserved. Playback runs at 0.85 of the original pace, including placement stages, landing bounce and score numbers. Source geometry capture and anchor precedence adapt to the persistent table.
 
 Every flight starts after an authoritative action. Before-frame factory tiles
 stay visible until departure; confirmed target rows follow the original
@@ -84,3 +82,7 @@ within 1 CSS px. Default targets include 320x568, 360x800, 390x844, 1024x768 and
 1440x900; production-route tests repeat the matrix without development bootstrap.
 
 Existing observer, motion and round-flow checks now assert inline artwork instead of opponent dialogs. Public and read-only checks use the current shared component semantics.
+
+## Current refinements
+
+Factory cards keep their nine-slot dimensions and source positions as offers are depleted. Floor costs are printed within each compact floor cell; occupied cells retain a small cost label. Eligibility and selection tint ceramic cells, with neutral row and floor surfaces. RoundReview reuses the previous avatar, score totals and expandable move-table presentation, with the viewed artwork supplied inline. Player tabs, source picking and the original single bottom action are retained.

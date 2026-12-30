@@ -1,5 +1,6 @@
 /* Prototype layout; motion.css keeps the existing online effects. */
 .az-compact-play {
+  --az-placement-opacity: .55;
   --az-artwork-height: 314px;
   --az-source-height: 194px;
   --az-row-height: 44px;
@@ -55,7 +56,6 @@
   width: 100%; max-width: none; min-width: 0; min-height: 0; margin: 0; padding: 0; gap: 6px;
   grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr));
 }
-.az-compact-sources .az-factories[data-azul-factory-columns='2'] { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
 .az-compact-sources .az-factory-card {
   container-type: inline-size; display: grid; place-items: center; min-width: 0; min-height: var(--az-factory-cell-height, 44px);
   padding: 4px; border: 1px solid var(--az-line); border-radius: 8px; background: #244e80; color: #fff3dc;
@@ -165,3 +165,24 @@
 .az-compact-play .az-center:disabled,
 .az-compact-play .az-pattern-row:disabled,
 .az-compact-play .az-floor:disabled { opacity: 1; }
+
+/* Show placement cues inside ceramic cells, leaving row surfaces neutral. */
+.az-compact-play .az-pattern-eligible,
+.az-compact-play .az-board-row-selected .az-pattern-row,
+.az-compact-play .az-board-row-observed .az-pattern-row { background: transparent; border-color: transparent; box-shadow: none; }
+.az-compact-play .az-pattern-eligible .az-tile-blank { background: #f2e7cf; border-color: #ccb991; }
+.az-compact-play .az-board-row-selected .az-tile-ghost { opacity: var(--az-placement-opacity); box-shadow: inset 0 0 0 1px var(--tile-face); }
+.az-compact-play .az-table-content .az-wall-highlight { outline: none; }
+.az-compact-play .az-table-content .az-wall-highlight .az-tile-ghost { opacity: .55; box-shadow: inset 0 0 0 2px var(--tile-face); }
+.az-compact-play .az-floor-selected,
+.az-compact-play .az-floor-observed { border-color: #c3b79b; box-shadow: none; }
+.az-compact-play .az-floor-selected .az-tile-ghost { opacity: .55; }
+.az-compact-play .az-floor-slot { position: relative; }
+.az-compact-play .az-floor-slot .az-tile-blank i { visibility: hidden; }
+.az-compact-play .az-floor-slot > .az-floor-cost {
+  position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 14px;
+  margin: 0; padding: 0; color: #a64c33; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.az-compact-play .az-floor-slot[data-filled] > .az-floor-cost {
+  inset: auto 1px 1px auto; padding: 0 1px; border-radius: 2px; background: #fff6dfe8;
+}

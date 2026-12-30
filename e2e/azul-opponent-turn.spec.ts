@@ -47,9 +47,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 test('Azul shows the authoritative settled score in the inline artwork and ledger', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const send = await scene(page, '4_move_1');
   send('4_settled');
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '轮末上墙' })).toBeVisible();
   const data = fixtures['4_settled'].view.azul;
-  await expect(page.locator('[data-azul-score-player="' + data.playerId + '"]')).toContainText(String(data.playerData[data.playerId].score));
+  await expect(page.locator('.az-player-strip [data-azul-score-player="' + data.playerId + '"]')).toContainText(String(data.playerData[data.playerId].score));
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('.az-source-panel')).toHaveCount(0);
 });

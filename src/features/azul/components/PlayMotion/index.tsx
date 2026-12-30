@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { AzulWallMove } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
-import { beforeWallBoard, captureGeometry, visiblePoint, boardSelector, type Point, type Scene } from './model';
+import { PLAYBACK_RATE, beforeWallBoard, captureGeometry, visiblePoint, boardSelector, type Point, type Scene } from './model';
 
 interface ScoreFrame { sceneID: number; playerID: string; value: number }
 export type TakePhase = 'selected' | 'placing' | 'landed';
@@ -93,7 +93,7 @@ function AnimatedNumber({ value, identity, signed, from }: { value: number; iden
     if (last.current.identity !== identity) { last.current = { identity, value }; setShown(value); return; }
     const old = last.current.value; let start: number | undefined, raf = 0;
     if (old === value) { setShown(value); return; }
-    const tick = (now: number) => { start ??= now; const q = Math.max(0, Math.min(1, (now - start) / 280)), next = Math.round(old + (value - old) * (1 - (1 - q) ** 3)); last.current.value = next; setShown(next); if (q < 1) raf = requestAnimationFrame(tick); };
+    const tick = (now: number) => { start ??= now; const q = Math.max(0, Math.min(1, (now - start) / (280 / PLAYBACK_RATE))), next = Math.round(old + (value - old) * (1 - (1 - q) ** 3)); last.current.value = next; setShown(next); if (q < 1) raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
   }, [value, identity]);
   return <>{signed && shown > 0 ? '+' : ''}{shown}</>;

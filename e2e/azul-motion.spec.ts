@@ -72,13 +72,13 @@ test('Azul round walls use committed scores and cancel cleanly when the next rou
   const stream = await install(page, '4_before_settlement');
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
   stream.send('4_settled');
-  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '轮末上墙' })).toBeVisible();
   const wall = page.locator('canvas[data-azul-motion="wall"]');
   await expect(wall).toHaveAttribute('data-painted', 'true');
   await expect.poll(async () => Number(await wall.getAttribute('data-elapsed'))).toBeGreaterThan(560);
   await page.screenshot({ path: test.info().outputPath('wall-score.png') });
   const points = packets['4_settled'].view.azul.roomData.roundResults['preview-player'];
-  await expect(page.locator('[data-azul-score-player="preview-player"]')).toContainText(String(points.after));
+  await expect(page.locator('.az-player-strip [data-azul-score-player="preview-player"]')).toContainText(String(points.after));
   stream.send('4_next_round');
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
   await expect(page.locator('.az-motion-arriving')).toHaveCount(0);
