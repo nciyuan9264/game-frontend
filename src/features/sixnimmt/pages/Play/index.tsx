@@ -18,10 +18,10 @@ import {
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameHorizontalRail } from '@/components/GameUI/GameHorizontalRail';
 import { GameActionPanel } from '@/components/GameUI/GameUI';
-import { Palette, Play as PlayIcon } from 'lucide-react';
+import { Play as PlayIcon } from 'lucide-react';
 import { Effects } from '../../components/PlayMotion/Effects';
 import type { SixNimmtRow } from '@/api/generated/game-platform';
-import { storedPlayStyle, styleNames, styleStorageKey, type PlayStyle, type PresentedScores } from '../../components/PlayMotion/model';
+import type { PresentedScores } from '../../components/PlayMotion/model';
 import { usePlayMotion, type ActivePlacement } from '../../components/PlayMotion/usePlayMotion';
 import '../../styles/match.css';
 import { GameMatchTopbar } from '@/components/GameUI/GameMatchTopbar';
@@ -188,10 +188,9 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
 }) {
   const matchMobile = useMatchViewport().width < 768;
   const [selectedCard, setSelectedCard] = useState<number>(), [selectedRow, setSelectedRow] = useState<number>();
-  const [panel, setPanel] = useState<'rules' | 'scores' | 'log' | 'style'>(), [reviewing, setReviewing] = useState(false);
-  const [style, setStyle] = useState<PlayStyle>(storedPlayStyle);
+  const [panel, setPanel] = useState<'rules' | 'scores' | 'log'>(), [reviewing, setReviewing] = useState(false);
   const key = turnKey(data), phase = data.roomData.gameStatus;
-  const motion = usePlayMotion(data, style, session.connection.status === 'connected', session.connection.epoch?.current ?? 0);
+  const motion = usePlayMotion(data, session.connection.status === 'connected', session.connection.epoch?.current ?? 0);
   const enabled = session.connection.status === 'connected' && !session.pending && !motion.active && !motion.pending;
   const turnCountdown = useCountdown(data.roomData.turnDeadline), revealCountdown = useCountdown(data.roomData.revealDeadline), roundCountdown = useCountdown(data.roomData.roundTransitionDeadline);
   const countdown = phase === 'revealing' ? revealCountdown : turnCountdown;
@@ -218,14 +217,13 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     : isMyRowChoice(data) ? selectedRow == null ? '点击 A–D 行选择' : '收取 ' + rowLetters[selectedRow] + ' 行，+' + (data.roomData.pendingChoice?.rowPenalties[selectedRow] ?? 0) + ' 牛头'
       : phase === 'chooseRow' ? playerName(data.roomData.pendingChoice?.playerID ?? '', data.roomData.players) : '从小到大，依次入列');
   const dock = <footer className="sn-mobile-dock"><div><b className={motionInfo?.penalty != null ? 'sn-motion-notice' : undefined} data-sn-penalty={motionInfo?.penalty}>{summary}</b><small>{detail}</small></div><MainAction {...actions} /></footer>;
-  const chooseStyle = (next: PlayStyle) => { setStyle(next); try { localStorage.setItem(styleStorageKey, next); } catch { /* Optional local preference. */ } setPanel(undefined); };
   const replay = () => { setPanel(undefined); motion.replay(); };
-  return <GameMatchViewport className={'sn-play-match sn-style-' + style} actions={matchMobile ? dock : undefined} topbar={<GameMatchTopbar
+  return <GameMatchViewport className="sn-play-match" actions={matchMobile ? dock : undefined} topbar={<GameMatchTopbar
     onBack={onLeave} backLabel="离开对局" kicker="6 NIMMT! · 经典 66 分制"
     title={'第 ' + data.roomData.roundNo + ' 局 · 第 ' + data.roomData.turnNo + ' / 10 轮'}
     status={countdownActive && countdown ? <GameMobileTopbarCountdown>{countdown}</GameMobileTopbarCountdown> : undefined}
     actions={[{ id: 'result', label: '打开记分板', onAction: () => setPanel('scores'), icon: <Trophy size={18} /> }, { id: 'rules', label: '玩法速查', onAction: () => setPanel('rules'), icon: <BookOpen size={18} /> }]} />}>
-    <div ref={motion.root} className="sn-play" data-testid="sixnimmt-play" data-game-play-content data-game-match-flow="column" data-sn-style={style} data-sn-motion-active={!!motion.active} data-sn-stage={motion.active?.stage} data-sn-placement-card={motion.active?.placement.card} data-sn-active-card={motion.active?.stage === 'flight' ? motion.active.placement.card : undefined}>
+    <div ref={motion.root} className="sn-play" data-testid="sixnimmt-play" data-game-play-content data-game-match-flow="column" data-sn-motion-active={!!motion.active} data-sn-stage={motion.active?.stage} data-sn-placement-card={motion.active?.placement.card} data-sn-active-card={motion.active?.stage === 'flight' ? motion.active.placement.card : undefined}>
       <GameMatchLayout variant="table" preserve><main className="sn-game-layout">
         <div className="sn-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
           <PlayerBar data={data} scores={motion.presentedScores} />
@@ -235,7 +233,6 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
           </section>
           <section className="sn-hand-panel" aria-label="你的手牌">
             <header><div><Hand size={16} /><h2>你的手牌</h2><span>{hand.length}</span></div><nav>
-              <ActionButton onClick={() => setPanel('style')} aria-label="切换对局风格"><Palette size={16} /><span>风格 {style.toUpperCase()}</span></ActionButton>
               <ActionButton onClick={() => setPanel('log')} aria-label="查看出牌记录"><History size={18} /></ActionButton>
             </nav></header>
             <GameHorizontalRail name="sixnimmt-hand" label="手牌浏览" activeID={String(selectedCard ?? '')} itemIDs={hand.map(String)} itemAttribute="data-sn-hand-card" className="sn-hand-rail" railClassName="sn-hand-cards" reduced={motion.reduced}>
@@ -252,13 +249,10 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
         </aside>}
       </main></GameMatchLayout>
       {session.feedback && <div className="sn-game-toast" role="alert">{session.feedback}</div>}
-      <Effects ref={motion.effects} style={style} reduced={motion.reduced} />
-      {panel === 'style' && <Dialog title="对局风格" onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
-        <p>风格选择只影响本机显示。</p><div className="sn-style-options">{(['b', 'c'] as const).map(option => <button type="button" key={option} className={'sn-style-option sn-style-' + option} aria-pressed={style === option} onClick={() => chooseStyle(option)}><Palette size={25} /><b>{styleNames[option]}</b><span>{option === 'b' ? '滑动手牌 · 霓虹拖尾与能量粒子' : '牧场卡牌 · 弹跳落牌与牧场纸屑'}</span>{style === option && <Check size={18} />}</button>)}</div>
-      </Dialog>}
+      <Effects ref={motion.effects} reduced={motion.reduced} />
 {panel === 'scores' && <Dialog title="记分板 · 牛头越少越好"
       contentLayout="stack"
-      onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
+      onClose={() => setPanel(undefined)} className="sn-match-dialog">
       <div className="sn-score-dialog">{[...data.roomData.playerOrder]
         .sort((a, b) => (motion.presentedScores?.[a]?.totalPenalty ?? data.playerData[a]?.totalPenalty ?? 0)
           - (motion.presentedScores?.[b]?.totalPenalty ?? data.playerData[b]?.totalPenalty ?? 0))
@@ -271,7 +265,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
           <BullScore value={motion.presentedScores?.[id]?.totalPenalty ?? data.playerData[id]?.totalPenalty ?? 0} /></div>)}</div>
       <p className="sn-note">66 分只在完整 10 轮结束后判断；累计牛头最少者获胜。</p>
     </Dialog>}{panel === 'log' && <Dialog title="出牌记录" wide
-      onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
+      onClose={() => setPanel(undefined)} className="sn-match-dialog">
       <ol className="sn-log-list">{data.roomData.activityLog.slice().reverse().map(item =>
         <li key={item.id}><span>{item.card ?? '·'}</span><div>
           <p>{item.summary || item.kind}</p><small>第 {item.roundNo} 局 · 第 {item.turnNo} 轮
@@ -285,7 +279,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
         <p>所有人锁定第一张牌后，这里会展示公开结果。</p></div>}
     </Dialog>}{panel === 'rules' && <Dialog title="牌桌上的规则速查"
       contentLayout="stack"
-      onClose={() => setPanel(undefined)} className={'sn-match-dialog sn-style-' + style}>
+      onClose={() => setPanel(undefined)} className="sn-match-dialog">
       <div className="sn-quick-rules">{[
         ['1', '所有人先选一张牌', '锁定后自动公开，再从最小数字开始处理。'],
         ['2', '去往最接近的行尾', '只能比行尾大；在可选行中找最大行尾。'],
