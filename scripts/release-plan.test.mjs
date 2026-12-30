@@ -85,6 +85,16 @@ test('missing configured regressions are errors, never a silent skip', () => {
 test('explicit full verification widens even documentation changes', () => {
   assert.equal(planChanges(['docs/README.md'], { ...options, full: true }).unitAll, true);
 });
+test('focused public styles select their page contracts without selecting battle-only specs', () => {
+  const focusedScopes = [{ name: 'warchest-public', paths: ['src/features/warchest/styles/public-shell.css'], unitPrefixes: ['src/features/catan/'], browserSpecs: ['e2e/game-public-pages.spec.ts'], productionSpecs: ['e2e/quoridor-quiet-result.spec.ts'] }];
+  const selected = planChanges(['src/features/warchest/styles/public-shell.css'], { ...options, focusedScopes, games: [...options.games, 'warchest'] });
+  assert.deepEqual(selected.scopes, ['warchest-public']);
+  assert.deepEqual(selected.browserSpecs, ['e2e/game-public-pages.spec.ts']);
+  assert.deepEqual(selected.productionSpecs, ['e2e/quoridor-quiet-result.spec.ts']);
+  assert.equal(selected.build, true);
+  const mixed = planChanges(['src/features/warchest/styles/public-shell.css', 'src/features/catan/Play.tsx'], { ...options, focusedScopes });
+  assert.equal(mixed.browserSpecs.includes('e2e/catan-motion.spec.ts'), true);
+});
 test('repository configuration resolves real sharing and newly registered game scopes', () => {
   const selected = planForRoot(process.cwd(), ['src/features/game-core/result-share/ResultStandings.module.less']);
   assert.equal(selected.unitTests.length > 0, true);

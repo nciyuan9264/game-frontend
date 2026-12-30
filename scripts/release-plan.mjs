@@ -9,7 +9,7 @@ export function listFiles(root, directory) {
   });
 }
 
-export function planChanges(changedFiles, { files, games, browserSpecs, productionSpecs, packageOnlyTooling = false, full = false }) {
+export function planChanges(changedFiles, { files, games, browserSpecs, productionSpecs, focusedScopes = [], packageOnlyTooling = false, full = false }) {
   const scopes = new Set();
   const unitPaths = new Set();
   const browser = new Set();
@@ -42,6 +42,16 @@ export function planChanges(changedFiles, { files, games, browserSpecs, producti
     if (/^src\/features\/game-core\/result-share\//.test(file)) {
       scopes.add('share'); addTests('src/features/game-core/result-share/');
       addBrowser(['e2e/result-share-visual.spec.ts']); continue;
+    }
+    const focused = focusedScopes.filter(scope => scope.paths.some(prefix => file.startsWith(prefix)));
+    if (focused.length) {
+      for (const scope of focused) {
+        scopes.add(scope.name);
+        scope.unitPrefixes.forEach(addTests);
+        addBrowser(scope.browserSpecs);
+        addBrowser(scope.productionSpecs, production);
+      }
+      continue;
     }
     const id = file.match(/^src\/features\/([^/]+)\//)?.[1];
     if (games.includes(id)) { game(id); continue; }

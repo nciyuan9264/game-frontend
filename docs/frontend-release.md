@@ -23,6 +23,7 @@ git push origin HEAD:main
 | 仅单元测试文件 | 改动单元测试、TypeScript 和对应 ESLint；删除用例扩大到完整基线 |
 | 管理后台 / 获客问卷 | 对应单元测试与后台 / 公共页浏览器回归 |
 | 单个游戏 | TypeScript、改动 TS/TSX 的 ESLint、该游戏单元测试、UI 静态基线、该游戏前缀的浏览器用例及生产清单中的该游戏用例 |
+| 已配置的局部场景 | scripts/release-checks.json 的 focusedScopes 将明确的文件路径绑定到对应场景的单元及开发/生产回归；同一提交包含其他场景时取并集 |
 | 分享组件 | TypeScript、相关单元测试、分享视觉回归、UI 静态基线与生产构建 |
 | 共享 GameUI / game-core | 共享单元测试、公共页面/对局/会话终止契约、生产基线 |
 | 首页 | 首页回归、相关单元测试、TypeScript 与 UI 静态基线 |

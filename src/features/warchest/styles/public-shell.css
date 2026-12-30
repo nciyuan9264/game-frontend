@@ -46,3 +46,44 @@
 .warchest-root .warchest-lineup .lineup-cards>div>small,
 .warchest-root[data-game-shell='app'] .library-card-copy p {color:var(--game-muted);}
 .warchest-root[data-game-shell='app'] .library-ability {background:var(--game-raised);color:var(--game-accent);}
+
+/* The draft lives on the dark room surface, including while another player picks. */
+.warchest-root .warchest-setup .draft-status {
+  background:var(--game-raised);
+  color:var(--game-text);
+}
+.warchest-root .warchest-setup .draft-status small {
+  color:var(--game-muted);
+  font-size:12px;
+  line-height:1.5;
+}
+.warchest-root .warchest-setup .roster-pool button {
+  background:var(--game-panel);
+  border-color:var(--game-line);
+  color:var(--game-text);
+  opacity:1;
+}
+.warchest-root .warchest-setup .roster-pool b {font-size:14px;}
+.warchest-root .warchest-setup .roster-pool small {color:var(--game-muted);font-size:12px;}
+.warchest-root .warchest-setup .roster-pool button:disabled,
+.warchest-root .warchest-setup .roster-pool button.occupied {opacity:1;}
+.warchest-root .warchest-setup .roster-pool button:disabled .coin {opacity:.65;}
+
+/* GameAppShell supplies the frame gutter; the library owns its vertical scroll. */
+.warchest-root [data-game-shell-content] > .army-page {
+  width:100%;
+  height:100%;
+  min-width:0;
+  min-height:0;
+  flex:1;
+  margin:0;
+  padding:0;
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.warchest-root .army-page > * {flex-shrink:0;}
+.warchest-root .army-page .library-toolbar .tabs {
+  overflow-x:auto;
+  overflow-y:hidden;
+}
