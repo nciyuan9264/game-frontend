@@ -51,7 +51,7 @@ for (const game of games) for (const [width, height] of sizes) {
     const next = actions.getByRole('button', { name: '下一步', exact: true });
     if (width >= 768) await next.scrollIntoViewIfNeeded();
     await expect(next).toBeInViewport();
-    await expect(page.locator('[data-game-guide-hint]')).toBeInViewport();
+    await expect(page.locator('[data-game-guide-hint]')).toHaveCount(0);
     const official = actions.getByRole('link').first();
     if (await official.count()) {
       expect(await official.evaluate(node => getComputedStyle(node).alignItems)).toBe('center');
