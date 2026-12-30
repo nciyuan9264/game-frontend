@@ -74,6 +74,10 @@ export function captureGeometry(root: HTMLElement, previous = new Map<string, Po
       const p = visiblePoint(root, selector); if (p) out.set(selector, p);
     }
   }
+  for (const node of root.querySelectorAll<HTMLElement>('.az-center-groups [data-azul-color]')) {
+    const selector = `.az-center-groups [data-azul-color="${node.dataset.azulColor}"] .az-tile`;
+    const point = visiblePoint(root, selector); if (point) out.set(selector, point);
+  }
   return out;
 }
 
@@ -101,7 +105,7 @@ export function buildPlan(scene: Scene, root: HTMLElement, mobile: boolean): Pla
     if (!board || !root.querySelector(boardSelector(id))) return plan;
     const chip = visiblePoint(root, '.az-opponent-turn dialog .az-observed-action .az-tile') ?? visiblePoint(root, '.az-observed-action .az-tile');
     const source = a.source < 0 ? `.az-center-groups [data-azul-color="${a.color}"] .az-tile` : `[data-azul-factory="${a.source}"] .az-tile-${a.color}`;
-    const origin = chip ?? scene.origin ?? scene.geometry.get(source) ?? visiblePoint(root, `${boardSelector(id)} > header`) ?? { x: innerWidth / 2, y: 110, size: 28 };
+    const origin = scene.geometry.get(source) ?? visiblePoint(root, source) ?? scene.origin ?? chip ?? visiblePoint(root, boardSelector(id)) ?? { x: innerWidth / 2, y: 110, size: 28 };
     const firstFloor = board.floor.length + (a.first ? 1 : 0);
     const count = Math.min(a.count, 16);
     for (let i = 0; i < count; i++) {

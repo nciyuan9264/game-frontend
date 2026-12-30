@@ -66,23 +66,23 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(selector).toHaveText('工匠甲');
     await expect(page.getByRole('heading', { name: '工匠甲的作品', exact: true })).toBeVisible();
     await page.getByRole('button', { name: '下一手', exact: true }).click();
-    await expect(page.locator('.az-replay-controls')).toContainText('2 / 2');
+    await expect(page.locator('[data-game-replay-controls]')).toContainText('2 / 2');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   });
 }
 
-test('Azul fullscreen loading uses white text without a theme ancestor', async ({ page }) => {
+test('Azul fullscreen loading uses its light theme text without a theme ancestor', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   let release!: () => void;
   const hold = new Promise<void>(resolve => { release = resolve; });
   await page.route('**/pam-api/**', async route => { await hold; try { await route.abort(); } catch { /* Page may already be closing. */ } });
   try {
     await page.goto('/game/azul/match?roomID=LOADING-AZUL');
-    const loading = page.locator('.az-loading-full');
+    const loading = page.locator('[data-game-loading="azul"]');
     await expect(loading).toBeVisible();
     expect(await loading.evaluate(element => element.closest('.azul-root'))).toBeNull();
     const colors = await loading.locator('h2, p').evaluateAll(elements => elements.map(element => getComputedStyle(element).color));
-    expect(colors).toEqual(['rgb(255, 255, 255)', 'rgb(255, 255, 255)']);
+    expect(colors).toEqual(['rgb(255, 243, 220)', 'rgb(255, 243, 220)']);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: test.info().outputPath('loading-390.png') });
   } finally { release(); }

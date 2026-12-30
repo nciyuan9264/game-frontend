@@ -31,12 +31,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport);
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     const stream = await install(page);
-    if (viewport.width < 768) await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
+    await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
     await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).first().click();
     await page.getByRole('button', { name: '放入第 2 行', exact: true }).click();
     const confirm = page.getByRole('button', { name: '确认拿砖 · 第 2 行', exact: true });
     await expect(confirm).toBeEnabled(); await page.evaluate(() => document.fonts.ready);
-    const frame = page.locator('.az-play-grid'), footer = page.locator(viewport.width < 768 ? '[data-game-match-actions]' : '.az-play-grid > aside');
+    const frame = page.locator('.az-table-layout'), footer = page.locator('[data-game-board-actions]');
     const before = { frame: await frame.boundingBox(), footer: await footer.boundingBox() };
     await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
     await confirm.click();
@@ -52,14 +52,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     expect(await footer.boundingBox()).toEqual(before.footer);
     await expect(canvas).toHaveCount(0);
     await expect(page.locator('.az-motion-arriving')).toHaveCount(0);
-    await expect(page.getByRole('dialog', { name: '阿禾的本回合' })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     stream.send('4_move_1', 100);
     await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
     stream.send('4_move_2', 101);
-    const opponent = page.getByRole('dialog', { name: '阿禾的本回合' });
-    await expect(opponent.locator('canvas[data-azul-motion="take"]')).toHaveAttribute('data-painted', 'true');
-    await opponent.getByRole('button', { name: '关闭面板' }).click();
-    await expect(opponent).toHaveCount(0); await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
+    await expect(page.locator('canvas[data-azul-motion="take"]')).toHaveAttribute('data-painted', 'true');
+    const actor = packets['4_move_2'].view.azul.roomData.lastAction!.playerID;
+    await expect(page.locator('[data-azul-viewed-player]')).toHaveAttribute('data-azul-viewed-player', actor);
+    await page.locator('.az-player-strip > button').first().click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
     expect(await page.evaluate(() => scrollY)).toBe(0);
     expect(errors).toEqual([]);
   });
@@ -70,17 +72,13 @@ test('Azul round walls use committed scores and cancel cleanly when the next rou
   const stream = await install(page, '4_before_settlement');
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
   stream.send('4_settled');
-  const review = page.getByRole('region', { name: '轮末上墙与计分', exact: true });
-  await expect(review).toBeVisible();
-  await review.getByRole('button', { name: '查看你的墙面', exact: true }).click();
-  const dialog = page.getByRole('dialog', { name: '同桌的作品' });
-  const wall = dialog.locator('canvas[data-azul-motion="wall"]');
+  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toBeVisible();
+  const wall = page.locator('canvas[data-azul-motion="wall"]');
   await expect(wall).toHaveAttribute('data-painted', 'true');
   await expect.poll(async () => Number(await wall.getAttribute('data-elapsed'))).toBeGreaterThan(560);
   await page.screenshot({ path: test.info().outputPath('wall-score.png') });
   const points = packets['4_settled'].view.azul.roomData.roundResults['preview-player'];
-  await expect(dialog.locator('.az-player-board > header > strong')).toContainText(String(points.after));
-  await dialog.getByRole('button', { name: '关闭面板' }).click();
+  await expect(page.locator('[data-azul-score-player="preview-player"]')).toContainText(String(points.after));
   stream.send('4_next_round');
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
   await expect(page.locator('.az-motion-arriving')).toHaveCount(0);
@@ -90,17 +88,16 @@ test('Azul system and user reduced-motion settings bypass flight playback', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const stream = await install(page);
-  stream.send('4_move_1'); await expect(page.getByRole('dialog', { name: '阿禾的本回合' })).toBeVisible();
-  stream.send('4_move_2'); await expect(page.locator('.az-tile-recent')).toHaveCount(2);
+  stream.send('4_move_1'); await expect(page.getByRole('dialog')).toHaveCount(0);
+  stream.send('4_move_2'); await expect(page.locator('.az-source-panel')).toBeVisible();
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
   await expect(page.locator('[data-azul-motion-number]')).toHaveCount(0);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByRole('button', { name: '关闭面板', exact: true }).click();
   await page.getByRole('button', { name: '显示设置', exact: true }).click();
   await page.getByRole('checkbox', { name: '减少动效' }).check();
   await page.getByRole('button', { name: '关闭面板', exact: true }).click();
   stream.send('4_move_3', 100);
-  await expect(page.getByRole('dialog', { name: '南风的本回合' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
   await expect(page.locator('[data-azul-motion-number]')).toHaveCount(0);
 });
@@ -108,7 +105,7 @@ test('Azul system and user reduced-motion settings bypass flight playback', asyn
 test('Azul initial synchronization does not replay historical moves', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await install(page, '4_move_2');
-  await expect(page.getByRole('dialog', { name: '南风的本回合' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
 });
 
@@ -117,13 +114,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 
     await page.setViewportSize(viewport);
     await page.route('**/hm.baidu.com/**', route => route.abort());
     await install(page);
-    if (viewport.width < 768) await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
+    await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
     await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).first().click();
     await page.evaluate(() => document.fonts.ready);
     const measure = async () => {
       return page.evaluate(() => {
         const result: Record<string, { x: number; y: number; width: number; height: number }> = {};
-        for (const selector of ['.az-play-grid', '.az-player-strip', '.az-player-board', '.az-placement-summary', '.az-round-forecast', '.az-mobile-action', '.az-pattern-row']) {
+        for (const selector of ['.az-table-layout', '.az-player-strip', '.az-player-board', '.az-placement-summary', '.az-round-forecast', '.az-mobile-action', '.az-pattern-row']) {
           const node = document.querySelector<HTMLElement>(selector); if (!node || !node.getBoundingClientRect().width) continue;
           const { x, y, width, height } = node.getBoundingClientRect(); result[selector] = { x, y, width, height };
         }
@@ -161,7 +158,7 @@ test('Azul motion stays out of public pages and replay', async ({ page }) => {
 test('Azul resize and reduced motion reveal every hidden tile and cancel playback', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const stream = await install(page, '4_move_1');
-  await expect(page.getByRole('dialog', { name: '阿禾的本回合' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   stream.send('4_move_2');
   await expect(page.locator('canvas[data-azul-motion]')).toHaveAttribute('data-painted', 'true');
   await page.setViewportSize({ width: 360, height: 800 });

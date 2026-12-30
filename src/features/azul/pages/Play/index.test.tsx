@@ -42,20 +42,21 @@ describe('Azul play controls', () => {
     const topbar = container.querySelector('[data-game-mobile-topbar]') as HTMLElement;
     expect(within(topbar).getByRole('timer').textContent).toBe('00:30');
     expect(topbar.textContent).not.toContain('轮到你');
-    const dock = container.querySelector('.az-mobile-action') as HTMLElement;
+    const dock = container.querySelector('[data-game-board-actions]') as HTMLElement;
     expect(within(dock).queryByRole('heading')).toBeNull();
     expect(within(dock).getByRole('button', { name: '先选择一组花砖' })).toBeTruthy();
     input.data.roomData.currentPlayer = 'other';
     rerender(<Play {...input} />);
-    expect(within(topbar).queryByRole('timer')).toBeNull();
+    expect(within(topbar).getByRole('timer')).toBeTruthy();
   });
 
   it('returns from a central selection to the supplies and clears the unconfirmed row without sending a command', () => {
     const input = props();
     const { container } = render(<Play {...input} />);
+    fireEvent.click(screen.getByRole('button', { name: '查看中央区' }));
     fireEvent.click(screen.getByRole('button', { name: '中央区 拿黄砖' }));
     fireEvent.click(screen.getByRole('button', { name: '放入第 3 行' }));
-    const dock = within(container.querySelector('.az-mobile-action') as HTMLElement);
+    const dock = within(container.querySelector('[data-game-board-actions]') as HTMLElement);
     expect((dock.getByRole('button', { name: '确认拿砖 · 第 3 行' }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: '重选花砖' }));
     expect(screen.getByRole('region', { name: '公共花砖来源' })).toBeTruthy();

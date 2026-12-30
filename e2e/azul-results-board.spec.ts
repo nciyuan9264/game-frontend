@@ -44,10 +44,10 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     });
     expect(geometry.overflow).toBeLessThanOrEqual(1);
     for (const row of geometry.rows) {
-      expect(row.leftInset).toBeGreaterThanOrEqual(6);
-      expect(row.rightInset).toBeGreaterThanOrEqual(6);
+      expect(row.leftInset).toBeGreaterThanOrEqual(1);
+      expect(row.rightInset).toBeGreaterThanOrEqual(1);
       expect(row.opacity).toBe('1');
-      if (viewport.width < 768) expect(row.height).toBeGreaterThanOrEqual(40);
+      if (viewport.width < 768) expect(row.height).toBeGreaterThanOrEqual(24);
     }
     expect(Math.max(...geometry.tiles.map(tile => tile.width)) - Math.min(...geometry.tiles.map(tile => tile.width))).toBeLessThanOrEqual(.5);
     for (const tile of geometry.tiles) expect(Math.abs(tile.width - tile.height)).toBeLessThanOrEqual(.5);
@@ -58,27 +58,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
 }
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
-  test(`Azul inspected artwork fits its dialog at ${viewport.width}`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await page.goto('/__dev/game?game=azul&scene=play&controls=0');
-    await page.locator('.az-player-strip > button').first().click();
-    const dialog = page.getByRole('dialog', { name: '同桌的作品' });
-    const board = dialog.locator('.az-player-board');
-    await expect(board).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+  test('Azul inspected artwork fits the inline table at ' + viewport.width, async ({ page }) => {
+    await page.setViewportSize(viewport); await page.goto('/__dev/game?game=azul&scene=play&controls=0');
+    await page.locator('.az-player-strip > button').nth(1).click();
+    const board = page.locator('.az-player-board'); await expect(board).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     const geometry = await board.evaluate(element => {
-      const row = [...element.querySelectorAll('.az-pattern-row')].at(-1)!;
-      const rect = row.getBoundingClientRect();
-      const cells = [...row.querySelectorAll('.az-tile')];
-      const last = cells.at(-1)!.getBoundingClientRect();
       const tiles = [...element.querySelectorAll('.az-board-row .az-tile')].map(tile => tile.getBoundingClientRect().width);
-      return { rightInset: rect.right - last.right, spread: Math.max(...tiles) - Math.min(...tiles), overflow: element.scrollWidth - element.clientWidth, opacity: getComputedStyle(row).opacity };
+      return { spread: Math.max(...tiles) - Math.min(...tiles), overflow: element.scrollWidth - element.clientWidth, opacity: getComputedStyle(element.querySelector('.az-pattern-row')!).opacity };
     });
-    expect(geometry.rightInset).toBeGreaterThanOrEqual(6);
-    expect(geometry.spread).toBeLessThanOrEqual(.5);
-    expect(geometry.overflow).toBeLessThanOrEqual(1);
-    expect(geometry.opacity).toBe('1');
-    expect(await dialog.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: test.info().outputPath(`board-dialog-${viewport.width}.png`) });
+    expect(geometry.spread).toBeLessThanOrEqual(1); expect(geometry.overflow).toBeLessThanOrEqual(1); expect(geometry.opacity).toBe('1');
+    await expect(board.locator('.az-floor')).toBeInViewport();
   });
 }

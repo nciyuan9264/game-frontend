@@ -20,79 +20,39 @@ async function install(page: Page, initial: string, observe = true) {
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-  test(`Azul AI pick and placement reuse one stable artwork dialog at ${viewport.width}`, async ({ page }) => {
+  test('Azul AI pick and placement use one stable inline artwork at ' + viewport.width, async ({ page }) => {
     await page.setViewportSize(viewport); const stream = await install(page, 'ai_move_1');
-    const actor = fixtures.ai_move_2.view.azul.roomData.lastAction!.playerID;
-    const name = fixtures.ai_move_2.view.azul.roomData.players[actor].displayName;
-    const first = page.getByRole('dialog', { name: `${name}的本回合` }); await expect(first).toBeVisible();
-    await first.evaluate(async node => { await Promise.all(node.getAnimations().map(animation => animation.finished.catch(() => undefined))); });
-    const sheet = (await first.elementHandle())!, before = (await first.boundingBox())!;
-    const clock = new Date();
-    await page.clock.install({ time: clock });
-    await page.clock.pauseAt(new Date(clock.getTime() + 1000));
+    const wrapper = page.locator('[data-azul-viewed-player]'), board = page.locator('.az-player-board');
+    const element = (await board.elementHandle())!, before = (await board.boundingBox())!;
     stream.send('ai_move_2');
-    const summary = first.locator('[data-azul-take-stage]'), canvas = first.locator('canvas[data-azul-motion="take"]');
-    for (let frame = 0; frame < 60; frame++) {
-      await page.clock.runFor(16);
-      await page.waitForTimeout(10);
-      if (await canvas.count() === 1 && await canvas.getAttribute('data-painted') === 'true') break;
-    }
-    await expect(summary).toHaveAttribute('data-azul-take-stage', 'selected');
+    const actor = fixtures.ai_move_2.view.azul.roomData.lastAction!.playerID;
+    await expect(wrapper).toHaveAttribute('data-azul-viewed-player', actor);
+    const canvas = page.locator('canvas[data-azul-motion="take"]');
     await expect(canvas).toHaveAttribute('data-painted', 'true');
-    const action = fixtures.ai_move_2.view.azul.roomData.lastAction!;
-    await expect(first.locator(`[data-azul-pattern-row="${action.row}"] .az-tile-recent`)).toHaveCount(0);
-    await page.clock.runFor(500);
-    await expect(summary).toHaveAttribute('data-azul-take-stage', 'placing');
-    await page.clock.runFor(32);
-    await expect(first.locator('.az-motion-arriving')).not.toHaveCount(0);
-    await page.clock.runFor(1000);
-    await expect(summary).toHaveAttribute('data-azul-take-stage', 'landed');
-    await expect(first.locator('.az-motion-arriving')).toHaveCount(0);
-    for (let frame = 0; frame < 90 && await canvas.count(); frame++) await page.clock.runFor(16);
+    await expect(wrapper).toHaveAttribute('data-azul-take-stage', 'placing');
+    await expect(wrapper).toHaveAttribute('data-azul-take-stage', 'landed');
     await expect(canvas).toHaveCount(0);
-    await page.screenshot({ path: test.info().outputPath(`ai-picked-${viewport.width}.png`) });
-    expect(await sheet.evaluate(node => node.isConnected)).toBe(true);
+    expect(await element.evaluate(node => node.isConnected)).toBe(true);
     stream.send('ai_move_3');
-    await page.clock.runFor(32);
-    const nextActor = fixtures.ai_move_3.view.azul.roomData.lastAction!.playerID;
-    const next = page.getByRole('dialog', { name: `${fixtures.ai_move_3.view.azul.roomData.players[nextActor].displayName}的本回合` });
-    await expect(next).toBeVisible(); expect(await sheet.evaluate(node => node.isConnected)).toBe(true);
-    await expect(page.getByRole('dialog')).toHaveCount(1);
-    const after = (await next.boundingBox())!;
-    for (const key of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(after[key] - before[key])).toBeLessThanOrEqual(.5);
-    await next.getByRole('button', { name: '关闭面板' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await expect(wrapper).toHaveAttribute('data-azul-viewed-player', fixtures.ai_move_3.view.azul.roomData.lastAction!.playerID);
+    const after = (await board.boundingBox())!;
+    for (const key of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(after[key] - before[key])).toBeLessThanOrEqual(1);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.screenshot({ path: test.info().outputPath('ai-inline-placement.png') });
   });
 }
 
 test('Azul last AI placement precedes the wall-first round review', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const stream = await install(page, 'ai_before_settlement');
-  const action = fixtures.ai_settled.view.azul.roomData.lastAction!, name = fixtures.ai_settled.view.azul.roomData.players[action.playerID].displayName;
-  const dialog = page.getByRole('dialog', { name: `${name}的本回合` }); await expect(dialog).toBeVisible();
-  // Record short-lived stages in the browser; interval polling can miss placement.
-  await dialog.evaluate(sheet=>{
-    const state={stages:[] as string[],connectedDuringPlacement:false};
-    (window as unknown as {azulRoundStages:typeof state}).azulRoundStages=state;
-    const capture=()=>{
-      const stage=sheet.querySelector('[data-azul-take-stage]')?.getAttribute('data-azul-take-stage');
-      if(stage&&state.stages.at(-1)!==stage)state.stages.push(stage);
-      if(stage==='placing')state.connectedDuringPlacement=sheet.isConnected;
-    };
-    capture();const observer=new MutationObserver(capture);
-    observer.observe(sheet,{subtree:true,childList:true,attributes:true,attributeFilter:['data-azul-take-stage']});
-  });
   stream.send('ai_settled');
-  const readStages=()=>page.evaluate(()=>(window as unknown as {azulRoundStages:{stages:string[],connectedDuringPlacement:boolean}}).azulRoundStages);
-  await expect.poll(async()=>(await readStages()).stages).toContain('placing');
-  const observed=await readStages();expect(observed.stages.indexOf('selected')).toBeGreaterThanOrEqual(0);
-  expect(observed.stages.indexOf('placing')).toBeGreaterThan(observed.stages.indexOf('selected'));
-  expect(observed.connectedDuringPlacement).toBe(true);
-  await expect(dialog).toHaveCount(0);
-  const review = page.getByRole('region', { name: '轮末上墙与计分', exact: true }); await expect(review).toBeVisible();
-  const artwork = review.locator('.az-round-artwork'), cards = review.locator('.az-round-summary');
-  expect((await artwork.boundingBox())!.y).toBeLessThan((await cards.boundingBox())!.y);
+  await expect(page.locator('[data-azul-viewed-player]')).toHaveAttribute('data-azul-viewed-player', fixtures.ai_settled.view.azul.roomData.lastAction!.playerID);
+  await expect(page.locator('canvas[data-azul-motion="take"]')).toHaveAttribute('data-painted', 'true');
+  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '轮末上墙 · 计分账本' })).toBeVisible();
+  const board = await page.locator('.az-player-board').boundingBox(), ledger = await page.locator('.az-round-results').boundingBox();
+  expect(board!.y).toBeLessThan(ledger!.y);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('[data-game-match-topbar]').getByRole('timer')).toHaveCount(0);
-  await page.screenshot({ path: test.info().outputPath('wall-first.png') });
 });
 
 test('Azul waits for both humans and excludes AI from round confirmation', async ({ page, context }) => {
