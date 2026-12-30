@@ -31,7 +31,7 @@ export class AcquireParticles {
   private seed=17;
   private destroyed=false;
   private family:string;
-  constructor(private canvas:HTMLCanvasElement,private root:HTMLElement,private complete:(id:string)=>void) {
+  constructor(private canvas:HTMLCanvasElement,private root:HTMLElement,private complete:(id:string)=>void,private isMyTurn:()=>boolean) {
     const ctx=canvas.getContext('2d',{alpha:true});
     if(!ctx)throw new Error('Canvas unavailable');
     this.ctx=ctx;this.family=getComputedStyle(root).fontFamily;
@@ -103,7 +103,7 @@ export class AcquireParticles {
   private impact(scene:Scene) {
     scene.impacted=true;const {cue}=scene,color=cue.company?companyColors[cue.company]:GOLD;
     this.canvas.dataset.acquireMotionPhase='impact';
-    this.burst(center(scene.target),color,cue.kind==='select'?16:cue.kind==='place'?44:85);
+    if(cue.kind!=='turn')this.burst(center(scene.target),color,cue.kind==='select'?16:cue.kind==='place'?44:85);
     // Filter-only highlights preserve cells, click targets, and all outer rectangles.
     for(const [i,key] of cue.cells.slice(0,20).entries()){
       const element=this.root.querySelector<HTMLElement>(`[data-acquire-cell="${CSS.escape(key)}"]`);
@@ -133,7 +133,7 @@ export class AcquireParticles {
       const size=Math.min(32,Math.max(20,s.target.width));c.fillStyle=CREAM;c.strokeStyle=GOLD;c.lineWidth=1;c.beginPath();c.roundRect(-size/2,-size/2,size,size,4);c.fill();c.stroke();
       c.fillStyle='#263f39';c.font=`600 12px ${this.family}`;c.textAlign='center';c.textBaseline='middle';c.fillText(q.tile,0,0);c.restore();
     }
-    if(s.impacted){const t=clamp((age-q.impact)/650);c.save();c.globalAlpha=(1-t)*.65;c.strokeStyle=color;
+    if(s.impacted&&q.kind!=='turn'){const t=clamp((age-q.impact)/650);c.save();c.globalAlpha=(1-t)*.65;c.strokeStyle=color;
       for(let i=0;i<2;i++){c.beginPath();c.arc(p.x,p.y,Math.max(5,s.target.width*.4)+t*(35+i*14),0,Math.PI*2);c.stroke()}c.restore();}
     if(['found','expand','merge','settle'].includes(q.kind))s.cells.forEach((r,i)=>this.outline(r,color,Math.sin(clamp((age-150-Math.min(i*35,350))/800)*Math.PI)*.75,1));
     if(q.kind==='merge'||q.kind==='settle')s.sources.slice(0,18).forEach((r,i)=>{const t=(age-120-i*25)/800;if(t>0&&t<1)this.beam(center(r),p,t,color,35+i%3*10)});
@@ -147,7 +147,7 @@ export class AcquireParticles {
       this.number(center(s.wallet),`${q.cash>0?'+':'−'}$${Math.abs(q.cash).toLocaleString('en-US')}`,age-250,q.duration-250,q.cash>0?GOLD:'#dda397');
     }
     q.drawn.slice(0,6).forEach((key,i)=>{const r=this.tile(key);if(!r)return;const t=(age-80-i*40)/650;if(t>0&&t<1){this.beam({x:s.board.x+s.board.width/2,y:s.board.y+s.board.height},center(r),t,GOLD,35);this.outline(r,GOLD,Math.sin(t*Math.PI)*.6,2)}});
-    if(q.kind==='turn'||q.kind==='finish'){
+    if(q.kind==='finish'||q.kind==='turn'&&this.isMyTurn()){
       this.outline(s.board,GOLD,Math.sin(life*Math.PI)*.5,3);
       c.save();c.beginPath();c.rect(s.board.x,s.board.y,s.board.width,s.board.height);c.clip();
       const x=s.board.x-s.board.width*.3+s.board.width*1.6*ease(life),g=c.createLinearGradient(x-45,0,x+45,0);
