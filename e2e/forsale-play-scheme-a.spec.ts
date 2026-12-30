@@ -115,11 +115,15 @@ test('For Sale A: preview is read-only and a pending pass cannot close a newer a
   await expect(page.locator('[data-fs-wallet] b')).toHaveText('13');
 });
 
-test('For Sale A: opponent locks preserve the private selection until the owner confirms', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+test(`For Sale A ${viewport.width}x${viewport.height}: sale cards remain opaque while pending and locked`, async ({ page }, info) => {
+  await page.setViewportSize(viewport);
   const initial = frame('sellSelect'), id = initial.view.forSale.playerId, value = Math.max(...initial.view.forSale.playerData[id].properties!);
   const controller = await prepare(page, initial);
+  const before = await geometry(page);
+  const card = page.getByRole('button', { name: `选择${value}号房产`, exact: true });
   await page.getByRole('button', { name: `选择${value}号房产`, exact: true }).click({position:{x:12,y:18}});
+  await expect(card).toHaveCSS('opacity', '1');
   await expect(page.locator('[data-fs-board]').getByText('已选待售', { exact: true })).toBeVisible();
   await expect(page.locator('[data-fs-board]').getByText('本轮最高', { exact: true })).toHaveCount(0);
   expect(controller.commands).toHaveLength(0);
@@ -132,11 +136,19 @@ test('For Sale A: opponent locks preserve the private selection until the owner 
   await expect(page.getByRole('button', { name: `选择${value}号房产`, exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '锁定这张房产', exact: true }).click();
   await expect.poll(() => controller.commands.length).toBe(1); expect(controller.commands[0].type).toBe('game_lock_sale');
+  await expect(card).toBeDisabled();
+  await expect(card).toHaveCSS('opacity', '1');
   const locked = structuredClone(concurrent); locked.seq++; locked.view.forSale.playerData[id].locked = true; locked.view.forSale.playerData[id].lockedProperty = value; locked.view.forSale.roomData.lockedCount = 2;
   controller.send(locked);
   await expect(page.getByRole('button', { name: `选择${value}号房产`, exact: true })).toBeDisabled();
+  await expect(card).toHaveCSS('opacity', '1');
+  await expect(card).toHaveCSS('background-color', 'rgb(251, 245, 230)');
   await expect(page.getByText(`你已锁定 ${value} 号房产`, { exact: true })).toBeVisible();
+  const after = await geometry(page);
+  for (const region of ['board', 'detail', 'primary'] as const) for (const key of ['x', 'y', 'width', 'height'] as const) expect(Math.abs(after[region][key] - before[region][key])).toBeLessThanOrEqual(1);
+  await page.screenshot({ path: info.outputPath('opaque-locked-sale.png') });
 });
+}
 
 test('For Sale A: the final authoritative lock reveals real cheques without changing coins', async ({ page }, info) => {
   await page.setViewportSize({ width: 390, height: 844 }); await page.emulateMedia({ reducedMotion: 'no-preference' });

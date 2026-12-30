@@ -156,6 +156,7 @@
 .feltStitch { position:absolute; inset:8px; border:1px dashed #dfd3a536; border-radius:9px; pointer-events:none; }
 .tableBrand { position:absolute; top:12px; left:0; right:0; text-align:center; font-size:9px; letter-spacing:1.5px; color:#cfdbc1; pointer-events:none; }
 .paperCard.paperCard { position:absolute; left:0; top:0; display:flex; flex-direction:column; padding:6px; border:1px solid #c7bb99; border-radius:8px; background:#fbf5e6; color:#35594a; box-shadow:0 6px 10px #0a241e55; transform-origin:50% 85%; transition:transform .32s cubic-bezier(.22,.8,.3,1),box-shadow .22s,border-color .22s; }
+.paperCard.paperCard:disabled { opacity:1; cursor:default; -webkit-text-fill-color:currentColor; }
 .paperCard > header { display:flex; align-items:center; justify-content:space-between; flex:none; height:28px; }
 .paperCard > header > b { font:700 26px/28px Georgia,serif; }
 .paperCard > header > svg { color:#a3926b; }
