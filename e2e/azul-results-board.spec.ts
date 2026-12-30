@@ -62,6 +62,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport); await page.goto('/__dev/game?game=azul&scene=play&controls=0');
     await page.locator('.az-player-strip > button').nth(1).click();
     const board = page.locator('.az-player-board'); await expect(board).toBeVisible();
+    await expect(page.locator('[data-azul-artwork-transition="running"]')).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     const geometry = await board.evaluate(element => {
       const tiles = [...element.querySelectorAll('.az-board-row .az-tile')].map(tile => tile.getBoundingClientRect().width);

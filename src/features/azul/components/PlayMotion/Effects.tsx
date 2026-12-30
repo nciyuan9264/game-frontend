@@ -12,9 +12,9 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, width: num
   ctx.arcTo(x + width, y + height, x, y + height, r); ctx.arcTo(x, y + height, x, y, r); ctx.arcTo(x, y, x + width, y, r); ctx.closePath();
 }
 
-export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeStage }: { scene?: Scene; rootRef: RefObject<HTMLDivElement>; enabled: boolean; onDone: (id: number) => void; onScore: (id: number, value: number) => void; onTakeStage: (id: number, phase: TakePhase) => void }) {
+export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false, onDone, onScore, onTakeStage }: { scene?: Scene; rootRef: RefObject<HTMLDivElement>; enabled: boolean; waitingForArtwork?: boolean; onDone: (id: number) => void; onScore: (id: number, value: number) => void; onTakeStage: (id: number, phase: TakePhase) => void }) {
   useEffect(() => {
-    if (!scene || !enabled) return;
+    if (!scene || !enabled || waitingForArtwork) return;
     let raf = 0, disposed = false, canvas: HTMLCanvasElement | undefined;
     const hidden = new Set<HTMLElement>(), animations: Animation[] = [];
     const reveal = () => hidden.forEach(node => node.classList.remove('az-motion-arriving'));
@@ -160,7 +160,8 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
           ctx.restore();
         });
         for (const label of plan.labels) {
-          const age = (t - label.delay) / 750; if (age < 0 || age > 1) continue;
+          const lifetime = scene.kind === 'take' ? Math.max(1, Math.min(750, plan.duration - label.delay)) : 750;
+          const age = (t - label.delay) / lifetime; if (age < 0 || age > 1) continue;
           const p = point(label.anchor, cache), numeric = /^[+−-]\d/.test(label.text);
           ctx.save(); ctx.globalAlpha = clamp(age / .12) * clamp((1 - age) / .22);
           ctx.font = `600 ${numeric ? 27 : 14}px "Noto Sans SC Variable", "PingFang SC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -181,6 +182,6 @@ export function PlayEffects({ scene, rootRef, enabled, onDone, onScore, onTakeSt
     const cancel = () => finish();
     document.addEventListener('visibilitychange', cancel); window.addEventListener('resize', cancel);
     return () => { stop(); document.removeEventListener('visibilitychange', cancel); window.removeEventListener('resize', cancel); };
-  }, [scene, enabled, rootRef, onDone, onScore, onTakeStage]);
+  }, [scene, enabled, waitingForArtwork, rootRef, onDone, onScore, onTakeStage]);
   return null;
 }

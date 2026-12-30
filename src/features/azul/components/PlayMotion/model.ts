@@ -7,7 +7,7 @@ export const WALL_PLAYBACK_RATE = .55;
 export const WALL_ROW_INTERVAL = 900;
 export const AI_SELECT_WAIT = 1000;
 export const AI_PICK_HOLD = 2000;
-export const AI_LANDING_HOLD = 1000;
+export const TURN_LANDING_HOLD = 1000;
 export const scenePlaybackRate = (scene: Scene) => scene.kind === 'take' ? PLAYBACK_RATE : WALL_PLAYBACK_RATE;
 
 export interface Point { x: number; y: number; size: number }
@@ -179,5 +179,8 @@ export function buildPlan(scene: Scene, root: HTMLElement, mobile: boolean): Pla
   }
   for (const label of plan.labels) plan.duration = Math.max(plan.duration, label.delay + 750);
   for (const spark of plan.sparks) plan.duration = Math.max(plan.duration, spark.delay + 560);
+  if (scene.kind === 'take' && scene.landingHold != null) {
+    plan.duration = Math.max(0, ...plan.flights.map(flight => flight.delay + flight.duration)) + scene.landingHold;
+  }
   return plan;
 }

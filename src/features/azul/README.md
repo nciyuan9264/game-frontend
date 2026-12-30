@@ -87,10 +87,15 @@ Existing observer, motion and round-flow checks now assert inline artwork instea
 
 Factory cards keep their nine-slot dimensions and source positions as offers are depleted. Floor costs are printed within each compact floor cell; occupied cells retain a small cost label. Eligibility and selection tint ceramic cells, with neutral row and floor surfaces. RoundReview reuses the previous avatar, score totals and expandable move-table presentation, with the viewed artwork supplied inline. Player tabs, source picking and the original single bottom action are retained.
 
-Player changes fade in over 360ms on the existing artwork node, without moving
-the board or opening a dialog. AI playback waits 1s before marking the source,
+Player changes slide the previous artwork left and new contents in from the
+right over 360ms. The existing paper frame stays mounted, opaque and stationary.
+The outgoing snapshot has no live selectors, accessible controls or flight
+anchors, and temporary player changes during confirmation coalesce before paint.
+AI playback waits 1s before marking the source,
 holds that selection for 2s, then flies the tiles and holds the landed board for
-at least 1s before following the next player. The active player strip follows
+1s before following the next player. Human placements use the same 1s landed
+hold. Flights start after the target artwork finishes sliding into view, so
+their anchors remain visible. The active player strip follows
 the actor during this presentation; input waits for the preceding flight to end.
 Consecutive confirmed actions play in order against their own public snapshots,
 and the backend v3 six-second decision delay leaves time for this sequence.
@@ -102,3 +107,8 @@ humans can confirm early; a partial confirmation never resets the timer. Only
 the authoritative next-round packet advances the frontend. Artwork inspection
 preserves expanded ledger cards. Reduced motion, reconnect and hidden pages
 continue to show the authoritative state immediately.
+
+Draft countdowns and controls wait for the preceding placement, its 1s hold and
+the artwork slide to finish. Displayed time remains the server's actual remaining
+time. A newly completed game plays its final take and wall scoring, holds the
+finished artwork for 2s, then opens the existing final results page.

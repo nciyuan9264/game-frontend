@@ -1,0 +1,3142 @@
+{
+  "final_before": {
+    "matchID": "preview-azul-r1",
+    "roomID": "PREVIEW-AZUL",
+    "schemaVersion": 2,
+    "seq": 84,
+    "type": "ROOM_SYNC",
+    "view": {
+      "azul": {
+        "matchID": "preview-azul-r1",
+        "ownerID": "preview-player",
+        "playerData": {
+          "ai_001": {
+            "score": 35,
+            "lines": [
+              {
+                "color": 3,
+                "count": 1
+              },
+              {
+                "color": 1,
+                "count": 2
+              },
+              {
+                "color": 4,
+                "count": 3
+              },
+              {
+                "color": 0,
+                "count": 2
+              },
+              {
+                "color": 1,
+                "count": 2
+              }
+            ],
+            "wall": [
+              [
+                true,
+                true,
+                true,
+                false,
+                true
+              ],
+              [
+                true,
+                true,
+                false,
+                true,
+                true
+              ],
+              [
+                true,
+                false,
+                false,
+                false,
+                true
+              ],
+              [
+                true,
+                true,
+                false,
+                false,
+                true
+              ],
+              [
+                false,
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "floor": []
+          },
+          "ai_002": {
+            "score": 31,
+            "lines": [
+              {
+                "color": 1,
+                "count": 1
+              },
+              {
+                "color": 0,
+                "count": 1
+              },
+              {
+                "color": 2,
+                "count": 3
+              },
+              {
+                "color": 2,
+                "count": 1
+              },
+              {
+                "color": 4,
+                "count": 5
+              }
+            ],
+            "wall": [
+              [
+                false,
+                false,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                false,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                false,
+                true,
+                true,
+                false
+              ],
+              [
+                false,
+                false,
+                false,
+                true,
+                false
+              ],
+              [
+                false,
+                false,
+                false,
+                false,
+                true
+              ]
+            ],
+            "floor": []
+          },
+          "ai_003": {
+            "score": 24,
+            "lines": [
+              {
+                "color": 2,
+                "count": 1
+              },
+              {
+                "color": 4,
+                "count": 2
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": 1,
+                "count": 3
+              },
+              {
+                "color": -1,
+                "count": 0
+              }
+            ],
+            "wall": [
+              [
+                true,
+                true,
+                false,
+                true,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                false,
+                false,
+                true,
+                false
+              ],
+              [
+                false,
+                true,
+                false,
+                false,
+                false
+              ],
+              [
+                false,
+                false,
+                true,
+                true,
+                true
+              ]
+            ],
+            "floor": []
+          },
+          "preview-player": {
+            "score": 39,
+            "lines": [
+              {
+                "color": 4,
+                "count": 1
+              },
+              {
+                "color": 4,
+                "count": 2
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": 0,
+                "count": 5
+              }
+            ],
+            "wall": [
+              [
+                false,
+                true,
+                true,
+                true,
+                false
+              ],
+              [
+                false,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                false,
+                false,
+                false,
+                true
+              ],
+              [
+                false,
+                true,
+                false,
+                true,
+                false
+              ]
+            ],
+            "floor": [
+              5
+            ]
+          }
+        },
+        "playerId": "preview-player",
+        "result": null,
+        "roomData": {
+          "activityLog": [
+            {
+              "id": 1,
+              "round": 1,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 3,
+              "color": 1,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 2,
+              "round": 1,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 5,
+              "color": 3,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 3,
+              "round": 1,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 1,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 4,
+              "round": 1,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 5,
+              "round": 1,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 8,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 6,
+              "round": 1,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 0,
+              "color": 0,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 7,
+              "round": 1,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 8,
+              "round": 1,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 7,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 9,
+              "round": 1,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": true,
+              "automatic": false
+            },
+            {
+              "id": 10,
+              "round": 1,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 2,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 11,
+              "round": 1,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 12,
+              "round": 1,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 4,
+              "count": 9,
+              "placed": 5,
+              "overflow": 4,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 13,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 7,
+              "color": 2,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 14,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 0,
+              "color": 4,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 15,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 16,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 17,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 1,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 18,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 3,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 19,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 2,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 20,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": true,
+              "automatic": true
+            },
+            {
+              "id": 21,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 22,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 23,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 5,
+              "color": 1,
+              "row": 2,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 24,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 25,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 8,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 26,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 27,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 4,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 28,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 3,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 29,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 1,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 30,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 3,
+              "color": 0,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 31,
+              "round": 3,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 7,
+              "color": 0,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 32,
+              "round": 3,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 33,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 0,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 34,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 0,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 35,
+              "round": 3,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 8,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 36,
+              "round": 3,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 2,
+              "color": 1,
+              "row": 2,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 37,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 5,
+              "color": 3,
+              "row": 3,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 38,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": true,
+              "automatic": false
+            },
+            {
+              "id": 39,
+              "round": 3,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 40,
+              "round": 3,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 3,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 41,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 4,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 42,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 4,
+              "count": 9,
+              "placed": 5,
+              "overflow": 4,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 43,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 3,
+              "color": 0,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 44,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 0,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 45,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 1,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 46,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 2,
+              "color": 1,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 47,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 4,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 48,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": true,
+              "automatic": true
+            },
+            {
+              "id": 49,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 50,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 51,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 6,
+              "color": 4,
+              "row": 2,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 52,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 5,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 53,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 3,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 54,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 4,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 55,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 8,
+              "color": 4,
+              "row": 2,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 56,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 2,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 57,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 1,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 58,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 7,
+              "color": 0,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 59,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 60,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 4,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 61,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 2,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 62,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 3,
+              "color": 4,
+              "row": 4,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 63,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 0,
+              "color": 4,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 64,
+              "round": 5,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 1,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 65,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 5,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 66,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 67,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 68,
+              "round": 5,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": true,
+              "automatic": false
+            },
+            {
+              "id": 69,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 8,
+              "color": 4,
+              "row": 2,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 70,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 71,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 3,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 72,
+              "round": 5,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 73,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 7,
+              "color": 0,
+              "row": 3,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 74,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 3,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            }
+          ],
+          "bagCount": 6,
+          "center": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "currentPlayer": "ai_003",
+          "factories": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "firstAvailable": false,
+          "gameStatus": "drafting",
+          "lastAction": {
+            "id": 74,
+            "round": 5,
+            "playerID": "ai_002",
+            "kind": "take",
+            "source": -1,
+            "color": 2,
+            "row": 3,
+            "count": 1,
+            "placed": 1,
+            "overflow": 0,
+            "first": false,
+            "automatic": true
+          },
+          "legalMoves": [],
+          "nextStarter": "preview-player",
+          "playerOrder": [
+            "preview-player",
+            "ai_001",
+            "ai_002",
+            "ai_003"
+          ],
+          "players": {
+            "ai_001": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "诺拉",
+              "online": true,
+              "playerID": "ai_001",
+              "ready": true,
+              "seatIndex": 1,
+              "userID": ""
+            },
+            "ai_002": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "南风",
+              "online": true,
+              "playerID": "ai_002",
+              "ready": true,
+              "seatIndex": 2,
+              "userID": ""
+            },
+            "ai_003": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "阿禾",
+              "online": true,
+              "playerID": "ai_003",
+              "ready": true,
+              "seatIndex": 3,
+              "userID": ""
+            },
+            "preview-player": {
+              "ai": false,
+              "avatar": "",
+              "displayName": "你",
+              "online": true,
+              "playerID": "preview-player",
+              "ready": true,
+              "seatIndex": 0,
+              "userID": "preview-player"
+            }
+          },
+          "round": 5,
+          "roundPreview": {
+            "ai_001": {
+              "before": 35,
+              "gain": 20,
+              "penalty": 0,
+              "after": 59,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 3,
+                  "color": 3,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 1,
+                  "col": 2,
+                  "color": 1,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 2,
+                  "col": 1,
+                  "color": 4,
+                  "points": 6,
+                  "horizontal": 2,
+                  "vertical": 4
+                }
+              ],
+              "bonus": {
+                "rows": 2,
+                "columns": 0,
+                "colors": 0,
+                "total": 4
+              }
+            },
+            "ai_002": {
+              "before": 31,
+              "gain": 17,
+              "penalty": 0,
+              "after": 55,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 1,
+                  "color": 1,
+                  "points": 4,
+                  "horizontal": 4,
+                  "vertical": 1
+                },
+                {
+                  "row": 2,
+                  "col": 4,
+                  "color": 2,
+                  "points": 6,
+                  "horizontal": 3,
+                  "vertical": 3
+                },
+                {
+                  "row": 4,
+                  "col": 3,
+                  "color": 4,
+                  "points": 7,
+                  "horizontal": 2,
+                  "vertical": 5
+                }
+              ],
+              "bonus": {
+                "rows": 0,
+                "columns": 1,
+                "colors": 0,
+                "total": 7
+              }
+            },
+            "ai_003": {
+              "before": 24,
+              "gain": 14,
+              "penalty": 0,
+              "after": 42,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 2,
+                  "color": 2,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 1,
+                  "col": 0,
+                  "color": 4,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                }
+              ],
+              "bonus": {
+                "rows": 2,
+                "columns": 0,
+                "colors": 0,
+                "total": 4
+              }
+            },
+            "preview-player": {
+              "before": 39,
+              "gain": 20,
+              "penalty": 1,
+              "after": 77,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 4,
+                  "color": 4,
+                  "points": 8,
+                  "horizontal": 4,
+                  "vertical": 4
+                },
+                {
+                  "row": 1,
+                  "col": 0,
+                  "color": 4,
+                  "points": 5,
+                  "horizontal": 5,
+                  "vertical": 1
+                },
+                {
+                  "row": 4,
+                  "col": 4,
+                  "color": 0,
+                  "points": 7,
+                  "horizontal": 2,
+                  "vertical": 5
+                }
+              ],
+              "bonus": {
+                "rows": 1,
+                "columns": 1,
+                "colors": 1,
+                "total": 19
+              }
+            }
+          },
+          "roundResults": {},
+          "transitionDeadline": null,
+          "turnDeadline": null,
+          "turnNumber": 75,
+          "turnTimeoutMs": 60000
+        },
+        "roomID": "PREVIEW-AZUL",
+        "seq": 84,
+        "type": "ROOM_SYNC",
+        "visibility": "public"
+      }
+    }
+  },
+  "final_end": {
+    "matchID": "preview-azul-r1",
+    "roomID": "PREVIEW-AZUL",
+    "schemaVersion": 2,
+    "seq": 85,
+    "type": "ROOM_SYNC",
+    "view": {
+      "azul": {
+        "matchID": "preview-azul-r1",
+        "ownerID": "preview-player",
+        "playerData": {
+          "ai_001": {
+            "score": 59,
+            "lines": [
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": 0,
+                "count": 2
+              },
+              {
+                "color": 1,
+                "count": 2
+              }
+            ],
+            "wall": [
+              [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                false,
+                false,
+                true
+              ],
+              [
+                true,
+                true,
+                false,
+                false,
+                true
+              ],
+              [
+                false,
+                false,
+                false,
+                false,
+                false
+              ]
+            ],
+            "floor": []
+          },
+          "ai_002": {
+            "score": 55,
+            "lines": [
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": 0,
+                "count": 1
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": 2,
+                "count": 1
+              },
+              {
+                "color": -1,
+                "count": 0
+              }
+            ],
+            "wall": [
+              [
+                false,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                false,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                false,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                false,
+                false,
+                true,
+                false
+              ],
+              [
+                false,
+                false,
+                false,
+                true,
+                true
+              ]
+            ],
+            "floor": []
+          },
+          "ai_003": {
+            "score": 47,
+            "lines": [
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": 1,
+                "count": 3
+              },
+              {
+                "color": -1,
+                "count": 0
+              }
+            ],
+            "wall": [
+              [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                false,
+                false,
+                true,
+                false
+              ],
+              [
+                false,
+                true,
+                false,
+                false,
+                false
+              ],
+              [
+                false,
+                false,
+                true,
+                true,
+                true
+              ]
+            ],
+            "floor": []
+          },
+          "preview-player": {
+            "score": 77,
+            "lines": [
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              },
+              {
+                "color": -1,
+                "count": 0
+              }
+            ],
+            "wall": [
+              [
+                false,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                false,
+                true,
+                true,
+                true,
+                true
+              ],
+              [
+                true,
+                false,
+                false,
+                false,
+                true
+              ],
+              [
+                false,
+                true,
+                false,
+                true,
+                true
+              ]
+            ],
+            "floor": []
+          }
+        },
+        "playerId": "preview-player",
+        "result": {
+          "winnerIDs": [
+            "preview-player"
+          ],
+          "scores": {
+            "ai_001": 59,
+            "ai_002": 55,
+            "ai_003": 47,
+            "preview-player": 77
+          },
+          "ranks": {
+            "ai_001": 2,
+            "ai_002": 3,
+            "ai_003": 4,
+            "preview-player": 1
+          },
+          "rounds": 5,
+          "reason": "completed_row"
+        },
+        "roomData": {
+          "activityLog": [
+            {
+              "id": 1,
+              "round": 1,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 3,
+              "color": 1,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 2,
+              "round": 1,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 5,
+              "color": 3,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 3,
+              "round": 1,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 1,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 4,
+              "round": 1,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 5,
+              "round": 1,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 8,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 6,
+              "round": 1,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 0,
+              "color": 0,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 7,
+              "round": 1,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 8,
+              "round": 1,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 7,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 9,
+              "round": 1,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": true,
+              "automatic": false
+            },
+            {
+              "id": 10,
+              "round": 1,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 2,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 11,
+              "round": 1,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 12,
+              "round": 1,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 4,
+              "count": 9,
+              "placed": 5,
+              "overflow": 4,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 13,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 7,
+              "color": 2,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 14,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 0,
+              "color": 4,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 15,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 16,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 17,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 1,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 18,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 3,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 19,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 2,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 20,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": true,
+              "automatic": true
+            },
+            {
+              "id": 21,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 22,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 23,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 5,
+              "color": 1,
+              "row": 2,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 24,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 25,
+              "round": 2,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 8,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 26,
+              "round": 2,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 27,
+              "round": 2,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 4,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 28,
+              "round": 2,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 3,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 29,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 1,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 30,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 3,
+              "color": 0,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 31,
+              "round": 3,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 7,
+              "color": 0,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 32,
+              "round": 3,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 33,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 0,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 34,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 0,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 35,
+              "round": 3,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 8,
+              "color": 3,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 36,
+              "round": 3,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 2,
+              "color": 1,
+              "row": 2,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 37,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 5,
+              "color": 3,
+              "row": 3,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 38,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": true,
+              "automatic": false
+            },
+            {
+              "id": 39,
+              "round": 3,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 40,
+              "round": 3,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 3,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 41,
+              "round": 3,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 4,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 42,
+              "round": 3,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 4,
+              "count": 9,
+              "placed": 5,
+              "overflow": 4,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 43,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 3,
+              "color": 0,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 44,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 0,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 45,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 1,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 46,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 2,
+              "color": 1,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 47,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 4,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 48,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": true,
+              "automatic": true
+            },
+            {
+              "id": 49,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 50,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 51,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 6,
+              "color": 4,
+              "row": 2,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 52,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 5,
+              "color": 2,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 53,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 3,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 54,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 4,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 55,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 8,
+              "color": 4,
+              "row": 2,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 56,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 2,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 57,
+              "round": 4,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 1,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 58,
+              "round": 4,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 7,
+              "color": 0,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 59,
+              "round": 4,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 3,
+              "count": 4,
+              "placed": 4,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 60,
+              "round": 4,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 4,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 61,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 2,
+              "color": 1,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 62,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 3,
+              "color": 4,
+              "row": 4,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 63,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 0,
+              "color": 4,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 64,
+              "round": 5,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": 1,
+              "color": 4,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 65,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 5,
+              "color": 3,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 66,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": 4,
+              "color": 1,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 67,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": 6,
+              "color": 2,
+              "row": 0,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 68,
+              "round": 5,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 0,
+              "row": 4,
+              "count": 5,
+              "placed": 5,
+              "overflow": 0,
+              "first": true,
+              "automatic": false
+            },
+            {
+              "id": 69,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 8,
+              "color": 4,
+              "row": 2,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 70,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 2,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 71,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 1,
+              "row": 3,
+              "count": 3,
+              "placed": 3,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 72,
+              "round": 5,
+              "playerID": "preview-player",
+              "kind": "take",
+              "source": -1,
+              "color": 4,
+              "row": 1,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": false
+            },
+            {
+              "id": 73,
+              "round": 5,
+              "playerID": "ai_001",
+              "kind": "take",
+              "source": 7,
+              "color": 0,
+              "row": 3,
+              "count": 2,
+              "placed": 2,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 74,
+              "round": 5,
+              "playerID": "ai_002",
+              "kind": "take",
+              "source": -1,
+              "color": 2,
+              "row": 3,
+              "count": 1,
+              "placed": 1,
+              "overflow": 0,
+              "first": false,
+              "automatic": true
+            },
+            {
+              "id": 75,
+              "round": 5,
+              "playerID": "ai_003",
+              "kind": "take",
+              "source": -1,
+              "color": 3,
+              "row": 2,
+              "count": 8,
+              "placed": 3,
+              "overflow": 5,
+              "first": false,
+              "automatic": true
+            }
+          ],
+          "bagCount": 6,
+          "center": [],
+          "currentPlayer": "",
+          "factories": [
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            [],
+            []
+          ],
+          "firstAvailable": false,
+          "gameStatus": "end",
+          "lastAction": {
+            "id": 75,
+            "round": 5,
+            "playerID": "ai_003",
+            "kind": "take",
+            "source": -1,
+            "color": 3,
+            "row": 2,
+            "count": 8,
+            "placed": 3,
+            "overflow": 5,
+            "first": false,
+            "automatic": true
+          },
+          "legalMoves": [],
+          "nextStarter": "preview-player",
+          "playerOrder": [
+            "preview-player",
+            "ai_001",
+            "ai_002",
+            "ai_003"
+          ],
+          "players": {
+            "ai_001": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "诺拉",
+              "online": true,
+              "playerID": "ai_001",
+              "ready": true,
+              "seatIndex": 1,
+              "userID": ""
+            },
+            "ai_002": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "南风",
+              "online": true,
+              "playerID": "ai_002",
+              "ready": true,
+              "seatIndex": 2,
+              "userID": ""
+            },
+            "ai_003": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "阿禾",
+              "online": true,
+              "playerID": "ai_003",
+              "ready": true,
+              "seatIndex": 3,
+              "userID": ""
+            },
+            "preview-player": {
+              "ai": false,
+              "avatar": "",
+              "displayName": "你",
+              "online": true,
+              "playerID": "preview-player",
+              "ready": true,
+              "seatIndex": 0,
+              "userID": "preview-player"
+            }
+          },
+          "round": 5,
+          "roundResults": {
+            "ai_001": {
+              "before": 35,
+              "gain": 20,
+              "penalty": 0,
+              "after": 59,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 3,
+                  "color": 3,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 1,
+                  "col": 2,
+                  "color": 1,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 2,
+                  "col": 1,
+                  "color": 4,
+                  "points": 6,
+                  "horizontal": 2,
+                  "vertical": 4
+                }
+              ],
+              "bonus": {
+                "rows": 2,
+                "columns": 0,
+                "colors": 0,
+                "total": 4
+              }
+            },
+            "ai_002": {
+              "before": 31,
+              "gain": 17,
+              "penalty": 0,
+              "after": 55,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 1,
+                  "color": 1,
+                  "points": 4,
+                  "horizontal": 4,
+                  "vertical": 1
+                },
+                {
+                  "row": 2,
+                  "col": 4,
+                  "color": 2,
+                  "points": 6,
+                  "horizontal": 3,
+                  "vertical": 3
+                },
+                {
+                  "row": 4,
+                  "col": 3,
+                  "color": 4,
+                  "points": 7,
+                  "horizontal": 2,
+                  "vertical": 5
+                }
+              ],
+              "bonus": {
+                "rows": 0,
+                "columns": 1,
+                "colors": 0,
+                "total": 7
+              }
+            },
+            "ai_003": {
+              "before": 24,
+              "gain": 17,
+              "penalty": 8,
+              "after": 47,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 2,
+                  "color": 2,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 1,
+                  "col": 0,
+                  "color": 4,
+                  "points": 7,
+                  "horizontal": 5,
+                  "vertical": 2
+                },
+                {
+                  "row": 2,
+                  "col": 0,
+                  "color": 3,
+                  "points": 3,
+                  "horizontal": 1,
+                  "vertical": 3
+                }
+              ],
+              "bonus": {
+                "rows": 2,
+                "columns": 0,
+                "colors": 1,
+                "total": 14
+              }
+            },
+            "preview-player": {
+              "before": 39,
+              "gain": 20,
+              "penalty": 1,
+              "after": 77,
+              "moves": [
+                {
+                  "row": 0,
+                  "col": 4,
+                  "color": 4,
+                  "points": 8,
+                  "horizontal": 4,
+                  "vertical": 4
+                },
+                {
+                  "row": 1,
+                  "col": 0,
+                  "color": 4,
+                  "points": 5,
+                  "horizontal": 5,
+                  "vertical": 1
+                },
+                {
+                  "row": 4,
+                  "col": 4,
+                  "color": 0,
+                  "points": 7,
+                  "horizontal": 2,
+                  "vertical": 5
+                }
+              ],
+              "bonus": {
+                "rows": 1,
+                "columns": 1,
+                "colors": 1,
+                "total": 19
+              }
+            }
+          },
+          "transitionDeadline": null,
+          "turnDeadline": null,
+          "turnNumber": 76,
+          "turnTimeoutMs": 60000
+        },
+        "roomID": "PREVIEW-AZUL",
+        "seq": 85,
+        "type": "ROOM_SYNC",
+        "visibility": "public"
+      }
+    }
+  }
+}

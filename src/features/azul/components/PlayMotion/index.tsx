@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import type { AzulWallMove } from '@/api/generated/game-platform';
 import type { GameSnapshot } from '../../model/session';
-import { PLAYBACK_RATE, WALL_PLAYBACK_RATE, AI_SELECT_WAIT, AI_PICK_HOLD, AI_LANDING_HOLD, beforeWallBoard, captureGeometry, visiblePoint, boardSelector, type Point, type Scene } from './model';
+import { PLAYBACK_RATE, WALL_PLAYBACK_RATE, AI_SELECT_WAIT, AI_PICK_HOLD, TURN_LANDING_HOLD, beforeWallBoard, captureGeometry, visiblePoint, boardSelector, type Point, type Scene } from './model';
 
 interface ScoreFrame { sceneID: number; playerID: string; value: number }
 export type TakePhase = 'preparing' | 'selected' | 'placing' | 'landed';
-const aiTiming = { selectDelay: AI_SELECT_WAIT * PLAYBACK_RATE, pickDelay: (AI_SELECT_WAIT + AI_PICK_HOLD) * PLAYBACK_RATE, landingHold: AI_LANDING_HOLD * PLAYBACK_RATE };
+const humanTiming = { landingHold: TURN_LANDING_HOLD * PLAYBACK_RATE };
+const aiTiming = { ...humanTiming, selectDelay: AI_SELECT_WAIT * PLAYBACK_RATE, pickDelay: (AI_SELECT_WAIT + AI_PICK_HOLD) * PLAYBACK_RATE };
 export const PlayMotionContext = createContext<{ enabled: boolean; roundKey: string; roundScene?: Scene; scoreFrame?: ScoreFrame; scene?: Scene; takePhase?: TakePhase; showBoard?: (playerID: string) => void } | undefined>(undefined);
 export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: boolean, rootRef: RefObject<HTMLDivElement>, observing = true) {
   const [systemReduced, setSystemReduced] = useState(() => typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -43,10 +44,10 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
       const round: Scene = { id: ++nextID.current, kind: 'round', before, after: data, geometry: new Map(geometry.current) };
       const action = data.roomData.lastAction, board = action && before.playerData[action.playerID];
       const ai = action && data.roomData.players[action.playerID]?.ai;
-      if (observing && ai && board && action.id === (before.roomData.lastAction?.id ?? 0) + 1) {
+      if (action && board && (observing || action.playerID === data.playerId) && action.id === (before.roomData.lastAction?.id ?? 0) + 1) {
         pendingRound.current = round;
         setRoundScene(undefined);
-        playTake({ id: ++nextID.current, kind: 'take', before, after: data, action, geometry: new Map(geometry.current), ...aiTiming, roundEnding: true, visualBoard: beforeWallBoard(board, action) });
+        playTake({ id: ++nextID.current, kind: 'take', before, after: data, action, geometry: new Map(geometry.current), ...(ai ? aiTiming : humanTiming), roundEnding: true, visualBoard: beforeWallBoard(board, action) });
       } else if (activeScene.current?.kind === 'take') pendingRound.current = round;
       else { setRoundScene(round); beginScene(round); }
       setScoreFrame(undefined);
@@ -55,7 +56,7 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
       const fresh = action && action.round === data.roomData.round && action.id !== old?.id && action.id === (old?.id ?? 0) + 1;
       if (fresh && data.roomData.gameStatus === 'drafting') {
         const ai = data.roomData.players[action.playerID]?.ai;
-        playTake({ id: ++nextID.current, kind: 'take', before, after: data, action, origin: origin.current, geometry: new Map(geometry.current), ...(ai ? aiTiming : {}) });
+        playTake({ id: ++nextID.current, kind: 'take', before, after: data, action, origin: origin.current, geometry: new Map(geometry.current), ...(ai ? aiTiming : humanTiming) });
         origin.current = undefined;
       }
     }
@@ -84,7 +85,7 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
   const setTakeStage = useCallback((id: number, phase: TakePhase) => { if (id === activeScene.current?.id) setTakePhase(current => current === phase ? current : phase); }, []);
   const setVisualScore = useCallback((id: number, value: number) => setScoreFrame(current => current?.sceneID === id && current.value !== value ? { ...current, value } : current), []);
   const showBoard = useCallback((playerID: string) => {
-    if (!enabled || !roundScene || data.roomData.gameStatus !== 'round_result') return;
+    if (!enabled || !roundScene || !['round_result', 'end'].includes(data.roomData.gameStatus)) return;
     const key = `${data.matchID}:${data.roomData.round}:${playerID}`;
     if (playedBoards.current.has(key)) return;
     playedBoards.current.add(key);

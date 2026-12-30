@@ -20,7 +20,8 @@ import { Tile } from '../../components/Artwork';
 import { PlayMotionContext, usePlayMotion } from '../../components/PlayMotion';
 import { PlayEffects } from '../../components/PlayMotion/Effects';
 import { PLAYBACK_RATE } from '../../components/PlayMotion/model';
-import { useArtworkTransition } from '../../hooks/useArtworkTransition';
+import { ArtworkTransition } from '../../components/ArtworkTransition';
+import { useFinalEntrance } from '../../hooks/useFinalEntrance';
 import type { AzulSession } from '../../hooks/useAzulSession';
 import { playerName, type GameSnapshot } from '../../model/session';
 import { colorNames, sourceName } from '../../model/types';
@@ -51,7 +52,6 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const [reduced, setReduced] = useState(() => localStorage.getItem('azul-reduced') === '1');
   const [autoObserve, setAutoObserve] = useState(() => localStorage.getItem(observePreferenceKey) !== '0');
   const motionRootRef = useRef<HTMLDivElement>(null);
-  const artworkRef = useRef<HTMLDivElement>(null);
   const d = data.roomData;
   const enabled = session.connection.status === 'connected' && !session.pending;
   const motion = usePlayMotion(data, session.connection.status === 'connected', reduced, motionRootRef,
@@ -60,12 +60,14 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const pendingEnd = d.gameStatus === 'end' && lastStatus.current === 'drafting' && motion.enabled;
   useLayoutEffect(() => { lastStatus.current = d.gameStatus; }, [d.gameStatus]);
   const motionActor = motion.scene?.kind === 'take' ? motion.scene.action?.playerID : undefined;
-  const myTurn = enabled && d.gameStatus === 'drafting' && d.currentPlayer === data.playerId && !motionActor;
   const followedPlayer = autoObserve ? motionActor ?? (d.gameStatus === 'drafting' ? d.currentPlayer : data.playerId) : data.playerId;
   const requestedPlayer = manualPlayer ?? followedPlayer;
   const viewedPlayer = data.playerData[requestedPlayer] ? requestedPlayer : data.playerId;
+  const [presentedPlayer, setPresentedPlayer] = useState<string | undefined>(viewedPlayer);
+  const switchingPlayer = presentedPlayer !== viewedPlayer;
+  const myTurn = enabled && d.gameStatus === 'drafting' && d.currentPlayer === data.playerId && !motionActor && !switchingPlayer;
+  const finalReady = useFinalEntrance(d.gameStatus === 'end', motion.enabled, !!motion.scene);
   const ownBoard = viewedPlayer === data.playerId;
-  useArtworkTransition(artworkRef, viewedPlayer, motion.enabled);
   const options = d.legalMoves.filter(move => selection && move.source === selection.source && move.color === selection.color);
   const preview = options.find(move => move.row === row);
   const observedAction = motionActor === viewedPlayer ? motion.scene?.action
@@ -121,7 +123,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     return () => window.removeEventListener('keydown', handle);
   }, [myTurn, ownBoard, panel, selection, options, preview, session, motion.captureOrigin]);
 
-  if (d.gameStatus === 'end' && !review && !pendingEnd && !motion.scene) {
+  if (d.gameStatus === 'end' && !review && !pendingEnd && !motion.scene && finalReady) {
     return <Results data={data} enabled={enabled} rematchPending={startNextMatchPending} onExit={onLeave}
       onReview={() => setReview(true)} onRematch={onStartNextMatch} />;
   }
@@ -132,7 +134,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       onClick={() => { if (motion.scene) motion.finish(motion.scene.id); session.submit('game_next_round'); }}>
       {d.players[data.playerId]?.ready ? '已确认，等待同桌' : '开始下一轮'}
     </ActionButton>;
-  } else if (d.gameStatus === 'end') primary = <ActionButton variant="primary" onClick={() => setReview(false)}>返回结算</ActionButton>;
+  } else if (d.gameStatus === 'end') primary = <ActionButton variant="primary" disabled={!finalReady} onClick={() => setReview(false)}>返回结算</ActionButton>;
   else if (d.gameStatus === 'waiting') primary = <ActionButton disabled>等待同桌进入</ActionButton>;
   else if (!myTurn) primary = <ActionButton disabled>等待下一手</ActionButton>;
   else if (!ownBoard) primary = <ActionButton variant="primary" onClick={() => showPlayer(data.playerId)}>查看我的作品</ActionButton>;
@@ -157,7 +159,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
             <span>{myTurn ? '点击工坊选颜色，再选花纹行。' : '工坊与作品同屏展示。'}</span></>}
     </div>;
   const actions = <section className="az-action-panel az-confirm-only az-stable-actions" aria-label="当前操作预览" data-game-action-panel>{primary}</section>;
-  const artwork = board && <div ref={artworkRef} className="az-personal-board" data-azul-viewed-player={viewedPlayer} data-azul-take-stage={motionActor === viewedPlayer ? motion.takePhase : undefined}>
+  const artwork = board && <ArtworkTransition playerID={viewedPlayer} enabled={motion.enabled} onPresented={setPresentedPlayer} takePhase={motionActor === viewedPlayer ? motion.takePhase : undefined}>
     <PlayerBoard compact board={board} playerID={viewedPlayer} name={ownBoard ? '你' : playerName(viewedPlayer, d.players)}
       selection={ownBoard && !motion.ownLanding ? preview : undefined} observedAction={observedAction}
       moves={reviewPhase ? d.roundResults[viewedPlayer]?.moves : undefined}
@@ -165,7 +167,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       takePhase={motionActor === viewedPlayer ? motion.takePhase : undefined}
       floorStart={motionActor === viewedPlayer ? motion.scene?.before.playerData[viewedPlayer]?.floor.length : undefined}
       onRow={myTurn && ownBoard && selection ? selectRow : undefined} legalRows={options.map(move => move.row)} labels={labels} />
-  </div>;
+  </ArtworkTransition>;
   const table = reviewPhase
     ? <RoundReview key={d.round + ':' + d.gameStatus} data={data} labels={labels}
       initialBoardOpen finalReview={d.gameStatus === 'end'} onInspectPlayer={showPlayer} artwork={artwork}
@@ -182,7 +184,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     roundScene: motion.roundScene, scoreFrame: motion.scoreFrame, scene: motion.scene, takePhase: motion.takePhase, showBoard: motion.showBoard }}>
     <GameMatchViewport variant="board-with-sidebar" topbar={<GameMatchTopbar onBack={onLeave} backLabel="离开牌桌"
       kicker={'第 ' + d.round + ' 轮'} title={data.roomID} status={myTurn ? '轮到你' : '正在对局'}
-      deadline={d.gameStatus === 'drafting' ? d.turnDeadline : d.gameStatus === 'round_result' ? d.transitionDeadline : undefined}
+      deadline={d.gameStatus === 'drafting' && !motionActor && !switchingPlayer ? d.turnDeadline : d.gameStatus === 'round_result' ? d.transitionDeadline : undefined}
       actions={[{ id: 'rules', label: '玩法说明', onAction: () => setPanel('help') },
         { id: 'activity', label: '牌桌动态', onAction: () => setPanel('history') },
         { id: 'settings', label: '显示设置', onAction: () => setPanel('settings') }]} />}>
@@ -206,7 +208,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
           </div>}
 
         </Dialog>}
-        <PlayEffects scene={motion.scene} rootRef={motionRootRef} enabled={motion.enabled}
+        <PlayEffects scene={motion.scene} rootRef={motionRootRef} enabled={motion.enabled} waitingForArtwork={switchingPlayer}
           onDone={motion.finish} onScore={motion.setVisualScore} onTakeStage={motion.setTakeStage} />
       </div>
     </GameMatchViewport>
