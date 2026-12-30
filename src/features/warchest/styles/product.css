@@ -506,8 +506,8 @@
 .warchest-root .draft-status > span { display: flex; align-items: center; gap: 4px; font-size: 9px; }
 .warchest-root .warchest-lineup { margin-top: 18px; }
 .warchest-root .warchest-lineup > h3 { display: flex; align-items: center; gap: 8px; font-size: 12px; }
-.warchest-root .lineup-cards > div { background: #f6f2e6; border: 1px solid #e2d9c4; border-radius: 6px; position: relative; overflow: hidden; padding-bottom: 15px; }
-.warchest-root .lineup-cards > div > .troop-art { height: 201px; width: 135px; max-width: 100%; margin: 0 auto; mix-blend-mode: multiply; }
+.warchest-root .lineup-cards > div { background: var(--game-panel, #f6f2e6); border: 1px solid var(--game-line, #e2d9c4); border-radius: 6px; position: relative; overflow: hidden; padding-bottom: 15px; }
+.warchest-root .lineup-cards > div > .troop-art { height: 201px; width: 135px; max-width: 100%; margin: 0 auto; mix-blend-mode: normal; }
 .warchest-root .lineup-cards > div > .coin { position: absolute; right: 10px; top: 175px; }
 .warchest-root .lineup-cards > div > h3 { font-family: var(--serif); font-size: 17px; padding: 10px 12px 4px; }
 .warchest-root .lineup-cards > div > span:not(.coin),
@@ -564,17 +564,7 @@
   .warchest-root .battle-timer { min-width: 44px; font-size: 10px; }
   .warchest-root .warchest-lineup .lineup-cards > div > .troop-art { height: 176px; width: 118px; }
   .warchest-root .warchest-lineup .lineup-cards > div > .coin { top: 149px; }
-  .warchest-root [data-game-room-heading] { flex-direction: column; align-items: stretch; gap: 16px; margin: 0 2px 17px; }
-  .warchest-root .room-heading-identity { gap: 10px; }
-  .warchest-root .room-back-button { width: 36px; height: 36px; }
-  .warchest-root [data-game-room-heading-copy] { display: flex; min-width: 0; flex: 1; justify-content: center; flex-direction: column; gap: 4px; }
-  .warchest-root [data-game-room-heading-kicker],
-  .warchest-root [data-game-room-heading-kicker] > .eyebrow { font-size: 6px !important; line-height: 1.5 !important; }
-  .warchest-root [data-game-room-heading-title] { min-width: 0; gap: 10px; margin: 0; overflow: hidden; font-size: 21px; line-height: 1.35; white-space: nowrap; }
-  .warchest-root [data-game-room-heading-meta] { display: none; }
-  .warchest-root .room-heading-actions { width: 100%; gap: 8px; }
-  .warchest-root .room-heading-actions .button { display: inline-flex !important; flex: 1; min-height: 35px; padding: 0 10px; gap: 5px; font-size: 10px; }
-  .warchest-root .room-heading-actions .button > svg { width: 14px; height: 14px; }
+
 }
 
 @media (max-width: 767px) {
@@ -648,3 +638,6 @@
     display: none;
   }
 }
+
+/* The lineup already has its own heading; no trailing divider is needed. */
+.warchest-root .warchest-setup .opponent-lineup { border-top: 0; }
