@@ -65,17 +65,23 @@ export const Results = ({
         <span>金币</span><span>总财富</span></div>
       {rows.map(([id, result]) => <article
         className={`${result.winner ? 'winner' : ''} ${
-          id === data.playerId ? 'self' : ''}`} key={id}>
-        <span>{result.rank === 1 ? <Trophy size={19} />
+          id === data.playerId ? 'self' : ''}`} key={id} data-fs-result-row={id}>
+        <span className="fs-result-rank">{result.rank === 1 ? <Trophy size={19} />
           : String(result.rank).padStart(2, '0')}</span>
-        <PlayerAvatar name={playerName(id, data.roomData.players)}
-          avatar={data.roomData.players[id]?.avatar}
-          ai={data.roomData.players[id]?.ai} size={38} />
-        <b>{playerLabel(id, data.roomData.players)}
-          {id === data.playerId && <em>你</em>}</b>
-        <span>{chequeMoney(result.chequeTotal)}</span>
-        <span>{chequeMoney(result.coins)}</span>
-        <strong>{chequeMoney(result.total)}</strong>
+        <div className="fs-result-player">
+          <PlayerAvatar name={playerName(id, data.roomData.players)}
+            avatar={data.roomData.players[id]?.avatar}
+            ai={data.roomData.players[id]?.ai} size={38} />
+          <span className="fs-result-name"><b title={playerLabel(id, data.roomData.players)}>
+            {playerLabel(id, data.roomData.players)}</b>
+            {id === data.playerId && <em>你</em>}</span>
+        </div>
+        <span className="fs-result-cheques"><small>支票</small>
+          <span>{chequeMoney(result.chequeTotal)}</span></span>
+        <span className="fs-result-coins"><small>金币</small>
+          <span>{chequeMoney(result.coins)}</span></span>
+        <strong className="fs-result-total"><small>总财富</small>
+          <span>{chequeMoney(result.total)}</span></strong>
       </article>)}
       <p><Check size={14} />总财富相同先比较剩余金币；仍相同则并列获胜。</p>
     </>}
