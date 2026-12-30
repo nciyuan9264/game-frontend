@@ -9,7 +9,7 @@ import { GameTabs } from '@/components/GameUI/GameTabs';
 import { getProfile } from '@/features/game-core/api/auth';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { GameGlyph, BrandMark } from './GameGlyph';
-import communityQr from '../../assets/wechat-group-qr.jpg';
+import communityQr from '../../assets/wechat-group-qr.png';
 import styles from './index.module.less';
 import { GallerySelect } from '../../components/GallerySelect';
 const gameStyle = (g: Game) => ({ '--game-accent': g.accent, '--game-tint': g.tint, '--art-background': g.artBackground || g.tint } as CSSProperties);
