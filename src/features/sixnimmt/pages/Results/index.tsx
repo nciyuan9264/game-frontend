@@ -6,6 +6,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
+import { useGameViewport } from '@/components/GameUI/GameViewport';
 import {
   GameFinalResult,
   GameFinalResultActions,
@@ -13,6 +14,7 @@ import {
 import { Bull, PlayerAvatar } from '../../components/AppShell';
 import { BullScore, NumberCard } from '../../components/Card';
 import { playerLabel, playerName, type GameSnapshot } from '../../model/session';
+import { RoundSummary } from './RoundSummary';
 
 export function Results({
   data,
@@ -33,6 +35,7 @@ export function Results({
   countdown: string;
   rematchPending: boolean;
 }) {
+  const mobile = useGameViewport().width < 768;
   const final = data.roomData.gameStatus === 'end';
   const result = data.result;
   const round = data.roomData.roundResult;
@@ -48,6 +51,10 @@ export function Results({
   const winners = final ? result?.winnerIDs ?? [] : ranked.filter(id =>
     total(id) === total(ranked[0]));
   const won = winners.includes(data.playerId);
+
+  if (!final && mobile) return <RoundSummary data={data}
+    countdown={countdown} enabled={enabled} onExit={onExit} onReview={onReview}
+    onNextRound={onNextRound} />;
 
   const topbar = <header data-game-result-topbar><button type="button" aria-label="返回大厅" onClick={onExit}>
       <ArrowLeft size={19} /></button>
