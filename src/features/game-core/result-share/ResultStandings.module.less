@@ -5,15 +5,18 @@
 
 .header {
   display: flex;
-  height: 38px;
+  min-height: 38px;
+  padding-bottom: 8px;
   align-items: flex-start;
   justify-content: space-between;
 }
 
 .header small {
+  display: block;
   color: var(--result-accent);
   font-size: 7px;
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .header h2 {
@@ -28,6 +31,7 @@
   padding-top: 5px;
   color: var(--result-muted);
   font-size: 8px;
+  line-height: 1.4;
 }
 
 .list {
@@ -147,7 +151,7 @@
 }
 
 .compact .header {
-  height: 40px;
+  min-height: 40px;
 }
 
 .compact .row {

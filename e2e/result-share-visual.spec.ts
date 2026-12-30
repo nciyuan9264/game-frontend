@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-type VisualGameType = 'splendor' | 'quoridor' | 'fugitive' | 'loveletter';
+type VisualGameType = 'catan' | 'splendor' | 'quoridor' | 'fugitive' | 'loveletter';
 
 test.skip(
   process.env.PLAYWRIGHT_PRODUCTION === '1',
@@ -19,6 +19,7 @@ interface VisualCase {
 }
 
 const visualCases: VisualCase[] = [
+  { gameType: 'catan', family: 'commerce', playerCount: 3 },
   { gameType: 'splendor', family: 'commerce', playerCount: 10 },
   { gameType: 'quoridor', family: 'abstract', playerCount: 2 },
   { gameType: 'fugitive', family: 'deduction', playerCount: 2 },
@@ -93,6 +94,7 @@ for (const visualCase of visualCases) {
       const content = standings?.querySelector<HTMLElement>(':scope > div');
       const headerBounds = header?.getBoundingClientRect();
       const contentBounds = content?.getBoundingClientRect();
+      const titleBounds = header?.querySelector('h2')?.getBoundingClientRect();
       return {
         width: bounds.width,
         height: bounds.height,
@@ -101,6 +103,9 @@ for (const visualCase of visualCases) {
         standingsOverlap: headerBounds && contentBounds
           ? headerBounds.bottom - contentBounds.top
           : 0,
+        titleGap: titleBounds && contentBounds
+          ? contentBounds.top - titleBounds.bottom
+          : null,
         artworkReady: Array.from(element.querySelectorAll('img'))
           .every(image => image.complete && image.naturalWidth > 0),
       };
@@ -113,6 +118,8 @@ for (const visualCase of visualCases) {
       artworkReady: true,
     });
     expect(geometry.standingsOverlap).toBeLessThanOrEqual(0);
+    expect(geometry.titleGap).not.toBeNull();
+    expect(geometry.titleGap!).toBeGreaterThanOrEqual(8);
 
     const screenshot = await card.screenshot({
       path: testInfo.outputPath(`${visualCase.gameType}-result-card.png`),
