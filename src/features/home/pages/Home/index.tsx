@@ -13,6 +13,7 @@ import communityQr from '../../assets/wechat-group-qr.png';
 import styles from './index.module.less';
 import { GallerySelect } from '../../components/GallerySelect';
 const gameStyle = (g: Game) => ({ '--game-accent': g.accent, '--game-tint': g.tint, '--game-tint-text': g.tintText ?? g.accent, '--art-background': g.artBackground || g.tint } as CSSProperties);
+function TestingTag({ className = '' }: { className?: string }) { return <span className={`game-testing-tag ${className}`}>内测中</span>; }
 function Level({ game }: {
     game: Game;
 }) { return <span className="difficulty"><span className="level-bars" aria-hidden="true">{[1, 2, 3, 4].map(i => <i key={i} className={i <= game.level ? 'lit' : ''}/>)}</span>{game.difficulty}</span>; }
@@ -25,7 +26,7 @@ function GameCard({ game, onOpen, index }: {
    <button type="button" className="card-hit" onClick={() => onOpen(game)} aria-label={`查看${game.name}详情`}/>
    <div className="card-art">
      <img src={game.image} alt={`${game.name}专属封面`} loading={index < 8 ? 'eager' : 'lazy'} style={{ objectPosition: game.crop || 'center', objectFit: game.artFit || 'cover' }}/>
-     <span className="art-category">{game.genre}</span>
+     <span className="art-category">{game.genre}</span>{game.testing && <TestingTag className="card-testing-tag" />}
      <span className="card-art-arrow" aria-hidden="true"><ArrowUpRight size={20}/></span>
    </div>
    <div className="card-content">
@@ -114,6 +115,7 @@ export default function Home() {
      <button type="button" className="hero-card" onClick={() => setSelected(featured)} style={gameStyle(featured)} aria-label={`探索${featured.name}`}>
       <img className="hero-image" src={featured.hero ?? featured.image} alt={`${featured.name}主题封面`}/><div className="hero-shade"/>
       <div className="hero-copy"><span className="featured-label"><span />精选推荐 <i>EDITOR'S PICK</i></span><div className="hero-name-row"><h2>{featured.name}</h2><div className="hero-title"><GameGlyph id={featured.id} size={30}/><p>{featured.english}</p></div></div><p className="hero-tagline">{featured.tagline}</p><div className="hero-meta"><span><Users size={14}/>{featured.players}</span><span><Clock3 size={14}/>{featured.duration}</span><span>{featured.genre}</span></div><span className="hero-cta">探索{featured.name}<ArrowUpRight size={17}/></span></div>
+      {featured.testing && <TestingTag className="hero-testing-tag" />}
       <span className="hero-corner">01 <span>/ SELECTED</span></span>
      </button>
      <div className="side-features"><button type="button" className="side-feature azul-feature" style={gameStyle(azul)} onClick={() => setSelected(azul)} aria-label="探索花砖物语"><img src={azul.hero} alt="蓝白花砖与陶瓷拱门"/><div className="side-shade"/><div className="side-copy"><span className="side-eyebrow"><GameGlyph id="azul" size={15}/>色彩与巧思</span><h2>花砖物语</h2><p>把灵感，铺成作品。</p><span className="side-bottom">AZUL<ArrowUpRight size={18}/></span></div></button>

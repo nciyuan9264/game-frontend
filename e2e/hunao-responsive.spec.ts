@@ -30,19 +30,23 @@ async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>
   const board = await page.locator('[data-game-board-area]').boundingBox();
   for (const tile of current.tiles) { expect(tile.left).toBeGreaterThanOrEqual(board!.x - 1); expect(tile.right).toBeLessThanOrEqual(board!.x + board!.width + 1); expect(tile.top).toBeGreaterThanOrEqual(board!.y - 1); expect(tile.bottom).toBeLessThanOrEqual(board!.y + board!.height + 1); expect(tile.width).toBeGreaterThanOrEqual(24); expect(tile.height).toBeGreaterThanOrEqual(24); }
 }
-async function live(page: Page) {
+async function live(page: Page, options: { players?: number; mode?: string; scene?: string } = {}) {
   const now = new Date().toISOString();
   await page.route('**/pam-api/**', async route => {
     const pathname = new URL(route.request().url()).pathname;
     let data: unknown = {};
     if (pathname.endsWith('/auth/profile')) data = { user_id: 'preview-player', display_name: '预览玩家', email: 'player@gamebus.online', roles: ['player'], avatar: '' };
     else if (pathname.includes('acquisition-survey')) data = { completed: true, options: [] };
-    else if (pathname.includes('/rooms/')) data = { roomID: 'PREVIEW-HUNAO', gameType: 'hunao', status: 'play', visibility: 'public', ownerUserID: 'preview-player', ownerPlayerID: 'preview-player', maxPlayers: 4, playerCount: 4, currentMatchID: 'preview-hunao-r1', currentMatchStatus: 'play', nextRoundNo: 2, createdAt: now, updatedAt: now, players: [{ userID: 'preview-player', playerID: 'preview-player', displayName: '预览玩家', seatIndex: 0, online: true, ai: false, ready: true }], metrics: { hunao: { progressCurrent: 0, progressTotal: 4 } }, turnTimeoutSeconds: 120 };
+    else if (pathname.includes('/rooms/')) data = { roomID: 'PREVIEW-HUNAO', gameType: 'hunao', status: options.scene ? 'match' : 'play', visibility: 'public', ownerUserID: 'preview-player', ownerPlayerID: 'preview-player', maxPlayers: 6, playerCount: options.players ?? 4, currentMatchID: 'preview-hunao-r1', currentMatchStatus: 'play', nextRoundNo: 2, createdAt: now, updatedAt: now, players: [{ userID: 'preview-player', playerID: 'preview-player', displayName: '预览玩家', seatIndex: 0, online: true, ai: false, ready: true }], metrics: { hunao: { progressCurrent: 0, progressTotal: 4 } }, turnTimeoutSeconds: 120 };
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status_code: 200, message: 'ok', data }) });
   });
-  await page.addInitScript(({ engine }) => { const Socket = window.WebSocket; window.WebSocket = class extends Socket { constructor(_url: string | URL) { super(engine); } send(data: string | ArrayBufferLike | Blob | ArrayBufferView) { setTimeout(() => super.send(data), 180); } }; }, { engine });
+  const target = new URL(engine);
+  if (options.players) target.searchParams.set('players', String(options.players));
+  if (options.mode) target.searchParams.set('mode', options.mode);
+  if (options.scene) target.searchParams.set('scene', options.scene);
+  await page.addInitScript(({ engine }) => { const Socket = window.WebSocket; window.WebSocket = class extends Socket { constructor(_url: string | URL) { super(engine); } send(data: string | ArrayBufferLike | Blob | ArrayBufferView) { setTimeout(() => super.send(data), 180); } }; }, { engine: target.toString() });
   await page.goto('/game/hunao/match?roomID=PREVIEW-HUNAO');
-  await expect(page.locator('.hn-athlete-choice').first()).toBeVisible();
+  await expect(page.locator(options.scene ? '[data-game-room-actions]' : '.hn-athlete-choice').first()).toBeVisible();
 }
 for (const [width, height] of [[320, 568], [390, 844], [1024, 768], [1440, 900]]) {
   test(`live choices, pending and turn changes remain stable at ${width}×${height}`, async ({ page }, testInfo) => {
@@ -198,6 +202,7 @@ test('runner details keep the inspected players while the real race continues', 
   await page.locator('.hn-athlete-choice:not([disabled])').first().click();
   await page.getByRole('button', { name: '锁定出场', exact: true }).click();
   await expect(page.locator('[data-hunao-track]')).toBeVisible();
+  await page.getByRole('button', { name: '跳过开场', exact: true }).click();
   await page.getByRole('button', { name: /^起点 · / }).click();
   const dialog = page.getByRole('dialog', { name: '起点选手', exact: true });
   const rows = dialog.locator('[data-racer-info]'), count = await rows.count();
@@ -205,8 +210,9 @@ test('runner details keep the inspected players while the real race continues', 
   await expect(dialog.getByText(/^[1-9]\d* 格 ·/).first()).toBeVisible();
   await expect(rows).toHaveCount(count);
   await expect(dialog).toBeVisible();
+  const baseline = await geometry(page);
   await page.keyboard.press('Escape');
-  await stable(page, await geometry(page));
+  await stable(page, baseline);
 });
 
 for (const [width, height] of [[320, 568], [390, 844]]) {
@@ -259,4 +265,110 @@ test('height tiers, safe area and larger action text retain reachable confirmati
     const owner = await page.locator('[data-game-action-body]').evaluate(node => getComputedStyle(node).overflowY);
     expect(owner).toBe('auto');
   }
+});
+
+for (const [width, height] of [[320, 568], [390, 641], [390, 760], [390, 844], [1440, 900]]) {
+  test(`six-player reveal, track proportions and peer rail at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
+    await live(page, { players: 6 });
+    await page.locator('.hn-athlete-choice:enabled').first().click();
+    await page.screenshot({ path: testInfo.outputPath('lineup.png') });
+    await page.getByRole('button', { name: '锁定出场', exact: true }).click();
+    const reveal = page.getByLabel('本场选手亮相', { exact: true });
+    await expect(reveal).toBeVisible();
+    await expect(reveal.locator('.hn-reveal-racer')).toHaveCount(6);
+    await page.evaluate(() => document.fonts.ready);
+    const baseline = await geometry(page);
+    const introFits = await reveal.evaluate(reveal => { const box = reveal.getBoundingClientRect(); return [...reveal.querySelectorAll('.hn-reveal-content > h2,.hn-reveal-racer,.hn-reveal-count')].every(child => { const r = child.getBoundingClientRect(); return r.top >= box.top - 1 && r.bottom <= box.bottom + 1 && r.left >= box.left - 1 && r.right <= box.right + 1; }); });
+    expect(introFits).toBe(true);
+    await stable(page, baseline);
+    await page.screenshot({ path: testInfo.outputPath('reveal.png') });
+    await expect.poll(() => page.evaluate(() => {
+      const reveal = document.querySelector('.hn-race-reveal');
+      if (!reveal || reveal.querySelector('.hn-reveal-count > b')?.textContent !== 'GO!') return false;
+      const box = reveal.getBoundingClientRect(), count = reveal.querySelector('.hn-reveal-count')!.getBoundingClientRect();
+      return count.top >= box.top - 1 && count.bottom <= box.bottom + 1 && Number(document.querySelector('.hn-particles')?.getAttribute('data-particles')) > 0;
+    }), { intervals: [50] }).toBe(true);
+    await expect(reveal).toBeHidden();
+    const rail = page.locator('.hn-player-strip');
+    await expect(rail.locator('button')).toHaveCount(6);
+    const rows = await rail.locator('button').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    expect(Math.max(...rows) - Math.min(...rows)).toBeLessThanOrEqual(1);
+    await expect.poll(() => rail.evaluate(rail => { const current = rail.querySelector('[aria-current="true"]'); if (!current) return false; const a = current.getBoundingClientRect(), b = rail.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; })).toBe(true);
+    const status = await page.locator('.hn-match-status').evaluate(node => { const outer = node.getBoundingClientRect(); return [...node.querySelectorAll('strong,small')].every(text => text.getBoundingClientRect().bottom <= outer.bottom && text.getBoundingClientRect().top >= outer.top); });
+    expect(status).toBe(true);
+    await stable(page, baseline);
+    const proportions = await page.locator('.hn-track-tile').evaluateAll(tiles => tiles.map(tile => { const b = tile.getBoundingClientRect(); return b.width / b.height; }));
+    expect(Math.max(...proportions)).toBeLessThan(1.3); expect(Math.min(...proportions)).toBeGreaterThan(.75);
+    await page.screenshot({ path: testInfo.outputPath('track.png') });
+    await rail.locator('button').first().click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.locator('.hn-racer-detail-power')).toBeVisible();
+    const readable = await dialog.locator('.hn-racer-detail-power').evaluate(node => node.getBoundingClientRect().width);
+    expect(readable).toBeGreaterThan(width < 768 ? width - 70 : 300);
+    await page.screenshot({ path: testInfo.outputPath('racer-detail.png') });
+    expect(errors).toEqual([]);
+  });
+
+}
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`fixed six-seat creation, room extension gap and readable guide actions at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await live(page, { players: 6, scene: 'room-ready' });
+    await expect(page.locator('[data-game-mobile-room-seat]')).toHaveCount(6);
+    const gap = await page.evaluate(() => { const seats = [...document.querySelectorAll('[data-game-mobile-room-seat]')].map(node => node.getBoundingClientRect().bottom), extension = document.querySelector('[data-hunao-room-options]')!.getBoundingClientRect(); return extension.top - Math.max(...seats); });
+    expect(gap).toBe(width < 768 ? 14 : 18);
+    await page.screenshot({ path: testInfo.outputPath('room.png') });
+    let payload: Record<string, unknown> | undefined;
+    await page.route(/\/pam-api\/platform\/rooms(?:\?|$)/, async route => {
+      if (route.request().method() === 'POST') { payload = route.request().postDataJSON(); await route.fulfill({ json: { status_code: 200, data: { roomID: 'PREVIEW-HUNAO', gameType: 'hunao', maxPlayers: 6, players: [], metrics: { hunao: { progressCurrent: 0, progressTotal: 4 } } } } }); }
+      else await route.fulfill({ json: { status_code: 200, data: { rooms: [] } } });
+    });
+    await page.goto('/game/hunao');
+    await page.getByRole('button', { name: '创建房间', exact: true }).click();
+    await expect(page.getByRole('combobox', { name: '参赛席位', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: '创建并入座', exact: true }).click();
+    await expect.poll(() => payload?.maxPlayers).toBe(6);
+    await page.waitForURL(/roomID=PREVIEW-HUNAO/);
+    await page.goto('/game/hunao/guide');
+    const actions = page.locator('[data-game-guide-actions]');
+    await expect(actions.getByRole('button')).toHaveCount(2);
+    const fits = await actions.getByRole('button').evaluateAll(buttons => buttons.every(button => {
+      const bounds = button.getBoundingClientRect(), walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT); let text = walker.nextNode();
+      while (text) { if (text.textContent?.trim()) { const range = document.createRange(); range.selectNodeContents(text); const rect = range.getBoundingClientRect(); if (rect.left < bounds.left || rect.right > bounds.right) return false; } text = walker.nextNode(); } return true;
+    }));
+    expect(fits).toBe(true);
+    await page.getByRole('button', { name: '36 名选手图鉴', exact: true }).scrollIntoViewIfNeeded();
+    await page.getByRole('button', { name: '36 名选手图鉴', exact: true }).click();
+    await expect(page.getByRole('dialog', { name: '36 名选手图鉴', exact: true })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('catalog.png') });
+  });
+}
+
+test('live recruitment shows entry, selection and authoritative recruit feedback', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const host = window as typeof window & { __hunaoDraftEntry: { opacity: number; transform: string }[] };
+    const frames = host.__hunaoDraftEntry = [];
+    const sample = () => { const card = document.querySelector('.hn-athlete-card'), art = card?.querySelector('.hn-athlete-art > img'); if (card && art && frames.length < 1000) frames.push({ opacity: Number(getComputedStyle(card).opacity), transform: getComputedStyle(art).transform }); requestAnimationFrame(sample); }; requestAnimationFrame(sample);
+  });
+  await live(page, { mode: 'draft' });
+  await expect(page.getByRole('button', { name: '确认招募', exact: true })).toBeDisabled();
+  await expect.poll(() => page.evaluate(() => (window as typeof window & { __hunaoDraftEntry: { opacity: number; transform: string }[] }).__hunaoDraftEntry.some(frame => frame.opacity > .99))).toBe(true);
+  const frames = await page.evaluate(() => (window as typeof window & { __hunaoDraftEntry: { opacity: number; transform: string }[] }).__hunaoDraftEntry);
+  expect(frames.some(frame => frame.opacity < .95)).toBe(true);
+  expect(frames.some(frame => frame.opacity > .99)).toBe(true);
+  expect(new Set(frames.map(frame => frame.transform)).size).toBeGreaterThan(3);
+  const pick = page.locator('.hn-athlete-choice:enabled').first();
+  await pick.click();
+  await expect(page.locator('.hn-selected-check')).toBeVisible();
+  await expect.poll(() => page.locator('.hn-particles').getAttribute('data-particles')).not.toBe('0');
+  const baseline = await geometry(page);
+  await page.screenshot({ path: testInfo.outputPath('draft-selected.png') });
+  await page.getByRole('button', { name: '确认招募', exact: true }).click();
+  await expect(page.locator('.hn-selected-check')).toHaveCount(0);
+  await stable(page, baseline);
+  await expect.poll(() => page.locator('.hn-particles').getAttribute('data-particles')).not.toBe('0');
 });

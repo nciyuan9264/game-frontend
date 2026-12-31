@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Flag, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Flag, Sparkles, Users } from 'lucide-react';
 import { GameGuidePage, GameProfilePage, GameRankingsPage } from '@/components/GameUI/GamePublicPages';
 import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
 import { ActionButton } from '@/components/GameUI/ActionButton';
@@ -15,6 +15,7 @@ import type { RankLeaderboardEntry } from '@/features/game-core/model/history';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { Avatar, Loading, Shell } from '../../components/Shell';
 import { AthletePortrait } from '../../components/Artwork';
+import { AthleteDetails } from '../../components/AthleteDetails';
 import { athletes, athlete } from '../../model/catalog';
 import hero from '../../assets/hero.webp';
 const steps = [
@@ -27,9 +28,9 @@ export function Guide() {
   const profile = useAsyncResource(getProfile), navigate = useNavigate(), guide = useGuideSteps(steps);
   const [catalog, setCatalog] = useState(false), [query, setQuery] = useState(''), [detail, setDetail] = useState('');
   const current = guide.current, a = athlete(detail), filtered = athletes.filter(item => `${item.name} ${item.english} ${item.power}`.toLowerCase().includes(query.trim().toLowerCase()));
-  return <Shell title="运动会玩法" profile={profile.data}><GameGuidePage visual={<img src={hero} alt="怪队友开跑插画" />} facts={[{ icon: <Users />, label: '人数', value: '3–6' }, { icon: <Sparkles />, label: '选手', value: '36' }, { icon: <Flag />, label: '赛程', value: '4 场' }]} tabs={steps.map((step, index) => ({ value: index, label: step.tab }))} index={guide.index} onSelect={guide.select} title={current.title} description={current.description} points={current.points} primaryLabel="去开一场运动会" onPrimary={() => navigate('/game/hunao')} secondaryAction={<ActionButton onClick={() => setCatalog(true)}>36 名选手图鉴</ActionButton>} />
+  return <Shell title="运动会玩法" profile={profile.data}><GameGuidePage visual={<img src={hero} alt="怪队友开跑插画" />} facts={[{ icon: <Users />, label: '人数', value: '3–6' }, { icon: <Sparkles />, label: '选手', value: '36' }, { icon: <Flag />, label: '赛程', value: '4 场' }]} tabs={steps.map((step, index) => ({ value: index, label: step.tab }))} index={guide.index} onSelect={guide.select} title={current.title} description={current.description} points={current.points} primaryLabel="进入大厅" onPrimary={() => navigate('/game/hunao')} detail={<div className="hn-guide-catalog"><ActionButton variant="quiet" onClick={() => setCatalog(true)}>36 名选手图鉴<ArrowRight size={16} /></ActionButton></div>} />
     {catalog && <ResponsiveDialog themeClassName="hunao-root" title="36 名选手图鉴" onClose={() => setCatalog(false)}><label className="hn-form-field">搜索选手<input aria-label="搜索选手" value={query} onChange={event => setQuery(event.target.value)} placeholder="名称、英文名或能力" /></label><div className="hn-catalog">{filtered.map(item => <button key={item.id} onClick={() => { setDetail(item.id); setCatalog(false); }}><AthletePortrait id={item.id} /><span><b>{item.name}</b><small>{item.power}</small></span></button>)}</div>{!filtered.length && <p>没有匹配选手，换个名字试试。</p>}</ResponsiveDialog>}
-    {a && <ResponsiveDialog themeClassName="hunao-root" title={a.name} onClose={() => setDetail('')}><AthletePortrait id={a.id} size={104} /><h3>{a.power}</h3><p>{a.ability}</p><p>{a.detail}</p><small>{a.english}</small></ResponsiveDialog>}
+    {a && <ResponsiveDialog themeClassName="hunao-root" title={a.name} onClose={() => setDetail('')}><AthleteDetails id={a.id} /></ResponsiveDialog>}
   </Shell>;
 }
 const isRankEntry = (entry: RankLeaderboardEntry | { totalGames: number }): entry is RankLeaderboardEntry => 'avgRank' in entry;

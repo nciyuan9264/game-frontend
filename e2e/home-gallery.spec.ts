@@ -43,8 +43,25 @@ test('Hunao pale badges and emblem use a readable foreground', async ({ page }) 
     const channels = color.match(/\d+/g)!.slice(0, 3).map(value => Number(value) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
     return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
   };
-  expect(colors).toHaveLength(4);
+  expect(colors).toHaveLength(5);
   for (const pair of colors) { const a = luminance(pair.color), b = luminance(pair.background); expect((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toBeGreaterThanOrEqual(4.5); }
+});
+
+test('the requested ten games expose the testing tag without covering their genre', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const expected = ['hunao', 'cascadia', 'sevenwonders', 'goldminer', 'carcassonne', 'catan', 'tickettoride', 'warchest', 'forsale', 'loveletter'].sort();
+  await expect(page.locator('.game-card')).toHaveCount(gameCatalog.length);
+  const ids = await page.locator('.game-card').filter({ has: page.locator('.game-testing-tag') }).evaluateAll(cards => cards.map(card => card.getAttribute('data-game-id')).sort());
+  expect(ids).toEqual(expected);
+  for (const id of expected) {
+    const card = page.locator(`[data-game-id="${id}"]`), tag = card.locator('.game-testing-tag');
+    await expect(tag).toHaveText('内测中');
+    const boxes = await card.evaluate(card => { const tag = card.querySelector('.game-testing-tag')!.getBoundingClientRect(), genre = card.querySelector('.art-category')!.getBoundingClientRect(), bounds = card.getBoundingClientRect(); return { fits: tag.left >= bounds.left && tag.right <= bounds.right, apart: genre.right <= tag.left }; });
+    expect(boxes).toEqual({ fits: true, apart: true });
+  }
+  await page.getByPlaceholder('搜索游戏、玩法或关键词').fill('内测中');
+  await expect(page.locator('.game-card')).toHaveCount(10);
 });
 
 for (const [width, height, columns] of [

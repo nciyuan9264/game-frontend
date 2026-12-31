@@ -14,6 +14,6 @@
 .hn-athlete-choice{flex:1}.hn-athlete-choice:focus-visible,.hn-card-detail:focus-visible,.hn-track-tile:focus-visible,.hn-decision-options>button:focus-visible{outline-offset:-3px!important}
 @media(max-width:767px){.hn-tile-racers img:nth-of-type(n+2){display:none}}
 
-.hn-play-content{display:grid;grid-template-rows:auto minmax(0,1fr)}
+.hn-play-content{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 
 .hunao-root.hunao-root{color-scheme:light;--game-raised:#edf0dc;--game-success:#52634c;--game-room-panel:#fffef8;--game-room-line:#c6cabc;--game-room-header:#edf0dc;--game-room-footer:#edf0dc;--game-room-stage:#f7f6ef;--game-room-seat:#fffef8;--game-room-seat-bg:#fffef8;--game-room-seat-border:#7c8a5e;--game-room-dock:#f7f6ef;--game-room-code-bg:#fffef8;}

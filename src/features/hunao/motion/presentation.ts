@@ -81,9 +81,10 @@ export function completeCue(state: RacePresentation, id: string): RacePresentati
 }
 export function cueDuration(cue: RaceCue | undefined, fast: boolean, backlog: number): number {
   if (!cue) return 0;
+  if (cue.kind === 'intro') return fast ? 920 : 2400;
   const distance = Math.max(0, ...cue.racers.map(r => Math.abs(r.pos - (cue.previous.find(p => p.player === r.player)?.pos ?? r.pos))));
   const kind = cue.event?.kind;
-  const normal = cue.kind === 'intro' ? 2400 : cue.dice.length ? 1060 : distance ? Math.min(1750, 360 + distance * 85) : kind === 'finish' ? 1100 : kind === 'power' ? 760 : kind === 'track' || kind === 'eliminate' ? 650 : 280;
+  const normal = cue.dice.length ? 1060 : distance ? Math.min(1750, 360 + distance * 85) : kind === 'finish' ? 1100 : kind === 'power' ? 760 : kind === 'track' || kind === 'eliminate' ? 650 : 280;
   return Math.max(100, Math.round(Math.min(normal * (fast ? .38 : 1), backlog > 6 ? 4200 / (backlog + 1) : normal)));
 }
 export function runnerPath(cue: RaceCue | undefined, player: number, from: number, to: number): number[] {
