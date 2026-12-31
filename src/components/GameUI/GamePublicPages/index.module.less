@@ -65,7 +65,6 @@
  .guide.page ol {display:flex;flex-direction:column;gap:12px;margin:18px 0 4px;padding-left:22px;font-size:14px;font-weight:400;line-height:1.75;color:var(--game-text,var(--game-ui-text));}
  .guide [data-game-guide-hint] {flex:none;margin-top:20px;font-weight:400;}
  .guide [data-game-guide-actions] {flex:none;flex-wrap:wrap;margin-top:0;padding-top:16px;gap:12px;}
- .guide [data-game-guide-actions]>button,.guide [data-game-guide-actions]>a {min-height:44px;}
 
 }
 @media(max-width:1100px) and (min-width:768px) {.lobbyColumns {grid-template-columns:minmax(0,1fr) 260px;gap:18px;}.lobbyCards {grid-template-columns:minmax(0,1fr);}.guide.page.page {grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:18px;}}
@@ -105,3 +104,5 @@
 /* Chapters stay outside the copy scrollport and wrap without scrolling. */
 .guide.page [role=tablist] {flex:none;min-width:0;display:flex;flex-wrap:wrap;gap:4px 12px;overflow:visible;margin:0 0 12px;padding-bottom:7px;border-bottom:1px solid var(--game-line,var(--game-ui-line));}
 .guide.page [role=tab] {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;}
+
+.guide.page [data-game-guide-actions]>button,.guide.page [data-game-guide-actions]>a {min-height:44px;}

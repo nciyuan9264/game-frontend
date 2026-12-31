@@ -198,7 +198,9 @@ export function Board({ data, self, readonly = false, controller, onPhase }: {
             for (const buffered of visibleMinerals) {
                 const current=mineralByID.get(buffered.id);
                 const m=heldIDs.has(buffered.id)?buffered:current?.owner===self||buffered.owner===self?current??buffered:buffered;
-                if (m.removed || m.owner && !carriers.has(m.id))
+                // A grab packet can precede the buffered hook's contact. Keep the
+                // mineral at its last painted position until that hook attaches it.
+                if (m.removed || m.owner && !carriers.has(m.id) && !['extend', 'contact'].includes(hooks[m.owner]?.phase ?? ''))
                     continue;
                 let x = m.x, y = stageY(m.y);
                 if (!m.owner&&(m.kind === 'mole' || m.kind === 'diamond-mole'))

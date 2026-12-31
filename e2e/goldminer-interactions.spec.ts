@@ -21,14 +21,14 @@ async function mount(page: Page, sample: Envelope, onCommand: (command: { type: 
     d.serverTime = new Date().toISOString();
     d.roundStart = d.serverTime;
     d.turnDeadline = new Date(Date.now() + 60000).toISOString();
-    await page.route('**/platform/**', async route => {
+    await page.route('**/pam-api/**', async route => {
         const url = new URL(route.request().url());
         const data = url.pathname.endsWith('/auth/profile')
             ? { user_id: 'preview-player', display_name: '预览矿友', roles: ['player'] }
             : url.pathname.includes('/rooms/')
                 ? { roomID: 'PREVIEW-GOLDMINER', gameType: 'goldminer', status: 'playing', visibility: 'public', ownerUserID: 'preview-player', ownerPlayerID: 'preview-player', maxPlayers: 8, playerCount: 8, currentMatchID: 'preview-goldminer-r1', currentMatchStatus: 'running', nextRoundNo: 2, createdAt: d.serverTime, updatedAt: d.serverTime, players: Object.values(d.players), metrics: { goldminer: { progressCurrent: 0, progressTotal: 8 } } }
                 : { completed: true, options: [] };
-        await route.fulfill({ json: { status_code: 0, message: 'ok', data } });
+        await route.fulfill({ json: { status_code: 200, message: 'ok', data } });
     });
     await page.routeWebSocket('**/ws**', socket => {
         socket.send(JSON.stringify(sample));
@@ -168,7 +168,10 @@ test('a claimed mole stays on the painted hook until delivery and clears immedia
         };
         prototype.restore = function() {
             const value = restore.call(this);
-            if (this.canvas.closest('.gm-canvas-host')) state.molePaint = { count, gap: Math.hypot(tip.x - center.x, tip.y - center.y) };
+            if (this.canvas.closest('.gm-canvas-host')) {
+                const hook = JSON.parse(this.canvas.dataset.miningHooks || '{}')['preview-player'] ?? tip;
+                state.molePaint = { count, gap: Math.hypot(hook.x - center.x, hook.y - center.y) };
+            }
             return value;
         };
     });
