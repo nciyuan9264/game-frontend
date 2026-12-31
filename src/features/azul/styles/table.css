@@ -1,7 +1,7 @@
 /* Prototype layout; motion.css keeps the existing online effects. */
 .az-compact-play {
   --az-placement-opacity: .55;
-  --az-artwork-height: 314px;
+  --az-artwork-height: 282px;
   --az-source-height: 194px;
   --az-row-height: 44px;
   --az-floor-height: 44px;
@@ -24,26 +24,18 @@
   container-type: inline-size; box-sizing: border-box; flex: none; max-width: none; padding: 6px 8px; height: var(--az-artwork-height); min-height: var(--az-artwork-height); max-height: var(--az-artwork-height);
   display: flex; flex-direction: column; border-radius: 12px;
 }
-.az-compact-play .az-board-labels {
-  flex: none; margin: 0 0 2px; gap: 20px; min-height: 16px; font-size: 12px; line-height: 16px;
-}
 .az-compact-play .az-board-row {
   flex: none; grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr);
   gap: 4px; height: var(--az-row-height); padding: 0;
 }
 .az-compact-play .az-pattern-row { box-sizing: border-box; min-height: var(--az-row-height); height: var(--az-row-height); padding: 0 2px; gap: 2px; }
-.az-compact-play .az-pattern-row > b { font-size: 12px; line-height: 16px; }
 .az-compact-play .az-pattern-row > span, .az-compact-play .az-wall-row { gap: 1px; }
 .az-compact-play .az-player-board .az-tile {
   width: min(clamp(18px, calc((100cqw - 68px) / 10), 28px), calc(var(--az-row-height) - 4px));
   height: min(clamp(18px, calc((100cqw - 68px) / 10), 28px), calc(var(--az-row-height) - 4px));
 }
 .az-compact-play .az-board-row > svg { width: 12px; }
-.az-compact-play .az-floor-heading { flex: none; min-height: 18px; margin: 0; gap: 4px; font-size: 12px; line-height: 18px; }
-.az-compact-play .az-floor-notes { display: flex; min-width: 0; gap: 6px; align-items: center; }
-.az-compact-play .az-floor-notes span { font-size: 12px; line-height: 18px; white-space: nowrap; color: #805b43; }
-.az-compact-play .az-floor-risk { color: #a64c33 !important; }
-.az-compact-play .az-floor { box-sizing: border-box; flex: 1; min-height: var(--az-floor-height); align-items: center; padding: 0 3px; gap: 2px; border-width: 1px; }
+.az-compact-play .az-floor { box-sizing: border-box; flex: 1; min-height: var(--az-floor-height); align-items: center; margin-top: 4px; padding: 0 3px; gap: 2px; border-width: 1px; }
 .az-compact-play .az-floor-selected { border-color: #b08232; box-shadow: inset 0 0 0 1px #b08232; }
 .az-compact-play .az-floor > span { gap: 2px; }
 .az-compact-play .az-floor > span > small { font-size: 12px; line-height: 14px; }
@@ -94,7 +86,7 @@
 .az-source-picker .az-compact-sources .az-factory-card { min-height: 44px; }
 
 @media (min-width: 768px) {
-  .az-compact-play { padding: 16px 24px; --az-artwork-height: 334px; }
+  .az-compact-play { padding: 16px 24px; --az-artwork-height: 302px; }
   .az-compact-play .az-player-board { padding: 16px 18px; }
   .az-compact-play .az-table-content { max-width: 960px; margin-inline: auto; }
 }
@@ -110,25 +102,21 @@
 }
 @media (max-width: 767px) and (max-height: 760px) {
   .az-compact-play {
-    --az-artwork-height: 252px; --az-source-height: 144px; --az-row-height: 32px;
+    --az-artwork-height: 222px; --az-source-height: 144px; --az-row-height: 32px;
     --az-factory-cell-height: 32px; --az-center-height: 36px;
     padding: 4px 8px; gap: 4px; --game-board-action-gap: 6px;
   }
   .az-compact-play .az-table-content { gap: 6px; min-height: calc(var(--az-artwork-height) + var(--az-source-height) + 44px + 12px); }
-  .az-compact-play .az-floor-heading { min-height: 16px; line-height: 16px; }
-  .az-compact-play .az-floor-notes span { line-height: 16px; }
   .az-compact-play .az-compact-sources { gap: 4px; }
   .az-compact-play .az-factories { gap: 4px; }
   .az-compact-play .az-factory-card { padding: 2px; }
 }
 @media (max-width: 767px) and (max-height: 640px) {
   .az-compact-play {
-    --az-artwork-height: 206px; --az-source-height: 114px; --az-row-height: 24px;
+    --az-artwork-height: 174px; --az-source-height: 114px; --az-row-height: 24px;
     --az-floor-height: 36px; --az-factory-cell-height: 24px; --az-center-height: 32px;
   }
   .az-compact-play .az-table-content { gap: 3px; min-height: calc(var(--az-artwork-height) + var(--az-source-height) + 44px + 6px); }
-  .az-compact-play .az-floor-heading { min-height: 18px; line-height: 18px; }
-  .az-compact-play .az-floor-notes span { line-height: 18px; }
   .az-compact-play .az-factories { gap: 3px; }
   .az-compact-play .az-factory-card { padding: 1px; }
 }
@@ -137,24 +125,20 @@
 @media (max-width: 767px) {
   @container (max-height: 567px) {
     .az-compact-play .az-table-content {
-      --az-artwork-height: 252px; --az-source-height: 144px; --az-row-height: 32px;
+      --az-artwork-height: 222px; --az-source-height: 144px; --az-row-height: 32px;
       --az-factory-cell-height: 32px; --az-center-height: 36px; gap: 6px;
       min-height: calc(var(--az-artwork-height) + var(--az-source-height) + 44px + 12px);
     }
-    .az-compact-play .az-table-content .az-floor-heading,
-    .az-compact-play .az-table-content .az-floor-notes span { min-height: 16px; line-height: 16px; }
     .az-compact-play .az-table-content .az-compact-sources,
     .az-compact-play .az-table-content .az-factories { gap: 4px; }
     .az-compact-play .az-table-content .az-factory-card { padding: 2px; }
   }
   @container (max-height: 451px) {
     .az-compact-play .az-table-content {
-      --az-artwork-height: 206px; --az-source-height: 114px; --az-row-height: 24px;
+      --az-artwork-height: 174px; --az-source-height: 114px; --az-row-height: 24px;
       --az-floor-height: 36px; --az-factory-cell-height: 24px; --az-center-height: 32px;
       gap: 3px; min-height: calc(var(--az-artwork-height) + var(--az-source-height) + 44px + 6px);
     }
-    .az-compact-play .az-table-content .az-floor-heading,
-    .az-compact-play .az-table-content .az-floor-notes span { min-height: 18px; line-height: 18px; }
     .az-compact-play .az-table-content .az-factories { gap: 3px; }
     .az-compact-play .az-table-content .az-factory-card { padding: 1px; }
   }

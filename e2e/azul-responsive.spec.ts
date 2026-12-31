@@ -227,7 +227,7 @@ test('Azul short-screen overflow preview keeps the floor visible', async ({ page
   await page.getByRole('button', { name: '查看工坊 1', exact: true }).click();
   await page.getByRole('button', { name: '工坊 1 拿蓝砖', exact: true }).click();
   await page.getByRole('button', { name: '放入第 1 行', exact: true }).click();
-  await expect(page.locator('.az-floor-risk')).toHaveText('溢出 1 块');
+  await expect(page.locator('.az-floor .az-tile-ghost:not(.az-tile-first)')).toHaveCount(1);
   const floor = await page.getByRole('button', { name: '全部放入地板行' }).boundingBox();
   const dock = await page.locator('[data-game-board-actions]').boundingBox();
   expect((floor?.y ?? 0) + (floor?.height ?? 0)).toBeLessThanOrEqual((dock?.y ?? 0) + .5);

@@ -23,12 +23,9 @@
   .az-player-board > header small { font-size: 7px; line-height: 1.4; }
   .az-player-board > header > strong { font-size: 22px; line-height: 1.2; }
   .az-player-board h2 { margin-top: 3px; font-size: 14px; line-height: 1.4; }
-  .az-board-labels { font-size: 9px; line-height: 1.4; margin-bottom: 10px; }
   .az-board-row { padding-block: 2px; }
   .az-pattern-row { min-height: 40px; padding: 3px 6px; }
-  .az-pattern-row > b { font-size: 8px; }
   .az-board-row > svg { width: 12px; }
-  .az-floor-heading { margin: 14px 0 8px; font-size: 12px; line-height: 1.5; }
   .az-floor { gap: 3px; padding: 5px 6px; }
   .az-floor .az-tile { width: clamp(24px, 7.2vw, 30px); height: clamp(24px, 7.2vw, 30px); }
   .az-floor > span { gap: 4px; }
@@ -65,14 +62,12 @@
 @media (max-width: 767px) and (max-height: 640px) {
   .az-mobile-action .az-action-panel > header { margin-bottom: 4px; }
   .az-mobile-action .az-action-panel > button { margin-top: 6px; }
-  .az-play-selecting .az-player-board > header, .az-play-selecting .az-board-labels { display: none; }
+  .az-play-selecting .az-player-board > header { display: none; }
   .az-player-board > header { min-height: 24px; margin-bottom: 4px; }
   .az-player-board > header small { display: none; }
   .az-player-board > header > strong { font-size: 20px; }
   .az-player-board h2 { margin: 0; font-size: 13px; }
-  .az-board-labels { margin-bottom: 4px; font-size: 8px; line-height: 1.25; }
   .az-board-row { padding-block: 0; }
-  .az-floor-heading { margin: 6px 0 4px; }
   .az-floor { padding-block: 3px; }
   .az-floor > span { gap: 2px; }
   .az-floor .az-tile { width: 22px; height: 22px; }

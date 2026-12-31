@@ -50,7 +50,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     for (const row of [0, 2, -1, 4]) {
       await page.getByRole('button', { name: row < 0 ? '全部放入地板行' : '放入第 ' + (row + 1) + ' 行', exact: true }).click();
       const move = drafting.roomData.legalMoves.find(option => option.source === group.source && option.color === group.color && option.row === row)!;
-      await expect(board.locator('.az-floor-note')).toHaveText(move.overflow > 0 ? '溢出 ' + move.overflow + ' 块' : '无溢出');
+      await expect(page.locator('.az-placement-summary')).toContainText('地板 −' + move.penalty);
       expect(await footer.boundingBox()).toEqual(before.footer); expect(await board.boundingBox()).toEqual(before.board);
       samples.push(await footer.boundingBox());
     }

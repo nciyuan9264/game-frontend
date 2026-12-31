@@ -35,9 +35,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
       const rows = [...element.querySelectorAll<HTMLButtonElement>('.az-pattern-row')].map(row => {
         const rect = row.getBoundingClientRect();
         const tiles = [...row.querySelectorAll('.az-tile')].map(tile => tile.getBoundingClientRect());
-        const number = row.querySelector('b')!.getBoundingClientRect();
         const css = getComputedStyle(row);
-        return { leftInset: number.left - rect.left, rightInset: rect.right - tiles[tiles.length - 1].right, height: rect.height, opacity: css.opacity };
+        return { leftInset: tiles[0].left - rect.left, rightInset: rect.right - tiles[tiles.length - 1].right, height: rect.height, opacity: css.opacity };
       });
       const tiles = [...element.querySelectorAll('.az-board-row .az-tile')].map(tile => { const rect = tile.getBoundingClientRect(); return { width: rect.width, height: rect.height }; });
       return { rows, tiles, overflow: element.scrollWidth - element.clientWidth };

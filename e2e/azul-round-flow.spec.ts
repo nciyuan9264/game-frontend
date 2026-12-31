@@ -161,7 +161,7 @@ test('Azul slides old artwork left and new artwork right without dimming or shif
   await page.clock.runFor(160);
   const appearance = await wrapper.evaluate(node => ({
     opacity: getComputedStyle(node).opacity, filter: getComputedStyle(node).filter,
-    incoming: node.querySelector('.az-board-labels')!.getAnimations().map(animation => (animation.effect as KeyframeEffect).getKeyframes()),
+    incoming: node.querySelector('.az-board-row')!.getAnimations().map(animation => (animation.effect as KeyframeEffect).getKeyframes()),
     outgoing: node.querySelector('[data-azul-artwork-exit]')!.getAnimations().map(animation => (animation.effect as KeyframeEffect).getKeyframes()),
   }));
   expect(appearance.opacity).toBe('1'); expect(appearance.filter).toBe('none');
