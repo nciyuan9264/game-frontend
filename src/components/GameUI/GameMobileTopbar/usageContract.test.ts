@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { gameCatalog } from '@/features/home/model/gameCatalog';
 
-const liveGameEntries = gameCatalog.map(game => (game.key === 'forsale' || game.key === 'goldminer')
+const liveGameEntries = gameCatalog.map(game => (game.key === 'forsale' || game.key === 'goldminer' || game.key === 'cascadia')
   ? `../../../features/${game.key}/pages/Play.tsx`
   : game.key === 'warchest'
     ? '../../../features/warchest/pages/Battle/index.tsx'

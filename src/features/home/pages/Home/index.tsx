@@ -12,7 +12,7 @@ import { GameGlyph, BrandMark } from './GameGlyph';
 import communityQr from '../../assets/wechat-group-qr.png';
 import styles from './index.module.less';
 import { GallerySelect } from '../../components/GallerySelect';
-const gameStyle = (g: Game) => ({ '--game-accent': g.accent, '--game-tint': g.tint, '--art-background': g.artBackground || g.tint } as CSSProperties);
+const gameStyle = (g: Game) => ({ '--game-accent': g.accent, '--game-tint': g.tint, '--game-tint-text': g.tintText ?? g.accent, '--art-background': g.artBackground || g.tint } as CSSProperties);
 function Level({ game }: {
     game: Game;
 }) { return <span className="difficulty"><span className="level-bars" aria-hidden="true">{[1, 2, 3, 4].map(i => <i key={i} className={i <= game.level ? 'lit' : ''}/>)}</span>{game.difficulty}</span>; }

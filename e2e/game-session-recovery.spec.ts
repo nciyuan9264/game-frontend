@@ -11,7 +11,7 @@ const geometry = (page: Page, initialize = false) => page.locator(frames).evalua
   const r = element.getBoundingClientRect();
   return { id: element.dataset.recoveryFrame, rect: [r.x, r.y, r.width, r.height] };
 }), initialize);
-const representative = new Set(['goldminer','acquire','azul','hunao','warchest','fugitive']);
+const representative = new Set(['goldminer','acquire','azul','hunao','warchest','fugitive','cascadia']);
 
 for (const game of gameCatalog) for (const scene of ['room','play'] as const) {
   const sizes = representative.has(game.key)
@@ -85,7 +85,7 @@ for (const game of gameCatalog) test(`${game.key}: initial connection failure of
 });
 
 const resultStates = JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json', import.meta.url), 'utf8')) as Record<string, Array<{ key: string; view: CompositionSnapshot }>>;
-for (const game of ['goldminer', 'warchest', 'fugitive']) for (const [width, height] of [[320, 568], [390, 844], [2560, 1440]]) {
+for (const game of ['goldminer', 'warchest', 'fugitive', 'cascadia']) for (const [width, height] of [[320, 568], [390, 844], [2560, 1440]]) {
   test(`${game}: result keeps its frame and restart action through recovery ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     const playSnapshot = resultStates[game].find(state => state.key === 'end')!.view;

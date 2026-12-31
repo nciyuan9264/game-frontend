@@ -325,6 +325,11 @@ export const athletes = [
   }
 ] as const;
 export type Athlete = typeof athletes[number];
+// The original prototype assigns these six paper colors in roster order.
+const athleteColors = ['#e9edba', '#eed8df', '#dce8ef', '#f4d8b9', '#ded9f0', '#d9e8cd'];
+export const athleteColor = (id: string) => athleteColors[Math.max(0, athletes.findIndex(a => a.id === id)) % athleteColors.length];
+const playerColors = ['#e17553', '#8277b5', '#49856c', '#ac8128', '#508aa2', '#a16687'];
+export const playerColor = (index: number) => playerColors[index % playerColors.length];
 const artwork=import.meta.glob<string>("../assets/*.webp",{eager:true,query:"?url",import:"default"});
 export const athlete=(id:string)=>athletes.find(a=>a.id===id);
 export const athleteArt=(id:string)=>artwork[`../assets/${id}.webp`];

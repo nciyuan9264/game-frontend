@@ -1,0 +1,156 @@
+.hn-effects-root { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.hunao-root .hn-match-status { height: 44px; min-height: 44px; max-height: 44px; border: 1px solid #d2dbb7; border-radius: 6px; background: linear-gradient(120deg, #edf3d9, #f7fae9); }
+.hunao-root .hn-match-status > span { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; max-width: none; font-size: 14px; line-height: 1.35; }
+.hn-match-status > span > small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: #536348; }
+.hn-match-status > svg { flex: none; color: #63772f; }
+.hn-particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 45; }
+.hunao-root .hn-athlete-card { background: #fffef8; border-color: #d0d9b7; box-shadow: 0 4px 0 #dce4c7; transition: border-color 120ms, box-shadow 120ms; }
+.hunao-root .hn-athlete-card[data-selected] { background: #fffef8; border-color: #8a9f39; outline: 2px solid #a2b94a; outline-offset: -2px; box-shadow: 0 4px 0 #afc65c, 0 8px 15px #93ab3824; }
+.hunao-root .hn-athlete-choice { display: block; min-height: 0; width: 100%; padding: 0; text-align: left; }
+.hunao-root .hn-athlete-card[data-disabled] .hn-athlete-choice { opacity: .65; }
+.hn-athlete-art { position: relative; display: flex; align-items: center; justify-content: center; height: 109px; overflow: hidden; isolation: isolate; background: radial-gradient(ellipse at 50% 90%, #ffffff00, #ffffff47), var(--athlete-color); }
+.hn-athlete-art::before { content: ''; position: absolute; width: 250px; height: 250px; border-radius: 50%; background: repeating-conic-gradient(from 15deg, #ffffff29 0deg 15deg, transparent 15deg 31deg); }
+.hn-athlete-art::after { content: ''; position: absolute; width: 88px; height: 88px; border: 1px dashed #ffffffb0; border-radius: 50%; }
+.hn-athlete-art > img { position: relative; z-index: 1; width: 75%; height: 89%; object-fit: contain; filter: drop-shadow(0 3px 0 #52634c22); }
+.hunao-root .hn-athlete-kind { position: absolute; z-index: 2; top: 9px; left: 9px; padding: 3px 6px; border-radius: 4px; background: #fffef8ed; color: #536348; font-size: 11px; line-height: 1.4; }
+.hn-selected-check { position: absolute; z-index: 2; top: 9px; right: 9px; display: grid; place-items: center; width: 27px; height: 27px; border: 2px solid #dce875; border-radius: 50%; background: #506329; color: #f7fbdc; }
+.hn-athlete-content { padding: 12px; }
+.hunao-root .hn-athlete-english { display: block; font-size: 11px; line-height: 1.4; letter-spacing: .035em; color: #626e5d; }
+.hunao-root .hn-athlete-content > strong { display: block; margin-top: 4px; font-size: 16px; line-height: 1.35; color: #25332d; }
+.hunao-root .hn-athlete-content > p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: #536348; }
+.hunao-root .hn-card-detail { display: flex; align-items: center; gap: 6px; min-height: 44px; width: 100%; padding: 8px 12px; border-color: #dde3cc; text-align: left; color: #536348; font-size: 12px !important; background: #fbfcf2; }
+.hn-card-detail > span { flex: 1; min-width: 0; }
+.hn-card-detail > svg { flex: none; }
+.hunao-root .hn-pool { padding-bottom: 8px; }
+.hunao-root .hn-card-grid { align-items: stretch; }
+.hunao-root .hn-track { position: relative; }
+.hunao-root .hn-track > header { min-height: 44px; flex: none; gap: 6px; color: #52634c; }
+.hunao-root .hn-track > header > span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.hunao-root .hn-track > header > button { padding-inline: 0; min-height: 44px; color: #52634c; }
+.hunao-root .hn-track > header > .hn-start-position { height: 44px; padding: 0; flex: none; }
+.hn-start-zone { width: 60px; height: 36px; flex: none; }
+.hn-playback-controls { display: flex; gap: 2px; flex: none; }
+.hn-playback-controls > button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d2dbb7; border-radius: 6px; color: #536348; background: #f8faed; }
+.hn-playback-controls > button[aria-pressed=true] { background: #e3edab; border-color: #82992e; }
+.hn-playback-controls > button:disabled { opacity: .45; }
+.hunao-root .hn-track-grid { position: relative; padding: 4px; border: 1px solid #c6d493; border-radius: 8px; background: radial-gradient(ellipse at center, #fbfcedcc, #edf3d9e6); isolation: isolate; }
+.hunao-root .hn-track-tile { background: linear-gradient(150deg, #fffef8, #f8fbea); border: 1px solid #d3ddba; box-shadow: 0 3px 0 #b2c08e; color: #52634c; border-radius: 6px; overflow: visible; }
+.hunao-root .hn-track-tile:disabled { opacity: 1; }
+.hunao-root .hn-track-tile[data-position='30'] { background: repeating-conic-gradient(#52634c 0% 25%, #fffef8 0% 50%) 50% / 12px 12px; border-color: #52634c; }
+.hn-track-tile[data-position='30'] > .hn-tile-number { background: #fffef8; border-radius: 3px; }
+.hunao-root .hn-track-tile[data-kind=star] { background: #f4ecc5; }
+.hunao-root .hn-track-tile[data-kind=trip] { background: #eee2ee; }
+.hunao-root .hn-track-tile[data-kind=arrow] { background: #e2eddb; }
+.hunao-root .hn-tile-number, .hunao-root .hn-tile-effect { position: relative; z-index: 4; align-self: start; justify-self: start; padding: 1px; border-radius: 2px; background: #fffef8dd; font-size: 12px; }
+.hn-runner-layer { position: absolute; inset: 4px; z-index: 3; pointer-events: none; }
+.hn-route-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hn-runner { position: absolute; left: 0; top: 0; pointer-events: none; will-change: transform; }
+.hn-runner-figure { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(1px 2px 0 #263c2b55) drop-shadow(0 3px 2px #23352322); }
+.hn-runner-shadow { position: absolute; width: 95%; height: 15%; bottom: 0; left: 2.5%; border-radius: 50%; background: var(--player-color); opacity: .4; }
+.hn-runner[data-current] .hn-runner-shadow { outline: 2px dashed var(--player-color); outline-offset: 2px; }
+.hn-runner-badge { position: absolute; right: -5px; top: -4px; width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid #fffef8; border-radius: 50%; background: color-mix(in srgb, var(--player-color) 70%, #25332d); color: #fffef8; font-size: 12px; font-weight: 700; line-height: 1; }
+.hn-stack-count { position: absolute; z-index: 4; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 2px 4px; border: 1px solid #fffef8; border-radius: 6px; background: #334c35; color: #fffef8; font-size: 12px; line-height: 1; }
+.hn-score-pop { position: absolute; left: 50%; top: -3px; padding: 3px 7px; border: 1px solid #fff3b7; border-radius: 6px; background: #e9bf4a; color: #403a20; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 2px 0 #b5a051; }
+.hn-dice-stage { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; pointer-events: none; background: radial-gradient(ellipse closest-side, #f7fbe2f5, #f7fbe2d9 65%, #f7fbe200); }
+.hn-dice-halo { position: absolute; width: min(90%, 360px); aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#e8f3bb4d 0deg 12deg, transparent 12deg 26deg); }
+.hn-dice-heading { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; color: #4b6235; }
+.hn-dice-heading > span { font-size: 12px; }
+.hn-dice-heading > strong { font-size: 23px; }
+.hn-dice-pair { position: relative; display: flex; gap: 26px; justify-content: center; }
+.hn-dice-player { text-align: center; color: #415632; }
+.hn-dice-player > span { display: flex; gap: 5px; align-items: baseline; justify-content: center; min-height: 28px; margin-top: 8px; font-size: 12px; }
+.hn-dice-player b { font-size: 23px; }
+.hn-die-perspective { --die-size: 78px; position: relative; width: var(--die-size); height: var(--die-size); perspective: 650px; }
+.hn-die-cube { position: absolute; width: 100%; height: 100%; transform-style: preserve-3d; }
+.hn-die-face { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 12px; gap: 6px; border: 1px solid #cad6b2; border-radius: 10px; background: linear-gradient(135deg, #fffef8, #e7efd6); box-shadow: inset 0 0 10px #bfd09544; backface-visibility: hidden; }
+.hn-die-face-1 { transform: translateZ(calc(var(--die-size) / 2)); }
+.hn-die-face-2 { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); }
+.hn-die-face-3 { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); }
+.hn-die-face-4 { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
+.hn-die-face-5 { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); }
+.hn-die-face-6 { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
+.hn-pip { border-radius: 50%; background: #3f5c37; box-shadow: inset 0 1px 2px #1e3529; }
+.hn-die-shadow { position: absolute; inset: auto 3px -18px; height: 14px; border-radius: 50%; background: #52634c33; filter: blur(4px); }
+.hn-race-reveal { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 42px 12px 12px; background: radial-gradient(ellipse, #f5faddeb, #edf4d8f5); }
+.hn-skip-reveal { position: absolute; top: 0; right: 6px; min-height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 7px; color: #415632; font-size: 12px !important; }
+.hn-eyebrow { font-size: 11px; letter-spacing: .08em; color: #536348; }
+.hn-race-reveal h2 { margin: 0; font-size: 20px; text-align: center; }
+.hn-reveal-racers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: min(100%, 550px); }
+.hn-reveal-racer { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px; border: 1px solid; border-radius: 8px; min-width: 0; }
+.hn-reveal-racer img { width: 100%; height: 70px; object-fit: contain; }
+.hn-reveal-racer small { font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hn-reveal-racer strong { font-size: 13px; }
+.hn-reveal-racer > span { font-size: 12px; color: #536348; }
+.hn-reveal-count { font-size: 30px; line-height: 1; font-weight: 700; color: #4b6235; }
+.hn-event-spotlight { position: absolute; z-index: 15; left: 18%; right: 18%; top: 40%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #c6d493; border-radius: 8px; background: #fffef8f5; box-shadow: 0 3px 0 #c1cea1; pointer-events: none; }
+.hn-spotlight-art { display: grid; place-items: center; flex: none; width: 44px; height: 50px; border-radius: 6px; }
+.hn-spotlight-art img { width: 100%; height: 100%; object-fit: contain; }
+.hn-event-spotlight > div { flex: 1; min-width: 0; }
+.hn-event-spotlight small { display: block; font-size: 11px; color: #536348; }
+.hn-event-spotlight strong { display: block; margin-top: 2px; font-size: 14px; }
+.hunao-root .hn-event-spotlight p { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: #536348; }
+.hn-event-spotlight[data-kind=finish] { background: #f8f0ccf5; border-color: #cbbb6d; }
+.hn-event-spotlight > svg { flex: none; color: #8b7227; }
+.hn-decision-heading { display: flex; align-items: center; gap: 9px; }
+.hn-decision-heading > svg { flex: none; color: #63772f; }
+.hn-decision-heading > div { flex: 1; min-width: 0; }
+.hunao-root .hn-decision-heading h2 { margin-bottom: 0; }
+.hn-ability-source { display: block; margin-top: 4px; color: #5b4975; font-size: 12px; line-height: 1.35; }
+.hn-decision-heading .hn-ability-source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hunao-root .hn-current-ability-button { flex: none; width: 44px; min-height: 44px; padding: 0; }
+.hn-current-athlete { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.hn-current-athlete > span { display: flex; flex-direction: column; min-width: 0; }
+.hn-current-athlete strong { font-size: 14px; }
+.hn-current-athlete small { font-size: 12px; color: #536348; }
+.hn-decision-options > button > svg { flex: none; color: #63772f; }
+.hn-decision-options > button[data-tone=primary] { background: #e9f19f; border-color: #b5c454; }
+.hn-decision-options > button[aria-pressed=true] { background: linear-gradient(165deg, #e8f691, #d9e970); box-shadow: inset 0 0 0 1px #82992e; }
+.hn-response-label { display: inline-block; padding: 3px 7px; border-radius: 4px; color: #584679; background: #eee7f5; font-size: 12px; }
+.hn-draft-order [data-current] { box-shadow: inset 0 0 0 1px #a2b342; }
+.hn-event-reading { display: flex; gap: 5px; color: #536348; }
+.hn-round-ceremony { position: absolute; inset: 0; z-index: 10; padding: 18px; overflow: auto; background: #f7fadfe8; text-align: center; }
+.hn-round-ceremony h2 { font-size: 20px; margin: 9px 0 14px; }
+.hn-round-ceremony > div { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.hn-round-ceremony article { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px; border: 1px solid #c6d493; border-radius: 8px; min-width: 0; }
+.hn-round-ceremony article img { width: 90px; height: 90px; object-fit: contain; }
+.hn-round-ceremony strong { font-size: 14px; }
+.hn-round-ceremony article > span { font-size: 12px; }
+.hn-celebration-origin { display: block; width: 1px; height: 1px; margin: 0 auto; }
+.hn-race-board { position: relative; }
+.hn-race-score b { color: #415632; }
+.hunao-root .hn-scores > span { border-left: 2px solid; }
+.hn-score-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hn-die-static { display: inline-flex; align-items: center; gap: 6px; color: #536348; font-size: 12px; }
+.hn-die-static > b { min-width: 24px; min-height: 24px; display: grid; place-items: center; border: 1px solid #b7c78c; border-radius: 5px; background: #f8faed; color: #415632; font-size: 16px; }
+.hn-tile-detail .hn-player-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; }
+@media (min-width: 768px) { .hn-die-perspective { --die-size: 100px; } .hn-reveal-racer img { height: 95px; } }
+@media (max-width: 767px) { .hn-event-spotlight { display: none; } .hn-round-ceremony { padding: 12px; } }
+@media (max-width: 767px) and (max-height: 760px) {
+  .hunao-root .hn-scores [data-game-avatar] { display: none !important; }
+  .hunao-root .hn-scores > span > span { display: flex; flex: 1; flex-direction: row; align-items: center; gap: 4px; min-width: 0; max-width: none; }
+  .hn-scores .hn-score-name { flex: 1; }
+  .hn-scores b { flex: none; }
+}
+@media (max-width: 767px) and (max-height: 640px) {
+  .hn-start-zone { width: 44px; }
+  .hn-athlete-art { height: 88px; }
+  .hn-athlete-content { padding: 10px; }
+  .hn-dice-stage { gap: 8px; }
+  .hn-die-perspective { --die-size: 56px; }
+  .hn-die-face { padding: 8px; gap: 4px; border-radius: 7px; }
+  .hn-dice-heading > strong { font-size: 18px; }
+  .hn-dice-player b { font-size: 18px; }
+  .hn-dice-pair { gap: 20px; }
+  .hn-current-athlete small { display: none; }
+  .hn-race-reveal { gap: 6px; padding: 32px 8px 6px; }
+  .hn-race-reveal h2 { font-size: 16px; }
+  .hn-reveal-racer { padding: 4px; gap: 3px; }
+  .hn-reveal-racer img { height: 35px; }
+  .hn-reveal-racer > span, .hn-race-reveal > .hn-eyebrow { display: none; }
+  .hn-reveal-count { font-size: 20px; }
+  .hn-event-spotlight .hn-spotlight-art, .hn-event-spotlight > svg, .hn-event-spotlight p { display: none; }
+  .hn-event-spotlight { padding: 6px 8px; }
+  .hn-round-ceremony h2 { font-size: 16px; }
+  .hn-round-ceremony article img { width: 50px; height: 50px; }
+}
+@media (prefers-reduced-motion: reduce) { .hn-particles { visibility: hidden; } }

@@ -1,3 +1,7 @@
+import CascadiaLobby from '@/features/cascadia/pages/Lobby';
+import { Rankings as CascadiaRankings, Guide as CascadiaGuide, My as CascadiaMy } from '@/features/cascadia/pages/Community';
+import CascadiaSession from '@/features/cascadia/pages/Session';
+import CascadiaReplay from '@/features/cascadia/pages/Replay';
 import HunaoLobby from "@/features/hunao/pages/Lobby";
 import HunaoSession from "@/features/hunao/pages/Session";
 import HunaoReplay from "@/features/hunao/pages/Replay";
@@ -328,7 +332,13 @@ export const routes: AppRoute[] = [
   { path: '/game/tickettoride/me', element: <TicketToRideMy /> },
   { path: '/game/tickettoride/match', element: <TicketToRideSession /> },
   { path: '/game/tickettoride/replay/:gameId', element: <TicketToRideReplay /> },
-  {path:"/game/hunao",element:<HunaoLobby/>},
+   {path:'/game/cascadia',element:<CascadiaLobby/>},
+  {path:'/game/cascadia/match',element:<CascadiaSession/>},
+  {path:'/game/cascadia/guide',element:<CascadiaGuide/>},
+  {path:'/game/cascadia/rankings',element:<CascadiaRankings/>},
+  {path:'/game/cascadia/me',element:<CascadiaMy/>},
+  {path:'/game/cascadia/replay/:gameId',element:<CascadiaReplay/>},
+ {path:"/game/hunao",element:<HunaoLobby/>},
  {path:"/game/hunao/match",element:<HunaoSession/>},
  {path:"/game/hunao/guide",element:<HunaoGuide/>},
  {path:"/game/hunao/rankings",element:<HunaoRankings/>},

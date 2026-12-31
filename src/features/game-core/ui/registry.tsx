@@ -1,3 +1,5 @@
+import { CascadiaMark } from '@/features/cascadia/components/Artwork';
+import cascadiaImage from '@/features/cascadia/assets/landscape.webp';
 import hunaoImage from "@/features/hunao/assets/hero.webp";
 import { Flag } from "lucide-react";
 import goldminerImage from '@/features/goldminer/assets/characters/miner.png';
@@ -24,6 +26,7 @@ import tickettorideImage from '@/features/tickettoride/assets/hero.webp';
 import yahtzeeImage from '@/features/yahtzee/assets/hero.webp';
 function OthelloMark({ size = 24, className }: GameMarkProps) { return <svg width={size} height={size} className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg>; }
 const marks: Record<GameUIID, GameUIConfig['Mark']> = {
+ cascadia: CascadiaMark,
  hunao: Flag,
  goldminer: Pickaxe,
  acquire: Building2, davinci: KeyRound, splendor: Gem, yinsh: CircleDot, othello: OthelloMark,
@@ -32,9 +35,11 @@ const marks: Record<GameUIID, GameUIConfig['Mark']> = {
  carcassonne: Puzzle, sevenwonders: Landmark, tickettoride: TrainFront, yahtzee: Dices,
 };
 const images: Partial<Record<GameUIID, string>> = {
+ cascadia: cascadiaImage,
  hunao: hunaoImage,
  goldminer: goldminerImage, acquire: acquireImage, davinci: davinciImage, splendor: splendorImage, fugitive: fugitiveImage, warchest: warchestImage, loveletter: loveletterImage, sixnimmt: sixnimmtImage, cantstop: cantstopImage, forsale: forsaleImage, azul: azulImage, catan: catanImage, carcassonne: carcassonneImage, sevenwonders: sevenwondersImage, tickettoride: tickettorideImage, yahtzee: yahtzeeImage };
 const lobbyCopy = {
+ cascadia: {eyebrow:'THE PACIFIC NORTHWEST',titleLines:['山川相连，','万物自有归处。'],description:'拼接一片属于你的山野，让每一种生命找到自己的家。',caption:'A LANDSCAPE WORTH SHARING'},
  hunao:{eyebrow:"THE WEIRD TEAM CLUB",titleLines:["怪队友到齐，","意外才开场。"],description:"招募四名选手，赢下四场比赛。"},
  goldminer:{eyebrow:"CLASSIC GOLD MINER",titleLines:["瞄准金脉，","一起开工。"],description:"同图抢矿，合作达标或争夺最多财富。"},
   "acquire": {
@@ -227,6 +232,7 @@ const lobbyCopy = {
 } satisfies Record<GameUIID, { titleLines: readonly string[]; description: string; eyebrow?: string; caption?: string }>;
 const tableGames = new Set<GameUIID>(['davinci', 'loveletter', 'sixnimmt', 'cantstop', 'forsale', 'yahtzee', 'sevenwonders']);
 const capabilities: Record<GameUIID, GameUIConfig['play']['capabilities']> = {
+ cascadia:['rules','hint','history','result'],
  hunao: ['rules','activity'],
  goldminer:['rules','activity','result'],
   "forsale": [
@@ -337,7 +343,7 @@ export const gameUIRegistry = Object.fromEntries(gameCatalog.map(game => {
    heightPriority: {
     essential: game.key === 'sevenwonders' ? ['board', 'resource-production', 'current-task', 'primary-action'] : ['board', 'current-task', 'primary-action'], secondary: ['player-details', 'activity', 'quick-reference'],
     decorative: ['caption', 'large-artwork', 'legend'],
-    compact: game.key === 'sevenwonders' ? '固定保留玩家、五种产能与行动；完整奇迹/日志进入弹窗，牌阵按可用宽高适配并可局部放大' : game.key === 'acquire' ? '合并行情与玩家摘要，隐藏装饰说明，使用棋盘可用宽高' : game.key === 'hunao' ? '保留全局赛道与固定行动区；长能力选项在具名模块内滚动，同格详情与完整记录进入弹窗' : game.key === 'yahtzee' ? '保留骰盘与确认区，计分类别内部滚动' : game.key === 'carcassonne' || game.key === 'catan' || game.key === 'tickettoride' ? '地图局部视口，操作明细内部滚动，保留确认行动' : '隐藏装饰与重复说明，次要信息进入固定能力面板',
+    compact: game.key === 'cascadia' ? '保留生态地图、四组市场与确认；目标、对手详情和日志进入固定面板，长候选在操作正文内滚动' : game.key === 'sevenwonders' ? '固定保留玩家、五种产能与行动；完整奇迹/日志进入弹窗，牌阵按可用宽高适配并可局部放大' : game.key === 'acquire' ? '合并行情与玩家摘要，隐藏装饰说明，使用棋盘可用宽高' : game.key === 'hunao' ? '保留全局赛道与固定行动区；长能力选项在具名模块内滚动，同格详情与完整记录进入弹窗' : game.key === 'yahtzee' ? '保留骰盘与确认区，计分类别内部滚动' : game.key === 'carcassonne' || game.key === 'catan' || game.key === 'tickettoride' ? '地图局部视口，操作明细内部滚动，保留确认行动' : '隐藏装饰与重复说明，次要信息进入固定能力面板',
    },
   },
  };
