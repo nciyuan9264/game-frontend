@@ -122,6 +122,28 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
   });
 }
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test('Azul floor starter token shows only the red penalty at ' + viewport.width, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const stream = await install(page);
+    await expect(page.locator('.az-center .az-tile-first > b')).toBeVisible();
+    const before = await geometry(page);
+    stream.send('4_before_settlement');
+    const data = packets['4_before_settlement'].view.azul;
+    const starter = data.roomData.playerOrder.find(id => data.playerData[id].floor.includes(5))!;
+    await page.locator('[data-azul-player="' + starter + '"]').click();
+    await expect(page.locator('[data-azul-artwork-transition="running"]')).toHaveCount(0);
+    const slot = page.locator('.az-floor-slot').filter({ has: page.locator('.az-tile-first') });
+    await expect(slot.locator('.az-tile-first')).toBeVisible();
+    await expect(slot.locator('.az-tile-first > b')).toBeHidden();
+    await expect(slot.locator('.az-floor-cost')).toHaveText('−1');
+    await expect(slot.locator('.az-floor-cost')).toBeVisible();
+    expect(await slot.locator('.az-floor-cost').evaluate(node => getComputedStyle(node).color)).toBe('rgb(166, 76, 51)');
+    stable(before, await geometry(page));
+    await page.screenshot({ path: test.info().outputPath('floor-starter-penalty.png') });
+  });
+}
+
 for (const height of [640, 641, 760, 761]) {
   test('Azul keeps every core module visible at height ' + height, async ({ page }) => {
     await page.setViewportSize({ width: 390, height });

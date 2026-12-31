@@ -163,6 +163,7 @@
 .az-compact-play .az-floor-selected .az-tile-ghost { opacity: .55; }
 .az-compact-play .az-floor-slot { position: relative; }
 .az-compact-play .az-floor-slot .az-tile-blank i { visibility: hidden; }
+.az-compact-play .az-floor-slot .az-tile-first > b { display: none; }
 .az-compact-play .az-floor-slot > .az-floor-cost {
   position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 14px;
   margin: 0; padding: 0; color: #a64c33; pointer-events: none; font-variant-numeric: tabular-nums;
