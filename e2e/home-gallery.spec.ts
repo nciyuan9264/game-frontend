@@ -33,6 +33,20 @@ async function chooseOption(page: Page, label: string, option: string) {
 
 test.beforeEach(async ({ page }) => { await mockProfile(page); });
 
+test('Hunao pale badges and emblem use a readable foreground', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('button', { name: '查看胡闹运动会详情', exact: true }).click();
+  const dialog = page.locator('dialog');
+  const colors = await dialog.locator('.game-tags > span, .dialog-emblem').evaluateAll(nodes => nodes.map(node => ({ color: getComputedStyle(node).color, background: getComputedStyle(node).backgroundColor })));
+  const luminance = (color: string) => {
+    const channels = color.match(/\d+/g)!.slice(0, 3).map(value => Number(value) / 255).map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return channels[0] * .2126 + channels[1] * .7152 + channels[2] * .0722;
+  };
+  expect(colors).toHaveLength(4);
+  for (const pair of colors) { const a = luminance(pair.color), b = luminance(pair.background); expect((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toBeGreaterThanOrEqual(4.5); }
+});
+
 for (const [width, height, columns] of [
   [320, 568, 2], [360, 800, 2], [390, 844, 2], [599, 800, 2], [600, 800, 3],
   [700, 640, 3], [767, 761, 3], [768, 760, 3], [1024, 768, 3],

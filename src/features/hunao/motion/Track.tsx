@@ -1,0 +1,111 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { motion } from 'motion/react';
+import { FastForward, Flag, SkipForward, Star } from 'lucide-react';
+import type { HunaoRace, HunaoRacer, RoomPlayer } from '@/api/generated/game-platform';
+import { useGameElementSize } from '@/components/GameUI/GameViewport';
+import { athlete, athleteArt, playerColor, wildTiles } from '../model/catalog';
+import { useHunaoEffects } from './Effects';
+import { DiceStage } from './Dice';
+import { EventSpotlight, RaceReveal } from './Ceremony';
+import { runnerPath, type RaceCue } from './presentation';
+import hero from '../assets/hero.webp';
+
+type Placement = CSSProperties & Record<'--ring-column' | '--ring-row' | '--snake-column' | '--snake-row', number>;
+function placement(index: number): Placement {
+  let column: number, row: number;
+  if (index < 9) { column = index + 1; row = 1; }
+  else if (index < 15) { column = 9; row = index - 7; }
+  else if (index < 24) { column = 24 - index; row = 8; }
+  else { column = 1; row = 31 - index; }
+  const snakeRow = Math.floor(index / 6), snakeColumn = snakeRow % 2 ? 6 - index % 6 : index % 6 + 1;
+  return { '--ring-column': column, '--ring-row': row, '--snake-column': snakeColumn, '--snake-row': snakeRow + 1 };
+}
+function coordinates(width: number, height: number, mobile: boolean) {
+  const cols = mobile ? 6 : 9, rows = mobile ? 5 : 8, gap = 4;
+  const cellWidth = (width - (cols - 1) * gap) / cols, cellHeight = (height - (rows - 1) * gap) / rows;
+  const cells = Array.from({ length: 30 }, (_, i) => {
+    const p = placement(i), column = Number(p[mobile ? '--snake-column' : '--ring-column']), row = Number(p[mobile ? '--snake-row' : '--ring-row']);
+    return { x: (column - 1) * (cellWidth + gap) + cellWidth / 2, y: (row - 1) * (cellHeight + gap) + cellHeight / 2 };
+  });
+  return { cells: [{ x: cells[0].x - cellWidth * .18, y: cells[0].y }, ...cells], cellWidth, cellHeight };
+}
+function stack(r: HunaoRacer, racers: HunaoRacer[]) {
+  const group = racers.filter(x => !x.eliminated && x.pos === r.pos), index = group.findIndex(x => x.player === r.player);
+  return { x: group.length > 1 ? index % 2 ? 9 : -9 : 0, y: index > 1 ? 4 : 0, visible: !r.eliminated && index >= 0 && index < 2 };
+}
+export function Track({ race, racers = race.racers, cue, duration = 0, reduced = true, players = {}, order = [], fast = false, onFast, onSkip, onTile }: {
+  race: HunaoRace; racers?: HunaoRacer[]; cue?: RaceCue; duration?: number; reduced?: boolean;
+  players?: Record<string, RoomPlayer>; order?: string[]; fast?: boolean; onFast?: () => void; onSkip?: () => void; onTile?: (position: number) => void;
+}) {
+  const { ref, size } = useGameElementSize<HTMLDivElement>(), runnerRefs = useRef(new Map<number, HTMLDivElement>()), effects = useHunaoEffects();
+  const startZone = useRef<HTMLSpanElement>(null), [start, setStart] = useState<{ x: number; y: number }>();
+  const width = size?.width ?? 360, height = size?.height ?? 350, mobile = window.matchMedia('(max-width:767px)').matches;
+  const { cells, cellWidth, cellHeight } = coordinates(width, height, mobile), previous = cue?.previous ?? racers;
+  useLayoutEffect(() => {
+    if (!ref.current || !startZone.current) return;
+    const grid = ref.current.getBoundingClientRect(), zone = startZone.current.getBoundingClientRect(), css = getComputedStyle(ref.current);
+    const x = zone.left + zone.width / 2 - grid.left - parseFloat(css.borderLeftWidth) - parseFloat(css.paddingLeft);
+    const y = zone.top + zone.height / 2 - grid.top - parseFloat(css.borderTopWidth) - parseFloat(css.paddingTop);
+    setStart(before => before?.x === x && before.y === y ? before : { x, y });
+  }, [ref, size?.width, size?.height, mobile]);
+  if (start) cells[0] = start;
+  const figureWidth = Math.max(20, Math.min(mobile ? 36 : 44, cellWidth * .7, cellHeight * .76)), figureHeight = figureWidth * 1.23;
+  const moveDuration = Math.max(.08, (duration - 70) / 1000), teleport = cue?.event?.motion === 'warp', push = cue?.event?.motion === 'push';
+  const moving = racers.filter(r => r.pos !== (previous.find(p => p.player === r.player)?.pos ?? r.pos));
+  useEffect(() => {
+    if (!cue?.event || reduced) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (const r of racers) {
+      const before = cue.previous.find(p => p.player === r.player), element = runnerRefs.current.get(r.player);
+      if (!before || !element) continue;
+      if (r.pos !== before.pos) {
+        if (teleport) { effects.burst({ element, kind: 'power', color: '#b399d5' }); timers.push(setTimeout(() => effects.burst({ element, kind: 'power', color: '#b399d5' }), duration * .7)); }
+        else if (push) effects.burst({ element, kind: 'power', color: '#e8a486' });
+        else effects.trail({ element, kind: [r.id, r.borrowed, r.copiedPower].includes('rocket_scientist') ? 'rocket' : 'dust', duration: Math.max(80, duration - 100) });
+      }
+      if (r.points !== before.points) effects.burst({ element, kind: 'score', count: 26 });
+      if (r.eliminated && !before.eliminated) effects.burst({ element, kind: 'power', color: '#b792b9' });
+    }
+    const source = racers.find(r => r.player === cue.event?.actor), element = source && runnerRefs.current.get(source.player);
+    if (element && cue.event.kind === 'finish') effects.burst({ element, kind: 'finish', count: mobile ? 75 : 130 });
+    else if (element && (cue.event.kind === 'power' || cue.event.kind === 'track')) effects.burst({ element, kind: 'power', color: cue.event.kind === 'track' ? '#b9c95d' : '#b399d5' });
+    return () => timers.forEach(clearTimeout);
+  }, [cue, reduced, duration, effects, mobile, racers, teleport, push]);
+  const name = (index: number) => players[order[index]]?.displayName ?? `玩家 ${index + 1}`;
+  return <section className="hn-track" aria-label="完整竞速赛道" data-hunao-track data-presenting={cue?.event?.serial} data-motion={cue?.event?.motion}>
+    <header><button className="hn-start-position" aria-label={`起点 · ${racers.filter(r => r.pos === 0 && !r.eliminated).length} 名选手`} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={16} /><span>起点</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button><span>{race.wild ? '狂野赛道' : '温和赛道'}</span>{onFast && <div className="hn-playback-controls"><button aria-label={fast ? '恢复正常动画速度' : '加速动画'} aria-pressed={fast} onClick={onFast}><FastForward size={18} /></button><button aria-label="跳过动画" disabled={!cue} onClick={onSkip}><SkipForward size={18} /></button></div>}</header>
+    <div className="hn-track-grid" ref={ref}>
+      <div className="hn-track-center"><img src={hero} alt="" /><p>怪队友俱乐部</p><span>WEIRD TEAM, GREAT RACE</span></div>
+      {Array.from({ length: 30 }, (_, index) => {
+        const position = index + 1, tile = race.wild ? wildTiles[position] : undefined, occupied = racers.filter(r => r.pos === position && !r.eliminated);
+        return <button className="hn-track-tile" key={position} style={placement(index)} data-kind={tile?.kind} data-position={position} aria-label={`${position === 30 ? '终点' : `${position} 格`}${tile ? ` · ${tile.kind === 'star' ? '星格' : tile.kind === 'trip' ? '绊倒' : `移动 ${tile.value} 格`}` : ''} · ${occupied.length} 名选手`} disabled={!onTile} onClick={() => onTile?.(position)}>
+          <span className="hn-tile-number">{position === 30 ? <Flag size={14} /> : position}</span>{tile && <span className="hn-tile-effect">{tile.kind === 'star' ? <Star size={12} /> : tile.kind === 'trip' ? '倒' : `${tile.value > 0 ? '+' : ''}${tile.value}`}</span>}
+        </button>;
+      })}
+      <div className="hn-runner-layer" aria-label="选手位置">
+        <svg className="hn-route-layer" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">{!reduced && !teleport && !push && moving.map(r => {
+          const before = previous.find(p => p.player === r.player)!, route = runnerPath(cue, r.player, before.pos, r.pos);
+          return <motion.path key={`${cue?.id}:${r.player}`} d={route.map((n, i) => `${i ? 'L' : 'M'}${cells[n].x},${cells[n].y}`).join(' ')} fill="none" stroke={r.id === 'rocket_scientist' ? '#eb9957' : playerColor(r.player)} strokeWidth={mobile ? 4 : 6} strokeLinecap="round" initial={{ pathLength: 0, opacity: .65 }} animate={{ pathLength: 1, opacity: [0, .65, .1] }} transition={{ duration: moveDuration, ease: 'linear' }} />;
+        })}</svg>
+        {racers.map(r => {
+          const before = previous.find(p => p.player === r.player) ?? r, target = stack(r, racers), origin = stack(before, previous), changed = r.pos !== before.pos;
+          const route = runnerPath(cue, r.player, before.pos, r.pos), xs = route.map((n, i) => cells[n].x + (i === 0 ? origin.x : i === route.length - 1 ? target.x : 0) - figureWidth / 2), ys = route.map((n, i) => cells[n].y + (i === 0 ? origin.y : i === route.length - 1 ? target.y : 0) - figureHeight / 2);
+          const x = reduced || !changed ? cells[r.pos].x + target.x - figureWidth / 2 : teleport ? [xs[0], xs[0], xs.at(-1)!, xs.at(-1)!] : xs;
+          const y = reduced || !changed ? cells[r.pos].y + target.y - figureHeight / 2 : teleport ? [ys[0], ys[0], ys.at(-1)!, ys.at(-1)!] : ys;
+          const delta = r.points - before.points, active = r.player === (cue?.event?.actor ?? race.turn);
+          return <motion.div className="hn-runner" key={r.player} ref={node => { if (node) runnerRefs.current.set(r.player, node); else runnerRefs.current.delete(r.player); }} data-runner={r.player} data-character={r.id} data-position={r.pos} data-tripped={r.tripped} data-current={active || undefined}
+            role="img" aria-label={`${name(r.player)} · ${athlete(r.id)?.name} · ${r.eliminated ? '已淘汰' : r.pos === 0 ? '起点' : `${r.pos}格`}${r.tripped ? ' · 已绊倒' : ''}`} style={{ width: figureWidth, height: figureHeight, '--player-color': playerColor(r.player) } as CSSProperties}
+            initial={false} animate={{ x, y, opacity: r.eliminated ? before.eliminated ? 0 : [1, .7, 0] : teleport && changed ? [1, 0, 0, target.visible ? 1 : 0] : target.visible ? 1 : changed ? [1, 1, 0] : 0 }}
+            transition={{ duration: reduced ? 0 : changed ? moveDuration : .18, ease: 'linear', ...(teleport && changed ? { times: [0, .32, .34, 1] } : {}) }}>
+            <span className="hn-runner-shadow" /><motion.img className="hn-runner-figure" src={athleteArt(r.id)} alt="" animate={{ rotate: r.tripped ? 68 : 0, y: changed && !reduced && !teleport ? [0, -6, 0, -4, 0] : 0 }} transition={{ rotate: { duration: reduced ? 0 : .3 }, y: { duration: reduced ? 0 : moveDuration } }} />
+            <span className="hn-runner-badge">{r.rank ? '★' : r.player + 1}</span>{delta !== 0 && <motion.span className="hn-score-pop" key={`${cue?.id}:score`} initial={{ opacity: 0, y: 0 }} animate={{ opacity: 1, y: reduced ? -18 : -25 }} transition={{ duration: reduced ? 0 : .4 }}>{delta > 0 ? '+' : ''}{delta}</motion.span>}
+          </motion.div>;
+        })}
+        {cells.map((point, position) => { const total = racers.filter(r => !r.eliminated && r.pos === position).length; return total > 2 ? <span className="hn-stack-count" key={position} style={{ left: point.x + 11, top: point.y + (position === 0 ? 4 : 11) }}>+{total - 2}</span> : null; })}
+      </div>
+      {cue?.dice.length ? <DiceStage key={`dice:${cue.id}`} cue={cue} duration={duration} players={players} order={order} reduced={reduced} /> : null}
+      {cue?.kind === 'intro' && onSkip && <RaceReveal key={`intro:${cue.id}`} racers={racers} players={players} order={order} lap={race.lap} duration={duration} onSkip={onSkip} />}
+      {cue?.event && !reduced && <EventSpotlight key={`spotlight:${cue.id}`} cue={cue} />}
+    </div>
+  </section>;
+}

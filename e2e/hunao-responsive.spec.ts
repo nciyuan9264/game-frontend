@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -18,7 +18,7 @@ test.afterAll(() => { child?.kill(); if (directory) rmSync(directory, { recursiv
 async function geometry(page: Page) {
   return page.evaluate(() => {
     const box = (selector: string) => { const rect = document.querySelector(selector)!.getBoundingClientRect(); return { top: rect.top, width: rect.width, height: rect.height, bottom: rect.bottom }; };
-    return { board: box('[data-game-board-area]'), action: box('[data-game-board-actions]'), primary: box('[data-game-primary-action]'), document: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } };
+    return { board: box('[data-game-board-area]'), action: box('[data-game-board-actions]'), primary: box('[data-game-primary-action]'), tiles: [...document.querySelectorAll('.hn-track-tile')].map(node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; }), document: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } };
   });
 }
 async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>) {
@@ -27,6 +27,8 @@ async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>
   expect(current.document.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(current.document.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(current.primary.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
+  const board = await page.locator('[data-game-board-area]').boundingBox();
+  for (const tile of current.tiles) { expect(tile.left).toBeGreaterThanOrEqual(board!.x - 1); expect(tile.right).toBeLessThanOrEqual(board!.x + board!.width + 1); expect(tile.top).toBeGreaterThanOrEqual(board!.y - 1); expect(tile.bottom).toBeLessThanOrEqual(board!.y + board!.height + 1); expect(tile.width).toBeGreaterThanOrEqual(24); expect(tile.height).toBeGreaterThanOrEqual(24); }
 }
 async function live(page: Page) {
   const now = new Date().toISOString();
@@ -67,6 +69,127 @@ for (const [width, height] of [[320, 568], [390, 844], [1024, 768], [1440, 900]]
     expect(errors).toEqual([]);
     await testInfo.attach('geometry.json', { body: JSON.stringify(baseline), contentType: 'application/json' });
     await page.screenshot({ path: testInfo.outputPath('live.png') });
+  });
+}
+
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  test(`athlete artwork, ability and selection particles at ${width}×${height}`, async ({ page }, testInfo) => {
+    test.skip(production, 'readonly draft fixtures only exist in development');
+    await page.setViewportSize({ width, height });
+    await page.goto('/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=draft&controls=0&roomID=PREVIEW-HUNAO');
+    const card = page.locator('.hn-athlete-card').first();
+    await expect(card.locator('.hn-athlete-art img')).toBeVisible();
+    await expect(card.locator('.hn-athlete-kind')).not.toBeEmpty();
+    await expect(card.locator('.hn-athlete-english')).not.toBeEmpty();
+    await expect(card.locator('.hn-athlete-content p')).not.toBeEmpty();
+    expect(await card.locator('.hn-athlete-content p').evaluate(n => parseFloat(getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(14);
+    expect(await card.locator('.hn-card-detail').evaluate(n => n.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
+    const baseline = await geometry(page);
+    await page.locator('.hn-athlete-choice:not([disabled])').first().click();
+    await expect(page.locator('.hn-selected-check')).toBeVisible();
+    await expect.poll(() => page.locator('.hn-particles').getAttribute('data-particles')).not.toBe('0');
+    await stable(page, baseline);
+    await page.screenshot({ path: testInfo.outputPath(`athlete-${width}.png`) });
+  });
+}
+
+for (const [width, height] of [[390, 844], [1440, 900]]) {
+  test(`real dice, continuous movement and effects at ${width}×${height}`, async ({ page }, testInfo) => {
+    test.setTimeout(90000);
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => {
+      type Frame = { serial: number; lap: number; dice: { value: number; transform: string; front: number }[]; runners: Record<string, string>; particles: number };
+      const host = window as typeof window & { __hunaoMotion: { frames: Frame[]; events: Record<string, { kind: string; dice: { value: number }[] }> } };
+      const audit = host.__hunaoMotion = { frames: [] as Frame[], events: {} as Record<string, { kind: string; dice: { value: number }[] }> };
+      const Socket = window.WebSocket;
+      window.WebSocket = class extends Socket {
+        constructor(url: string | URL) {
+          super(url);
+          this.addEventListener('message', message => {
+            const raw = JSON.parse(String(message.data)), data = raw.view?.hunao?.roomData;
+            for (const event of data?.activityLog ?? []) audit.events[`${data.lap}:${event.serial}`] = event;
+          });
+        }
+      };
+      const sample = () => {
+        const track = document.querySelector<HTMLElement>('[data-hunao-track]');
+        if (track && audit.frames.length < 5000) {
+          const dice = [...document.querySelectorAll<HTMLElement>('.hn-die-cube')].map(cube => {
+            const value = Number(cube.dataset.dieValue), transform = getComputedStyle(cube).transform;
+            const face = cube.querySelector<HTMLElement>(`.hn-die-face-${value}`)!;
+            return { value, transform, front: new DOMMatrix(transform).multiply(new DOMMatrix(getComputedStyle(face).transform)).m33 };
+          });
+          const lap = Number(document.querySelector('[data-game-match-topbar] strong')?.textContent?.match(/第 (\d+)/)?.[1] ?? 1) - 1;
+          audit.frames.push({ serial: Number(track.dataset.presenting), lap, dice, runners: Object.fromEntries([...document.querySelectorAll<HTMLElement>('.hn-runner')].map(r => [r.dataset.runner!, getComputedStyle(r).transform])), particles: Number(document.querySelector<HTMLElement>('.hn-particles')?.dataset.particles ?? 0) });
+        }
+        requestAnimationFrame(sample);
+      }; requestAnimationFrame(sample);
+    });
+    await live(page);
+    await page.locator('.hn-athlete-choice:not([disabled])').first().click();
+    await page.getByRole('button', { name: '锁定出场', exact: true }).click();
+    await expect(page.locator('[data-hunao-track]')).toBeVisible();
+    const baseline = await geometry(page), primary = page.locator('[data-game-primary-action] button');
+    let commands = 0, captured = false;
+    for (let i = 0; i < 110 && commands < 10; i++) {
+      await stable(page, baseline);
+      if (!captured && await page.locator('.hn-dice-stage').count()) { await page.waitForTimeout(180); await page.screenshot({ path: testInfo.outputPath(`dice-${width}.png`) }); captured = true; }
+      const option = page.locator('.hn-decision-options button:not([disabled])').first();
+      if (await option.count() && await option.getAttribute('aria-pressed') !== 'true') await option.click();
+      if (await primary.isEnabled()) { await primary.click(); commands++; await page.waitForTimeout(900); }
+      else await page.waitForTimeout(250);
+    }
+    const audit = await page.evaluate(() => (window as typeof window & { __hunaoMotion: { frames: { serial: number; lap: number; dice: { value: number; transform: string; front: number }[]; runners: Record<string, string>; particles: number }[]; events: Record<string, { kind: string; dice: { value: number }[] }> } }).__hunaoMotion);
+    writeFileSync(testInfo.outputPath('motion.json'), JSON.stringify(audit));
+    expect(commands).toBeGreaterThanOrEqual(3);
+    const diceFrames = audit.frames.filter(frame => frame.dice.length);
+    expect(diceFrames.length).toBeGreaterThan(3);
+    expect(diceFrames.every(frame => frame.dice.length <= 2)).toBe(true);
+    for (const frame of diceFrames) for (const die of frame.dice) expect(audit.events[`${frame.lap}:${frame.serial}`]?.dice.map(d => d.value)).toContain(die.value);
+    expect(new Set(diceFrames.flatMap(frame => frame.dice.map(d => d.transform))).size).toBeGreaterThan(3);
+    expect(diceFrames.some(frame => frame.dice.some(d => d.front > .98))).toBe(true);
+    const moving = audit.frames.filter(frame => audit.events[`${frame.lap}:${frame.serial}`]?.kind === 'move');
+    expect(new Set(moving.map(frame => `${frame.serial}:${JSON.stringify(frame.runners)}`)).size).toBeGreaterThan(new Set(moving.map(frame => frame.serial)).size + 3);
+    expect(moving.some(frame => frame.particles > 0)).toBe(true);
+    const skip = page.getByRole('button', { name: '跳过动画', exact: true });
+    if (await skip.isEnabled()) await skip.click();
+    await expect(page.locator('.hn-dice-stage')).toHaveCount(0);
+    await stable(page, baseline);
+  });
+}
+
+test('reduced motion keeps real decisions reachable and omits ornamental playback', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await live(page);
+  await page.locator('.hn-athlete-choice:not([disabled])').first().click();
+  await expect(page.locator('.hn-particles')).toHaveAttribute('data-particles', '0');
+  await page.getByRole('button', { name: '锁定出场', exact: true }).click();
+  await expect(page.locator('[data-hunao-track]')).toBeVisible();
+  const primary = page.locator('[data-game-primary-action] button');
+  let commands = 0;
+  for (let i = 0; i < 60 && commands < 3; i++) {
+    await expect(page.locator('.hn-dice-stage')).toHaveCount(0);
+    await expect(page.locator('.hn-particles')).toHaveAttribute('data-particles', '0');
+    const option = page.locator('.hn-decision-options button:not([disabled])').first();
+    if (await option.count() && await option.getAttribute('aria-pressed') !== 'true') await option.click();
+    if (await primary.isEnabled()) { await primary.click(); commands++; await page.waitForTimeout(250); }
+    else await page.waitForTimeout(250);
+  }
+  expect(commands).toBe(3);
+});
+
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  test(`starting athletes use their own lane without covering square 1 at ${width}×${height}`, async ({ page }) => {
+    test.skip(production, 'readonly race fixtures only exist in development');
+    await page.setViewportSize({ width, height });
+    await page.goto('/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=race-main&controls=0&roomID=PREVIEW-HUNAO');
+    await expect(page.locator('.hn-start-zone')).toBeVisible();
+    const start = await page.locator('.hn-start-zone').boundingBox(), first = await page.locator('.hn-track-tile[data-position="1"]').boundingBox();
+    const runner = await page.locator('.hn-runner[data-position="0"] .hn-runner-figure').first().boundingBox();
+    expect(runner!.y + runner!.height).toBeLessThan(first!.y);
+    expect(Math.abs(runner!.y + runner!.height / 2 - (start!.y + start!.height / 2))).toBeLessThanOrEqual(1);
+    await stable(page, await geometry(page));
   });
 }
 for (const [width, height] of [[320, 568], [390, 844], [700, 844], [767, 844], [768, 844], [1440, 900], [2560, 1440]]) {
