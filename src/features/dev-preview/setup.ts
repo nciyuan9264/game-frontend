@@ -39,6 +39,7 @@ const maxPlayers: Record<PreviewGame, number> = {
   sevenwonders: 2,
   acquire: 6,
   yahtzee: 4,
+  hunao: 4,
  goldminer: 8,
   azul: 4,
   catan: 4,
@@ -87,6 +88,7 @@ function roomMetrics(game: PreviewGame) {
   if (game === 'tickettoride') return { tickettoride: { progressCurrent: 0, progressTotal: 0 } };
   if (game === 'catan') return { catan: { progressCurrent: 0, progressTotal: 0 } };
   const metrics = {
+    hunao:{progressCurrent:0,progressTotal:4},
     goldminer:{progressCurrent:0,progressTotal:8},
     yahtzee: { progressCurrent: 8, progressTotal: 52 },
     sevenwonders: { progressCurrent: 8, progressTotal: 60 },
@@ -187,6 +189,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
 }
 
 const rankGames = new Set<PreviewGame>([
+ 'hunao',
  'goldminer',
   'sevenwonders',
   'yahtzee',
@@ -485,7 +488,7 @@ function sevenWondersSnapshot(scene: PreviewScene) {
 function installPreviewWebSocket(game: PreviewGame, scene: PreviewScene) {
   const NativeWebSocket = window.WebSocket;
   const engine = new URLSearchParams(window.location.search).get('engine');
-  if ((game === 'goldminer'||game === 'yahtzee') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
+  if ((game === 'hunao'||game === 'goldminer'||game === 'yahtzee') && engine && /^ws:\/\/127\.0\.0\.1:\d+\/ws$/.test(engine)) {
     class YahtzeeEngineWebSocket extends NativeWebSocket {
       constructor(_url: string | URL) { const url = new URL(engine!); url.searchParams.set('scene',scene);const player=new URLSearchParams(location.search).get('player');if(player)url.searchParams.set('player',player);super(url); }
     }

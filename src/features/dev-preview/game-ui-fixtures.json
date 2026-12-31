@@ -10035,5 +10035,143 @@
         "visibility": "public"
       }
     }
+  },
+  "hunao": {
+    "matchID": "preview-hunao-r1",
+    "roomID": "PREVIEW-HUNAO",
+    "schemaVersion": 2,
+    "seq": 2,
+    "type": "ROOM_SYNC",
+    "view": {
+      "hunao": {
+        "matchID": "preview-hunao-r1",
+        "ownLineup": "",
+        "ownTeam": [],
+        "ownerID": "preview-player",
+        "playerData": {
+          "ai_001": {
+            "locked": false,
+            "nextReady": false,
+            "roundScores": [],
+            "score": 0,
+            "teamCount": 0,
+            "used": []
+          },
+          "ai_002": {
+            "locked": false,
+            "nextReady": false,
+            "roundScores": [],
+            "score": 0,
+            "teamCount": 0,
+            "used": []
+          },
+          "ai_003": {
+            "locked": false,
+            "nextReady": false,
+            "roundScores": [],
+            "score": 0,
+            "teamCount": 0,
+            "used": []
+          },
+          "preview-player": {
+            "locked": false,
+            "nextReady": false,
+            "roundScores": [],
+            "score": 0,
+            "teamCount": 0,
+            "used": []
+          }
+        },
+        "playerId": "preview-player",
+        "result": null,
+        "roomData": {
+          "activityLog": [],
+          "currentPlayer": "ai_003",
+          "draftIndex": 0,
+          "draftOrder": [
+            "ai_003",
+            "preview-player",
+            "ai_001",
+            "ai_002",
+            "ai_002",
+            "ai_001",
+            "preview-player",
+            "ai_003"
+          ],
+          "draftRound": 0,
+          "gameStatus": "draft",
+          "lap": 0,
+          "mode": "draft",
+          "phaseVersion": 2,
+          "playerOrder": [
+            "preview-player",
+            "ai_001",
+            "ai_002",
+            "ai_003"
+          ],
+          "players": {
+            "ai_001": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "阿栗",
+              "online": true,
+              "playerID": "ai_001",
+              "ready": true,
+              "seatIndex": 1,
+              "userID": ""
+            },
+            "ai_002": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "波波",
+              "online": true,
+              "playerID": "ai_002",
+              "ready": true,
+              "seatIndex": 2,
+              "userID": ""
+            },
+            "ai_003": {
+              "ai": true,
+              "avatar": "",
+              "displayName": "小满",
+              "online": true,
+              "playerID": "ai_003",
+              "ready": true,
+              "seatIndex": 3,
+              "userID": ""
+            },
+            "preview-player": {
+              "ai": false,
+              "avatar": "",
+              "displayName": "预览玩家",
+              "online": true,
+              "playerID": "preview-player",
+              "ready": true,
+              "seatIndex": 0,
+              "userID": "preview-player"
+            }
+          },
+          "pool": [
+            "alchemist",
+            "centaur",
+            "stickler",
+            "skipper",
+            "banana",
+            "suckerfish",
+            "third_wheel",
+            "lackey"
+          ],
+          "schedule": "alternating",
+          "starter": 2,
+          "turnDeadline": "2026-12-31T05:28:04.512645769Z",
+          "turnNumber": 1,
+          "turnTimeoutMs": 120000
+        },
+        "roomID": "PREVIEW-HUNAO",
+        "seq": 2,
+        "type": "ROOM_SYNC",
+        "visibility": "public"
+      }
+    }
   }
 }

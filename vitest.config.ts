@@ -10,7 +10,7 @@ export default defineConfig({
       'src/features/game-core/**/*.test.{ts,tsx}',
       'src/features/acquisition-survey/**/*.test.{ts,tsx}',
       'src/features/admin/**/*.test.{ts,tsx}',
-      'src/features/{acquire,davinci,splendor,yinsh,othello,fugitive,warchest,quoridor,hex,hive,loveletter,sixnimmt,forsale,onitama,cantstop,goldminer,yahtzee,sevenwonders,azul,catan,carcassonne,tickettoride}/**/*.test.{ts,tsx}',
+      'src/features/{acquire,davinci,splendor,yinsh,othello,fugitive,warchest,quoridor,hex,hive,loveletter,sixnimmt,forsale,onitama,cantstop,hunao,goldminer,yahtzee,sevenwonders,azul,catan,carcassonne,tickettoride}/**/*.test.{ts,tsx}',
     ],
     restoreMocks: true,
     clearMocks: true,

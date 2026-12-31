@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 
 export type GameType =
+  | 'hunao'
   | 'yahtzee'
  | 'goldminer'
   | 'acquire'
@@ -44,6 +45,7 @@ export enum GameTypeEnum {
   Azul = 'azul',
   Catan = 'catan',
   Carcassonne = 'carcassonne',
+  Hunao = 'hunao',
   Yahtzee = 'yahtzee',
  GoldMiner = 'goldminer',
   TicketToRide = 'tickettoride',

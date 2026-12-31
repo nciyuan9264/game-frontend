@@ -24,7 +24,8 @@
     "onitama": "本次改版制作的原创主题封面（非实际对局截图）",
     "hive": "本次改版制作的原创主题封面（非实际对局截图）",
     "davinci": "本次改版制作的原创主题封面（非实际对局截图）",
-    "goldminer": "User supplied goldminer-classic-ui.zip, characters/miner.png"
+    "goldminer": "User supplied goldminer-classic-ui.zip, characters/miner.png",
+    "hunao": "用户确认的胡闹运动会画布 6b34f71a4b15cf0213abc422，保存版本19，PC v2.0 artifact 6b35dc62081b630214c70906；本地 assets/hero.webp，角色图来源及授权边界见 features/hunao/assets/README.md"
   },
   "heroes": "原型归档中的 catan / azul / fugitive 推荐插画；并购使用对应游戏封面",
   "community": "使用用户提供的玩家社区二维码原图 wechat-group-qr.png"
