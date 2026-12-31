@@ -93,6 +93,11 @@
 .hn-event-spotlight > svg { flex: none; color: #8b7227; }
 .hn-decision-heading { display: flex; align-items: center; gap: 9px; }
 .hn-decision-heading > svg { flex: none; color: #63772f; }
+.hn-decision-heading > div { flex: 1; min-width: 0; }
+.hunao-root .hn-decision-heading h2 { margin-bottom: 0; }
+.hn-ability-source { display: block; margin-top: 4px; color: #5b4975; font-size: 12px; line-height: 1.35; }
+.hn-decision-heading .hn-ability-source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hunao-root .hn-current-ability-button { flex: none; width: 44px; min-height: 44px; padding: 0; }
 .hn-current-athlete { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .hn-current-athlete > span { display: flex; flex-direction: column; min-width: 0; }
 .hn-current-athlete strong { font-size: 14px; }
