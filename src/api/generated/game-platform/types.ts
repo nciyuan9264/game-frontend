@@ -169,6 +169,11 @@ export interface GoldMinerRoomMetrics {
   progressTotal: number;
 }
 
+export interface CascadiaRoomMetrics {
+  progressCurrent: number;
+  progressTotal: number;
+}
+
 export interface RoomInfo {
   roomID: string;
   gameType: GameType;
@@ -257,6 +262,33 @@ export interface YahtzeeRoomMetrics {
 
 export type RoomMetrics =
   | {
+      cascadia: CascadiaRoomMetrics;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
+      carcassonne?: never;
+    }
+  | {
+      cascadia?: never;
       acquire: AcquireRoomMetrics;
       davinci?: never;
       splendor?: never;
@@ -282,6 +314,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci: DavinciRoomMetrics;
       splendor?: never;
@@ -307,6 +340,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor: SplendorRoomMetrics;
@@ -332,6 +366,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -357,6 +392,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -382,6 +418,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -407,6 +444,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -432,6 +470,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -457,6 +496,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -482,6 +522,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -507,6 +548,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -532,6 +574,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -557,6 +600,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -582,6 +626,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -607,6 +652,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -632,6 +678,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -657,6 +704,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -682,6 +730,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -707,6 +756,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -732,6 +782,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -757,6 +808,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -782,6 +834,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -807,6 +860,7 @@ export type RoomMetrics =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -993,6 +1047,127 @@ export type SevenWondersCommandPayload =
       chooseStarter?: never;
       resolveWonder: SevenWondersDecision;
     };
+
+export interface CascadiaPoint {
+  q: number;
+  r: number;
+}
+
+export interface CascadiaTile {
+  id: string;
+  habitats: string[];
+  wildlife: string[];
+  rotation: number;
+}
+
+export interface CascadiaCell {
+  id: string;
+  habitats: string[];
+  wildlife: string[];
+  rotation: number;
+  q: number;
+  r: number;
+  animal?: string;
+}
+
+export interface CascadiaScore {
+  animals: Record<string, number>;
+  habitats: Record<string, number>;
+  bonuses: Record<string, number>;
+  nature: number;
+  total: number;
+}
+
+export interface CascadiaPlayerState {
+  board: CascadiaCell[];
+  nature: number;
+  turns: number;
+  score: CascadiaScore;
+}
+
+export interface CascadiaSetup {
+  cards: Record<string, string>;
+}
+
+export interface CascadiaCommitPayload {
+  turnNumber: number;
+  tileIndex: number;
+  animalIndex: number;
+  q: number;
+  r: number;
+  rotation: number;
+  animalQ?: number;
+  animalR?: number;
+  discardAnimal: boolean;
+  useNature: boolean;
+}
+
+export interface CascadiaRefreshPayload {
+  turnNumber: number;
+  indices: number[];
+  useNature: boolean;
+}
+
+export interface CascadiaAction {
+  id: number;
+  turnNumber: number;
+  playerID: string;
+  kind: string;
+  move?: CascadiaCommitPayload;
+  cell?: CascadiaCell;
+  animal?: string;
+  natureGain: number;
+  automatic: boolean;
+}
+
+export interface CascadiaResult {
+  winnerIDs: string[];
+  scores: Record<string, number>;
+  ranks: Record<string, number>;
+  reason: string;
+}
+
+export interface CascadiaRoomData {
+  gameStatus: string;
+  currentPlayer: string;
+  turnNumber: number;
+  completedTurns: number;
+  totalTurns: number;
+  cards: Record<string, string>;
+  marketTiles: CascadiaTile[];
+  marketAnimals: string[];
+  legalPlacements: CascadiaPoint[];
+  overpopulation: number[];
+  freeRefreshUsed: boolean;
+  activityLog: CascadiaAction[];
+  turnDeadline?: string;
+  turnTimeoutMs: string;
+  players: Record<string, RoomPlayer>;
+  playerOrder: string[];
+}
+
+export interface CascadiaRoomView {
+  playerId: string;
+  ownerID: string;
+  visibility: string;
+  playerData: Record<string, CascadiaPlayerState>;
+  roomData: CascadiaRoomData;
+  result?: CascadiaResult;
+}
+
+export interface CascadiaReplaySnapshot {
+  seq: number;
+  totalEvents: number;
+  currentEvent?: ReplayEvent;
+  roomData: CascadiaRoomData;
+  playersData: Record<string, CascadiaPlayerState>;
+  result?: CascadiaResult;
+}
+
+export type CascadiaCommandPayload =
+  | { commitTurn: CascadiaCommitPayload; refreshWildlife?: never; configure?: never }
+  | { commitTurn?: never; refreshWildlife: CascadiaRefreshPayload; configure?: never }
+  | { commitTurn?: never; refreshWildlife?: never; configure: CascadiaSetup };
 
 export interface YahtzeeScore {
   upper: number;
@@ -4046,6 +4221,31 @@ export type LeaderboardMetric =
 
 export type ReplaySnapshot =
   | {
+      cascadia: CascadiaReplaySnapshot;
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
+      carcassonne?: never;
+    }
+  | {
+      cascadia?: never;
       acquire: AcquireReplaySnapshot;
       splendor?: never;
       yinsh?: never;
@@ -4069,6 +4269,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor: SplendorReplaySnapshot;
       yinsh?: never;
@@ -4092,6 +4293,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh: YinshReplaySnapshot;
@@ -4115,6 +4317,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4138,6 +4341,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4161,6 +4365,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4184,6 +4389,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4207,6 +4413,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4230,6 +4437,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4253,6 +4461,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4276,6 +4485,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4299,6 +4509,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4322,6 +4533,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4345,6 +4557,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4368,6 +4581,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4391,6 +4605,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4414,6 +4629,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4437,6 +4653,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4460,6 +4677,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4483,6 +4701,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4506,6 +4725,7 @@ export type ReplaySnapshot =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       splendor?: never;
       yinsh?: never;
@@ -4850,6 +5070,34 @@ export type CommonCommandPayload =
 
 export type ClientCommandPayload =
   | {
+      cascadia: CascadiaCommandPayload;
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
+      carcassonne?: never;
+    }
+  | {
+      cascadia?: never;
       common: CommonCommandPayload;
       acquire?: never;
       davinci?: never;
@@ -4876,6 +5124,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire: AcquireCommandPayload;
       davinci?: never;
@@ -4902,6 +5151,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci: DavinciCommandPayload;
@@ -4928,6 +5178,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -4954,6 +5205,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -4980,6 +5232,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5006,6 +5259,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5032,6 +5286,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5058,6 +5313,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5084,6 +5340,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5110,6 +5367,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5136,6 +5394,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5162,6 +5421,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5188,6 +5448,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5214,6 +5475,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5240,6 +5502,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5266,6 +5529,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5292,6 +5556,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5318,6 +5583,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5344,6 +5610,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5370,6 +5637,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5396,6 +5664,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5422,6 +5691,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5448,6 +5718,7 @@ export type ClientCommandPayload =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       common?: never;
       acquire?: never;
       davinci?: never;
@@ -5475,12 +5746,40 @@ export type ClientCommandPayload =
     };
 
 export type MatchSetupView =
-  | { warchest: WarChestMatchSetup; goldminer?: never; hunao?: never }
-  | { warchest?: never; goldminer: GoldMinerSetup; hunao?: never }
-  | { warchest?: never; goldminer?: never; hunao: HunaoSetup };
+  | { cascadia: CascadiaSetup; warchest?: never; goldminer?: never; hunao?: never }
+  | { cascadia?: never; warchest: WarChestMatchSetup; goldminer?: never; hunao?: never }
+  | { cascadia?: never; warchest?: never; goldminer: GoldMinerSetup; hunao?: never }
+  | { cascadia?: never; warchest?: never; goldminer?: never; hunao: HunaoSetup };
 
 export type RoomView =
   | {
+      cascadia: CascadiaRoomView;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
+      carcassonne?: never;
+    }
+  | {
+      cascadia?: never;
       acquire: AcquireRoomView;
       davinci?: never;
       splendor?: never;
@@ -5506,6 +5805,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci: DavinciRoomView;
       splendor?: never;
@@ -5531,6 +5831,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor: SplendorRoomView;
@@ -5556,6 +5857,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5581,6 +5883,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5606,6 +5909,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5631,6 +5935,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5656,6 +5961,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5681,6 +5987,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5706,6 +6013,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5731,6 +6039,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5756,6 +6065,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5781,6 +6091,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5806,6 +6117,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5831,6 +6143,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5856,6 +6169,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5881,6 +6195,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5906,6 +6221,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5931,6 +6247,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5956,6 +6273,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -5981,6 +6299,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -6006,6 +6325,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;
@@ -6031,6 +6351,7 @@ export type RoomView =
       carcassonne?: never;
     }
   | {
+      cascadia?: never;
       acquire?: never;
       davinci?: never;
       splendor?: never;

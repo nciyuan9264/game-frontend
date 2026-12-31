@@ -1,0 +1,42 @@
+.cascadia-root {
+  --game-bg:#142e25; --game-text:#f0ebd8; --game-muted:#b6c3ae; --game-accent:#d8bb7e;
+  --game-panel:#223f32; --game-soft:#2c4939; --game-line:#a2b28a55; --game-eyebrow:#bbcba4;
+  --game-primary:#d8bb7e; --game-primary-text:#20382b; --game-primary-border:#e1ca92;
+  --game-primary-gradient:linear-gradient(135deg,#e8d39e,#c9ac70); --game-primary-hover-border:#f1dba1;
+  --game-button-bg:#294b39; --game-button-text:#f0ebd8; --game-button-border:#a2b28a70;
+  --game-button-hover-bg:#355640; --game-button-hover-border:#d8bb7e;
+  --game-feedback-bg:#294b39; --game-feedback-border:#a2b28a55;
+  --game-danger-bg:#52382c; --game-danger-text:#ffe0c5; --game-danger-border:#c99575;
+  --game-success:#d1e3a4; --game-danger:#e6b094;
+  --game-dialog-bg:#223f32; --game-dialog-footer-bg:#172f24; --game-dialog-border:#a2b28a55; --game-dialog-line:#a2b28a55;
+  --game-dialog-backdrop:#061b16b5; --game-dialog-close-bg:#2c4939; --game-dialog-close-text:#f0ebd8; --game-dialog-close-border:#a2b28a55;
+  --game-public-hero-bg:#142e25; --game-public-hero-text:#f0ebd8; --game-public-hero-muted:#d0dac7;
+  --game-public-hero-shade:linear-gradient(90deg,#102c24ee,#1735299e 55%,#19392a32);
+  --game-public-hero-secondary-text:#f0ebd8; --game-public-hero-secondary-bg:#142e25b3; --game-public-hero-secondary-border:#a2b28a80;
+  --game-public-input-bg:#172f25; --game-public-input-border:#7c947080; --game-public-line:#a2b28a55; --game-public-sticky-bg:#142e25;
+  --game-room-panel:#223f32; --game-room-line:#a2b28a55; --game-room-header:#183126; --game-room-footer:#172f24; --game-room-seat:#2c4939; --game-room-seat-border:#a2b28a55;
+  --game-final-result-paper:#142e25; --game-final-result-text:#f0ebd8; --game-final-result-muted:#b6c3ae; --game-final-result-line:#a2b28a55;
+  --game-scroll-thumb:#536c51; --game-scroll-track:#11271f;
+  min-width:0; min-height:0; color-scheme:dark; background:var(--game-bg); color:var(--game-text);
+  font-family:'Noto Sans SC Variable','DM Sans Variable','PingFang SC',sans-serif;
+}
+.cascadia-root a { color:var(--game-accent); }
+.cascadia-root .animal-token { display:grid; place-items:center; flex:none; border-radius:50%; background:var(--token); color:#fff8e8; border:1px solid #f8edcc; box-shadow:inset 0 0 0 2px #ffffff19,0 2px 3px #061d1955; }
+.cascadia-root .token-with-label { display:inline-flex; align-items:center; gap:7px; color:var(--game-text); font-size:12px; }
+.cascadia-root .cascadia-field-guide { display:grid; gap:18px; padding:18px; background:var(--game-panel); border:1px solid var(--game-line); border-radius:8px; }
+.cascadia-root .cascadia-field-guide>div { display:flex; flex-wrap:wrap; gap:14px; }
+.cascadia-root .cascadia-field-guide h2 { font-size:20px; }
+.cascadia-root .cascadia-capacity { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.cascadia-root .cascadia-capacity button { min-height:44px; }
+.cascadia-root button[aria-pressed='true'] { border-color:var(--game-accent); background:#425439; }
+.cascadia-root .cascadia-cards { display:grid; gap:18px; font-size:14px; }
+.cascadia-root .cascadia-cards section { display:grid; gap:8px; padding-bottom:16px; border-bottom:1px solid var(--game-line); }
+.cascadia-root .cascadia-cards section:last-child { border-bottom:0; }
+.cascadia-root .cascadia-cards p { color:var(--game-muted); line-height:1.65; }
+.cascadia-root .cascadia-cards label { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.cascadia-root select { min-height:44px; min-width:70px; padding:8px; border:1px solid var(--game-line); border-radius:6px; background:#172f25; }
+.cascadia-root .cascadia-history { margin:0; padding:0 0 0 22px; }
+.cascadia-root .cascadia-history li { padding:12px 0; border-bottom:1px solid var(--game-line); font-size:14px; }
+.cascadia-root .cascadia-history li:last-child { border-bottom:0; }
+.cascadia-root .cascadia-result-hero { display:grid; justify-items:center; gap:14px; }
+.cascadia-root .cascadia-result-hero>svg { color:var(--game-accent); }

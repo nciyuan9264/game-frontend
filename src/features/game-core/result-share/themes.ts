@@ -1,3 +1,4 @@
+import cascadiaArtwork from '@/features/cascadia/assets/landscape.webp';
 import hunaoArtwork from "@/features/hunao/assets/podium.webp";
 import yahtzeeArtwork from '@/features/yahtzee/assets/hero.webp';
 import sevenWondersArtwork from '@/features/sevenwonders/assets/coast.webp';
@@ -85,6 +86,7 @@ const festivalCopy = {
 } as const;
 
 export const resultCardThemes = {
+ cascadia: { title: '卡塞卡地亚之旅', englishTitle: 'CASCADIA', scoreLabel: '山野总分', family: 'festival', emblem: 'cascadia', motif: 'landscape', metricStyle: 'score', primary: '#142e25', secondary: '#223f32', paper: '#f0ebd8', ink: '#20382b', accent: '#d8bb7e', surface: '#f8f3df', muted: '#5d6e53', winner: '#c8a75b', self: '#587660', headlineCopy: { win: ['山川相连', '好选择，连成你的山野'], draw: ['共享山野', '留下共同的好风景'], loss: ['下一程再见', '带上经验，再拼一片山野'] }, artwork: { src: cascadiaArtwork, position: '50% 56%', treatment: 'dark' } },
  hunao:{title:"胡闹运动会",englishTitle:"MAGICAL ATHLETE",scoreLabel:"赛事积分",family:"festival",emblem:"hunao",motif:"race",metricStyle:"score",primary:"#25332d",secondary:"#52634c",paper:"#f7f6ef",ink:"#25332d",accent:"#dce875",surface:"#fffef8",muted:"#626e5d",winner:"#60712c",self:"#52634c",headlineCopy:{win:["怪队友夺冠","四场意外，赢下这一局"],draw:["一起站上领奖台","这一局的冠军由你们共享"],loss:["下一场，再整点意外","带上经验，继续开跑"]},artwork:{src:hunaoArtwork,position:"center",treatment:"light"}},
  goldminer:{title:'黄金矿工',englishTitle:'GOLD MINER',scoreLabel:'累计现金',family:'commerce',emblem:'goldminer',motif:'mine',metricStyle:'wealth',primary:'#080705',secondary:'#211b0d',paper:'#fff3c0',ink:'#251b00',accent:'#b08000',surface:'#ffe333',muted:'#665320',winner:'#b08000',self:'#409ccc',headlineCopy:commerceCopy},
  yahtzee: { title: 'Yahtzee!', englishTitle: 'YAHTZEE!', scoreLabel: '骰桌总分', family: 'festival', emblem: 'yahtzee', motif: 'dice-table', metricStyle: 'score', primary: '#143b30', secondary: '#234b3d', paper: '#f6ecd2', ink: '#344934', accent: '#b56642', surface: '#fff3d8', muted: '#56664f', winner: '#b56642', self: '#547660', headlineCopy: { win: ['好分入账', '十三个决定，把好运留下'], draw: ['共享好运', '这一局，你们并列高光'], loss: ['好运落定', '带着经验，下一掷见'] }, artwork: { src: yahtzeeArtwork, position: 'center', treatment: 'dark' } },

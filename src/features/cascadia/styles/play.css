@@ -1,0 +1,85 @@
+.cascadia-root .cascadia-stage { display:grid; grid-template-rows:48px minmax(0,1fr); width:100%; height:100%; min-height:0; min-width:0; gap:14px; padding:14px; }
+.cascadia-root .cascadia-players { display:flex; min-height:0; gap:8px; }
+.cascadia-root .cascadia-players>button { display:flex; align-items:center; gap:8px; flex:1; min-width:0; min-height:44px; padding:4px 8px; border:1px solid var(--game-line); border-radius:6px; background:var(--game-panel); }
+.cascadia-root .cascadia-players>button[data-current-player='true'] { border-color:var(--game-accent); }
+.cascadia-root .cascadia-players>button>span:last-child { display:grid; min-width:0; text-align:left; }
+.cascadia-root .cascadia-players strong { font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.cascadia-root .cascadia-players small { font-size:12px; color:var(--game-muted); }
+.cascadia-root .cascadia-map { position:relative; min-width:0; min-height:0; height:100%; overflow:hidden; border:1px solid var(--game-line); border-radius:8px; }
+.cascadia-root .cascadia-action-panel { height:100%; padding:18px; background:linear-gradient(145deg,#294635,#1e392b); border:1px solid var(--game-line); border-radius:8px; }
+.cascadia-root .cascadia-task { display:grid; gap:6px; margin-bottom:12px; }
+.cascadia-root .cascadia-task strong { font-size:14px; font-weight:500; }
+.cascadia-root .cascadia-task p { font-size:12px; color:var(--game-muted); }
+.cascadia-root .cascadia-task [role='alert'] { color:var(--game-danger); }
+.cascadia-root .cascadia-market { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.cascadia-root .cascadia-market>button { position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0; min-height:114px; padding:10px; border:1px solid #c6c29e; border-radius:6px; background:linear-gradient(145deg,#f4ecd6,#e5ddc0); color:#33492f; box-shadow:0 3px 0 #8b9673; }
+.cascadia-root .cascadia-market>button>span:last-child { font-size:12px; }
+.cascadia-root .cascadia-market-number { position:absolute; top:5px; left:7px; font-size:12px; }
+.cascadia-root .cascadia-picked { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+.cascadia-root .cascadia-picked>button { margin-left:auto; min-height:44px; }
+.cascadia-root .cascadia-controls { display:flex; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap; }
+.cascadia-root .cascadia-controls>button { min-width:44px; min-height:44px; }
+.cascadia-root .cascadia-candidates { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin-bottom:10px; }
+.cascadia-root .cascadia-candidates>button { min-height:44px; padding:6px; font-size:12px; }
+.cascadia-root .cascadia-pages { display:flex; align-items:center; justify-content:center; gap:12px; margin-bottom:10px; }
+.cascadia-root .cascadia-pages button { min-width:44px; min-height:44px; }
+.cascadia-root .cascadia-nature { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--game-line); }
+.cascadia-root .cascadia-nature>span { display:flex; align-items:center; gap:6px; color:var(--game-accent); font-size:12px; }
+.cascadia-root .cascadia-nature>button { min-height:44px; }
+.cascadia-root .cascadia-nature-picks { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:14px 0; }
+.cascadia-root .cascadia-nature-picks>button { display:grid; place-items:center; min-height:52px; padding:8px; border:1px solid var(--game-line); border-radius:6px; background:var(--game-soft); }
+.cascadia-root .cascadia-replay { display:grid; grid-template-rows:auto minmax(0,1fr); height:100%; min-height:0; gap:14px; padding:14px; }
+.cascadia-root .board-surface { position:relative; height:100%; width:100%; min-width:0; min-height:0; overflow:hidden; isolation:isolate; background:#1c3c31; }
+.cascadia-root .forest-scene { position:absolute; inset:0; overflow:hidden; z-index:0; pointer-events:none; user-select:none; }
+.cascadia-root .forest-landscape { position:absolute; left:0; top:-58%; width:100%; height:160%; object-fit:cover; object-position:55% 100%; filter:saturate(.76) brightness(.61); opacity:.94; pointer-events:none; }
+.cascadia-root .forest-clearing { position:absolute; inset:0; background:radial-gradient(ellipse at 49% 48%,#214535bd 0%,#2145358c 36%,#12392c3d 66%,#102f2752 100%); }
+.cascadia-root .forest-light { position:absolute; inset:-15%; background:linear-gradient(116deg,transparent 17%,#fff0ba08 23%,#ffebb72c 27%,transparent 34%,transparent 49%,#f6df9820 55%,transparent 62%); animation:cascadia-forest-breathe 13s ease-in-out infinite alternate; }
+.cascadia-root .forest-mist { position:absolute; left:-30%; right:-30%; bottom:4%; height:49%; background:radial-gradient(ellipse at 23% 60%,#d4ddbf2a,transparent 53%),radial-gradient(ellipse at 79% 100%,#c4d9c11d,transparent 54%); animation:cascadia-forest-drift 17s ease-in-out infinite alternate; }
+.cascadia-root .forest-fern { position:absolute; fill:#588263; stroke:#9fbd7a; stroke-width:.28; pointer-events:none; }
+.cascadia-root .fern-stem { fill:none; stroke:#a7bb7b; stroke-width:.8; opacity:.7; }
+.cascadia-root .forest-fern-near { width:170px; height:200px; left:-60px; bottom:-66px; opacity:.8; }
+.cascadia-root .forest-fern-far { width:150px; height:176px; right:-67px; top:-67px; opacity:.5; transform:rotate(165deg); }
+.cascadia-root .board-svg { position:relative; z-index:2; user-select:none; touch-action:none; }
+.cascadia-root .board-svg [data-hex] { outline:none; }
+.cascadia-root .board-svg [data-hex]:active { transform:none; }
+.cascadia-root .hex-focus-ring { stroke:#fff0b5; opacity:0; pointer-events:none; filter:drop-shadow(0 0 3px #f0d48b88); }
+.cascadia-root .board-svg [data-hex]:focus-visible>.hex-focus-ring { opacity:1; }
+.cascadia-root .empty-hex { color:#e2c487; cursor:pointer; }
+.cascadia-root .slot-fill { fill:#e2c48715; stroke:#e2c487; }
+.cascadia-root .slot-plus { stroke:#e2c487; }
+.cascadia-root .map-tile { filter:drop-shadow(0 5px 3px #061d1973); }
+.cascadia-root .hex-halo { pointer-events:none; }
+.cascadia-root .halo-bloom { stroke:#f3d492; opacity:.15; filter:blur(2px); }
+.cascadia-root .halo-line { stroke:#e2c487; opacity:.85; }
+.cascadia-root .legal-halo .halo-line { stroke-dasharray:4 5; opacity:.68; }
+.cascadia-root .selected-halo .halo-line { stroke:#ffe4a1; opacity:1; }
+.cascadia-root .halo-trace { stroke:#fff6c8; animation:cascadia-hex-orbit 6s linear infinite; }
+.cascadia-root .board-corner-label { position:absolute; z-index:4; top:12px; left:14px; display:grid; gap:3px; pointer-events:none; color:#d0dac7; font-size:12px; }
+.cascadia-root .board-corner-label .tiny-label { font-size:11px; color:#bbcba4; }
+.cascadia-root .board-tools { position:absolute; z-index:4; right:10px; bottom:34px; display:grid; border:1px solid var(--game-line); border-radius:6px; background:#142d26e8; }
+.cascadia-root .board-tools>button { display:grid; place-items:center; width:44px; height:44px; border:0; border-bottom:1px solid var(--game-line); background:transparent; color:#e5cd8a; }
+.cascadia-root .board-tools>button:last-child { border-bottom:0; }
+.cascadia-root .board-hint { position:absolute; bottom:10px; left:14px; z-index:4; pointer-events:none; font-size:12px; color:#c8d2b6; }
+.cascadia-root .particle-layer { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:3; }
+.cascadia-root .action-particles { z-index:5; }
+@keyframes cascadia-hex-orbit { to { stroke-dashoffset:-258; } }
+@keyframes cascadia-forest-breathe { from { opacity:.5; transform:translateX(-8%); } to { opacity:.9; transform:translateX(6%); } }
+@keyframes cascadia-forest-drift { to { transform:translateX(12%); } }
+@media(max-width:767px) {
+  .cascadia-root .cascadia-market { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+  .cascadia-root .cascadia-market>button { padding:6px 2px; min-height:112px; gap:3px; }
+  .cascadia-root .cascadia-players { gap:4px; }
+  .cascadia-root .cascadia-players>button { gap:5px; padding:4px; }
+  .cascadia-root .cascadia-players strong { font-size:12px; }
+  .cascadia-root .cascadia-action-panel { padding:var(--game-mobile-surface-padding,18px); }
+}
+@media(max-width:767px) and (max-height:640px) {
+  .cascadia-root .cascadia-stage { gap:10px; padding:10px 14px; }
+  .cascadia-root .cascadia-action-panel { padding:14px; }
+  .cascadia-root .board-corner-label .tiny-label { display:none; }
+  .cascadia-root .board-hint { display:none; }
+  .cascadia-root .board-tools { bottom:8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .cascadia-root .forest-light,.cascadia-root .forest-mist,.cascadia-root .halo-trace { animation:none; }
+}

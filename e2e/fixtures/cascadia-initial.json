@@ -1,0 +1,444 @@
+{
+  "matchID": "preview-cascadia-r1",
+  "roomID": "PREVIEW-CASCADIA",
+  "schemaVersion": 2,
+  "seq": 2,
+  "type": "ROOM_SYNC",
+  "view": {
+    "cascadia": {
+      "matchID": "preview-cascadia-r1",
+      "ownerID": "preview-player",
+      "playerData": {
+        "ai_001": {
+          "board": [
+            {
+              "habitats": [
+                "river"
+              ],
+              "id": "13",
+              "q": 0,
+              "r": 0,
+              "rotation": 0,
+              "wildlife": [
+                "salmon"
+              ]
+            },
+            {
+              "habitats": [
+                "forest",
+                "prairie"
+              ],
+              "id": "14",
+              "q": 1,
+              "r": 0,
+              "rotation": 4,
+              "wildlife": [
+                "salmon",
+                "bear",
+                "elk"
+              ]
+            },
+            {
+              "habitats": [
+                "mountain",
+                "wetland"
+              ],
+              "id": "15",
+              "q": 0,
+              "r": 1,
+              "rotation": 2,
+              "wildlife": [
+                "fox",
+                "hawk"
+              ]
+            }
+          ],
+          "nature": 0,
+          "score": {
+            "animals": {
+              "bear": 0,
+              "elk": 0,
+              "fox": 0,
+              "hawk": 0,
+              "salmon": 0
+            },
+            "bonuses": {},
+            "habitats": {
+              "forest": 1,
+              "mountain": 1,
+              "prairie": 1,
+              "river": 1,
+              "wetland": 1
+            },
+            "nature": 0,
+            "total": 5
+          },
+          "turns": 0
+        },
+        "ai_002": {
+          "board": [
+            {
+              "habitats": [
+                "mountain"
+              ],
+              "id": "1",
+              "q": 0,
+              "r": 0,
+              "rotation": 0,
+              "wildlife": [
+                "bear"
+              ]
+            },
+            {
+              "habitats": [
+                "forest",
+                "wetland"
+              ],
+              "id": "2",
+              "q": 1,
+              "r": 0,
+              "rotation": 1,
+              "wildlife": [
+                "hawk",
+                "fox",
+                "elk"
+              ]
+            },
+            {
+              "habitats": [
+                "prairie",
+                "river"
+              ],
+              "id": "3",
+              "q": 0,
+              "r": 1,
+              "rotation": 5,
+              "wildlife": [
+                "salmon",
+                "bear"
+              ]
+            }
+          ],
+          "nature": 0,
+          "score": {
+            "animals": {
+              "bear": 0,
+              "elk": 0,
+              "fox": 0,
+              "hawk": 0,
+              "salmon": 0
+            },
+            "bonuses": {},
+            "habitats": {
+              "forest": 1,
+              "mountain": 1,
+              "prairie": 1,
+              "river": 1,
+              "wetland": 1
+            },
+            "nature": 0,
+            "total": 5
+          },
+          "turns": 0
+        },
+        "ai_003": {
+          "board": [
+            {
+              "habitats": [
+                "prairie"
+              ],
+              "id": "7",
+              "q": 0,
+              "r": 0,
+              "rotation": 0,
+              "wildlife": [
+                "fox"
+              ]
+            },
+            {
+              "habitats": [
+                "wetland",
+                "river"
+              ],
+              "id": "8",
+              "q": 1,
+              "r": 0,
+              "rotation": 1,
+              "wildlife": [
+                "salmon",
+                "fox",
+                "hawk"
+              ]
+            },
+            {
+              "habitats": [
+                "mountain",
+                "forest"
+              ],
+              "id": "9",
+              "q": 0,
+              "r": 1,
+              "rotation": 5,
+              "wildlife": [
+                "bear",
+                "elk"
+              ]
+            }
+          ],
+          "nature": 0,
+          "score": {
+            "animals": {
+              "bear": 0,
+              "elk": 0,
+              "fox": 0,
+              "hawk": 0,
+              "salmon": 0
+            },
+            "bonuses": {},
+            "habitats": {
+              "forest": 1,
+              "mountain": 1,
+              "prairie": 1,
+              "river": 1,
+              "wetland": 1
+            },
+            "nature": 0,
+            "total": 5
+          },
+          "turns": 0
+        },
+        "preview-player": {
+          "board": [
+            {
+              "habitats": [
+                "wetland"
+              ],
+              "id": "4",
+              "q": 0,
+              "r": 0,
+              "rotation": 0,
+              "wildlife": [
+                "hawk"
+              ]
+            },
+            {
+              "habitats": [
+                "forest",
+                "river"
+              ],
+              "id": "5",
+              "q": 1,
+              "r": 0,
+              "rotation": 4,
+              "wildlife": [
+                "salmon",
+                "hawk",
+                "elk"
+              ]
+            },
+            {
+              "habitats": [
+                "mountain",
+                "prairie"
+              ],
+              "id": "6",
+              "q": 0,
+              "r": 1,
+              "rotation": 5,
+              "wildlife": [
+                "bear",
+                "fox"
+              ]
+            }
+          ],
+          "nature": 0,
+          "score": {
+            "animals": {
+              "bear": 0,
+              "elk": 0,
+              "fox": 0,
+              "hawk": 0,
+              "salmon": 0
+            },
+            "bonuses": {},
+            "habitats": {
+              "forest": 1,
+              "mountain": 1,
+              "prairie": 1,
+              "river": 1,
+              "wetland": 1
+            },
+            "nature": 0,
+            "total": 5
+          },
+          "turns": 0
+        }
+      },
+      "playerId": "preview-player",
+      "result": null,
+      "roomData": {
+        "activityLog": [],
+        "cards": {
+          "bear": "A",
+          "elk": "A",
+          "fox": "A",
+          "hawk": "A",
+          "salmon": "A"
+        },
+        "completedTurns": 0,
+        "currentPlayer": "preview-player",
+        "freeRefreshUsed": false,
+        "gameStatus": "playing",
+        "legalPlacements": [
+          {
+            "q": 0,
+            "r": -1
+          },
+          {
+            "q": 1,
+            "r": -1
+          },
+          {
+            "q": 2,
+            "r": -1
+          },
+          {
+            "q": -1,
+            "r": 0
+          },
+          {
+            "q": 2,
+            "r": 0
+          },
+          {
+            "q": -1,
+            "r": 1
+          },
+          {
+            "q": 1,
+            "r": 1
+          },
+          {
+            "q": -1,
+            "r": 2
+          },
+          {
+            "q": 0,
+            "r": 2
+          }
+        ],
+        "marketAnimals": [
+          "salmon",
+          "elk",
+          "salmon",
+          "hawk"
+        ],
+        "marketTiles": [
+          {
+            "habitats": [
+              "river",
+              "mountain"
+            ],
+            "id": "53",
+            "rotation": 0,
+            "wildlife": [
+              "salmon",
+              "hawk",
+              "bear"
+            ]
+          },
+          {
+            "habitats": [
+              "mountain"
+            ],
+            "id": "16",
+            "rotation": 0,
+            "wildlife": [
+              "hawk"
+            ]
+          },
+          {
+            "habitats": [
+              "mountain",
+              "forest"
+            ],
+            "id": "41",
+            "rotation": 0,
+            "wildlife": [
+              "hawk",
+              "bear",
+              "elk"
+            ]
+          },
+          {
+            "habitats": [
+              "river"
+            ],
+            "id": "38",
+            "rotation": 0,
+            "wildlife": [
+              "salmon"
+            ]
+          }
+        ],
+        "overpopulation": [],
+        "playerOrder": [
+          "preview-player",
+          "ai_001",
+          "ai_002",
+          "ai_003"
+        ],
+        "players": {
+          "ai_001": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "松果",
+            "online": true,
+            "playerID": "ai_001",
+            "ready": true,
+            "seatIndex": 1,
+            "userID": ""
+          },
+          "ai_002": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "林舟",
+            "online": true,
+            "playerID": "ai_002",
+            "ready": true,
+            "seatIndex": 2,
+            "userID": ""
+          },
+          "ai_003": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "阿溪",
+            "online": true,
+            "playerID": "ai_003",
+            "ready": true,
+            "seatIndex": 3,
+            "userID": ""
+          },
+          "preview-player": {
+            "ai": false,
+            "avatar": "",
+            "displayName": "预览玩家",
+            "online": true,
+            "playerID": "preview-player",
+            "ready": true,
+            "seatIndex": 0,
+            "userID": "preview-player"
+          }
+        },
+        "totalTurns": 80,
+        "turnDeadline": "2026-12-31T06:36:06.318306482Z",
+        "turnNumber": 1,
+        "turnTimeoutMs": 60000
+      },
+      "roomID": "PREVIEW-CASCADIA",
+      "seq": 2,
+      "type": "ROOM_SYNC",
+      "visibility": "public"
+    }
+  }
+}

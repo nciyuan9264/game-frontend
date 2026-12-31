@@ -1,0 +1,39 @@
+import { test, expect } from '@playwright/test';
+import type { CascadiaRoomView } from '../src/api/generated/game-platform';
+
+import { connectCascadia } from './helpers/cascadia';
+
+const engine = process.env.CASCADIA_PREVIEW_WS;
+test.skip(!engine, 'Requires the local Cascadia authority harness');
+
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`Cascadia ${width}: prepare, twenty real turns, AI, result and replay`, async ({ page }, testInfo) => {
+    test.setTimeout(120000); await page.setViewportSize({ width, height }); const views: CascadiaRoomView[] = [];
+    await connectCascadia(page, views, engine!); await page.goto('/game/cascadia/match?roomID=PREVIEW-CASCADIA');
+    await page.getByRole('button', { name: '开始旅程', exact: true }).click(); await page.getByRole('button', { name: /确认开局/ }).click();
+    for (let turn = 1; turn <= 20; turn++) {
+      await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled({ timeout: 15000 });
+      await page.getByRole('button', { name: '选择组合 1', exact: true }).click();
+      await page.getByLabel('栖地落点候选').locator('button').first().click();
+      await expect(page.getByRole('tab', { name: '安置动物', exact: true })).toHaveAttribute('aria-selected', 'true');
+      const animals = page.getByLabel('动物落点候选').locator('button');
+      if (await animals.count()) await animals.first().click(); else await page.getByRole('button', { name: '放归动物', exact: true }).click();
+      await page.getByRole('button', { name: '确认本手', exact: true }).click();
+      if (turn === 1) await testInfo.attach('first-turn.json', { body: JSON.stringify(views.at(-1)), contentType: 'application/json' });
+    }
+    await expect(page.locator('[data-game-final-result]')).toBeVisible({ timeout: 15000 });
+    const final = views.at(-1)!; expect(final.roomData.completedTurns).toBe(80); expect(final.result?.reason).toBe('twenty_turns');
+    for (const player of Object.values(final.playerData)) { expect(player.turns).toBe(20); expect(player.board).toHaveLength(23); }
+    await page.screenshot({ path: testInfo.outputPath(`result-${width}.png`) });
+    await page.getByRole('button', { name: '回看地图', exact: true }).click(); await expect(page.locator('.board-svg')).toBeVisible();
+    await page.getByRole('button', { name: '结算', exact: true }).click();
+    await page.getByRole('button', { name: '再来一局', exact: true }).click();
+    await expect(page.getByRole('button', { name: '开始旅程', exact: true })).toBeVisible();
+    await page.goto('/game/cascadia/replay/1001'); await expect(page.locator('.board-svg')).toBeVisible();
+    await expect(page.getByText('只读回放', { exact: true })).toBeVisible();
+    await expect(page.locator('.board-svg')).toHaveAttribute('aria-label', /的山野 · 六边形栖息地地图/);
+    await page.screenshot({ path: testInfo.outputPath(`replay-${width}.png`) });
+    await testInfo.attach('final-authority.json', { body: JSON.stringify(final), contentType: 'application/json' });
+  });
+}

@@ -1,3 +1,4 @@
+import cascadia from '@/features/cascadia/assets/landscape.webp';
 import hunao from "@/features/hunao/assets/hero.webp";
 import goldminer from '@/features/goldminer/assets/characters/miner.png';
 import carcassonne from '../assets/covers/carcassonne.webp';
@@ -42,6 +43,7 @@ interface GamePresentation {
 }
 // 首页宣传素材独立于各游戏的局内主题；身份和真实入口来自唯一游戏目录。
 const presentation: Record<GameKey, GamePresentation> = {
+  cascadia: { category: 'strategy', genre: '生态拼接', level: 1, accent: '#d8bb7e', tint: '#223f32', image: cascadia, crop: '50% 56%', tagline: '山川相连，万物自有归处。', rules: ['选择一组栖地与动物，拼接自己的六角地图。', '按五种动物目标与最大栖地廊道规划得分。', '每人二十手，好友、AI 或单人漫游使用经典基础版规则。'] },
  hunao:{category:"party",genre:"奇趣竞速",level:2,accent:"#dce875",tint:"#dce1c1",image:hunao,crop:"center",artFit:"contain",artBackground:"#f7f6ef",tagline:"怪队友到齐，意外才开场。",rules:["两轮招募，每人组成四名选手的队伍。","每场秘密派出一名选手，掷骰并结算能力连锁。","四场累计名次与能力积分，最高分获胜。"]},
  goldminer:{category:"party",genre:"实时采矿",level:1,accent:"#ffe333",tint:"#211b0d",image:goldminer,artFit:"contain",artBackground:"#080705",crop:"50% 50%",tagline:"瞄准金脉，一起开工。",rules:["自动摆钩，点击放钩，拉回矿物才入账。","合作汇总财富达标，对抗未达标永久出局。","回合间购买五种经典道具，现金跨回合累计。"]},
     carcassonne: { category: 'strategy', genre: '地块拼接', level: 1, accent: '#bbca91', tint: '#343c2e', image: carcassonne, crop: '68% 53%', tagline: '一块地，一个新世界。', rules: ['抽取并拼放地块，让道路、城墙和草地彼此衔接。', '派出有限的随从，占领道路、城堡、修道院或农田。', '完成区域获得分数，终局计分后，总分最高的玩家获胜。'] },

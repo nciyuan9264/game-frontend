@@ -2,6 +2,7 @@ import type { GameUIID, GameSemanticTheme } from "./types";
 
 // Values come from each game's existing theme, never from the homepage promo palette.
 export const originalGameThemes = {
+ cascadia: { background: '#142e25', text: '#f0ebd8', muted: '#b6c3ae', accent: '#d8bb7e', panel: '#223f32', line: '#a2b28a55' },
  hunao:{background:"#f7f6ef",text:"#25332d",muted:"#626e5d",accent:"#596c2a",panel:"#fffef8",line:"#c6cabc"},
  goldminer:{background:"#080705",text:"#fff3c0",muted:"#c0ae78",accent:"#ffe333",panel:"#211b0d",line:"#665320"},
   "acquire": {
