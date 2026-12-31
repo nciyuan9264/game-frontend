@@ -11,6 +11,12 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
   test(`Cascadia ${width}: prepare, twenty real turns, AI, result and replay`, async ({ page }, testInfo) => {
     test.setTimeout(120000); await page.setViewportSize({ width, height }); const views: CascadiaRoomView[] = [];
     await connectCascadia(page, views, engine!); await page.goto('/game/cascadia/match?roomID=PREVIEW-CASCADIA');
+    await page.getByRole('button', { name: '房间设置', exact: true }).click();
+    await page.getByRole('button', { name: '选择动物计分卡', exact: true }).click();
+    await page.getByRole('combobox', { name: '棕熊计分卡', exact: true }).click();
+    await page.getByRole('option', { name: 'B', exact: true }).click();
+    await page.getByRole('button', { name: '确认计分卡', exact: true }).click();
+    await page.getByRole('button', { name: '关闭面板', exact: true }).click();
     await page.getByRole('button', { name: '开始旅程', exact: true }).click(); await page.getByRole('button', { name: /确认开局/ }).click();
     for (let turn = 1; turn <= 20; turn++) {
       await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled({ timeout: 15000 });
@@ -23,7 +29,7 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
       if (turn === 1) await testInfo.attach('first-turn.json', { body: JSON.stringify(views.at(-1)), contentType: 'application/json' });
     }
     await expect(page.locator('[data-game-final-result]')).toBeVisible({ timeout: 15000 });
-    const final = views.at(-1)!; expect(final.roomData.completedTurns).toBe(80); expect(final.result?.reason).toBe('twenty_turns');
+    const final = views.at(-1)!; expect(final.roomData.cards.bear).toBe('B'); expect(final.roomData.completedTurns).toBe(80); expect(final.result?.reason).toBe('twenty_turns');
     for (const player of Object.values(final.playerData)) { expect(player.turns).toBe(20); expect(player.board).toHaveLength(23); }
     await page.screenshot({ path: testInfo.outputPath(`result-${width}.png`) });
     await page.getByRole('button', { name: '回看地图', exact: true }).click(); await expect(page.locator('.board-svg')).toBeVisible();
