@@ -67,8 +67,9 @@ test('home game switcher remains usable on a narrow mobile viewport', async ({ p
   });
 
   expect(layout.catalogTop).toBeGreaterThanOrEqual(0);
-  expect(layout.gridColumnCount).toBe(1);
-  expect(layout.firstCardWidth).toBeGreaterThanOrEqual(280);
+  expect(layout.gridColumnCount).toBe(2);
+  expect(layout.firstCardWidth).toBeGreaterThanOrEqual(130);
+  expect(layout.firstCardWidth).toBeLessThan(160);
   expect(layout.documentFits).toBe(true);
   expect(layout.pageScrollable).toBe(true);
 

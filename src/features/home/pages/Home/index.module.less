@@ -372,7 +372,6 @@
       .category-list>button { font-size: 11px; white-space: nowrap; flex-shrink: 0; padding: 7px 11px; line-height: 15px; }
       .secondary-filters { margin: 0; gap: 16px; }
       .results-line { height: 35px; font-size: 11px; }
-      .game-grid { grid-template-columns: 1fr; gap: 18px; }
       .card-art { aspect-ratio: 1.8; }
       .card-content { padding: 15px 16px 14px; }
       .card-name-row { gap: 10px; min-height: 38px; }
@@ -436,7 +435,11 @@
     .category-list { min-width: 0; }
     .results-line { height: auto; min-height: 48px; gap: 10px; }
     .results-line>span { white-space: normal; flex-wrap: wrap; }
-    .game-card { min-width: 0; transition: border-color .18s,box-shadow .18s; }
+    .game-card { display: flex; flex-direction: column; min-width: 0; transition: border-color .18s,box-shadow .18s; }
+    .card-art { flex: none; }
+    .card-content { display: flex; flex-direction: column; flex: 1; }
+    .card-meta { margin-top: auto; }
+    .card-tagline { margin-bottom: 10px; }
     .game-card:hover { transform: none; }
     .card-name-row h3 { white-space: normal; overflow-wrap: anywhere; font-size: 18px; }
     .card-tagline { white-space: normal; overflow: visible; font-size: 13px; }
@@ -477,6 +480,9 @@
       .card-meta { font-size: 12px; }
       .card-meta>.difficulty { font-size: 11px; }
     }
+    @media (max-width:1199px) {
+      .game-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+    }
     @media (max-width:767px) {
       .header-inner,.main-content { padding-inline: max(14px,env(safe-area-inset-left)); }
       .header-inner { min-height: 57px; gap: 20px; }
@@ -502,10 +508,20 @@
       .category-list { width: 100%; margin: 0; padding: 3px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
       .category-list::-webkit-scrollbar { display: none; }
       .category-list>button { padding-inline: 12px; font-size: 13px; }
-      .game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 14px; }
+      .game-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 12px; }
+      .card-art { aspect-ratio: 1.45; }
+      .card-content { padding: 10px; }
+      .card-name-row { min-height: 0; align-items: flex-start; }
+      .card-name-row h3 { font-size: 16px; line-height: 1.4; }
+      .game-emblem,.english-name,.card-tagline { display: none; }
+      .art-category { top: 8px; left: 8px; padding: 4px 5px; letter-spacing: 0; }
+      .card-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 8px; margin-top: 6px; padding-top: 6px; }
       .card-meta,.card-meta>.difficulty { font-size: 12px; }
-      .card-meta>.difficulty { margin-left: 0; }
-      .card-tagline { font-size: 13px; }
+      .card-meta>span { white-space: normal; overflow-wrap: anywhere; }
+      .card-meta>span>svg { flex: none; }
+      .card-meta>span:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+      .card-meta>.difficulty { grid-column: 2; grid-row: 1; margin-left: 0; justify-self: end; }
+      .level-bars { flex: none; }
       .dialog-facts { padding: 12px; gap: 8px; }
       .dialog-facts>div { border: 0; padding: 0; }
       .gallery-dialog-footer { gap: 10px; }
@@ -516,12 +532,12 @@
       .brand,.header-actions { min-height: 57px; }
       .random-button { position: absolute; right: 0; top: 33px; margin: 0; width: 44px; height: 44px; }
       .intro { position: relative; }
-      .game-grid { grid-template-columns: minmax(0,1fr); }
-      .card-art { aspect-ratio: 1.8; }
-      .card-meta>.difficulty { margin-left: auto; }
       .hero-corner,.featured-label i { display: none; }
       .side-eyebrow { font-size: 11px; }
       .side-feature h2 { font-size: 20px; }
+    }
+    @media (max-width:599px) {
+      .game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
     }
     @media (max-height:760px) and (max-width:767px) {
       .hero-card { height: 260px; }

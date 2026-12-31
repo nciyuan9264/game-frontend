@@ -13,6 +13,16 @@ async function mockProfile(page: Page) {
 }
 
 const featuredGame = gameCatalog.find(game => game.key === featuredGameKey)!;
+const singlePlayerGameKeys = gameCatalog
+  .filter(game => Number(game.players.match(/\d+/)?.[0]) === 1)
+  .map(game => game.key).sort();
+
+async function expectSinglePlayerGames(page: Page) {
+  const cards = page.locator('.game-card');
+  await expect(cards).toHaveCount(singlePlayerGameKeys.length);
+  const keys = await cards.evaluateAll(elements => elements.map(element => element.getAttribute('data-game-id')).sort());
+  expect(keys).toEqual(singlePlayerGameKeys);
+}
 
 async function chooseOption(page: Page, label: string, option: string) {
   const select = page.getByRole('combobox', { name: label });
@@ -23,9 +33,10 @@ async function chooseOption(page: Page, label: string, option: string) {
 
 test.beforeEach(async ({ page }) => { await mockProfile(page); });
 
-for (const [width, height] of [
-  [320, 568], [360, 800], [390, 844], [700, 640], [767, 761], [768, 760],
-  [1024, 768], [1440, 900], [1920, 1080], [2560, 1440],
+for (const [width, height, columns] of [
+  [320, 568, 2], [360, 800, 2], [390, 844, 2], [599, 800, 2], [600, 800, 3],
+  [700, 640, 3], [767, 761, 3], [768, 760, 3], [1024, 768, 3],
+  [1199, 900, 3], [1200, 900, 4], [1440, 900, 4], [1920, 1080, 4], [2560, 1440, 4],
 ]) {
   test(`gallery keeps controls and content usable at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -39,8 +50,22 @@ for (const [width, height] of [
       const root = document.querySelector('.app-shell')!;
       const main = document.querySelector('main')!;
       const category = document.querySelector('.category-list')!;
+      const grid = document.querySelector('.game-grid')!;
+      const cards = [...grid.querySelectorAll<HTMLElement>('.game-card')];
+      const first = cards[0].getBoundingClientRect();
+      const second = cards[1].getBoundingClientRect();
       const community = document.querySelector('.community-button')!.getBoundingClientRect();
       return {
+        columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
+        sameRow: Math.abs(first.top - second.top) <= 1 && second.left > first.right,
+        cardContentFits: cards.every(card => {
+          const bounds = card.getBoundingClientRect();
+          return [...card.querySelectorAll<HTMLElement>('.card-name-row h3,.card-meta>span')].every(element => {
+            const rect = element.getBoundingClientRect();
+            return rect.left >= bounds.left && rect.right <= bounds.right
+              && element.scrollWidth <= element.clientWidth + 1;
+          });
+        }),
         documentFits: document.documentElement.scrollWidth <= innerWidth,
         documentDoesNotScroll: document.documentElement.scrollHeight <= innerHeight,
         rootScrolls: root.scrollHeight > root.clientHeight,
@@ -50,6 +75,9 @@ for (const [width, height] of [
         communityWidth: community.width, communityHeight: community.height,
       };
     });
+    expect(layout.columns).toBe(columns);
+    expect(layout.sameRow).toBe(true);
+    expect(layout.cardContentFits).toBe(true);
     expect(layout.documentFits).toBe(true);
     expect(layout.documentDoesNotScroll).toBe(true);
     expect(layout.rootScrolls).toBe(true);
@@ -76,8 +104,7 @@ test('search, combined filters, sorting and empty recovery use the full catalog'
   await expect(cards.first()).toHaveAttribute('data-game-id', 'davinci');
   await page.getByRole('button', { name: '清空搜索' }).click();
   await chooseOption(page, '游戏人数', '1 人可玩');
-  await expect(cards).toHaveCount(1);
-  await expect(cards.first()).toHaveAttribute('data-game-id', 'yahtzee');
+  await expectSinglePlayerGames(page);
   await chooseOption(page, '游戏时长', '60 分钟以上');
   await expect(cards).toHaveCount(0);
   await expect(page.getByText('还没找到这张桌。')).toBeVisible();
@@ -105,19 +132,18 @@ test('select menus support keyboard selection, cancel and outside click', async 
   await players.press('ArrowDown');
   await players.press('Enter');
   await expect(players).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.game-card')).toHaveCount(1);
-  await expect(page.locator('.game-card')).toHaveAttribute('data-game-id', 'yahtzee');
+  await expectSinglePlayerGames(page);
   await page.locator('.ant-select-selector').filter({ has: players }).click();
   await expect(page.getByRole('option', { name: '1 人可玩', exact: true })).toHaveAttribute('aria-selected', 'true');
   await players.press('ArrowDown');
   await players.press('Escape');
   await expect(players).toHaveAttribute('aria-expanded', 'false');
   await expect(players).toBeFocused();
-  await expect(page.locator('.game-card')).toHaveAttribute('data-game-id', 'yahtzee');
+  await expectSinglePlayerGames(page);
   await page.locator('.ant-select-selector').filter({ has: players }).click();
   await page.getByRole('heading', { name: '发现你的下一局' }).click();
   await expect(players).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.locator('.game-card')).toHaveAttribute('data-game-id', 'yahtzee');
+  await expectSinglePlayerGames(page);
 });
 
 for (const width of [320, 1440]) {
