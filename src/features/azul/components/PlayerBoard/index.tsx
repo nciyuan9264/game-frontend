@@ -35,7 +35,7 @@ export function PlayerBoard({ board, name, selection, moves = [], onRow, legalRo
     <button type="button" className={`az-floor ${selection?.row === -1 ? 'az-floor-selected' : ''} ${observedAction && (observedAction.row < 0 || observedAction.overflow > 0) ? 'az-floor-observed' : ''}`} disabled={!onRow} aria-label="全部放入地板行" aria-pressed={selection?.row === -1} onClick={() => onRow?.(-1)}>
       {penalties.map((cost, index) => {
         const staged = takePhase && takePhase !== 'landed' && floorStart != null && index >= floorStart && index < board.floor.length;
-        return <span key={index} className={compact ? 'az-floor-slot' : undefined} data-filled={compact && previewFloor[index] !== undefined && !staged || undefined}>
+        return <span key={index} className={compact ? 'az-floor-slot' : undefined}>
           {!compact && <small>−{cost}</small>}<Tile color={previewFloor[index]} blank={previewFloor[index] === undefined || !!staged && beforePlacement} first={previewFloor[index] === 5 && !(staged && beforePlacement)} ghost={index >= board.floor.length && previewFloor[index] !== undefined} label={labels} arriving={!!staged && takePhase === 'placing'} />{compact && <small className="az-floor-cost">−{cost}</small>}</span>;
       })}
     </button>

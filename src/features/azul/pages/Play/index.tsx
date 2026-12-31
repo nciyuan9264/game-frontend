@@ -46,13 +46,16 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const [row, setRow] = useState<number>();
   const [panel, setPanel] = useState<'sources' | 'source' | 'history' | 'help' | 'settings'>();
   const [source, setSource] = useState(0);
-  const [manualPlayer, setManualPlayer] = useState<string>();
+  const [manualView, setManualView] = useState<{ playerID: string; turnKey: string }>();
   const [review, setReview] = useState(false);
   const [labels, setLabels] = useState(() => localStorage.getItem('azul-labels') === '1');
   const [reduced, setReduced] = useState(() => localStorage.getItem('azul-reduced') === '1');
   const [autoObserve, setAutoObserve] = useState(() => localStorage.getItem(observePreferenceKey) !== '0');
   const motionRootRef = useRef<HTMLDivElement>(null);
   const d = data.roomData;
+  const turnKey = `${data.matchID}:${d.round}:${d.gameStatus}:${d.turnNumber}:${d.currentPlayer}:${d.lastAction?.id ?? 0}`;
+  // Manual inspection lasts for this turn; ordinary syncs preserve it.
+  const manualPlayer = !autoObserve || manualView?.turnKey === turnKey ? manualView?.playerID : undefined;
   const enabled = session.connection.status === 'connected' && !session.pending;
   const motion = usePlayMotion(data, session.connection.status === 'connected', reduced, motionRootRef,
     !panel && (autoObserve && !manualPlayer || manualPlayer === d.lastAction?.playerID));
@@ -85,17 +88,17 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     setSelection(undefined); setRow(undefined);
   }, [data.seq, session.connection.status]);
   const showPlayer = (id: string) => {
-    setManualPlayer(id); setPanel(undefined);
+    setManualView({ playerID: id, turnKey }); setPanel(undefined);
     if (motion.scene && motion.scene.action?.playerID !== id) motion.finish(motion.scene.id);
   };
   const inspect = (nextSource: number) => {
     if (!myTurn) return;
-    setManualPlayer(data.playerId); setSource(nextSource); setPanel('source');
+    setManualView({ playerID: data.playerId, turnKey }); setSource(nextSource); setPanel('source');
   };
   const pick = (nextSource: number, color: number) => {
     if (!myTurn) return;
     motion.capturePick(nextSource, color);
-    setManualPlayer(undefined); setSelection({ source: nextSource, color }); setRow(undefined); setPanel(undefined);
+    setManualView(undefined); setSelection({ source: nextSource, color }); setRow(undefined); setPanel(undefined);
   };
   const selectRow = (target: number) => {
     if (myTurn && ownBoard && options.some(move => move.row === target)) setRow(target);
@@ -183,7 +186,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   return <PlayMotionContext.Provider value={{ enabled: motion.enabled, roundKey: data.matchID + ':' + d.round,
     roundScene: motion.roundScene, scoreFrame: motion.scoreFrame, scene: motion.scene, takePhase: motion.takePhase, showBoard: motion.showBoard }}>
     <GameMatchViewport variant="board-with-sidebar" topbar={<GameMatchTopbar onBack={onLeave} backLabel="离开牌桌"
-      kicker={'第 ' + d.round + ' 轮'} title={data.roomID} status={myTurn ? '轮到你' : '正在对局'}
+      kicker={'第 ' + d.round + ' 轮'} title={data.roomID} status={myTurn ? '轮到你' : undefined}
       deadline={d.gameStatus === 'drafting' && !motionActor && !switchingPlayer ? d.turnDeadline : d.gameStatus === 'round_result' ? d.transitionDeadline : undefined}
       actions={[{ id: 'rules', label: '玩法说明', onAction: () => setPanel('help') },
         { id: 'activity', label: '牌桌动态', onAction: () => setPanel('history') },
@@ -200,7 +203,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
           {panel === 'history' && <div className="az-log">{d.activityLog.map(log => <p key={log.id}>第 {log.round} 轮 · {playerName(log.playerID, d.players)} · {sourceName(log.source)} / {colorNames[log.color]} ×{log.count} → {log.row < 0 ? '地板' : '第 ' + (log.row + 1) + ' 行'}{log.automatic && ' · 自动操作'}</p>)}</div>}
           {panel === 'settings' && <div className="az-settings">
             <ObservePreference enabled={autoObserve} onChange={value => {
-              setAutoObserve(value); setManualPlayer(undefined);
+              setAutoObserve(value); setManualView(undefined);
               localStorage.setItem(observePreferenceKey, value ? '1' : '0');
             }} />
             <label><input type="checkbox" checked={labels} onChange={event => { setLabels(event.target.checked); localStorage.setItem('azul-labels', event.target.checked ? '1' : '0'); }} />显示花砖色名</label>

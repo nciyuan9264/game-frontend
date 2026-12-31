@@ -21,8 +21,9 @@ motion reuse, and related development fixtures.
   matrix; text enlargement or a keyboard-shortened viewport may browse its
   contents without moving the primary action. The page and body never scroll.
 - Commands, legal moves, overflow, scores and histories remain authoritative.
-  Manual artwork inspection pauses automatic following. Picking one's own tiles
-  resumes following; the existing azul-auto-observe preference is retained.
+  Manual artwork inspection pauses automatic following for the current turn.
+  The next turn or confirmed move resumes following when enabled; ordinary
+  syncs preserve inspection. The existing azul-auto-observe preference is retained.
   Readonly supplies and artwork retain their tile colors while write actions are
   disabled; the generic disabled opacity does not fade the observed table.
 
@@ -32,9 +33,9 @@ The mobile topbar is 57px followed by the shared 14px/10px gap, players occupy t
 
 | Tier | Root/action gaps | Artwork | Sources + center | Table gap | Minimum total |
 | --- | --- | --- | --- | --- | --- |
-| Tall, >=761px | shared 14px + 8px | 314px | 194px | 8px | 787px |
-| Regular, 641-760px | shared 14px + 6px | 252px | 144px | 6px | 669px |
-| Compact, <=640px | shared 10px + 6px | 206px | 114px | 3px | 567px |
+| Tall, >=761px | shared 14px + 8px | 282px | 194px | 8px | 755px |
+| Regular, 641-760px | shared 14px + 6px | 222px | 144px | 6px | 639px |
+| Compact, <=640px | shared 10px + 6px | 174px | 114px | 3px | 535px |
 
 Tall keeps 44px pattern rows, an approximately 28px tile ceiling and 44px source
 cards. Regular uses 32px rows/source cards. Compact uses 24px secondary board and
@@ -85,10 +86,10 @@ Existing observer, motion and round-flow checks now assert inline artwork instea
 
 ## Current refinements
 
-Factory cards keep their nine-slot dimensions and source positions as offers are depleted. Floor costs are printed within each compact floor cell; occupied cells retain a small cost label. Eligibility and selection tint ceramic cells, with neutral row and floor surfaces. RoundReview reuses the previous avatar, score totals and expandable move-table presentation, with the viewed artwork supplied inline. Player tabs, source picking and the original single bottom action are retained.
+Factory cards keep their nine-slot dimensions and source positions as offers are depleted. Floor costs stay centered within each compact floor cell, including occupied cells. Eligibility and selection tint ceramic cells, with neutral row and floor surfaces. RoundReview reuses the previous avatar, score totals and expandable move-table presentation, with the viewed artwork supplied inline. Player tabs, source picking and the original single bottom action are retained. The topbar omits the waiting status text when there is no countdown.
 
 Player changes slide the previous artwork left and new contents in from the
-right over 360ms. The existing paper frame stays mounted, opaque and stationary.
+right over 600ms. The existing paper frame stays mounted, opaque and stationary.
 The outgoing snapshot has no live selectors, accessible controls or flight
 anchors, and temporary player changes during confirmation coalesce before paint.
 AI playback waits 1s before marking the source,

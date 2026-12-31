@@ -119,7 +119,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   });
 }
 
-test('Azul manual own artwork keeps receiving authoritative moves while inspecting supplies', async ({ page }) => {
+test('Azul manual own artwork stays selected across turns when automatic following is disabled', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('azul-auto-observe', '0'));
   await page.setViewportSize({ width: 390, height: 844 }); const send = await install(page);
   await page.locator('.az-player-strip > button').first().click();
   send('4_move_1');

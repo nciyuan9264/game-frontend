@@ -21,7 +21,7 @@ async function scene(page: Page, key = '4_initial') {
 }
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
-  test('Azul follows confirmed opponent moves and preserves manual viewing at ' + viewport.width, async ({ page }) => {
+  test('Azul preserves manual viewing within a turn and resumes automatic following at ' + viewport.width, async ({ page }) => {
     await page.setViewportSize(viewport); const send = await scene(page);
     const footer = page.locator('[data-game-board-actions]');
     const before = await footer.boundingBox();
@@ -34,9 +34,16 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('.az-source-panel')).toBeVisible();
     await page.locator('.az-player-strip > button').first().click();
     const own = fixtures['4_initial'].view.azul.playerId;
-    send('4_move_2', 20); send('4_move_3', 20);
+    send('4_move_2', 20);
     await expect(page.locator('[data-azul-viewed-player]')).toHaveAttribute('data-azul-viewed-player', own);
     await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
+    send('4_move_3', 20);
+    const next = fixtures['4_move_3'].view.azul.roomData;
+    await expect(page.locator('[data-azul-viewed-player]')).toHaveAttribute('data-azul-viewed-player', next.lastAction!.playerID);
+    await expect(page.locator('canvas[data-azul-motion="take"]')).toHaveAttribute('data-painted', 'true');
+    await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
+    await expect(page.locator('[data-azul-viewed-player]')).toHaveAttribute('data-azul-viewed-player', next.currentPlayer);
+    await expect(page.locator('[data-game-match-topbar]')).not.toContainText('正在对局');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await footer.boundingBox()).toEqual(before);
     expect(await page.evaluate(() => scrollY)).toBe(0);

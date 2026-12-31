@@ -65,7 +65,7 @@ export class ArtworkTransition extends Component<Props, Record<string, never>, H
       });
       outgoing.dataset.azulArtworkExit = 'true';
       board.append(outgoing); this.outgoing = outgoing;
-      const timing = { duration: 360, easing: 'cubic-bezier(.2,.75,.3,1)' };
+      const timing = { duration: 600, easing: 'cubic-bezier(.2,.75,.3,1)' };
       this.animations = contents.map(node => node.animate([
         { transform: `translateX(${rect.width}px)` }, { transform: 'translateX(0)' },
       ], timing));

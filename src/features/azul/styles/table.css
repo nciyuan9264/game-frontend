@@ -167,6 +167,3 @@
   position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; line-height: 14px;
   margin: 0; padding: 0; color: #a64c33; pointer-events: none; font-variant-numeric: tabular-nums;
 }
-.az-compact-play .az-floor-slot[data-filled] > .az-floor-cost {
-  inset: auto 1px 1px auto; padding: 0 1px; border-radius: 2px; background: #fff6dfe8;
-}

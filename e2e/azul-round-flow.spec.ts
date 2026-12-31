@@ -169,6 +169,8 @@ test('Azul slides old artwork left and new artwork right without dimming or shif
   expect(appearance.outgoing[0][1].transform).toMatch(/^translateX\(-[\d.]+px\)$/);
   await page.screenshot({ path: test.info().outputPath('artwork-slide.png') });
   await page.clock.runFor(300);
+  await expect(wrapper).toHaveAttribute('data-azul-artwork-transition', 'running');
+  await page.clock.runFor(200);
   await expect(wrapper).not.toHaveAttribute('data-azul-artwork-transition', 'running');
   await expect(page.locator('[data-azul-artwork-exit]')).toHaveCount(0);
   expect(await element.evaluate(node => node.isConnected)).toBe(true);
@@ -307,6 +309,7 @@ test('Azul waits for the preceding AI and artwork slide before showing the human
   }
   await expect(canvas).toHaveAttribute('data-painted', 'true');
   await expect(timer).toHaveCount(0);
+  await expect(page.locator('[data-game-match-topbar]')).not.toContainText('正在对局');
   for (let frame = 0; frame < 120; frame++) {
     await page.clock.runFor(50); await page.waitForTimeout(10);
     if (!await canvas.count()) break;
@@ -314,7 +317,8 @@ test('Azul waits for the preceding AI and artwork slide before showing the human
   await expect(canvas).toHaveCount(0); await page.clock.runFor(32);
   await expect(page.locator('[data-azul-artwork-transition="running"]')).toHaveCount(1);
   await expect(timer).toHaveCount(0);
-  await page.clock.runFor(500);
+  await expect(page.locator('[data-game-match-topbar]')).not.toContainText('正在对局');
+  await page.clock.runFor(700);
   await expect(page.locator('[data-azul-artwork-transition="running"]')).toHaveCount(0);
   const seconds = await page.evaluate(end => Math.ceil((Date.parse(end) - Date.now()) / 1000), deadline);
   await expect(timer).toHaveText('00:' + String(seconds).padStart(2, '0'));

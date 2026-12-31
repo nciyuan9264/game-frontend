@@ -70,11 +70,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
       await page.getByRole('button', { name: label, exact: true }).click();
       stable(before, await geometry(page));
       expect(await page.locator('.az-pattern-eligible').first().evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
-      const costsInside = await page.locator('.az-floor-slot').evaluateAll(nodes => nodes.every(node => {
+      const costsCentered = await page.locator('.az-floor-slot').evaluateAll(nodes => nodes.every(node => {
         const tile = node.querySelector('.az-tile')!.getBoundingClientRect(), cost = node.querySelector('.az-floor-cost')!.getBoundingClientRect();
-        return cost.left >= tile.left - 1 && cost.top >= tile.top - 1 && cost.right <= tile.right + 1 && cost.bottom <= tile.bottom + 1;
+        return Math.abs((tile.left + tile.right - cost.left - cost.right) / 2) <= 1
+          && Math.abs((tile.top + tile.bottom - cost.top - cost.bottom) / 2) <= 1;
       }));
-      expect(costsInside).toBe(true);
+      expect(costsCentered).toBe(true);
     }
     await page.getByRole('button', { name: '重选花砖', exact: true }).click();
     await expect(page.getByRole('button', { name: '先选择一组花砖', exact: true })).toBeDisabled();
