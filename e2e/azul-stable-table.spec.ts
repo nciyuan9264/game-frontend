@@ -54,6 +54,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 360, height: 800 }
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     const stream = await install(page);
     const before = await geometry(page);
+    const floorInsets = await page.locator('.az-floor').evaluate(node => {
+      const outer = node.getBoundingClientRect(), tiles = [...node.querySelectorAll('.az-tile')].map(tile => tile.getBoundingClientRect());
+      return [tiles[0].top - outer.top, outer.bottom - tiles[0].bottom, tiles[0].left - outer.left, outer.right - tiles.at(-1)!.right];
+    });
+    expect(Math.max(...floorInsets) - Math.min(...floorInsets)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await page.locator('.az-player-strip > button').nth(1).click();
     const opponentID = packets['4_initial'].view.azul.roomData.playerOrder[1];

@@ -20,16 +20,43 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
   const pendingRound = useRef<Scene>();
   const activeScene = useRef<Scene>();
   const queuedTakes = useRef<Scene[]>([]);
+  const geometryFrame = useRef(0);
   const enabled = connected && !reduced && !systemReduced;
+  const refreshGeometry = useCallback(() => {
+    if (geometryFrame.current) return;
+    geometryFrame.current = requestAnimationFrame(() => {
+      geometryFrame.current = 0;
+      const root = rootRef.current;
+      if (root && !document.hidden) geometry.current = captureGeometry(root, geometry.current);
+    });
+  }, [rootRef]);
   const beginScene = useCallback((next: Scene) => {
     activeScene.current = next;
     setScene(next);
     setTakePhase(next.kind === 'take' ? next.selectDelay ? 'preparing' : next.pickDelay ? 'selected' : 'placing' : undefined);
   }, []);
-  const playTake = (next: Scene) => {
+  const playTake = useCallback((next: Scene) => {
     if (activeScene.current?.kind === 'take') queuedTakes.current.push(next);
     else beginScene(next);
-  };
+  }, [beginScene]);
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || !enabled) return;
+    refreshGeometry();
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(refreshGeometry);
+    resize?.observe(root);
+    const scroll = (event: Event) => {
+      if (event.target instanceof Element && event.target.closest('.az-player-rail')) return;
+      refreshGeometry();
+    };
+    root.addEventListener('scroll', scroll, true); window.addEventListener('resize', refreshGeometry);
+    let active = true;
+    void document.fonts?.ready.then(() => { if (active) refreshGeometry(); });
+    return () => {
+      active = false; resize?.disconnect(); cancelAnimationFrame(geometryFrame.current); geometryFrame.current = 0;
+      root.removeEventListener('scroll', scroll, true); window.removeEventListener('resize', refreshGeometry);
+    };
+  }, [enabled, rootRef, refreshGeometry]);
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -60,17 +87,15 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
         origin.current = undefined;
       }
     }
-    if (root) geometry.current = captureGeometry(root, geometry.current);
-  });
+    if (root && enabled) refreshGeometry();
+  }, [data, enabled, observing, rootRef, beginScene, playTake, refreshGeometry]);
   const captureOrigin = useCallback(() => {
     const root = rootRef.current; if (!root) return;
     origin.current = visiblePoint(root, '.az-placement-summary > header > .az-tile') ?? origin.current;
-    geometry.current = captureGeometry(root, geometry.current);
   }, [rootRef]);
   const capturePick = useCallback((source: number, color: number) => {
     const root = rootRef.current; if (!root) return;
     origin.current = visiblePoint(root, `dialog[open] .az-tile-${color}`) ?? visiblePoint(root, source < 0 ? `.az-center-groups [data-azul-color="${color}"] .az-tile` : `[data-azul-factory="${source}"] .az-tile-${color}`);
-    geometry.current = captureGeometry(root, geometry.current);
   }, [rootRef]);
   const finish = useCallback((id: number) => {
     if (id !== activeScene.current?.id) return;
@@ -94,7 +119,7 @@ export function usePlayMotion(data: GameSnapshot, connected: boolean, reduced: b
     const result = roundScene.after.roomData.roundResults[playerID];
     if (result) setScoreFrame({ sceneID: id, playerID, value: result.before });
   }, [enabled, roundScene, data.matchID, data.roomData.round, data.roomData.gameStatus, beginScene]);
-  return { enabled, scene, roundScene, scoreFrame, takePhase, setTakeStage, setVisualScore, captureOrigin, capturePick, finish, showBoard, ownLanding: enabled && scene?.kind === 'take' && scene.action?.playerID === data.playerId };
+  return { enabled, scene, roundScene, scoreFrame, takePhase, setTakeStage, setVisualScore, captureOrigin, capturePick, finish, showBoard, refreshGeometry, ownLanding: enabled && scene?.kind === 'take' && scene.action?.playerID === data.playerId };
 }
 
 export function MotionNumber({ value, identity = '', signed = false, from }: { value: number; identity?: string; signed?: boolean; from?: number }) {

@@ -1,6 +1,7 @@
-import { useEffect, type RefObject } from 'react';
-import { scenePlaybackRate, WALL_ROW_INTERVAL, boardSelector, buildPlan, visiblePoint, type Anchor, type Point, type Scene } from './model';
+import { useEffect, useRef, type RefObject } from 'react';
+import { scenePlaybackRate, WALL_ROW_INTERVAL, boardSelector, buildPlan, captureGeometry, type Anchor, type Point, type Scene } from './model';
 import type { TakePhase } from './index';
+import { prepareSurface, refreshGlyphs, type MotionSurface } from './surface';
 
 const ease = (n: number) => n < .5 ? 4 * n * n * n : 1 - (-2 * n + 2) ** 3 / 2;
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -13,12 +14,33 @@ function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, width: num
 }
 
 export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false, onDone, onScore, onTakeStage }: { scene?: Scene; rootRef: RefObject<HTMLDivElement>; enabled: boolean; waitingForArtwork?: boolean; onDone: (id: number) => void; onScore: (id: number, value: number) => void; onTakeStage: (id: number, phase: TakePhase) => void }) {
+  const surface = useRef<MotionSurface>();
+  useEffect(() => {
+    if (!enabled || (surface.current && [0, 1, 2, 3, 4].every(color => surface.current?.glyphs.get(color)?.image))) return;
+    const frame = requestAnimationFrame(() => {
+      if (rootRef.current && !document.hidden) {
+        surface.current ??= prepareSurface(rootRef.current);
+        if (surface.current) refreshGlyphs(surface.current, rootRef.current);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+  useEffect(() => {
+    return () => { surface.current?.canvas.remove(); surface.current = undefined; };
+  }, [enabled, rootRef]);
   useEffect(() => {
     if (!scene || !enabled || waitingForArtwork) return;
     let raf = 0, disposed = false, canvas: HTMLCanvasElement | undefined;
+    let cleanGeometry: (() => void) | undefined;
     const hidden = new Set<HTMLElement>(), animations: Animation[] = [];
     const reveal = () => hidden.forEach(node => node.classList.remove('az-motion-arriving'));
-    const stop = () => { disposed = true; cancelAnimationFrame(raf); reveal(); animations.forEach(animation => animation.cancel()); canvas?.remove(); };
+    const stop = () => {
+      disposed = true; cancelAnimationFrame(raf); cleanGeometry?.(); reveal(); animations.forEach(animation => animation.cancel()); canvas?.remove();
+      if (surface.current) {
+        const { ctx, canvas: prepared } = surface.current;
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, prepared.width, prepared.height);
+      }
+    };
     const finish = () => { if (disposed) return; stop(); onDone(scene.id); };
     const start = () => {
       const root = rootRef.current;
@@ -26,31 +48,23 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
       let modal = root.querySelector<HTMLDialogElement>('dialog[open]');
       const playerID = scene.boardPlayer ?? scene.action?.playerID;
       if (modal && (!playerID || !modal.querySelector(boardSelector(playerID)))) { finish(); return; }
-      const plan = buildPlan(scene, root, innerWidth < 768);
+      let coordinates = captureGeometry(root);
+      const plan = buildPlan(scene, root, innerWidth < 768, coordinates);
       const playbackRate = scenePlaybackRate(scene);
       if (!plan.flights.length && !plan.sparks.length && !plan.labels.length) { finish(); return; }
-      canvas = document.createElement('canvas');
+      surface.current ??= prepareSurface(root);
+      if (!surface.current) { finish(); return; }
+      refreshGlyphs(surface.current, root);
+      const { ctx, glyphs } = surface.current;
+      canvas = surface.current.canvas;
       canvas.className = `az-play-motion-canvas ${modal ? 'az-motion-modal-canvas' : ''}`;
+      delete canvas.dataset.painted; delete canvas.dataset.elapsed; delete canvas.dataset.takeStage;
       canvas.dataset.azulMotion = scene.kind; canvas.dataset.scene = String(scene.id); canvas.setAttribute('aria-hidden', 'true');
       (modal ?? document.body).append(canvas);
       let rect = canvas.getBoundingClientRect(); const dpr = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) { finish(); return; }
+      if (canvas.width !== Math.round(rect.width * dpr)) canvas.width = Math.round(rect.width * dpr);
+      if (canvas.height !== Math.round(rect.height * dpr)) canvas.height = Math.round(rect.height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const glyphs = new Map<number, { face: string; ink: string; image?: HTMLImageElement }>();
-      for (let color = 0; color < 6; color++) {
-        const node = root.querySelector<HTMLElement>(color === 5 ? '.az-tile-first' : `.az-tile-${color}:not(.az-tile-blank)`);
-        const style = node && getComputedStyle(node);
-        const glyph: { face: string; ink: string; image?: HTMLImageElement } = { face: style?.backgroundColor ?? '#edc585', ink: style?.color ?? '#102e5b' };
-        const svg = node?.querySelector('svg');
-        if (svg) {
-          const copy = svg.cloneNode(true) as SVGSVGElement;
-          copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); copy.setAttribute('width', '40'); copy.setAttribute('height', '40'); copy.style.color = glyph.ink;
-          const image = new Image(); image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(copy))}`; glyph.image = image;
-        }
-        glyphs.set(color, glyph);
-      }
       const nodes = new Map<string, HTMLElement>();
       for (const flight of plan.flights) if (flight.to.selector && !flight.fade) {
         const node = [...root.querySelectorAll<HTMLElement>(flight.to.selector)].find(node => !modal || modal.contains(node));
@@ -60,9 +74,10 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
         }
       }
       const landed = new Set<number>();
-      const point = (anchor: Anchor, cache: Map<Anchor, Point>) => {
+      const cache = new Map<Anchor, Point>();
+      const point = (anchor: Anchor) => {
         const stored = cache.get(anchor); if (stored) return stored;
-        const value = anchor.selector ? visiblePoint(root, anchor.selector) ?? anchor.fallback : anchor.fallback;
+        const value = anchor.selector ? coordinates.get(anchor.selector) ?? anchor.fallback : anchor.fallback;
         cache.set(anchor, value); return value;
       };
       const begin = performance.now();
@@ -71,6 +86,17 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
       let scoreBeat = -1;
       let stage: TakePhase | undefined;
       const landedAt = Math.max(0, ...plan.flights.map(flight => flight.delay + flight.duration));
+      let geometryDirty = false;
+      const invalidate = () => { geometryDirty = true; };
+      const scroll = (event: Event) => {
+        if (scene.kind !== 'round' && event.target instanceof Element && event.target.closest('.az-player-rail')) return;
+        invalidate();
+      };
+      root.addEventListener('scroll', scroll, true);
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(invalidate);
+      resize?.observe(root); resize?.observe(canvas);
+      const releaseGeometry = () => { root.removeEventListener('scroll', scroll, true); resize?.disconnect(); };
+      cleanGeometry = releaseGeometry;
       const paint = (now: number) => {
         if (disposed || !canvas) return;
         if (document.hidden || (modal && !modal.open)) { finish(); return; }
@@ -78,8 +104,10 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
         if (currentModal && currentModal !== modal) {
           if (!playerID || !currentModal.querySelector(boardSelector(playerID))) { finish(); return; }
           modal = currentModal; modal.append(canvas); canvas.classList.add('az-motion-modal-canvas');
+          geometryDirty = true;
         }
-        const bounds = canvas.getBoundingClientRect(), t = (now - begin) * playbackRate, cache = new Map<Anchor, Point>();
+        if (geometryDirty) { coordinates = captureGeometry(root); cache.clear(); rect = canvas.getBoundingClientRect(); geometryDirty = false; }
+        const bounds = rect, t = (now - begin) * playbackRate;
         if (scene.kind === 'take') {
           const next: TakePhase = t < (scene.selectDelay ?? 0) ? 'preparing' : t < (scene.pickDelay ?? 0) ? 'selected' : t < landedAt ? 'placing' : 'landed';
           if (next !== stage) { stage = next; onTakeStage(scene.id, next); }
@@ -94,7 +122,7 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
             onScore(scene.id, value);
           }
         }
-        if (Math.abs(bounds.width - rect.width) > .5 || Math.abs(bounds.height - rect.height) > .5) {
+        if (canvas.width !== Math.round(bounds.width * dpr) || canvas.height !== Math.round(bounds.height * dpr)) {
           rect = bounds; canvas.width = Math.round(bounds.width * dpr); canvas.height = Math.round(bounds.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         ctx.clearRect(0, 0, rect.width, rect.height);
@@ -102,7 +130,7 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
         for (const trace of plan.traces) {
           const age = (t - trace.delay) / 800;
           if (age < 0 || age > 1) continue;
-          const points = trace.anchors.map(anchor => point(anchor, cache)); if (points.length < 2) continue;
+          const points = trace.anchors.map(point); if (points.length < 2) continue;
           const a = points[0], b = points.at(-1)!;
           ctx.save(); ctx.globalAlpha = clamp((1 - age) / .35); ctx.lineCap = 'round'; ctx.strokeStyle = '#edc58555'; ctx.lineWidth = 9;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mix(a.x, b.x, clamp(age / .24)), mix(a.y, b.y, clamp(age / .24))); ctx.stroke();
@@ -111,7 +139,7 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
         plan.flights.forEach((flight, index) => {
           const raw = (t - flight.delay) / flight.duration;
           if (raw < 0) return;
-          const q = clamp(raw), p = ease(q), from = point(flight.from, cache), to = point(flight.to, cache);
+          const q = clamp(raw), p = ease(q), from = point(flight.from), to = point(flight.to);
           if (raw >= 1) {
             if (!landed.has(index)) {
               landed.add(index);
@@ -142,7 +170,7 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
         });
         plan.sparks.forEach((spark, index) => {
           const age = (t - spark.delay) / 560; if (age < 0 || age > 1) return;
-          const p = point(spark.anchor, cache), fade = 1 - age;
+          const p = point(spark.anchor), fade = 1 - age;
           ctx.save(); ctx.fillStyle = spark.color; ctx.strokeStyle = spark.color;
           if (!spark.floor) { ctx.globalAlpha = fade * .6; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(p.x, p.y, 8 + age * 27, 5 + age * 16, 0, 0, Math.PI * 2); ctx.stroke(); }
           for (let i = 0; i < spark.count; i++) {
@@ -162,7 +190,7 @@ export function PlayEffects({ scene, rootRef, enabled, waitingForArtwork = false
         for (const label of plan.labels) {
           const lifetime = scene.kind === 'take' ? Math.max(1, Math.min(750, plan.duration - label.delay)) : 750;
           const age = (t - label.delay) / lifetime; if (age < 0 || age > 1) continue;
-          const p = point(label.anchor, cache), numeric = /^[+−-]\d/.test(label.text);
+          const p = point(label.anchor), numeric = /^[+−-]\d/.test(label.text);
           ctx.save(); ctx.globalAlpha = clamp(age / .12) * clamp((1 - age) / .22);
           ctx.font = `600 ${numeric ? 27 : 14}px "Noto Sans SC Variable", "PingFang SC", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           const width = ctx.measureText(label.text).width + 22, height = numeric ? 39 : 31;

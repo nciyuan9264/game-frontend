@@ -3,6 +3,19 @@ import type { TakePhase } from '../PlayMotion';
 
 interface Props { playerID: string; enabled: boolean; takePhase?: TakePhase; children: ReactNode; onPresented?: (playerID?: string) => void }
 
+// Freeze this board's geometry, typography and ceramic/SVG appearance without
+// copying hundreds of unrelated computed properties onto every descendant.
+const snapshotProperties = [
+  'display', 'box-sizing', 'position', 'top', 'right', 'bottom', 'left', 'width', 'height',
+  'min-width', 'min-height', 'max-width', 'max-height', 'margin', 'padding', 'border', 'border-radius',
+  'background', 'box-shadow', 'outline', 'outline-offset', 'opacity', 'visibility', 'overflow', 'color', 'color-scheme',
+  'font', 'font-variant-numeric', 'line-height', 'text-align', 'white-space', 'letter-spacing',
+  'flex', 'flex-flow', 'align-items', 'align-content', 'align-self', 'justify-content', 'justify-items', 'justify-self',
+  'order', 'gap', 'grid-template-columns', 'grid-template-rows', 'grid-column', 'grid-row', 'aspect-ratio',
+  'transform', 'transform-origin', 'vertical-align', 'fill', 'stroke', 'stroke-width', 'stroke-linecap',
+  'stroke-linejoin', 'stroke-dasharray', 'fill-rule', 'clip-rule', 'vector-effect', 'paint-order',
+];
+
 /** A visual snapshot has no live selectors, controls or motion anchors. */
 function copyArtwork(board: HTMLElement) {
   const copy = board.cloneNode(true) as HTMLElement;
@@ -10,10 +23,7 @@ function copyArtwork(board: HTMLElement) {
   const copies = [copy, ...copy.querySelectorAll<HTMLElement | SVGElement>('*')];
   originals.forEach((original, index) => {
     const target = copies[index], style = getComputedStyle(original);
-    for (let propertyIndex = 0; propertyIndex < style.length; propertyIndex++) {
-      const property = style.item(propertyIndex);
-      target.style.setProperty(property, style.getPropertyValue(property));
-    }
+    target.style.cssText += ';' + snapshotProperties.map(property => `${property}:${style.getPropertyValue(property)}`).join(';');
     for (const attribute of [...target.attributes]) {
       if (attribute.name === 'class' || attribute.name === 'id' || attribute.name.startsWith('data-')) target.removeAttribute(attribute.name);
     }

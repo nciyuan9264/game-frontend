@@ -113,3 +113,9 @@ Draft countdowns and controls wait for the preceding placement, its 1s hold and
 the artwork slide to finish. Displayed time remains the server's actual remaining
 time. A newly completed game plays its final take and wall scoring, holds the
 finished artwork for 2s, then opens the existing final results page.
+
+Floor cells use their content height with 7px padding on all four edges. Canvas
+and SVG images are prepared once, geometry is cached between relevant changes,
+and stable Tile props skip SVG rendering. Snapshot styling is limited and batched.
+See [the performance measurements](../../../docs/azul-performance.md) for scope,
+browser samples and regression coverage.

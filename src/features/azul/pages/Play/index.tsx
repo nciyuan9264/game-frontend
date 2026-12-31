@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { ArrowLeft, Check } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameBoardActionLayout } from '@/components/GameUI/GameBoardActionLayout';
@@ -67,6 +67,10 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
   const requestedPlayer = manualPlayer ?? followedPlayer;
   const viewedPlayer = data.playerData[requestedPlayer] ? requestedPlayer : data.playerId;
   const [presentedPlayer, setPresentedPlayer] = useState<string | undefined>(viewedPlayer);
+  const presentArtwork = useCallback((id?: string) => {
+    if (id) motion.refreshGeometry();
+    setPresentedPlayer(id);
+  }, [motion.refreshGeometry]);
   const switchingPlayer = presentedPlayer !== viewedPlayer;
   const myTurn = enabled && d.gameStatus === 'drafting' && d.currentPlayer === data.playerId && !motionActor && !switchingPlayer;
   const finalReady = useFinalEntrance(d.gameStatus === 'end', motion.enabled, !!motion.scene);
@@ -162,7 +166,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
             <span>{myTurn ? '点击工坊选颜色，再选花纹行。' : '工坊与作品同屏展示。'}</span></>}
     </div>;
   const actions = <section className="az-action-panel az-confirm-only az-stable-actions" aria-label="当前操作预览" data-game-action-panel>{primary}</section>;
-  const artwork = board && <ArtworkTransition playerID={viewedPlayer} enabled={motion.enabled} onPresented={setPresentedPlayer} takePhase={motionActor === viewedPlayer ? motion.takePhase : undefined}>
+  const artwork = board && <ArtworkTransition playerID={viewedPlayer} enabled={motion.enabled} onPresented={presentArtwork} takePhase={motionActor === viewedPlayer ? motion.takePhase : undefined}>
     <PlayerBoard compact board={board} playerID={viewedPlayer} name={ownBoard ? '你' : playerName(viewedPlayer, d.players)}
       selection={ownBoard && !motion.ownLanding ? preview : undefined} observedAction={observedAction}
       moves={reviewPhase ? d.roundResults[viewedPlayer]?.moves : undefined}

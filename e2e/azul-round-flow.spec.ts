@@ -241,9 +241,9 @@ test('Azul queues consecutive confirmed actions until each landing hold finishes
 
 test('Azul thirty-second round timer stays shared after confirmation and waits for authoritative advancement', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const stream = await install(page, 'timer_before');
   const time = new Date(Date.parse(fixtures.timer_before.view.azul.roomData.transitionDeadline!) - 30000);
   await page.clock.install({ time }); await page.clock.pauseAt(new Date(time.getTime() + 1000));
+  const stream = await install(page, 'timer_before');
   const timer = page.locator('[data-game-match-topbar]').getByRole('timer');
   await expect(timer).toHaveText('00:29');
   await page.getByRole('button', { name: '开始下一轮', exact: true }).click(); stream.send('timer_one');

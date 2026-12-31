@@ -1,8 +1,9 @@
 import { Check } from 'lucide-react';
+import { memo } from 'react';
 import hero from '../../assets/hero.webp';
 import bird from '../../assets/bird.webp';
 export { hero, bird };
-export function Tile({ color = 0, ghost = false, blank = false, first = false, selected = false, label = false, recent = false, arriving = false }: { color?: number; ghost?: boolean; blank?: boolean; first?: boolean; selected?: boolean; label?: boolean; recent?: boolean; arriving?: boolean }) {
+export const Tile = memo(function Tile({ color = 0, ghost = false, blank = false, first = false, selected = false, label = false, recent = false, arriving = false }: { color?: number; ghost?: boolean; blank?: boolean; first?: boolean; selected?: boolean; label?: boolean; recent?: boolean; arriving?: boolean }) {
   return <span className={`az-tile az-tile-${color} ${ghost ? 'az-tile-ghost' : ''} ${blank ? 'az-tile-blank' : ''} ${first ? 'az-tile-first' : ''} ${recent ? 'az-tile-recent' : ''} ${arriving ? 'az-motion-arriving' : ''}`} aria-hidden="true">
     {blank ? <i /> : first ? <b>1</b> : <svg viewBox="0 0 40 40" fill="none"><rect x="3" y="3" width="34" height="34" rx="3" stroke="currentColor" opacity=".55" />
       {color === 0 ? <><path d="M20 7 24 16 33 20 24 24 20 33 16 24 7 20 16 16Z" stroke="currentColor" /><path d="M20 12 23 17 28 20 23 23 20 28 17 23 12 20 17 17Z" fill="currentColor" /></>
@@ -13,4 +14,4 @@ export function Tile({ color = 0, ghost = false, blank = false, first = false, s
     </svg>}
     {label && !blank && !first && <small>{['蓝', '黄', '红', '黑', '白'][color]}</small>}{selected && <em><Check size={11} /></em>}
   </span>;
-}
+});

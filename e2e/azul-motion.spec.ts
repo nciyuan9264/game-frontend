@@ -26,6 +26,46 @@ async function install(page: Page, initial = '4_initial', origin = '') {
   return { sent, send: (key: string, seq?: number) => socket!.send(JSON.stringify({ ...packets[key], seq: seq ?? packets[key].seq })) };
 }
 
+test('Azul prepares and reuses its canvas while steady flight frames avoid geometry reads', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => {
+    const state = window as unknown as { azulContexts: number; azulFirstCanvas?: Element; azulTrackReads: boolean; azulGeometryReads: number };
+    state.azulContexts = 0; state.azulTrackReads = false; state.azulGeometryReads = 0;
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args: Parameters<typeof getContext>) {
+      if (this.classList.contains('az-play-motion-canvas')) state.azulContexts++;
+      return getContext.apply(this, args);
+    } as typeof getContext;
+    const rectangle = Element.prototype.getBoundingClientRect;
+    Element.prototype.getBoundingClientRect = function () {
+      // Playwright's trace snapshots read the canvas too; count application work.
+      if (state.azulTrackReads && (this.closest('.az-player-board') || this.matches('canvas[data-azul-motion]'))
+        && !new Error().stack?.includes('Streamer.captureSnapshot')) state.azulGeometryReads++;
+      return rectangle.call(this);
+    };
+  });
+  const stream = await install(page);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { azulContexts: number }).azulContexts)).toBe(1);
+  await expect(page.locator('canvas[data-azul-motion]')).toHaveCount(0);
+  stream.send('4_move_1'); const canvas = page.locator('canvas[data-azul-motion="take"]');
+  await expect(canvas).toHaveAttribute('data-painted', 'true');
+  await canvas.evaluate(node => { (window as unknown as { azulFirstCanvas: Element }).azulFirstCanvas = node; });
+  await expect.poll(async () => Number(await canvas.getAttribute('data-elapsed'))).toBeGreaterThan(150);
+  await page.evaluate(() => { (window as unknown as { azulTrackReads: boolean }).azulTrackReads = true; });
+  await page.waitForTimeout(100);
+  const reads = await page.evaluate(() => {
+    const state = window as unknown as { azulTrackReads: boolean; azulGeometryReads: number };
+    state.azulTrackReads = false; return state.azulGeometryReads;
+  });
+  expect(reads).toBe(0);
+  await expect(canvas).toHaveCount(0);
+  stream.send('4_move_2'); await expect(canvas).toHaveAttribute('data-painted', 'true');
+  expect(await canvas.evaluate(node => node === (window as unknown as { azulFirstCanvas: Element }).azulFirstCanvas)).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { azulContexts: number }).azulContexts)).toBe(1);
+  await expect(canvas).toHaveCount(0);
+  await expect(page.locator('.az-motion-arriving')).toHaveCount(0);
+});
+
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 1440, height: 900 }]) {
   test(`Azul confirmed flight preserves table geometry at ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport);
