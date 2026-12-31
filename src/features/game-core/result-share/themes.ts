@@ -1,3 +1,4 @@
+import hunaoArtwork from "@/features/hunao/assets/podium.webp";
 import yahtzeeArtwork from '@/features/yahtzee/assets/hero.webp';
 import sevenWondersArtwork from '@/features/sevenwonders/assets/coast.webp';
 import ticketToRideArtwork from '@/features/tickettoride/assets/hero.webp';
@@ -84,6 +85,7 @@ const festivalCopy = {
 } as const;
 
 export const resultCardThemes = {
+ hunao:{title:"胡闹运动会",englishTitle:"MAGICAL ATHLETE",scoreLabel:"赛事积分",family:"festival",emblem:"hunao",motif:"race",metricStyle:"score",primary:"#25332d",secondary:"#52634c",paper:"#f7f6ef",ink:"#25332d",accent:"#dce875",surface:"#fffef8",muted:"#626e5d",winner:"#60712c",self:"#52634c",headlineCopy:{win:["怪队友夺冠","四场意外，赢下这一局"],draw:["一起站上领奖台","这一局的冠军由你们共享"],loss:["下一场，再整点意外","带上经验，继续开跑"]},artwork:{src:hunaoArtwork,position:"center",treatment:"light"}},
  goldminer:{title:'黄金矿工',englishTitle:'GOLD MINER',scoreLabel:'累计现金',family:'commerce',emblem:'goldminer',motif:'mine',metricStyle:'wealth',primary:'#080705',secondary:'#211b0d',paper:'#fff3c0',ink:'#251b00',accent:'#b08000',surface:'#ffe333',muted:'#665320',winner:'#b08000',self:'#409ccc',headlineCopy:commerceCopy},
  yahtzee: { title: 'Yahtzee!', englishTitle: 'YAHTZEE!', scoreLabel: '骰桌总分', family: 'festival', emblem: 'yahtzee', motif: 'dice-table', metricStyle: 'score', primary: '#143b30', secondary: '#234b3d', paper: '#f6ecd2', ink: '#344934', accent: '#b56642', surface: '#fff3d8', muted: '#56664f', winner: '#b56642', self: '#547660', headlineCopy: { win: ['好分入账', '十三个决定，把好运留下'], draw: ['共享好运', '这一局，你们并列高光'], loss: ['好运落定', '带着经验，下一掷见'] }, artwork: { src: yahtzeeArtwork, position: 'center', treatment: 'dark' } },
  sevenwonders: { title: '七大奇迹：对决', englishTitle: '7 WONDERS DUEL', scoreLabel: '文明总分', family: 'commerce', emblem: 'sevenwonders', motif: 'civilization', metricStyle: 'score', primary: '#101f26', secondary: '#20343b', paper: '#e8d9b7', ink: '#101f26', accent: '#dfc184', surface: '#f0e7d2', muted: '#67736c', winner: '#dfc184', self: '#acd0af', headlineCopy: { win: ['文明兴起', '每个选择，都为胜利铺路'], draw: ['共享时代', '两座文明，留下共同的高光'], loss: ['时代落幕', '带上经验，下一局再启程'] }, artwork: { src: sevenWondersArtwork, position: 'center', treatment: 'dark' } },

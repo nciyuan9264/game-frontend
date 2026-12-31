@@ -182,6 +182,7 @@ export function toLobbyRoom(room: RoomInfo): LobbyRoomLike {
       case 'carcassonne': return room.metrics.carcassonne;
  case 'goldminer': return room.metrics.goldminer;
  case 'yahtzee': return room.metrics.yahtzee;
+ case 'hunao': return room.metrics.hunao;
       case 'forsale': return room.metrics.forSale;
       case 'hive': return room.metrics.hive;
       default: return undefined;

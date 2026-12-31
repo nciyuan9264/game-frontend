@@ -8,7 +8,8 @@
     "sevenwonders",
     "yahtzee",
     "carcassonne",
-    "goldminer"
+    "goldminer",
+    "hunao"
   ],
   "legacyGames": [
     "davinci",
@@ -99,7 +100,8 @@
     "e2e/carcassonne-meeple-compact.spec.ts",
     "e2e/goldminer-responsive.spec.ts",
     "e2e/goldminer-live.spec.ts",
-    "e2e/goldminer-production.spec.ts"
+    "e2e/goldminer-production.spec.ts",
+    "e2e/hunao-responsive.spec.ts"
   ],
   "nativeSelectExceptions": {
     "src/features/othello/dev/Preview.tsx": 1,
@@ -112,6 +114,7 @@
     "sevenwonders": ".sw-play",
     "yahtzee": ".yz-play",
     "carcassonne": ".cc-play",
-    "goldminer": ".gm-match"
+    "goldminer": ".gm-match",
+    "hunao": ".hn-play-content"
   }
 }

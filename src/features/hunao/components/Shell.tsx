@@ -1,0 +1,13 @@
+import type { ReactNode } from 'react';
+import { Bot, Flag } from 'lucide-react';
+import { GameAppShell, GameLoadingState } from '@/components/GameUI/GameUI';
+import { GameAvatar } from "@/components/GameUI/GameAvatar";
+import root from '@/components/GameUI/styles/root.module.less';
+import '../styles/game.css';
+export function Avatar({ name, avatar, ai, size = 36 }: { name: string; avatar?: string; ai?: boolean; size?: number }) {
+  return <GameAvatar name={name} avatar={avatar} ai={ai} size={size} renderFallback={() => ai ? <Bot size={size * .48} /> : <Flag size={size * .48} />} />;
+}
+export function Loading({ fullScreen = false }: { fullScreen?: boolean }) { return <GameLoadingState gameType="hunao" fullScreen={fullScreen} title="正在进入运动会" description="正在同步房间和参赛信息" />; }
+export function Shell({ children, title, profile, inMatch = false }: { children: ReactNode; title: string; profile?: { name: string; avatar?: string }; inMatch?: boolean }) {
+  return <GameAppShell rootClassName={`hunao-root ${root.root}`} classes={{}} basePath="/game/hunao" navigation={[]} title={title} profile={profile} inMatch={inMatch} showOnlineStatus={false} renderMark={() => <Flag size={28} />} renderBrand={() => <span className="hn-brand"><Flag size={28} /><span><b>胡闹运动会</b><small>THE WEIRD TEAM CLUB</small></span></span>} renderAvatar={props => <Avatar {...props} />} labels={{ home: '运动会大厅', navigation: '运动会导航', mobileNavigation: '运动会手机导航', profile: '我的赛事', currentPlayer: '当前玩家' }}>{children}</GameAppShell>;
+}

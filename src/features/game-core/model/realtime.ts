@@ -1,4 +1,5 @@
 import type {
+  HunaoActionPayload,
   ClientCommand,
   ClientCommandPayload,
   CommandResult,
@@ -158,6 +159,16 @@ function gamePayload(
   payload: unknown,
 ): ClientCommandPayload {
   const objectPayload = record(payload) ?? {};
+  if (gameType === "hunao") {
+ const action = objectPayload as unknown as HunaoActionPayload;
+ switch(commandType){
+ case "game_configure": return {hunao:{configure:action}};
+ case "game_draft_athlete":return {hunao:{draftAthlete:action}};
+ case "game_lock_athlete":return {hunao:{lockAthlete:action}};
+ case "game_race_action":return {hunao:{raceAction:action}};
+ case "game_next_race":return {hunao:{nextRace:action}};
+ }
+ }
   if (gameType === 'tickettoride') {
     const action = objectPayload as { turnNumber: number; phaseVersion: number; index?: number; color?: string; routeID?: string; wild?: number; ticketIDs?: string[] };
     switch (commandType) {

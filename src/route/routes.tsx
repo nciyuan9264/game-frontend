@@ -1,3 +1,7 @@
+import HunaoLobby from "@/features/hunao/pages/Lobby";
+import HunaoSession from "@/features/hunao/pages/Session";
+import HunaoReplay from "@/features/hunao/pages/Replay";
+import { Guide as HunaoGuide, Rankings as HunaoRankings, My as HunaoMy } from "@/features/hunao/pages/Community";
 import GoldMinerLobby from "@/features/goldminer/pages/Lobby";
 import GoldMinerSession from "@/features/goldminer/pages/Session";
 import GoldMinerReplay from "@/features/goldminer/pages/Replay";
@@ -324,6 +328,12 @@ export const routes: AppRoute[] = [
   { path: '/game/tickettoride/me', element: <TicketToRideMy /> },
   { path: '/game/tickettoride/match', element: <TicketToRideSession /> },
   { path: '/game/tickettoride/replay/:gameId', element: <TicketToRideReplay /> },
+  {path:"/game/hunao",element:<HunaoLobby/>},
+ {path:"/game/hunao/match",element:<HunaoSession/>},
+ {path:"/game/hunao/guide",element:<HunaoGuide/>},
+ {path:"/game/hunao/rankings",element:<HunaoRankings/>},
+ {path:"/game/hunao/me",element:<HunaoMy/>},
+ {path:"/game/hunao/replay/:gameId",element:<HunaoReplay/>},
   {path:'/game/goldminer',element:<GoldMinerLobby/>},
   {path:'/game/goldminer/match',element:<GoldMinerSession/>},
   {path:'/game/goldminer/guide',element:<GoldMinerGuide/>},

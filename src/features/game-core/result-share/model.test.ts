@@ -1,33 +1,8 @@
+import { gameCatalog } from '@/features/home/model/gameCatalog';
 import { describe, expect, it } from 'vitest';
 import type { ResultCardData } from '@/api/generated/game-platform';
-import type { GameType } from '@/hooks/useGameType';
 import { toResultCardModel } from './model';
 import { resultCardThemes } from './themes';
-
-const gameTypes: GameType[] = [
-  'goldminer',
-  'yahtzee',
-  'tickettoride',
-  'sevenwonders',
-  'acquire',
-  'azul',
-  'catan',
-  'carcassonne',
-  'splendor',
-  'davinci',
-  'yinsh',
-  'othello',
-  'fugitive',
-  'warchest',
-  'quoridor',
-  'loveletter',
-  'sixnimmt',
-  'cantstop',
-  'hex',
-  'forsale',
-  'onitama',
-  'hive',
-];
 
 function data(players: ResultCardData['players']): ResultCardData {
   return {
@@ -41,7 +16,7 @@ function data(players: ResultCardData['players']): ResultCardData {
 
 describe('result card model', () => {
   it('defines a distinct complete theme for every supported game', () => {
-    expect(Object.keys(resultCardThemes).sort()).toEqual([...gameTypes].sort());
+    expect(Object.keys(resultCardThemes).sort()).toEqual(gameCatalog.map(game => game.key).sort());
     expect(new Set(Object.values(resultCardThemes).map(theme => theme.family)))
       .toEqual(new Set(['commerce', 'abstract', 'deduction', 'festival']));
     for (const theme of Object.values(resultCardThemes)) {

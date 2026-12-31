@@ -7,7 +7,9 @@
         "src/features/warchest/pages/Community/",
         "src/features/warchest/pages/Room/"
       ],
-      "unitPrefixes": ["src/features/warchest/"],
+      "unitPrefixes": [
+        "src/features/warchest/"
+      ],
       "browserSpecs": [
         "e2e/warchest-public-shell.spec.ts",
         "e2e/warchest-responsive.spec.ts",
@@ -65,7 +67,8 @@
     "e2e/goldminer-result.spec.ts",
     "e2e/game-public-scroll.spec.ts",
     "e2e/loveletter-result-scroll.spec.ts",
-    "e2e/forsale-result-layout.spec.ts"
+    "e2e/forsale-result-layout.spec.ts",
+    "e2e/hunao-responsive.spec.ts"
   ],
   "productionSpecs": [
     "e2e/warchest-army-room.spec.ts",
@@ -102,6 +105,7 @@
     "e2e/goldminer-result.spec.ts",
     "e2e/game-public-scroll.spec.ts",
     "e2e/loveletter-result-scroll.spec.ts",
-    "e2e/forsale-result-layout.spec.ts"
+    "e2e/forsale-result-layout.spec.ts",
+    "e2e/hunao-responsive.spec.ts"
   ]
 }

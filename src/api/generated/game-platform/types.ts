@@ -159,6 +159,11 @@ export interface CarcassonneRoomMetrics {
   progressTotal: number;
 }
 
+export interface HunaoRoomMetrics {
+  progressCurrent: number;
+  progressTotal: number;
+}
+
 export interface GoldMinerRoomMetrics {
   progressCurrent: number;
   progressTotal: number;
@@ -273,6 +278,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -297,6 +303,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -321,6 +328,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -345,6 +353,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -369,6 +378,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -393,6 +403,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -417,6 +428,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -441,6 +453,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -465,6 +478,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -489,6 +503,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -513,6 +528,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -537,6 +553,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -561,6 +578,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -585,6 +603,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -609,6 +628,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -633,6 +653,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -657,6 +678,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -681,6 +703,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -705,6 +728,7 @@ export type RoomMetrics =
       sevenwonders: SevenWondersRoomMetrics;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -729,6 +753,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee: YahtzeeRoomMetrics;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -753,6 +778,7 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer: GoldMinerRoomMetrics;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -777,6 +803,32 @@ export type RoomMetrics =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao: HunaoRoomMetrics;
+      carcassonne?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
       carcassonne: CarcassonneRoomMetrics;
     };
 
@@ -1167,6 +1219,154 @@ export type GoldMinerCommandPayload =
   | { configure?: never; drop?: never; dynamite: GoldMinerActionPayload; buy?: never; shopReady?: never }
   | { configure?: never; drop?: never; dynamite?: never; buy: GoldMinerActionPayload; shopReady?: never }
   | { configure?: never; drop?: never; dynamite?: never; buy?: never; shopReady: GoldMinerActionPayload };
+
+export interface HunaoSetup {
+  mode: string;
+  schedule: string;
+  turnNumber: number;
+  phaseVersion: number;
+}
+
+export interface HunaoRacer {
+  player: number;
+  id: string;
+  pos: number;
+  tripped: boolean;
+  rank: number;
+  points: number;
+  eliminated: boolean;
+  eliminationOrder: number;
+  awards: number[];
+  turnsTaken: number;
+  borrowed?: string;
+  copyTarget?: number;
+  copiedPower?: string;
+  prediction?: number;
+}
+
+export interface HunaoDice {
+  player: number;
+  value: number;
+}
+
+export interface HunaoEvent {
+  serial: number;
+  title: string;
+  text: string;
+  kind: string;
+  source?: string;
+  actor?: number;
+  ability?: string;
+  motion?: string;
+  dice: HunaoDice[];
+  paths: Record<string, number[]>;
+  snapshot: HunaoRacer[];
+}
+
+export interface HunaoOption {
+  value: string;
+  label: string;
+  hint?: string;
+  athleteId?: string;
+  player?: number;
+}
+
+export interface HunaoDecision {
+  key: number;
+  kind: string;
+  actor: number;
+  title: string;
+  text: string;
+  options: HunaoOption[];
+}
+
+export interface HunaoRace {
+  racers: HunaoRacer[];
+  turn: number;
+  lap: number;
+  turnCount: number;
+  ranked: number[];
+  done: boolean;
+  wild: boolean;
+  phase: string;
+  pending?: HunaoDecision;
+  die?: number;
+  endReason?: string;
+}
+
+export interface HunaoPlayerState {
+  score: number;
+  roundScores: number[];
+  used: string[];
+  teamCount: number;
+  locked: boolean;
+  nextReady: boolean;
+}
+
+export interface HunaoRoomData {
+  gameStatus: string;
+  currentPlayer: string;
+  turnNumber: number;
+  phaseVersion: number;
+  players: Record<string, RoomPlayer>;
+  playerOrder: string[];
+  lap: number;
+  mode: string;
+  schedule: string;
+  pool: string[];
+  draftOrder: string[];
+  draftIndex: number;
+  draftRound: number;
+  activityLog: HunaoEvent[];
+  turnDeadline?: string;
+  turnTimeoutMs: string;
+  race?: HunaoRace;
+  starter: number;
+}
+
+export interface HunaoResult {
+  winnerIDs: string[];
+  ranks: Record<string, number>;
+  scores: Record<string, number>;
+  reason: string;
+}
+
+export interface HunaoRoomView {
+  playerId: string;
+  ownerID: string;
+  visibility: string;
+  playerData: Record<string, HunaoPlayerState>;
+  roomData: HunaoRoomData;
+  ownTeam: string[];
+  ownLineup?: string;
+  result?: HunaoResult;
+}
+
+export interface HunaoReplaySnapshot {
+  seq: number;
+  totalEvents: number;
+  currentEvent?: ReplayEvent;
+  roomData: HunaoRoomData;
+  playersData: Record<string, HunaoPlayerState>;
+  result?: HunaoResult;
+}
+
+export interface HunaoActionPayload {
+  turnNumber: number;
+  phaseVersion: number;
+  decisionKey?: number;
+  athleteID?: string;
+  answer?: string;
+  mode?: string;
+  schedule?: string;
+}
+
+export type HunaoCommandPayload =
+  | { draftAthlete: HunaoActionPayload; lockAthlete?: never; raceAction?: never; nextRace?: never; configure?: never }
+  | { draftAthlete?: never; lockAthlete: HunaoActionPayload; raceAction?: never; nextRace?: never; configure?: never }
+  | { draftAthlete?: never; lockAthlete?: never; raceAction: HunaoActionPayload; nextRace?: never; configure?: never }
+  | { draftAthlete?: never; lockAthlete?: never; raceAction?: never; nextRace: HunaoActionPayload; configure?: never }
+  | { draftAthlete?: never; lockAthlete?: never; raceAction?: never; nextRace?: never; configure: HunaoActionPayload };
 
 export interface AcquireTile {
   id: string;
@@ -3865,6 +4065,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -3887,6 +4088,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -3909,6 +4111,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -3931,6 +4134,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -3953,6 +4157,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -3975,6 +4180,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -3997,6 +4203,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4019,6 +4226,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4041,6 +4249,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4063,6 +4272,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4085,6 +4295,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4107,6 +4318,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4129,6 +4341,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4151,6 +4364,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4173,6 +4387,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4195,6 +4410,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4217,6 +4433,7 @@ export type ReplaySnapshot =
       sevenwonders: SevenWondersReplaySnapshot;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4239,6 +4456,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee: YahtzeeReplaySnapshot;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4261,6 +4479,7 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer: GoldMinerReplaySnapshot;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4283,6 +4502,30 @@ export type ReplaySnapshot =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao: HunaoReplaySnapshot;
+      carcassonne?: never;
+    }
+  | {
+      acquire?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
       carcassonne: CarcassonneReplaySnapshot;
     };
 
@@ -4629,6 +4872,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4654,6 +4898,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4679,6 +4924,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4704,6 +4950,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4729,6 +4976,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4754,6 +5002,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4779,6 +5028,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4804,6 +5054,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4829,6 +5080,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4854,6 +5106,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4879,6 +5132,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4904,6 +5158,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4929,6 +5184,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4954,6 +5210,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -4979,6 +5236,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5004,6 +5262,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5029,6 +5288,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5054,6 +5314,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5079,6 +5340,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5104,6 +5366,7 @@ export type ClientCommandPayload =
       sevenwonders: SevenWondersCommandPayload;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5129,6 +5392,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee: YahtzeeCommandPayload;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5154,6 +5418,7 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer: GoldMinerCommandPayload;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5179,11 +5444,40 @@ export type ClientCommandPayload =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao: HunaoCommandPayload;
+      carcassonne?: never;
+    }
+  | {
+      common?: never;
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
       carcassonne: CarcassonneCommandPayload;
     };
 
 export type MatchSetupView =
-  { warchest: WarChestMatchSetup; goldminer?: never } | { warchest?: never; goldminer: GoldMinerSetup };
+  | { warchest: WarChestMatchSetup; goldminer?: never; hunao?: never }
+  | { warchest?: never; goldminer: GoldMinerSetup; hunao?: never }
+  | { warchest?: never; goldminer?: never; hunao: HunaoSetup };
 
 export type RoomView =
   | {
@@ -5208,6 +5502,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5232,6 +5527,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5256,6 +5552,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5280,6 +5577,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5304,6 +5602,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5328,6 +5627,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5352,6 +5652,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5376,6 +5677,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5400,6 +5702,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5424,6 +5727,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5448,6 +5752,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5472,6 +5777,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5496,6 +5802,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5520,6 +5827,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5544,6 +5852,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5568,6 +5877,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5592,6 +5902,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5616,6 +5927,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5640,6 +5952,7 @@ export type RoomView =
       sevenwonders: SevenWondersRoomView;
       yahtzee?: never;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5664,6 +5977,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee: YahtzeeRoomView;
       goldminer?: never;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5688,6 +6002,7 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer: GoldMinerRoomView;
+      hunao?: never;
       carcassonne?: never;
     }
   | {
@@ -5712,6 +6027,32 @@ export type RoomView =
       sevenwonders?: never;
       yahtzee?: never;
       goldminer?: never;
+      hunao: HunaoRoomView;
+      carcassonne?: never;
+    }
+  | {
+      acquire?: never;
+      davinci?: never;
+      splendor?: never;
+      yinsh?: never;
+      othello?: never;
+      fugitive?: never;
+      warchest?: never;
+      quoridor?: never;
+      loveletter?: never;
+      sixnimmt?: never;
+      hex?: never;
+      forSale?: never;
+      hive?: never;
+      onitama?: never;
+      cantstop?: never;
+      azul?: never;
+      catan?: never;
+      tickettoride?: never;
+      sevenwonders?: never;
+      yahtzee?: never;
+      goldminer?: never;
+      hunao?: never;
       carcassonne: CarcassonneRoomView;
     };
 
