@@ -6,22 +6,22 @@ import { useGameElementSize } from '@/components/GameUI/GameViewport';
 import { athlete, athleteArt, playerColor, wildTiles } from '../model/catalog';
 import { useHunaoEffects } from './Effects';
 import { DiceStage } from './Dice';
-import { EventSpotlight, RaceReveal } from './Ceremony';
+import { EventSpotlight } from './Ceremony';
 import { runnerPath, type RaceCue } from './presentation';
 import hero from '../assets/hero.webp';
 
 type Placement = CSSProperties & Record<'--ring-column' | '--ring-row' | '--snake-column' | '--snake-row', number>;
 function placement(index: number): Placement {
   let column: number, row: number;
-  if (index < 9) { column = index + 1; row = 1; }
-  else if (index < 15) { column = 9; row = index - 7; }
-  else if (index < 24) { column = 24 - index; row = 8; }
-  else { column = 1; row = 31 - index; }
+  if (index < 10) { column = index + 3; row = 1; }
+  else if (index < 14) { column = 13; row = index - 8; }
+  else if (index < 25) { column = 26 - index; row = 6; }
+  else { column = 1; row = 30 - index; }
   const snakeRow = Math.floor(index / 6), snakeColumn = snakeRow % 2 ? 6 - index % 6 : index % 6 + 1;
   return { '--ring-column': column, '--ring-row': row, '--snake-column': snakeColumn, '--snake-row': snakeRow + 1 };
 }
 function coordinates(width: number, height: number, mobile: boolean) {
-  const cols = mobile ? 6 : 9, rows = mobile ? 5 : 8, gap = 4;
+  const cols = mobile ? 6 : 13, rows = mobile ? 5 : 6, gap = 4;
   const cellWidth = (width - (cols - 1) * gap) / cols, cellHeight = (height - (rows - 1) * gap) / rows;
   const cells = Array.from({ length: 30 }, (_, i) => {
     const p = placement(i), column = Number(p[mobile ? '--snake-column' : '--ring-column']), row = Number(p[mobile ? '--snake-row' : '--ring-row']);
@@ -38,8 +38,13 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
   players?: Record<string, RoomPlayer>; order?: string[]; fast?: boolean; onFast?: () => void; onSkip?: () => void; onTile?: (position: number) => void;
 }) {
   const { ref, size } = useGameElementSize<HTMLDivElement>(), runnerRefs = useRef(new Map<number, HTMLDivElement>()), effects = useHunaoEffects();
+  const { ref: stageRef, size: stageSize } = useGameElementSize<HTMLElement>();
   const startZone = useRef<HTMLSpanElement>(null), [start, setStart] = useState<{ x: number; y: number }>();
   const width = size?.width ?? 360, height = size?.height ?? 350, mobile = window.matchMedia('(max-width:767px)').matches;
+  const columns = mobile ? 6 : 13, rows = mobile ? 5 : 6, inset = 10, gridGap = 4;
+  const minimumGridHeight = rows * 24 + (rows - 1) * gridGap + inset;
+  const stageGap = stageSize ? Math.max(0, Math.min(mobile ? 4 : 8, stageSize.height - 44 - minimumGridHeight)) : mobile ? 4 : 8;
+  const cellSize = stageSize ? Math.max(24, Math.min((stageSize.width - inset - (columns - 1) * gridGap) / columns, (stageSize.height - 44 - stageGap - inset - (rows - 1) * gridGap) / rows)) : undefined;
   const { cells, cellWidth, cellHeight } = coordinates(width, height, mobile), previous = cue?.previous ?? racers;
   useLayoutEffect(() => {
     if (!ref.current || !startZone.current) return;
@@ -72,9 +77,10 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
     return () => timers.forEach(clearTimeout);
   }, [cue, reduced, duration, effects, mobile, racers, teleport, push]);
   const name = (index: number) => players[order[index]]?.displayName ?? `玩家 ${index + 1}`;
-  return <section className="hn-track" aria-label="完整竞速赛道" data-hunao-track data-presenting={cue?.event?.serial} data-motion={cue?.event?.motion}>
+  return <section className="hn-track" ref={stageRef} style={{ gap: stageGap }} aria-label="完整竞速赛道" data-hunao-track data-presenting={cue?.event?.serial} data-motion={cue?.event?.motion}>
     <header><button className="hn-start-position" aria-label={`起点 · ${racers.filter(r => r.pos === 0 && !r.eliminated).length} 名选手`} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={16} /><span>起点</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button><span>{race.wild ? '狂野赛道' : '温和赛道'}</span>{onFast && <div className="hn-playback-controls"><button aria-label={fast ? '恢复正常动画速度' : '加速动画'} aria-pressed={fast} onClick={onFast}><FastForward size={18} /></button><button aria-label="跳过动画" disabled={!cue} onClick={onSkip}><SkipForward size={18} /></button></div>}</header>
-    <div className="hn-track-grid" ref={ref}>
+    <div className="hn-track-grid" ref={ref} style={cellSize === undefined ? undefined : { width: cellSize * columns + (columns - 1) * gridGap + inset, height: cellSize * rows + (rows - 1) * gridGap + inset, flex: 'none', alignSelf: 'center' }}>
+      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={cells.slice(1).map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ')} fill="none" stroke={race.wild ? '#d5c8e0' : '#cbd9a7'} strokeWidth={Math.min(cellWidth, cellHeight) + 4} strokeLinecap="round" strokeLinejoin="round" /></svg>
       <div className="hn-track-center"><img src={hero} alt="" /><p>怪队友俱乐部</p><span>WEIRD TEAM, GREAT RACE</span></div>
       {Array.from({ length: 30 }, (_, index) => {
         const position = index + 1, tile = race.wild ? wildTiles[position] : undefined, occupied = racers.filter(r => r.pos === position && !r.eliminated);
@@ -104,7 +110,6 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
         {cells.map((point, position) => { const total = racers.filter(r => !r.eliminated && r.pos === position).length; return total > 2 ? <span className="hn-stack-count" key={position} style={{ left: point.x + 11, top: point.y + (position === 0 ? 4 : 11) }}>+{total - 2}</span> : null; })}
       </div>
       {cue?.dice.length ? <DiceStage key={`dice:${cue.id}`} cue={cue} duration={duration} players={players} order={order} reduced={reduced} /> : null}
-      {cue?.kind === 'intro' && onSkip && <RaceReveal key={`intro:${cue.id}`} racers={racers} players={players} order={order} lap={race.lap} duration={duration} onSkip={onSkip} />}
       {cue?.event && !reduced && <EventSpotlight key={`spotlight:${cue.id}`} cue={cue} />}
     </div>
   </section>;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import states from '@/features/dev-preview/game-ui-states.json';
 import { parseServerMessage } from '../model/session';
-import { completeCue, eventDice, initialPresentation, raceFrame, reconcilePresentation, runnerPath, type RaceFrame } from './presentation';
+import { completeCue, cueDuration, eventDice, initialPresentation, raceFrame, reconcilePresentation, runnerPath, type RaceFrame } from './presentation';
 
 function recorded(key: string): RaceFrame {
   const raw = states.hunao.find(state => state.key === key)!;
@@ -21,6 +21,8 @@ describe('authoritative race presentation', () => {
     const before = initialPresentation({ ...frame, seq: 1, phase: 'lineup', racers: [], events: [] }, false);
     const next = reconcilePresentation(before, { ...frame, seq: 2 }, false);
     expect(next.current?.kind).toBe('intro');
+    expect(cueDuration(next.current, false, 30)).toBe(2400);
+    expect(cueDuration(next.current, true, 30)).toBe(920);
     expect(next.racers.map(r => r.points)).toEqual([0, 0, 0, 0]);
     expect(frame.racers.some(r => r.points > 0)).toBe(true);
     expect(next.queue.map(c => c.event!.serial)).toEqual(frame.events.map(e => e.serial));

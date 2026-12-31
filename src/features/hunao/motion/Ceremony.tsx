@@ -1,19 +1,31 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { motion } from 'motion/react';
-import { ArrowRight, Flag, Sparkles, Trophy } from 'lucide-react';
+import { ArrowRight, Sparkles, Trophy } from 'lucide-react';
 import type { HunaoRacer, RoomPlayer } from '@/api/generated/game-platform';
 import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 import { athlete, athleteArt, athleteColor, playerColor } from '../model/catalog';
 import { useHunaoEffects } from './Effects';
 import type { RaceCue } from './presentation';
+import { useGameElementSize } from '@/components/GameUI/GameViewport';
+import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
 
 export function RaceReveal({ racers, players, order, lap, duration, onSkip }: { racers: HunaoRacer[]; players: Record<string, RoomPlayer>; order: string[]; lap: number; duration: number; onSkip: () => void }) {
-  const [count, setCount] = useState(3), ref = useRef<HTMLDivElement>(null), effects = useHunaoEffects();
-  useEffect(() => { const timer = window.setInterval(() => setCount(n => Math.max(0, n - 1)), duration / 4); return () => clearInterval(timer); }, [duration]);
-  useEffect(() => { if (count === 0 && ref.current) effects.burst({ element: ref.current, kind: 'finish', count: 55 }); }, [count, effects]);
-  return <div className="hn-race-reveal" role="status" aria-label="本场选手亮相"><button className="hn-skip-reveal" onClick={onSkip}>跳过开场<ArrowRight size={15} /></button>
-    <span className="hn-eyebrow">RACE 0{lap + 1}</span><h2>怪队友，全员到齐。</h2><div className="hn-reveal-racers">{racers.map((r, i) => <motion.div className="hn-reveal-racer" key={r.player} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, delay: i * .07 }} style={{ background: athleteColor(r.id), borderColor: playerColor(r.player) }}><small>{players[order[r.player]]?.displayName}</small><img src={athleteArt(r.id)} alt="" /><strong>{athlete(r.id)?.name}</strong><span>{athlete(r.id)?.power}</span></motion.div>)}</div><div className="hn-reveal-count" ref={ref} key={count}>{count || <Flag size={30} />}</div>
-  </div>;
+  const [step, setStep] = useState(0), ref = useRef<HTMLDivElement>(null), effects = useHunaoEffects();
+  const stage = useGameElementSize<HTMLDivElement>(), { isMobile } = useMobileViewport(), [height, setHeight] = useState(0);
+  useLayoutEffect(() => { setHeight(stage.ref.current?.clientHeight ?? 0); }, [stage.ref, stage.size?.height]);
+  const density = height && height < (isMobile ? 360 : 300) ? 'tight' : height && height < (isMobile ? racers.length > 4 ? 600 : 480 : 440) ? 'compact' : 'full';
+  const rows = isMobile && racers.length > 4 ? 2 : 1;
+  const artHeight = Math.max(24, Math.min(isMobile ? 70 : 94, Math.floor((height - 174 - (rows - 1) * 12) / rows - (racers.length <= 4 ? 61 : 41) - 8)));
+  useEffect(() => { const timers = [.35, .5, .65, .8].map((fraction, index) => window.setTimeout(() => setStep(index + 1), duration * fraction)); return () => timers.forEach(clearTimeout); }, [duration]);
+  useEffect(() => { if (step === 4 && ref.current) effects.burst({ element: ref.current, kind: 'finish', count: 70 }); }, [step, effects]);
+  return <motion.div ref={stage.ref} className="hn-race-reveal" data-density={density} style={{ '--reveal-art-height': `${artHeight}px` } as CSSProperties} role="status" aria-label="本场选手亮相" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .18 }}>
+    <span className="hn-reveal-light" aria-hidden="true" /><button className="hn-skip-reveal" onClick={onSkip}>跳过开场<ArrowRight size={15} /></button>
+    <div className="hn-reveal-content"><span className="hn-eyebrow">RACE 0{lap + 1} · THE WEIRD ONES ARE HERE</span><h2>怪队友，全员到齐。</h2>
+      <div className="hn-reveal-racers" data-count={racers.length}>{racers.map((r, i) => <motion.div className="hn-reveal-racer" key={r.player} initial={{ opacity: 0, y: 24, rotate: i % 2 ? 4 : -4 }} animate={{ opacity: 1, y: 0, rotate: i % 2 ? 1 : -1 }} transition={{ duration: .38, delay: i * .08, type: 'spring', bounce: .3 }} style={{ background: athleteColor(r.id), borderColor: playerColor(r.player) }}>
+        <small style={{ background: playerColor(r.player) }}>{players[order[r.player]]?.displayName}</small><img src={athleteArt(r.id)} alt="" /><strong>{athlete(r.id)?.name}</strong><span>{athlete(r.id)?.power}</span>
+      </motion.div>)}</div><div className="hn-reveal-count" ref={ref}><b key={step}>{step === 0 ? 'READY?' : step === 4 ? 'GO!' : 4 - step}</b><span>{step === 4 ? '跑出你的意外。' : '准备好，下一秒就开跑。'}</span></div>
+    </div>
+  </motion.div>;
 }
 export function EventSpotlight({ cue }: { cue: RaceCue }) {
   const event = cue.event;
