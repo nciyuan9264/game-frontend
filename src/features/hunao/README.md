@@ -38,4 +38,10 @@ env -u GOROOT GOCACHE=/tmp/gamebus-hunao-go-cache go test ./internal/plugins/hun
 
 前端类型与构建用 `node node_modules/typescript/bin/tsc --noEmit`、`node node_modules/vite/bin/vite.js build`。浏览器专项为 `e2e/hunao-responsive.spec.ts`，共享契约用 `--grep 'hunao:'` 筛选；不同运行使用独立 `--output`，避免互删 trace。
 
-双端预算和完成证据见[UI 验收](../../../docs/hunao-ui-preparation.md)，规则与架构见[后端记录](../../../../game-platform/docs/hunao-integration-plan.md)，素材见[assets/README.md](assets/README.md)。本次未部署线上。
+双端预算和完成证据见[UI 验收](../../../docs/hunao-ui-preparation.md)，规则与架构见[后端记录](../../../../game-platform/docs/hunao-integration-plan.md)，素材见[assets/README.md](assets/README.md)。已正式上线：[胡闹运动会](https://board.gamebus.online/game/hunao)。前端版本 `77c906c`，后端 `hunao-v1`、回放 schema 1；线上验证见下方发布记录。
+
+## 正式发布
+
+前端源码 `77c906cc161f10725f578d3b1e6affeed9f8dd04` 已通过本地完整暂存区发布门禁，[OSS/CDN 工作流](https://github.com/nciyuan9264/game-frontend/actions/runs/52938036060) 成功。生产账号通过真实浏览器创建私密房间、配置随机组队、添加三名 AI，完成四场赛事（80 次操作）并进入标准结算；双端回放读到 RDS 最终快照，历史编号 `2270`。测试房间与临时会话已清理。
+
+手机 390×844、PC 1440×900 公共页与真实 Acquire 的 Hero、header、圆角和字号一致；对局同页操作的棋盘及主要行动外框变化不超过 1px。320×568、其他断点、短屏、安全区和文字放大由发布门禁覆盖。

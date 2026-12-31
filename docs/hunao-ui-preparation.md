@@ -72,6 +72,18 @@ body/document/对局根不滚动。选秀牌池、操作正文、日志/图鉴�
 
 ## 使用与边界
 
-启动命令和体验入口见 [feature README](../src/features/hunao/README.md)，规则架构见[后端记录](../../game-platform/docs/hunao-integration-plan.md)。本次完成本地代码及验收，未部署线上。工具每连接独立启动一名真人加三名 AI；生产连接/持久化/战绩/分享使用共享服务，尚未实测 RDS 和线上账号完整旅程。
+启动命令和体验入口见 [feature README](../src/features/hunao/README.md)，规则架构见[后端记录](../../game-platform/docs/hunao-integration-plan.md)。已正式上线：[胡闹运动会](https://board.gamebus.online/game/hunao)。本机工具每连接独立启动一名真人加三名 AI；生产使用共享服务，已完成真实账号的四场赛事、RDS 结算/历史/回放及双端浏览器验证。
 
 素材来源与授权边界见[素材记录](../src/features/hunao/assets/README.md)。原版角色图未被声明为 Gamebus 原创或已获商业授权。
+
+## 正式发布验收
+
+前端源码 `77c906cc161f10725f578d3b1e6affeed9f8dd04`，[自动构建与 OSS/CDN 发布](https://github.com/nciyuan9264/game-frontend/actions/runs/52938036060) 成功。发布前完整门禁覆盖 lint、TypeScript、924 项单元测试、UI 静态基线、生产构建及完整开发/生产浏览器范围；测试范围与断言保持原要求。无效对局入口复用独立 GameSessionTerminal；安全区测试直接注入实际 owner 的 24px 留白，保持原可达性和 1px 稳定断言。
+
+后端 `hunao-v1`、回放 schema 1、Hunao A ready，游戏 catalog revision 1 已启用新房间。仅更新平台 RPC、游戏网关并新增 Hunao 节点，41 个其他运行容器保留原版本。PAM 的 GamePlatformService 已晋级至新协议。
+
+线上后台四场赛事完成 84 次操作，过期指令拒绝与断线重连通过；RDS 历史 2264、四人结算和 361 个回放快照、统计与平均名次排行读取通过。生产前端随后以真实账号完成四场赛事（80 次操作），在 390×844 和 1440×900 下核对公共比例、稳定操作外框及最终回放，历史编号 `2270`。测试房间与会话已清理。
+
+上方开发阶段的单项数字与截图记录保留为历史证据；本次发布以完整门禁及生产实站结果为准。最终实站截图和 DOMRect 保存于工作区 `.artifacts/hunao-release/online/`。
+
+移动准备房补齐了本游戏的 header/footer、席位和成功状态主题变量，保留公共几何。实测昵称、准备状态、表头的文字对比分别约13:1、6.4:1、4.63:1；修正按单游戏门禁通过23项开发和4项生产真实操作检查，最终实站席位使用浅色纸面背景。
