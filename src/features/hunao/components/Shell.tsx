@@ -4,6 +4,7 @@ import { GameAppShell, GameLoadingState } from '@/components/GameUI/GameUI';
 import { GameAvatar } from "@/components/GameUI/GameAvatar";
 import root from '@/components/GameUI/styles/root.module.less';
 import '../styles/game.css';
+import '../styles/motion.css';
 export function Avatar({ name, avatar, ai, size = 36 }: { name: string; avatar?: string; ai?: boolean; size?: number }) {
   return <GameAvatar name={name} avatar={avatar} ai={ai} size={size} renderFallback={() => ai ? <Bot size={size * .48} /> : <Flag size={size * .48} />} />;
 }
