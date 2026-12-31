@@ -179,6 +179,36 @@ test('reduced motion keeps real decisions reachable and omits ornamental playbac
   expect(commands).toBe(3);
 });
 
+test('a borrowed ability remains available in runner details with the original token', async ({ page }) => {
+  test.skip(production, 'readonly borrowed-ability fixtures only exist in development');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=race-copy&controls=0&roomID=PREVIEW-HUNAO');
+  await page.getByRole('button', { name: '玩法与选手', exact: true }).click();
+  const row = page.locator('[data-racer-info="1"]');
+  await expect(row.getByText('当前拥有：炼金术士 · 点石成跑', { exact: true })).toBeVisible();
+  await expect(row.getByAltText('双胞胎', { exact: true })).toBeVisible();
+  await row.getByRole('button', { name: '查看双胞胎当前能力', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: '炼金术士', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('点石成跑', { exact: true })).toBeVisible();
+});
+
+test('runner details keep the inspected players while the real race continues', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await live(page);
+  await page.locator('.hn-athlete-choice:not([disabled])').first().click();
+  await page.getByRole('button', { name: '锁定出场', exact: true }).click();
+  await expect(page.locator('[data-hunao-track]')).toBeVisible();
+  await page.getByRole('button', { name: /^起点 · / }).click();
+  const dialog = page.getByRole('dialog', { name: '起点选手', exact: true });
+  const rows = dialog.locator('[data-racer-info]'), count = await rows.count();
+  expect(count).toBeGreaterThanOrEqual(2);
+  await expect(dialog.getByText(/^[1-9]\d* 格 ·/).first()).toBeVisible();
+  await expect(rows).toHaveCount(count);
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await stable(page, await geometry(page));
+});
+
 for (const [width, height] of [[320, 568], [390, 844]]) {
   test(`starting athletes use their own lane without covering square 1 at ${width}×${height}`, async ({ page }) => {
     test.skip(production, 'readonly race fixtures only exist in development');

@@ -3,15 +3,17 @@ import type { HunaoDecision, HunaoRace } from '@/api/generated/game-platform';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { athlete, athleteColor } from '../model/catalog';
 import { AthletePortrait } from './Artwork';
+import { currentAbility } from '../model/current-ability';
 
 export function RaceAction({ race, pending, mine, writable, actorName, selected, onSelect, onDetail }: {
   race: HunaoRace; pending?: HunaoDecision; mine: boolean; writable: boolean; actorName: string;
   selected: string; onSelect: (answer: string) => void; onDetail: (id: string) => void;
 }) {
   const r = race.racers[pending?.actor ?? race.turn], a = athlete(r?.id), outside = pending && pending.actor !== race.turn;
+  const ability = r && currentAbility(r), borrowed = ability && ability.id !== r.id;
   const Icon = outside ? Radio : pending?.kind === 'prediction' || pending?.kind === 'setup' ? Target : pending ? Sparkles : Dices;
   const simpleRoll = pending?.options.length === 1 && pending.options[0].value === 'roll';
-  return <><div className="hn-decision-heading"><Icon size={24} /><h2>{pending && !mine ? `等待${actorName}选择能力` : pending?.title ?? `${actorName}，准备开跑。`}</h2></div>
+  return <><div className="hn-decision-heading"><Icon size={24} /><div><h2>{pending && !mine ? `等待${actorName}选择能力` : pending?.title ?? `${actorName}，准备开跑。`}</h2>{borrowed && <small className="hn-ability-source">{ability.name} · {ability.power}</small>}</div>{borrowed && <ActionButton className="hn-current-ability-button" variant="quiet" aria-label="查看当前借用能力" onClick={() => onDetail(ability.id)}><Info size={18} /></ActionButton>}</div>
     {outside && mine && <small className="hn-response-label">你的回合外响应</small>}
     {pending?.text && <p>{pending.text}</p>}
     {pending && mine && !simpleRoll && <div className="hn-decision-options" role="group" aria-label="选择本次行动">{pending.options.map(option => {
