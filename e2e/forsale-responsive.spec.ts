@@ -1,3 +1,4 @@
+import { expectSharedMobileRoomFrame } from './helpers/room-geometry';
 import {
   expect,
   test,
@@ -336,88 +337,34 @@ test('For Sale public pages follow the Acquire shell at all target widths',
     }
   });
 
-test('For Sale mobile room follows the Acquire preparation layout',
-  async ({ page }, info) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await mockMatchRoom(page);
-    await page.goto(`/game/forsale/match?roomID=${roomID}`);
-    await expect(page.locator('.fs-room-page')).toBeVisible();
-    await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-    await expect(page.locator('[data-game-brand]')).toBeVisible();
-    await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
-    await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
-    await expect(page.locator('.fs-room-table')).toBeVisible();
-    await expect(page.locator('.fs-seat')).toHaveCount(6);
-    await expect(page.getByText('公开多人房间')).toBeVisible();
-    const geometry = await page.locator('.fs-seat-grid').evaluate(element => {
-      const seat = element.querySelector<HTMLElement>('.fs-seat');
-      const stage = element.parentElement;
-      const style = getComputedStyle(element);
-      const columns = style.gridTemplateColumns.split(' ').filter(Boolean);
-      const box = seat?.getBoundingClientRect();
-      const brand = document.querySelector<HTMLElement>('.fs-brand');
-      const mark = brand?.querySelector<HTMLElement>('.fs-mark');
-      const label = document.querySelector<HTMLElement>('.fs-room-heading small')?.getBoundingClientRect();
-      const roomName = document.querySelector<HTMLElement>('.fs-room-heading h1')?.getBoundingClientRect();
-      return {
-        brandGap: brand ? getComputedStyle(brand).gap : '',
-        columns: columns.length,
-        headingGap: label && roomName ? roomName.top - label.bottom : 0,
-        markMarginRight: mark ? getComputedStyle(mark).marginRight : '',
-        paddingLeft: style.paddingLeft,
-        paddingRight: style.paddingRight,
-        stagePaddingLeft: stage ? getComputedStyle(stage).paddingLeft : '',
-        stagePaddingRight: stage ? getComputedStyle(stage).paddingRight : '',
-        seatWidth: box?.width ?? 0,
-        seatHeight: box?.height ?? 0,
-      };
-    });
-    expect(geometry.brandGap).toBe('8px');
-    expect(geometry.columns).toBe(2);
-    expect(geometry.headingGap).toBeLessThanOrEqual(4);
-    expect(geometry.markMarginRight).toBe('0px');
-    expect(geometry.paddingLeft).toBe('0px');
-    expect(geometry.paddingRight).toBe('0px');
-    expect(geometry.stagePaddingLeft).toBe('18px');
-    expect(geometry.stagePaddingRight).toBe('18px');
-    expect(geometry.seatWidth).toBeGreaterThan(150);
-    expect(geometry.seatHeight).toBeLessThanOrEqual(140);
-    await expectNoOverflow(page);
-    await capture(page, info, 'room-mobile');
-  });
+test('For Sale mobile room uses the shared preparation frame', async ({ page }, info) => {
+  await page.setViewportSize({width:390,height:844});
+  await mockMatchRoom(page);
+  await page.goto(`/game/forsale/match?roomID=${roomID}`);
+  await expectSharedMobileRoomFrame(page,roomID,6);
+  await expect(page.getByText('公开多人房间')).toBeVisible();
+  await expectNoOverflow(page);
+  await capture(page,info,'room-mobile');
+});
 
-test('For Sale desktop room follows the Acquire responsive split',
-  async ({ page }, info) => {
-    await mockMatchRoom(page);
-    for (const viewport of [
-      { width: 1440, height: 900, columns: 2 },
-      { width: 1024, height: 768, columns: 1 },
-    ]) {
-      await page.setViewportSize(viewport);
-      await page.goto(`/game/forsale/match?roomID=${roomID}`);
-      await expect(page.locator('.fs-room-table')).toBeVisible();
-      await expect(page.locator('.fs-room-facts')).toBeVisible();
-      const geometry = await page.locator('.fs-room-layout').evaluate(element => {
-        const layout = getComputedStyle(element);
-        const table = element.querySelector<HTMLElement>('.fs-room-table');
-        const facts = element.querySelector<HTMLElement>('.fs-room-facts');
-        const dock = document.querySelector<HTMLElement>('.fs-ready-dock');
-        return {
-          columns: layout.gridTemplateColumns.split(' ').filter(Boolean).length,
-          tableWidth: table?.getBoundingClientRect().width ?? 0,
-          factsWidth: facts?.getBoundingClientRect().width ?? 0,
-          dockPosition: dock ? getComputedStyle(dock).position : '',
-        };
-      });
-      expect(geometry.columns).toBe(viewport.columns);
-      if (viewport.columns === 2) {
-        expect(geometry.tableWidth).toBeGreaterThan(geometry.factsWidth);
-      }
-      expect(geometry.dockPosition).toBe('static');
-      await expectNoOverflow(page);
-      await capture(page, info, `room-${viewport.width}x${viewport.height}`);
-    }
-  });
+test('For Sale desktop room uses the shared responsive split', async ({page},info) => {
+  await mockMatchRoom(page);
+  for (const viewport of [{width:1440,height:900},{width:1024,height:768}]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`/game/forsale/match?roomID=${roomID}`);
+    const room=page.locator('[data-game-room-page]');
+    await expect(room).toBeVisible();
+    const geometry=await room.evaluate(element=>({columns:getComputedStyle(element.querySelector('[data-game-room-content]')!).gridTemplateColumns.split(' ').length,table:element.querySelector('[data-game-mobile-room-table]')!.getBoundingClientRect().width,summary:element.querySelector('[data-game-mobile-room-summary]')!.getBoundingClientRect().width,dockPosition:getComputedStyle(element.querySelector('[data-game-room-actions]')!).position}));
+    expect(geometry.columns).toBe(2);
+    expect(geometry.table).toBeGreaterThan(geometry.summary);
+    expect(geometry.dockPosition).toBe('static');
+    const action=room.locator('[data-game-room-actions]>button');
+    await expect(action).toBeInViewport();
+    expect((await action.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expectNoOverflow(page);
+    await capture(page,info,`room-${viewport.width}x${viewport.height}`);
+  }
+});
 
 test('For Sale start dialog centers AI avatar icons', async ({ page }, info) => {
   await page.setViewportSize({ width: 718, height: 780 });
@@ -485,7 +432,8 @@ test('For Sale buy result keeps the automatic eight-second hold',
     await page.goto(`/game/forsale/match?roomID=${roomID}`);
 
     await expectCountdownAtMost(page.getByRole('timer'), 8);
-    await expect(page.getByText('本轮房产归属')).toBeVisible();
+    await expect(page.getByRole('heading',{name:'你获得 6 号房产',exact:true})).toBeVisible();
+    await expect(page.getByText('实付 1 枚 · 已加入你的房产', {exact:true})).toBeVisible();
     await expect(page.getByRole('button', { name: '下一轮拍卖' })).toHaveCount(0);
     await expect(page.getByText(/自动开始下一轮拍卖/)).toBeVisible();
   });

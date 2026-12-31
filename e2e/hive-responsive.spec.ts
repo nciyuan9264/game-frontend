@@ -325,13 +325,8 @@ test('Hive public pages stay stable across target viewports', async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/game/hive');
-    const mobile = viewport.width <= 767;
-    const hero = mobile
-      ? page.locator('[data-game-mobile-lobby-hero]')
-      : page.getByTestId('hive-lobby-hero');
-    const facts = mobile
-      ? page.locator('[data-game-mobile-lobby-facts]')
-      : page.getByTestId('hive-lobby-facts');
+    const hero = page.locator('[data-game-mobile-lobby-hero]');
+    const facts = page.locator('[data-game-mobile-lobby-facts]');
     await expect(hero).toBeVisible();
     await expect(facts
       .locator(':scope > span')).toHaveCount(3);
@@ -339,9 +334,7 @@ test('Hive public pages stay stable across target viewports', async ({
     await capture(page, testInfo, `lobby-${viewport.width}x${viewport.height}`);
 
     await page.goto('/game/hive/guide');
-    await expect(mobile
-      ? page.locator('[data-game-mobile-guide-visual]')
-      : page.getByTestId('hive-guide-visual')).toBeVisible();
+    await expect(page.locator('[data-game-mobile-guide-visual]')).toBeVisible();
     await expectNoOverflow(page);
   }
 });
@@ -432,7 +425,7 @@ test('Hive desktop keeps the board, actions, and journal visible', async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockSession(page);
   await page.goto(`/game/hive/match?roomID=${roomID}`);
-  const desktopTopbar = page.locator('[data-game-desktop-topbar]');
+  const desktopTopbar = page.locator('[data-game-match-topbar]');
   await expect(desktopTopbar.getByRole('button', { name: '认输' })).toBeVisible();
   await expect(desktopTopbar.getByRole('button', { name: '打开对局菜单' })).toHaveCount(0);
 

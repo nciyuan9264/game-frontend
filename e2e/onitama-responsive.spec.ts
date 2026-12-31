@@ -345,30 +345,19 @@ test('Onitama public pages stay stable across target viewports', async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/game/onitama');
-    const mobile = viewport.width <= 767;
-    const hero = mobile
-      ? page.locator('[data-game-mobile-lobby-hero]')
-      : page.getByTestId('onitama-lobby-hero');
-    const facts = mobile
-      ? page.locator('[data-game-mobile-lobby-facts]')
-      : page.getByTestId('onitama-lobby-facts');
+    const hero = page.locator('[data-game-mobile-lobby-hero]');
+    const facts = page.locator('[data-game-mobile-lobby-facts]');
     await expect(hero).toBeVisible();
     await expect(facts.locator(':scope > span')).toHaveCount(3);
     await expectNoOverflow(page);
     await capture(page, testInfo, `lobby-${viewport.width}x${viewport.height}`);
 
     await page.goto('/game/onitama/guide');
-    await expect(mobile
-      ? page.locator('[data-game-mobile-guide-visual]')
-      : page.getByTestId('onitama-guide-visual')).toBeVisible();
-    if (mobile) {
-      await page.getByRole('button', { name: '移动卡速查' }).click();
-      const catalog = page.getByRole('dialog', { name: '基础版十六式' });
-      await expect(catalog.locator('.move-card')).toHaveCount(16);
-      await catalog.getByRole('button', { name: '关闭面板' }).click();
-    } else {
-      await expect(page.locator('.move-card')).toHaveCount(16);
-    }
+    await expect(page.locator('[data-game-mobile-guide-visual]')).toBeVisible();
+    await page.getByRole('button', { name: '移动卡速查' }).click();
+    const catalog = page.getByRole('dialog', { name: '基础版十六式' });
+    await expect(catalog.locator('.move-card')).toHaveCount(16);
+    await catalog.getByRole('button', { name: '关闭面板' }).click();
     await expectNoOverflow(page);
   }
 });
@@ -378,8 +367,9 @@ test('Onitama room keeps two explicit seats on mobile', async ({ page }) => {
   await mockRoom(page);
   await page.goto(`/game/onitama/match?roomID=${roomID}`);
 
-  await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-  await expect(page.locator('[data-game-brand]')).toBeVisible();
+  await expect(page.locator('[data-game-room-heading]')).toBeVisible();
+  await expect(page.locator('[data-game-shell-header]')).toHaveCount(0);
+
   await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
   await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
   const seats = page.locator('[data-game-mobile-room-seat]');
@@ -484,7 +474,7 @@ test('Onitama results return to a compact final board', async ({
   await expect(page.locator('.game-header')).toBeHidden();
   await expect(page.getByRole('grid', {
     name: '御神乐棋 5 乘 5 棋盘',
-  })).toBeVisible();
+  }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '对局菜单' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '认输' })).toHaveCount(0);
   await expectNoOverflow(page);
@@ -500,14 +490,14 @@ test('Onitama desktop keeps cards, board, and journal visible', async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockSession(page);
   await page.goto(`/game/onitama/match?roomID=${roomID}`);
-  const desktopTopbar = page.locator('[data-game-desktop-topbar]');
+  const desktopTopbar = page.locator('[data-game-match-topbar]');
   await expect(desktopTopbar.getByRole('button', { name: '认输' })).toBeVisible();
   await expect(desktopTopbar.getByRole('button', { name: '对局菜单' })).toHaveCount(0);
 
   await expect(page.getByRole('heading', { name: /山门对弈/ })).toBeVisible();
   await expect(page.getByRole('grid', {
     name: '御神乐棋 5 乘 5 棋盘',
-  })).toBeVisible();
+  }).filter({ visible: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: '对手的招式' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '你的招式' })).toBeVisible();
   await expect(page.getByRole('heading', { name: '行棋记录' })).toBeVisible();

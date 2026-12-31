@@ -179,7 +179,7 @@ export function Play({
         ? <TurnCountdown bare secondsOnly deadline={data.roomData.turnDeadline} />
         : undefined}
         actions={[ ...[ { id: 'activity' as const, label: "商会动态", onAction: () => ui.openPanel('activity'), icon: <><History size={18} /></> } ], ...[ { id: 'rules' as const, label: "对局规则", onAction: () => ui.openPanel('rules'), icon: <><BookOpen size={19} /></> } ], ...(data.roomData.gameStatus === 'end' ? [ { id: 'result' as const, label: "查看结算", onAction: () => setShowResults(true), icon: <><Eye size={16} /></> } ] : []) ]} />}><div className={styles.play} data-game-play-content data-game-match-flow="column"><span className={styles.live} role="status" aria-live="polite">{roundDescription}。{phaseDescription}</span><main className={styles.content} data-game-match-body="stage">
-      <GameMatchLayout variant="board-with-sidebar"><div className={styles.layout}><div className={styles.tableColumn} data-game-match-block data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
+      <GameMatchLayout variant="board-with-sidebar" preserve={matchMobile}><div className={styles.layout}><div className={styles.tableColumn} data-game-match-block data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
       <section className={styles.players} aria-label="玩家概览"
         data-player-count={Math.max(0, playerIDs.length - 1)}>
         {playerIDs.map(id => {
@@ -205,7 +205,7 @@ export function Play({
         })}
       </section>
 
-      <section className={styles.market} data-testid="splendor-market"
+      <section className={styles.market} data-testid="splendor-market" data-game-scroll-region="splendor-market" aria-label="浏览贵族与发展卡" tabIndex={0}
         data-compact-mobile={playerIDs.length > 2 ? 'true' : undefined}>
         <div className={styles.nobleArea}><header><Crown size={14} /><span>贵族的青睐</span>
           <small>只计算永久折扣 · 自动结算</small></header>

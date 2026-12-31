@@ -13,7 +13,7 @@ for (const [width, height] of viewports) {
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       if (scene === 'roll') {
         await expect(page.getByTestId('die-0')).toBeVisible();
-        const confirmation = page.locator('.yz-confirm'); const before = await confirmation.boundingBox();
+        const confirmation = page.locator('[data-game-match-actions]'); const before = await confirmation.boundingBox();
         expect(before!.y + before!.height).toBeLessThanOrEqual(height + 1);
         await page.locator('.yz-score-scroll').evaluate(node => { node.scrollTop = node.scrollHeight; });
         expect(await confirmation.boundingBox()).toEqual(before);
@@ -43,7 +43,7 @@ test('Yahtzee short screen keeps guide actions and zero-score cancellation reach
   await page.goto(previewPath('yahtzee', 'guide', false));
   for (const name of ['掷骰', '计分', '奖励', '五同', '取舍']) {
     await page.getByRole('tab', { name, exact: true }).click();
-    const action = await page.getByRole('button', { name: '去骰桌开一局', exact: true }).boundingBox();
+    const action = await page.getByRole('button', { name: /下一步|创建房间/, exact: true }).boundingBox();
     expect(action!.y + action!.height).toBeLessThanOrEqual(568);
   }
   await page.goto(previewPath('yahtzee', 'roll', false));

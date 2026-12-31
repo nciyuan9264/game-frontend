@@ -199,8 +199,8 @@ test('YINSH mobile board and action dock fit 390x844', async ({ page }) => {
   ]);
   expect((turnBox?.y ?? 0) + (turnBox?.height ?? 0))
     .toBeLessThanOrEqual(opponentBox?.y ?? 0);
-  expect(Math.abs((opponentBox?.y ?? 0) - (selfBox?.y ?? 0)))
-    .toBeLessThanOrEqual(1);
+  expect(opponentBox!.y + opponentBox!.height).toBeLessThanOrEqual(selfBox!.y);
+
   expect(Math.abs((opponentBox?.width ?? 0) - (selfBox?.width ?? 0)))
     .toBeLessThanOrEqual(1);
   const topbarBox = await page.locator('[data-game-mobile-topbar]').boundingBox();
@@ -259,25 +259,15 @@ test('YINSH desktop keeps board and sidebar visible at 1440x900', async ({ page 
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockSession(page);
   await page.goto(`/game/yinsh/match?roomID=${roomID}`);
-  const desktopTopbar = page.locator('[data-game-desktop-topbar]');
+  const desktopTopbar = page.locator('[data-game-match-topbar]');
   await expect(desktopTopbar.getByRole('button', { name: '认输' })).toBeVisible();
   await expect(desktopTopbar.getByRole('button', { name: '打开对局菜单' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '进退之间，胜负无声。' })).toBeVisible();
   await expect(page.getByText('取三环，赢一局。')).toBeVisible();
   await expect(page.getByText('公共棋子池')).toBeVisible();
   await expectNoOverflow(page);
-  const scroll = await page.getByTestId('yinsh-play').evaluate((play) => {
-    const shell = play.parentElement?.parentElement?.parentElement;
-    if (!shell) return;
-    return {
-      overflowY: getComputedStyle(shell).overflowY,
-      clientHeight: shell.clientHeight,
-      scrollHeight: shell.scrollHeight,
-    };
-  });
-  expect(scroll?.overflowY).toBe('auto');
-  expect(scroll?.scrollHeight).toBeGreaterThan(scroll?.clientHeight ?? 0);
-
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('yinsh-board')).toBeInViewport();
   await page.setViewportSize({ width: 768, height: 1024 });
   await expect(page.getByTestId('yinsh-board')).toBeVisible();
   await expectNoOverflow(page);

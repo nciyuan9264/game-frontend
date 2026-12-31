@@ -448,7 +448,7 @@ export function Play({
           </button>
         </div>
       </aside>
-    </div></GameMatchLayout><div className="mobile-game-table" data-game-match-body="stage">
+    </div></GameMatchLayout><div className="mobile-game-table" data-game-match-body={matchMobile ? 'stage' : undefined}>
       <div className="mobile-opponent"><span><i className={`side-dot ${opponent}`} />
         <strong>{playerLabel(playerForSide(data, opponent), data.roomData.players)}</strong>
         <small>{sideName(opponent)} · {piecesForSide(data, opponent).length} 枚</small></span>

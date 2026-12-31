@@ -210,3 +210,12 @@
   .content { padding-inline:11px; }
   .playerScore small { display:none; }
 }
+
+@media (max-width:767px) {
+  .content { min-height:0; }
+  .layout { display:flex; height:100%; min-height:0; flex-direction:column; align-items:stretch; }
+  .tableColumn { display:flex; flex:1; min-height:0; flex-direction:column; }
+  .players { flex:none; }
+  .market { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  .marketArea { padding-bottom:6px; }
+}

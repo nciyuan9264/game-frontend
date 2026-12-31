@@ -1,9 +1,9 @@
+import { GameSessionRecovery, GameSessionReconnectState } from '@/components/GameUI/GameSessionRecovery';
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
-import { RefreshCw, Route } from 'lucide-react';
+import { Route } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { ActionButton } from '@/components/GameUI/ActionButton';
-import { Feedback } from '@/components/GameUI/Panel';
 import { getProfile } from '@/features/game-core/api/auth';
 import { useStartNextMatch } from '@/features/game-core/hooks/useStartNextMatch';
 import {
@@ -63,6 +63,7 @@ function Session({ roomID }: { roomID: string }) {
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
   if (connection.fatal) return <AppShell inMatch hideHeader title={connectionFailure.title} profile={profile}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
+  if (target.data && !snapshot && connection.status === 'disconnected') return <AppShell inMatch hideHeader title="连接暂时中断" profile={profile}><GameSessionReconnectState onRetry={connection.retry} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) return <SixNimmtLoading fullScreen
     title="正在进入牧场牌桌。" description="正在确认身份并同步权威牌局" />;
   if (!target.data) return <AppShell inMatch title="对局验证失败" profile={profile}>
@@ -77,18 +78,7 @@ function Session({ roomID }: { roomID: string }) {
     {!roomID && <ExitState title="对局链接无效"
       message="链接缺少房间号，请返回大厅重新进入。" onLeave={leave.confirm} />}
 
-    {roomID && !connection.fatal && connection.status !== 'connected'
-      && <Feedback>{connection.status === 'connecting'
-        ? '正在连接牌桌…'
-        : connection.status === 'reconnecting'
-          ? `正在恢复连接（${connection.attempt} / 5）…`
-          : '连接暂时中断'}
-        <span>当前画面保持只读，恢复后以服务端最新状态为准。</span>
-        {connection.status === 'disconnected' && <ActionButton onClick={connection.retry}>
-          <RefreshCw size={14} />重新连接</ActionButton>}</Feedback>}
-    {session.feedback && !connection.fatal && snapshot?.type === 'MATCH_SYNC'
-      && <Feedback error>{session.feedback}</Feedback>}
-    {nextMatch.error && !connection.fatal && <Feedback error>{nextMatch.error}</Feedback>}
+    {roomID && snapshot && <GameSessionRecovery connection={connection} feedback={snapshot.type === 'MATCH_SYNC' ? session.feedback || nextMatch.error : nextMatch.error} />}
     {snapshot?.type === 'MATCH_SYNC' && <Room session={session}
       data={snapshot} onLeave={leave.request} />}
     {snapshot?.type === 'ROOM_SYNC' && <Play session={session} data={snapshot}

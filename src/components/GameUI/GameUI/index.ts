@@ -32,3 +32,4 @@ export type { GameRulesSummaryItem } from '../GameRulesSummary';
 export * from '../GameBoardActionLayout';
 
 export * from '../GameFinalResult';
+export * from '../GameSessionRecovery';

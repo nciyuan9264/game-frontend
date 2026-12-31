@@ -27,15 +27,17 @@ export function ProfileMonogram({
   profile,
   className = '',
   ai = false,
+  size,
 }: {
   profile?: Pick<AuthProfile, 'name'> & { avatar?: AuthProfile['avatar'] };
   className?: string;
   ai?: boolean;
+  size?: number;
 }) {
   const value = Array.from(profile?.name.trim() || '追').slice(0, 1).join('');
   return <span className={`${className} profile-monogram ${
     ai ? 'ai-avatar' : ''}`} data-fugitive-ai-avatar={ai || undefined}
-    aria-hidden="true">
+    aria-hidden="true" style={size == null ? undefined : { width:size, height:size, boxSizing:'border-box' }}>
     {profile?.avatar
       ? <img src={profile.avatar} alt="" referrerPolicy="no-referrer" />
       : ai ? <Bot /> : value}
@@ -63,7 +65,7 @@ export function AppShell({
   const preferences = useFugitivePreferences();
 
   return <FugitiveRoot className={preferences.className}>
-    <GameAppShell rootClassName="fugitive-game-shell" classes={{shell:'app-underlay',rail:'side-nav',monogram:'rail-logo',railBottom:'rail-bottom',header:'app-header',brand:'brand',brandLink:'brand',breadcrumb:'breadcrumb',divider:'header-line',profile:'header-person',active:'active',mobileNav:'mobile-nav-wrap'}} basePath="/game/fugitive" title={title} profile={profile} navigation={[]} inMatch={room} compactMobileFooter={compactMobileFooter} renderMark={()=><Route size={28}/>} renderBrand={()=><Brand/>} renderAvatar={p=><ProfileMonogram profile={p}/>} railAccessory={<button type="button" aria-label="显示偏好" onClick={()=>setPreferencesOpen(true)}><Settings2 size={19}/></button>} labels={{home:'Fugitive 大厅',navigation:'Fugitive 导航',mobileNavigation:'Fugitive 手机导航',profile:'个人资料',currentPlayer:'当前玩家'}}>{children}</GameAppShell>
+    <GameAppShell rootClassName="fugitive-game-shell" classes={{shell:'app-underlay',rail:'side-nav',monogram:'rail-logo',railBottom:'rail-bottom',header:'app-header',brand:'brand',brandLink:'brand',breadcrumb:'breadcrumb',divider:'header-line',profile:'header-person',active:'active',mobileNav:'mobile-nav-wrap'}} basePath="/game/fugitive" title={title} profile={profile} navigation={[]} inMatch={room} compactMobileFooter={compactMobileFooter} renderMark={()=><Route size={28}/>} renderBrand={()=><Brand/>} renderAvatar={p=><ProfileMonogram profile={p} size={p.size}/>} railAccessory={<button type="button" aria-label="显示偏好" onClick={()=>setPreferencesOpen(true)}><Settings2 size={19}/></button>} labels={{home:'Fugitive 大厅',navigation:'Fugitive 导航',mobileNavigation:'Fugitive 手机导航',profile:'个人资料',currentPlayer:'当前玩家'}}>{children}</GameAppShell>
       {preferencesOpen && <Modal title="让行动更顺手。" kicker="DISPLAY PREFERENCES"
         onClose={() => setPreferencesOpen(false)}
         footer={<button className="button primary full" type="button"

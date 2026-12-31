@@ -1,3 +1,4 @@
+import { GameSessionRecovery, GameSessionReconnectState } from '@/components/GameUI/GameSessionRecovery';
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import {
@@ -61,6 +62,7 @@ function Session({ roomID }: { roomID: string }) {
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
   if (connection.fatal) return <AppShell room title={connectionFailure.title} profile={profile}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
+  if (target.data && !snapshot && connection.status === 'disconnected') return <AppShell room title="连接暂时中断" profile={profile}><GameSessionReconnectState onRetry={connection.retry} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) {
     return <FugitiveLoading fullScreen />;
   }
@@ -87,8 +89,7 @@ function Session({ roomID }: { roomID: string }) {
 
     {roomID && !connection.fatal && snapshot?.type === 'MATCH_SYNC'
       && <AppShell room showRoomBack={false} title="准备房间" profile={profile}>
-        {session.feedback && <div className="toast" role="alert">{session.feedback}</div>}
-        {connectionNotice && <div className="toast" role="status">{connectionNotice}</div>}
+        <GameSessionRecovery connection={connection} feedback={session.feedback || nextMatch.error} />
         <Room session={session} data={snapshot}
           onLeave={leave.request} />
       </AppShell>}

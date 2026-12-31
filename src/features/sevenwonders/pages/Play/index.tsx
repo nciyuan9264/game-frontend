@@ -55,7 +55,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
  const selectedTaskOption = task?.options.find(option => option.id === current.target);
  const taskPrimary = task && <ActionButton variant="primary" disabled={!enabled || !turn || !selectedTaskOption} onClick={() => submit(task.command, { [task.payloadKey]: current.target })}>{session.pending ? '正在提交…' : task.confirmLabel(selectedTaskOption?.name)}</ActionButton>;
  const openTask = () => { setCityID(''); setPanel('task'); };
- const feedback = <>{session.feedback && <Feedback error>{session.feedback}</Feedback>}{externalFeedback && <Feedback error>{externalFeedback}</Feedback>}{session.connection.status !== 'connected' && <Feedback>正在恢复连接，当前牌桌保持只读。</Feedback>}</>;
+ const feedback = <>{session.feedback && <Feedback error>{session.feedback}</Feedback>}{externalFeedback && <Feedback error>{externalFeedback}</Feedback>}</>;
  let actionBody;
  let primary;
  if (drafting) {

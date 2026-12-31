@@ -1,3 +1,4 @@
+import { GameSessionRecovery, GameSessionReconnectState } from '@/components/GameUI/GameSessionRecovery';
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import { Swords } from 'lucide-react';
@@ -10,7 +11,7 @@ import {
 } from '@/features/game-core/model/sessionTarget';
 import { useAsyncResource } from '@/hooks/useAsyncResource';
 import { lookupWarChestRoom } from '../../api/room';
-import { Shell, Loading, Notice } from '../../components/Shell';
+import { Shell, Loading } from '../../components/Shell';
 import { useWarChestLeave } from '../../hooks/useWarChestLeave';
 import { useWarChestSession } from '../../hooks/useWarChestSession';
 import { toBattleGame } from '../../selectors';
@@ -54,6 +55,7 @@ function Session({ roomID }: { roomID: string }) {
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
   if (connection.fatal) return <Shell inMatch title={connectionFailure.title} profile={profile}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></Shell>;
+  if (target.data && !snapshot && connection.status === 'disconnected') return <Shell inMatch title="连接暂时中断" profile={profile}><GameSessionReconnectState onRetry={connection.retry} onLeave={leave.confirm} /></Shell>;
   if (initialLoading) return <div className="warchest-root">
     <Loading text="正在进入战争之匣。" />
   </div>;
@@ -77,23 +79,23 @@ function Session({ roomID }: { roomID: string }) {
 
   return <>
     {snapshot?.type === 'MATCH_SYNC' && <Shell inMatch title="备战房间" profile={profile}>
-      {session.feedback && <div className="toast" role="alert">{session.feedback}</div>}
-      {connectionNotice && !session.feedback && <Notice>{connectionNotice}</Notice>}
+      <GameSessionRecovery connection={connection} feedback={session.feedback || nextMatch.error} />
       <Room session={session} data={snapshot}
         onLeave={leave.request} />
     </Shell>}
     {snapshot?.type === 'ROOM_SYNC' && <Battle
       game={toBattleGame(snapshot)} matchID={snapshot.matchID} roomID={roomID}
       roomName={roomID}
-      interactive={connection.status === 'connected'}
+      interactive
       commandPending={!!session.pending}
       connectionNotice={connectionNotice}
+      recovery={<GameSessionRecovery connection={connection} feedback={session.feedback || nextMatch.error} />}
       onAction={actionID => session.submit('game_play_action', { actionID })}
       onResign={() => session.submit('game_resign')}
       onLeave={leave.request}
       canRematch={snapshot.ownerID === snapshot.playerId}
       onRematch={() => { void nextMatch.start(); }}
-      rematchPending={nextMatch.pending} />}
+      rematchPending={nextMatch.pending} rematchDisabled={connection.status !== 'connected'} />}
     {!connection.fatal && leave.visible && <div className="warchest-root warchest-modal-root"><Modal
       title={snapshot?.type === 'ROOM_SYNC' ? '暂时收起战旗？' : '离开当前房间？'}
       eyebrow="LEAVE THE FIELD" onClose={leave.cancel}

@@ -4,7 +4,7 @@ import type { WebSocketRoute, Page } from '@playwright/test';
 const fixtures = JSON.parse(readFileSync(new URL('../../src/features/dev-preview/game-ui-fixtures.json', import.meta.url), 'utf8')) as Record<string, { roomID: string; matchID: string; seq: number; view: Record<string, { playerId: string; playerID?: string; roomData: { players: Record<string, Record<string, unknown>>; playerOrder: string[] } }> }>;
 export type CompositionSnapshot = (typeof fixtures)[string];
 const ranked = new Set(['hunao','acquire','azul','catan','yahtzee','sevenwonders','carcassonne','tickettoride','splendor','loveletter','sixnimmt','forsale']);
-export async function installCompositionGame(page: Page, game: string, { empty = false, loading = false, playSnapshot }: { empty?: boolean; loading?: boolean; playSnapshot?: CompositionSnapshot } = {}) {
+export async function installCompositionGame(page: Page, game: string, { empty = false, loading = false, offline = false, playSnapshot }: { empty?: boolean; loading?: boolean; offline?: boolean; playSnapshot?: CompositionSnapshot } = {}) {
   const play = structuredClone(playSnapshot ?? fixtures[game]);
   const view = Object.values(play.view)[0];
   const self = view.playerId || view.playerID || 'preview-player';
@@ -29,8 +29,9 @@ export async function installCompositionGame(page: Page, game: string, { empty =
     await route.fulfill({json:{status_code:0,message:'ok',data}}).catch(()=>undefined);
   });
   const sockets=new Set<WebSocketRoute>();
-  await page.routeWebSocket('**', socket=>{ sockets.add(socket);socket.onClose(()=>sockets.delete(socket));socket.send(JSON.stringify(snapshot));socket.onMessage(()=>{}); });
-  return {roomID:play.roomID,takeOver:()=>{for(const socket of sockets)socket.send(JSON.stringify({schemaVersion:2,type:'ERROR',roomID:room.roomID,matchID:room.currentMatchID,seq:10000,code:'identity_conflict',message:'当前对局已在另一台设备接管，此设备已停止操作。'}));},releaseLoading:()=>releaseProfile?.(),startPlay:()=>{
+  let interrupted = offline;
+  await page.routeWebSocket('**', socket=>{ sockets.add(socket);socket.onClose(()=>sockets.delete(socket));if(interrupted)void socket.close({code:1012,reason:'test connection interrupted'});else socket.send(JSON.stringify(snapshot));socket.onMessage(()=>{}); });
+  return {roomID:play.roomID,interrupt:async()=>{interrupted=true;await Promise.all([...sockets].map(socket=>socket.close({code:1012,reason:'test connection interrupted'})));},resume:()=>{interrupted=false;},takeOver:()=>{for(const socket of sockets)socket.send(JSON.stringify({schemaVersion:2,type:'ERROR',roomID:room.roomID,matchID:room.currentMatchID,seq:10000,code:'identity_conflict',message:'当前对局已在另一台设备接管，此设备已停止操作。'}));},releaseLoading:()=>releaseProfile?.(),startPlay:()=>{
     const actual = (view.roomData.playerOrder ?? Object.keys(view.roomData.players)).map((id,seatIndex)=>({...view.roomData.players[id],userID:id,playerID:id,seatIndex,online:true,ready:true,ai:false}));
     room={...room,status:'playing',currentMatchStatus:'playing',players:actual as typeof players,playerCount:actual.length};snapshot=play;
   }};

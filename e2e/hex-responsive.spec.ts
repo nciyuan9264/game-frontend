@@ -247,13 +247,8 @@ test('Hex public pages stay stable across desktop and mobile', async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/game/hex');
-    const mobile = viewport.width <= 767;
-    const hero = mobile
-      ? page.locator('[data-game-mobile-lobby-hero]')
-      : page.getByTestId('hex-lobby-hero');
-    const facts = mobile
-      ? page.locator('[data-game-mobile-lobby-facts]')
-      : page.getByTestId('hex-lobby-facts');
+    const hero = page.locator('[data-game-mobile-lobby-hero]');
+    const facts = page.locator('[data-game-mobile-lobby-facts]');
     await expect(hero).toBeVisible();
     await expect(facts
       .locator(':scope > span')).toHaveCount(3);
@@ -268,9 +263,7 @@ test('Hex public pages stay stable across desktop and mobile', async ({
     }
 
     await page.goto('/game/hex/guide');
-    await expect(mobile
-      ? page.locator('[data-game-mobile-guide-visual]')
-      : page.getByTestId('hex-guide-visual')).toBeVisible();
+    await expect(page.locator('[data-game-mobile-guide-visual]')).toBeVisible();
     await expect(page.getByText('交换规则')).toBeVisible();
     await expectNoOverflow(page);
   }
@@ -281,8 +274,9 @@ test('Hex room exposes the fixed online rules', async ({ page }) => {
   await mockSession(page, roomSnapshot());
   await page.goto(`/game/hex/match?roomID=${roomID}`);
 
-  await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-  await expect(page.locator('[data-game-brand]')).toBeVisible();
+  await expect(page.locator('[data-game-room-heading]')).toBeVisible();
+  await expect(page.locator('[data-game-shell-header]')).toHaveCount(0);
+
   await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
   await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
   const table = page.locator('[data-game-mobile-room-table]');
@@ -359,7 +353,7 @@ test('Hex desktop keeps board, actions, and journal visible', async ({
   await expect(page.getByRole('heading', {
     name: '落子之间，两岸相连。',
   })).toBeVisible();
-  const desktopTopbar = page.locator('[data-game-desktop-topbar]');
+  const desktopTopbar = page.locator('[data-game-match-topbar]');
   await expect(desktopTopbar.getByRole('button', { name: '认输' })).toBeVisible();
   await expect(desktopTopbar.getByRole('button', { name: '打开对局菜单' })).toHaveCount(0);
   await expect(page.getByRole('group', {

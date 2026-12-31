@@ -1,3 +1,4 @@
+import { GameSessionRecovery, GameSessionReconnectState } from '@/components/GameUI/GameSessionRecovery';
 import { GameSessionTerminal } from '@/components/GameUI/GameSessionTerminal';
 import { useCallback } from 'react';
 import { CircleAlert, RefreshCw } from 'lucide-react';
@@ -63,6 +64,7 @@ function Session({ roomID }: { roomID: string }) {
       && (connection.status === 'connecting' || connection.status === 'reconnecting');
 
   if (connection.fatal) return <AppShell inMatch hideHeader profile={profile} title={connectionFailure.title}><ExitState title={connectionFailure.title} message={connectionFailure.message} onLeave={leave.confirm} /></AppShell>;
+  if (target.data && !snapshot && connection.status === 'disconnected') return <AppShell inMatch hideHeader title="连接暂时中断" profile={profile}><GameSessionReconnectState onRetry={connection.retry} onLeave={leave.confirm} /></AppShell>;
   if (initialLoading) return <YinshLoading fullScreen />;
   if (!target.data && targetFailure.terminal) return <AppShell inMatch title="对局已结束">
     <ExitState title={targetFailure.title} message={targetFailure.message}
@@ -76,13 +78,7 @@ function Session({ roomID }: { roomID: string }) {
   return <AppShell inMatch hideHeader={snapshot?.type === 'ROOM_SYNC'} profile={profile}
     title={snapshot?.type === 'MATCH_SYNC' ? '准备棋室' : snapshot?.roomData.gameStatus === 'end' ? '本局结算' : 'YINSH 对局'}>
     {!roomID && <ExitState title="对局链接无效" message="链接缺少房间号，请返回大厅重新进入。" onLeave={leave.confirm} />}
-    {roomID && connection.status !== 'connected' && snapshot && <div className={styles.connection}><Feedback>
-        {connection.status === 'reconnecting' ? `正在恢复连接（${connection.attempt} / 5）…` : '连接暂时中断'}
-        <span>当前棋盘保持只读，恢复后请核对最新局面。</span>
-        {connection.status === 'disconnected' && <ActionButton onClick={connection.retry}><RefreshCw size={14} />重新连接</ActionButton>}
-      </Feedback></div>}
-    {session.feedback && !connection.fatal && <div className={styles.feedback}><Feedback error>{session.feedback}</Feedback></div>}
-    {nextMatch.error && !connection.fatal && <div className={styles.feedback}><Feedback error>{nextMatch.error}</Feedback></div>}
+    {roomID && snapshot && <GameSessionRecovery connection={connection} feedback={session.feedback || nextMatch.error} />}
     {snapshot?.type === 'MATCH_SYNC' && <Room session={session} data={snapshot} onLeave={leave.request} />}
     {snapshot?.type === 'ROOM_SYNC' && <Play session={session} data={snapshot} onLeave={leave.request}
       onStartNextMatch={nextMatch.start} startNextMatchPending={nextMatch.pending} />}

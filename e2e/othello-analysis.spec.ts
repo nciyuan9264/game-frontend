@@ -205,8 +205,19 @@ test('Othello analysis stays between the header and board at target sizes', asyn
     { width: 1440, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
-    await expect(analysis).toBeVisible();
     await expect(board).toBeVisible();
+    if(viewport.height<=640) {
+      await expect(analysis).toBeHidden();
+      const before=await board.boundingBox();
+      await page.getByRole('button',{name:'放大棋盘',exact:true}).click();
+      const zoom=page.getByRole('dialog',{name:'把注意力，留在棋盘。',exact:true});
+      await expect(zoom.getByTestId('othello-position-analysis')).toBeVisible();
+      await expect(zoom.getByTestId('othello-position-analysis')).toHaveAttribute('data-status','ready');
+      await zoom.getByRole('button',{name:'收起棋盘',exact:true}).click();
+      expect(await board.boundingBox()).toEqual(before);
+      continue;
+    }
+    await expect(analysis).toBeVisible();
     const [analysisBox, boardBox, fits] = await Promise.all([
       analysis.boundingBox(),
       board.boundingBox(),

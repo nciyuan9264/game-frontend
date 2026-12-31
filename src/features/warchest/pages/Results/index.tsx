@@ -17,6 +17,7 @@ export function Results({
   canRestart,
   onRestart,
   restartPending = false,
+  restartDisabled = false,
 }: {
   game: Game;
   matchID?: string;
@@ -26,6 +27,7 @@ export function Results({
   canRestart: boolean;
   onRestart?: () => void;
   restartPending?: boolean;
+  restartDisabled?: boolean;
 }) {
   const winner = game.winner ?? 0;
   const won = game.winner === game.selfSide;
@@ -76,6 +78,6 @@ export function Results({
           share={{ gameType: 'warchest', matchID: matchID ?? '' }}
           onViewBoard={onViewBoard} viewBoardLabel="回到终局棋盘"
           onLeave={onLeave ?? onViewBoard} canRestart={canRestart}
-          onRestart={onRestart} restartPending={restartPending} />}
+          onRestart={onRestart} restartPending={restartPending} restartDisabled={restartDisabled} />}
   />;
 }

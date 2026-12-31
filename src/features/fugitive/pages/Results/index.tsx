@@ -43,6 +43,7 @@ export function Results({
   onReview,
   onRematch,
   rematchPending,
+  rematchDisabled = false,
 }: {
   data: GameSnapshot;
   roomName: string;
@@ -50,6 +51,7 @@ export function Results({
   onReview: () => void;
   onRematch: () => void;
   rematchPending: boolean;
+  rematchDisabled?: boolean;
 }) {
   const result = data.result;
   if (!result) return null;
@@ -118,7 +120,7 @@ export function Results({
         share={{ gameType: 'fugitive', matchID: data.matchID }}
         onViewBoard={onReview} viewBoardLabel="查看终局牌桌"
         onLeave={onExit} canRestart={data.ownerID === data.playerId}
-        onRestart={onRematch} restartPending={rematchPending} />}
+        onRestart={onRematch} restartPending={rematchPending} restartDisabled={rematchDisabled} />}
       footerNote="续局保留房间设置，房主可重新选择双方身份。"
       footerNoteClassName="result-note"
     />

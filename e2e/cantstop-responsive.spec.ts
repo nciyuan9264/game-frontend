@@ -1,3 +1,4 @@
+import { expectSharedMobileRoomFrame } from './helpers/room-geometry';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import type { ResultCardResp } from '../src/api/generated/game-platform';
 import { expectMobileFinalResultLayout } from './helpers';
@@ -330,72 +331,14 @@ test('Cant Stop mobile lobby uses the Acquire scale and spacing',
     await capture(page, info, 'lobby-mobile');
   });
 
-test('Cant Stop mobile room follows the Acquire preparation layout',
-  async ({ page }, info) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await mockMatchRoom(page);
-    await page.goto(`/game/cantstop/match?roomID=${roomID}`);
-    await expect(page.locator('.cs-room-page')).toBeVisible();
-    await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-    await expect(page.locator('[data-game-brand]')).toBeVisible();
-    await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
-    await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
-    await expect(page.getByRole('heading', { name: roomID })).toBeVisible();
-    await expect(page.locator('[data-game-mobile-room-seat]')).toHaveCount(4);
-
-    const geometry = await page.locator('[data-game-mobile-room-seats]')
-      .evaluate(element => {
-      const seat = element.querySelector<HTMLElement>(
-        '[data-game-mobile-room-seat]',
-      );
-      const style = getComputedStyle(element);
-      const columns = style.gridTemplateColumns.split(' ').filter(Boolean);
-      const brand = document.querySelector<HTMLElement>('.cs-brand, .cs-brand-link');
-      const seatBox = seat?.getBoundingClientRect();
-      const content = document.querySelector<HTMLElement>('.cs-content');
-      const room = document.querySelector<HTMLElement>('[data-game-room-mobile]');
-      const heading = document.querySelector<HTMLElement>(
-        '[data-game-room-heading]',
-      );
-      const table = document.querySelector<HTMLElement>(
-        '[data-game-mobile-room-table]',
-      );
-      const dock = document.querySelector<HTMLElement>(
-        '[data-game-mobile-room-dock]',
-      );
-      return {
-        brandGap: brand ? getComputedStyle(brand).columnGap : '',
-        columns: columns.length,
-        contentPaddingLeft: content ? getComputedStyle(content).paddingLeft : '',
-        room: room?.getBoundingClientRect(),
-        heading: heading?.getBoundingClientRect(),
-        table: table?.getBoundingClientRect(),
-        dock: dock?.getBoundingClientRect(),
-        dockPosition: dock ? getComputedStyle(dock).position : '',
-        seatWidth: seatBox?.width ?? 0,
-        seatHeight: seatBox?.height ?? 0,
-      };
-    });
-    expect(geometry.brandGap).toBe('8px');
-    expect(geometry.columns).toBe(2);
-    expect(Number.parseFloat(geometry.contentPaddingLeft)).toBeGreaterThan(0);
-    expect(geometry.room).not.toBeUndefined();
-    expect(geometry.heading).not.toBeUndefined();
-    expect(geometry.table).not.toBeUndefined();
-    expect(geometry.dock).not.toBeUndefined();
-    expect(Math.abs(
-      (geometry.heading?.x ?? 0) - (geometry.table?.x ?? 0),
-    )).toBeLessThanOrEqual(1);
-    expect(Math.abs(
-      (geometry.heading?.width ?? 0) - (geometry.table?.width ?? 0),
-    )).toBeLessThanOrEqual(1);
-    expect(geometry.dockPosition).toBe('static');
-    expect(geometry.seatWidth).toBeGreaterThan(150);
-    expect(geometry.seatHeight).toBeGreaterThanOrEqual(112);
-    expect(geometry.seatHeight).toBeLessThanOrEqual(140);
-    await expectNoOverflow(page);
-    await capture(page, info, 'room-mobile');
-  });
+test('Cant Stop mobile room uses the shared preparation frame', async ({ page }, info) => {
+  await page.setViewportSize({width:390,height:844});
+  await mockMatchRoom(page);
+  await page.goto(`/game/cantstop/match?roomID=${roomID}`);
+  await expectSharedMobileRoomFrame(page,roomID,4);
+  await expectNoOverflow(page);
+  await capture(page,info,'room-mobile');
+});
 
 test('Cant Stop leaderboard shows the current user avatar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

@@ -360,6 +360,15 @@ test('Splendor mobile market gives nobles, cards, and gem bank enough space', as
   expect(Math.abs(cardBox!.y + cardBox!.height - (costBox!.y + costBox!.height)))
     .toBeLessThanOrEqual(7);
 
+  const footerBeforeScroll = await mobileBank.boundingBox();
+  const lastCard = boardCards.last();
+  await lastCard.scrollIntoViewIfNeeded();
+  const lastBox = await lastCard.boundingBox();
+  const marketVisible = await market.boundingBox();
+  expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(marketVisible!.y + marketVisible!.height + 1);
+  expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(footerBeforeScroll!.y + 1);
+  expect(await mobileBank.boundingBox()).toEqual(footerBeforeScroll);
+  await market.evaluate(element => { element.scrollTop = 0; });
   const [marketBox, bankBox] = await Promise.all([
     market.boundingBox(),
     mobileBank.boundingBox(),
@@ -370,7 +379,7 @@ test('Splendor mobile market gives nobles, cards, and gem bank enough space', as
   expect(bankBox!.y + bankBox!.height).toBeLessThanOrEqual(844);
   expect(bankBox!.y - (marketBox!.y + marketBox!.height)).toBeGreaterThanOrEqual(0);
   expect(bankBox!.y - (marketBox!.y + marketBox!.height)).toBeLessThanOrEqual(64);
-  await expect(mobileBank).toHaveCSS('padding-bottom', '10px');
+  await expect(mobileBank).toHaveCSS('padding-bottom', '8px');
   await expect(mobileBank.getByRole('heading', { name: '宝石银行' })).toHaveCount(0);
   await expect(mobileBank.getByText('直接选择宝石，再确认拿取')).toHaveCount(0);
   const bankTextSpacing = await mobileBank.getByRole('button', {

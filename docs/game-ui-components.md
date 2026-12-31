@@ -244,3 +244,7 @@ GameDice/cube提供drawDiceCube、骰子静止/翻滚姿态与时间常量。Yah
 `variant="quiet"` 提供标题栏、`final-result-content` 具名滚动正文、固定底部行动与 720px 大屏宽度上限。游戏通过 `heading/headerActions/hero/heroDecoration/standings/summary/actions`（配合 `presentation="standard"`） 提供内容，不覆盖模板几何。`GameFinalResultStandings` 接收身份、头像、胜负与真实状态；`GameFinalResultStats` 接收真实数值与说明。主题通过 `--game-final-result-*` 配置纸面、文字、分隔线和数字字体。
 
 `GameFinalResultActions variant="quiet"` 将再开局放在第一行，回看与退出放在第二行；分享用 `ResultShareAction presentation="icon"` 放在标题栏，避免重复入口。回放模式只提供返回回放棋盘，非房主和 pending 保持真实禁用语义。默认变体保持原来的 DOM 顺序与操作排列。
+
+## 游戏连接恢复
+
+GameSessionRecovery 接收 connection（status、attempt、retry）与可选 feedback，提供连接恢复的紧凑浮层和重试耗尽后的按钮。所有游戏 Session 在已有 snapshot 时接入；提示不参与房间或棋盘的高度分配，恢复后移除。不可恢复状态继续提前返回 GameSessionTerminal。GameAppShell / GameMatchViewport 拥有定位容器，游戏不重写位置与尺寸。完整范围和回归见 [连接恢复](game-session-recovery.md)。

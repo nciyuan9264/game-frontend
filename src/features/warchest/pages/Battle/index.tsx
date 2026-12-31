@@ -78,12 +78,14 @@ interface Props {
   interactive?: boolean;
   commandPending?: boolean;
   connectionNotice?: string;
+  recovery?: ReactNode;
   onAction?: (actionID: string) => boolean;
   onResign?: () => boolean;
   onLeave?: () => void;
   onRematch?: () => void;
   canRematch?: boolean;
   rematchPending?: boolean;
+  rematchDisabled?: boolean;
   revealHands?: boolean;
   mobileHeading?: ReactNode;
 }
@@ -115,12 +117,14 @@ function BattleContent({
   interactive = true,
   commandPending = false,
   connectionNotice,
+  recovery,
   onAction,
   onResign,
   onLeave,
   onRematch,
   canRematch = false,
   rematchPending = false,
+  rematchDisabled = false,
   revealHands = false,
   mobileHeading,
 }: Props) {
@@ -302,7 +306,8 @@ function BattleContent({
       <Results game={game} matchID={matchID} readOnly={!interactive}
         onViewBoard={() => setShowResults(false)}
         onLeave={() => onLeave?.()} canRestart={canRematch}
-        onRestart={onRematch} restartPending={rematchPending} />
+        onRestart={onRematch} restartPending={rematchPending} restartDisabled={rematchDisabled} />
+      {recovery}
     </div>;
   }
 
@@ -331,7 +336,7 @@ function BattleContent({
         {!end && <span className="battle-timer"><Clock3 size={13} />
           {game.turnDeadline ? <TurnCountdown bare secondsOnly deadline={game.turnDeadline} /> : '--'}</span>}
       </header>
-      {connectionNotice && <div className="battle-connection" role="status">{connectionNotice}</div>}
+      {recovery ?? (connectionNotice && <div className="battle-connection" role="status">{connectionNotice}</div>)}
       {interactive ? <div className="court-match-header" aria-label="双方军团状态">{([game.selfSide, opponentSide] as Side[]).map((side, index) => <section key={side} data-side={side} className={`court-player ${index ? 'opponent' : 'self'} ${game.turn === side ? 'taking-turn' : ''}`}>
         <Crest side={side} size={34} /><div className="court-player-body"><div className="court-player-name"><span title={game.players[side].name}>{game.players[side].name}</span><small>{side === game.selfSide ? '你' : game.players[side].ai ? 'AI' : '对手'}</small></div>
           <div className="court-player-sub">{side === 0 ? '橡木军团' : '赤隼军团'}{game.initiative === side && <><Crown size={10}/>先手</>}</div>

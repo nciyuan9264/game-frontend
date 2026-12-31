@@ -150,20 +150,20 @@ test('YINSH public pages stay compact on desktop', async ({ page }) => {
   await mockPublicData(page);
 
   await page.goto('/game/yinsh');
-  const lobbyHero = page.getByTestId('yinsh-lobby-hero');
+  const lobbyHero = page.locator('[data-game-mobile-lobby-hero]');
   await expect(lobbyHero).toBeVisible();
   expect((await lobbyHero.boundingBox())?.height).toBeLessThanOrEqual(270);
   await expect(page.locator(
-    '[data-testid="yinsh-join-card"]:visible',
+    '[data-game-mobile-lobby-join]',
   )).toBeVisible();
 
   await page.goto('/game/yinsh/rankings');
-  const rankHero = page.getByTestId('yinsh-rank-hero');
+  const rankHero = page.locator('[data-game-mobile-rank-hero]');
   await expect(rankHero).toBeVisible();
   expect((await rankHero.boundingBox())?.height).toBeLessThanOrEqual(190);
 
   await page.goto('/game/yinsh/guide');
-  const guideVisual = page.getByTestId('yinsh-guide-visual');
+  const guideVisual = page.locator('[data-game-mobile-guide-visual]');
   await expect(guideVisual).toBeVisible();
   expect((await guideVisual.boundingBox())?.height).toBeLessThanOrEqual(420);
   await expectNoOverflow(page);
@@ -171,7 +171,7 @@ test('YINSH public pages stay compact on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
   await page.goto('/game/yinsh');
   await expect(page.locator(
-    '[data-testid="yinsh-join-card"]:visible',
+    '[data-game-mobile-lobby-join]',
   )).toBeVisible();
   await expectNoOverflow(page);
 });
@@ -287,8 +287,8 @@ test('YINSH room keeps table and facts side by side on desktop', async ({
   await page.goto(`/game/yinsh/match?roomID=${roomID}`);
 
   const [table, facts] = await Promise.all([
-    page.getByTestId('yinsh-room-table').boundingBox(),
-    page.getByTestId('yinsh-room-facts').boundingBox(),
+    page.locator('[data-game-mobile-room-table]').boundingBox(),
+    page.locator('[data-game-mobile-room-summary]').boundingBox(),
   ]);
   expect(table?.x).toBeLessThan(facts?.x ?? 0);
   expect(Math.abs((table?.y ?? 0) - (facts?.y ?? 0)))
@@ -421,11 +421,11 @@ test('YINSH replay exposes the aligned movable mobile panel', async ({
   const panel = page.getByTestId('yinsh-replay-panel');
   await expect(panel).toBeVisible();
   await expect(page.getByRole('button', {
-    name: '初始',
+    name: '初始局面',
     exact: true,
   })).toBeVisible();
   await expect(page.getByRole('button', {
-    name: '末步',
+    name: '最终局面',
     exact: true,
   })).toBeVisible();
   await page.getByRole('button', { name: '收起回放面板' }).click();

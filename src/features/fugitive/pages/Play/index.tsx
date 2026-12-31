@@ -1,3 +1,4 @@
+import { GameSessionRecovery } from '@/components/GameUI/GameSessionRecovery';
 import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { AppShell } from '../../components/AppShell';
 import { useContext } from 'react';
@@ -181,10 +182,10 @@ function PlayContent({
   }, [data.seq]);
 
   if (phase === 'end' && !reviewing) {
-    return <Results data={data} roomName={roomName} onExit={onLeave}
+    return <><GameSessionRecovery connection={session.connection} feedback={session.feedback || connectionNotice} /><Results data={data} roomName={roomName} onExit={onLeave}
       onReview={() => setReviewing(true)}
       onRematch={onStartNextMatch}
-      rematchPending={startNextMatchPending} />;
+      rematchPending={startNextMatchPending} rematchDisabled={session.connection.status !== 'connected'} /></>;
   }
 
   const choose = (number: number) => {
@@ -349,7 +350,7 @@ function PlayContent({
           <button className="icon-button" type="button" aria-label="对局规则"
             onClick={() => setPanel('rules')}><BookOpen size={19} /></button>
         </header>
-      </div>{connectionNotice && <div className="toast" role="status">{connectionNotice}</div>}{session.feedback && <div className="toast" role="alert">{session.feedback}</div>}<main className="game-main" data-game-match-body="stage" data-game-match-group>
+      </div><GameSessionRecovery connection={session.connection} feedback={session.feedback || connectionNotice} /><main className="game-main" data-game-match-body="stage" data-game-match-group>
         <section className="match-strip framework-player-strip" aria-label="玩家概览">
           {(['fugitive', 'marshal'] as const).map(item => {
             const playerID = Object.keys(data.playerData).find(id =>

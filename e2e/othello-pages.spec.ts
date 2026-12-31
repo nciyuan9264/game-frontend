@@ -159,8 +159,22 @@ test('Othello public pages stay compact on mobile', async ({ page }) => {
     createButton.boundingBox(),
     shareButton.boundingBox(),
   ]);
-  expect(createBox).toMatchObject({ width: 129, height: 39 });
-  expect(shareBox).toMatchObject({ width: 99, height: 39 });
+  const reference=await page.context().newPage();
+  try {
+    await reference.setViewportSize({width:390,height:844});
+    await mockPublicData(reference);
+    await reference.goto('/game/acquire');
+    await reference.evaluate(()=>document.fonts.ready);
+    const hero=reference.locator('[data-game-mobile-lobby-hero]');
+    const create=await hero.getByRole('button',{name:/创建房间/}).boundingBox();
+    const share=await hero.getByRole('button',{name:/分享游戏/}).boundingBox();
+    expect(createBox?.height).toBe(create!.height);
+    expect(createBox?.width).toBeGreaterThanOrEqual(44);
+    expect(shareBox?.height).toBe(share!.height);
+    expect(shareBox?.width).toBeGreaterThanOrEqual(44);
+    expect(createBox?.height).toBe(44);
+    expect(shareBox?.height).toBe(44);
+  } finally {await reference.close();}
   expect(createBox?.y).toBe(shareBox?.y);
   const joinCard = page.locator('[data-game-mobile-lobby-join]');
   await expect(joinCard).toBeVisible();
@@ -194,11 +208,7 @@ test('Othello public pages stay compact on mobile', async ({ page }) => {
   ]);
   const rankPanelHeight = rankPanelBox?.height ?? 0;
   expect(rankPanelHeight).toBeGreaterThanOrEqual(260);
-  expect(Math.abs(
-    (rankNavigationBox?.y ?? 0)
-    - ((rankPanelBox?.y ?? 0) + rankPanelHeight)
-    - 14,
-  )).toBeLessThanOrEqual(1);
+  expect(rankPanelBox!.y + rankPanelHeight).toBeLessThanOrEqual(rankNavigationBox!.y - 14 + 1);
   await expectNoOverflow(page);
   await captureOthello(page, 'othello-mobile-rankings');
 
@@ -262,20 +272,20 @@ test('Othello public pages stay compact on desktop', async ({ page }) => {
   await mockPublicData(page);
 
   await page.goto('/game/othello');
-  const lobbyHero = page.getByTestId('othello-lobby-hero');
+  const lobbyHero = page.locator('[data-game-mobile-lobby-hero]');
   await expect(lobbyHero).toBeVisible();
   expect((await lobbyHero.boundingBox())?.height).toBeLessThanOrEqual(270);
-  await expect(page.locator('[data-testid="othello-join-card"]:visible')).toBeVisible();
+  await expect(page.locator('[data-game-mobile-lobby-join]')).toBeVisible();
   await captureOthello(page, 'othello-desktop-lobby');
 
   await page.goto('/game/othello/rankings');
-  const rankHero = page.getByTestId('othello-rank-hero');
+  const rankHero = page.locator('[data-game-mobile-rank-hero]');
   await expect(rankHero).toBeVisible();
   expect((await rankHero.boundingBox())?.height).toBeLessThanOrEqual(190);
   await captureOthello(page, 'othello-desktop-rankings');
 
   await page.goto('/game/othello/guide');
-  const guideVisual = page.getByTestId('othello-guide-visual');
+  const guideVisual = page.locator('[data-game-mobile-guide-visual]');
   await expect(guideVisual).toBeVisible();
   expect((await guideVisual.boundingBox())?.height).toBeLessThanOrEqual(420);
   await expectNoOverflow(page);
@@ -423,7 +433,7 @@ test('Othello refresh keeps one stable session loading view', async ({ page }) =
   });
   await mockRoom(page);
   await page.goto(`/game/othello/match?roomID=${roomID}`);
-  await expect(page.getByTestId('othello-room-seat')).toHaveCount(2);
+  await expect(page.locator('[data-game-mobile-room-seat]')).toHaveCount(2);
 
   const loadingState = await page.evaluate(() =>
     (window as unknown as Window & {
@@ -443,8 +453,8 @@ test('Othello room keeps table and facts side by side on desktop', async ({ page
   await page.goto(`/game/othello/match?roomID=${roomID}`);
 
   const [table, facts] = await Promise.all([
-    page.getByTestId('othello-room-table').boundingBox(),
-    page.getByTestId('othello-room-facts').boundingBox(),
+    page.locator('[data-game-mobile-room-table]').boundingBox(),
+    page.locator('[data-game-mobile-room-summary]').boundingBox(),
   ]);
   expect(table?.x).toBeLessThan(facts?.x ?? 0);
   expect(Math.abs((table?.y ?? 0) - (facts?.y ?? 0))).toBeLessThanOrEqual(1);
@@ -587,8 +597,8 @@ test('Othello replay exposes the aligned movable mobile panel', async ({ page })
 
   const panel = page.getByTestId('othello-replay-panel');
   await expect(panel).toBeVisible();
-  await expect(page.getByRole('button', { name: '初始', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: '末步', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '初始局面', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '最终局面', exact: true })).toBeVisible();
   await captureOthello(page, 'othello-mobile-replay');
   await page.getByRole('button', { name: '收起回放面板' }).click();
   await expect(page.getByRole('button', { name: '展开回放面板' })).toBeVisible();

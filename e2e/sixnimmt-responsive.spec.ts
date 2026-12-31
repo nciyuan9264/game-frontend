@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { expectMobileFinalResultLayout } from './helpers';
+import { expectContainedFinalResult } from './helpers/final-result-frame';
 
 const roomID = 'sixnimmt_layout';
 const matchID = `${roomID}-r1`;
@@ -138,15 +138,12 @@ test('Six Nimmt public pages follow the shared responsive frame', async ({ page 
     await capture(page, testInfo, `lobby-${viewport.width}x${viewport.height}`);
 
     await page.goto('/game/sixnimmt/guide', { waitUntil: 'commit' });
-    const guideHeading = page.getByRole('heading', { name: '三分钟，读懂这一桌。' });
-    if (viewport.width <= 390) await expect(guideHeading).toBeHidden();
-    else await expect(guideHeading).toBeVisible();
+    await expect(page.getByRole('heading', { name:'一人一张，同时亮相。' })).toBeVisible();
     await expectNoOverflow(page);
 
     await page.goto('/game/sixnimmt/rankings', { waitUntil: 'commit' });
-    const rankingHeading = page.getByRole('heading', { name: '每一桌，都算数。' });
-    if (viewport.width <= 390) await expect(rankingHeading).toBeHidden();
-    else await expect(rankingHeading).toBeVisible();
+    await expect(page.locator('[data-game-mobile-rank-panel]')).toBeVisible();
+    await expect(page.getByRole('tab',{name:'平均名次',exact:true})).toBeVisible();
     await expectNoOverflow(page);
   }
 });
@@ -155,8 +152,9 @@ test('Six Nimmt mobile room keeps ten seats and ready dock in view', async ({ pa
   await page.setViewportSize({ width: 390, height: 844 });
   await mockSession(page, roomSnapshot());
   await page.goto(`/game/sixnimmt/match?roomID=${roomID}`);
-  await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-  await expect(page.locator('[data-game-brand]')).toBeVisible();
+  await expect(page.locator('[data-game-room-heading]')).toBeVisible();
+  await expect(page.locator('[data-game-shell-header]')).toHaveCount(0);
+
   await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
   await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
   await expect(page.locator('[data-game-mobile-room-seat]')).toHaveCount(10);
@@ -223,9 +221,9 @@ test('Six Nimmt mobile locks one selected card atomically', async ({ page }, tes
       borderWidth: '0px',
     });
     expect(rulesStyle).toEqual(scoreStyle);
-    expect(countdownBox!.height).toBe(22);
-    expect(scoreBox).toMatchObject({ width: 34, height: 34 });
-    expect(rulesBox).toMatchObject({ width: 34, height: 34 });
+    expect(countdownBox!.height).toBe(24);
+    expect(scoreBox).toMatchObject({ width: 44, height: 44 });
+    expect(rulesBox).toMatchObject({ width: 44, height: 44 });
     expect(scoreIconBox).toMatchObject({ width: 22, height: 22 });
     expect(rulesIconBox).toMatchObject({ width: 22, height: 22 });
     expect(Math.abs(countdownTextBox.y + countdownTextBox.height / 2
@@ -233,8 +231,9 @@ test('Six Nimmt mobile locks one selected card atomically', async ({ page }, tes
     const centers = [countdownBox!, scoreIconBox!, rulesIconBox!]
       .map(box => box.y + box.height / 2);
     expect(Math.max(...centers) - Math.min(...centers)).toBeLessThanOrEqual(1);
-    expect(Math.abs(rulesBox!.x + rulesBox!.width
-      - (topbarBox!.x + topbarBox!.width))).toBeLessThanOrEqual(1);
+    const rightInset = await topbar.evaluate(element => Number.parseFloat(getComputedStyle(element).paddingRight));
+    expect(Math.abs(scoreBox!.x + scoreBox!.width
+      - (topbarBox!.x + topbarBox!.width - rightInset))).toBeLessThanOrEqual(1);
     await expectNoOverflow(page);
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -250,46 +249,31 @@ test('Six Nimmt mobile locks one selected card atomically', async ({ page }, tes
   expect(pageErrors).toEqual([]);
 });
 
-test('Six Nimmt reveal dialog holds every played card until the next snapshot', async ({ page }, testInfo) => {
+test('Six Nimmt reveal queue holds every played card until the next snapshot', async ({ page }, testInfo) => {
   const pageErrors: Error[] = [];
   page.on('pageerror', error => pageErrors.push(error));
   await page.setViewportSize({ width: 390, height: 844 });
   const { publish } = await mockSession(page, revealingSnapshot());
   await page.goto(`/game/sixnimmt/match?roomID=${roomID}`);
-
-  const dialog = page.getByRole('dialog', { name: '所有人的牌，公开了。' });
-  const grid = dialog.getByTestId('sixnimmt-reveal');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(human.displayName, { exact: true })).toBeVisible();
-  await expect(dialog.getByText(ai.displayName, { exact: true })).toBeVisible();
-  await expect(dialog.locator('.sn-number-card[aria-label^="55，"]')).toHaveCount(1);
-  await expect(dialog.locator('.sn-number-card[aria-label^="88，"]')).toHaveCount(1);
-  await expect(dialog.getByRole('timer')).toHaveText(/^\d+s$/);
-  await expect(dialog.getByRole('button', { name: '关闭面板' })).toHaveCount(0);
-
-  for (const viewport of [
-    { width: 390, height: 844, columns: 2 },
-    { width: 320, height: 700, columns: 1 },
-  ]) {
+  const queue = page.getByRole('region', { name: '公开入列顺序' });
+  await expect(queue).toBeVisible();
+  for (const value of ['55', '88', human.displayName, ai.displayName]) {
+    await expect(queue.getByText(value, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 700 }]) {
     await page.setViewportSize(viewport);
-    const box = await dialog.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.x).toBeGreaterThanOrEqual(0);
-    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
-    expect(box!.y + box!.height).toBeLessThanOrEqual(viewport.height);
-    expect(await grid.evaluate(element => getComputedStyle(element)
-      .gridTemplateColumns.split(/\s+/).length)).toBe(viewport.columns);
+    await expect(queue).toBeInViewport();
+    await expect(page.locator('.sn-mobile-dock')).toBeInViewport();
     await expectNoOverflow(page);
     await capture(page, testInfo, `reveal-${viewport.width}x${viewport.height}`);
   }
-
   const nextTurn = gameSnapshot('selecting');
   nextTurn.seq = 14;
   nextTurn.view.sixnimmt.roomData.turnNo = 2;
   publish(nextTurn);
-
-  await expect(dialog).toHaveCount(0);
   await expect(page.getByTestId('sixnimmt-play')).toBeVisible();
+  await expect(page.locator('.sn-mobile-dock')).toContainText('选择1张手牌');
   expect(pageErrors).toEqual([]);
 });
 
@@ -299,7 +283,7 @@ test('Six Nimmt mobile results omit the game topbar', async ({ page }) => {
   await page.goto(`/game/sixnimmt/match?roomID=${roomID}`);
 
   await expect(page.locator('.sn-results')).toBeVisible();
-  await expectMobileFinalResultLayout(page);
+  await expectContainedFinalResult(page, 4);
   await expect(page.locator('[data-game-result-topbar]')).toBeHidden();
   await expect(page.locator('[data-game-mobile-topbar]')).toHaveCount(0);
   await expect(page.locator('[data-game-final-result-action="view"]')).toBeVisible();
@@ -313,12 +297,13 @@ test('Six Nimmt round results can return from the final table', async ({ page })
   await page.goto(`/game/sixnimmt/match?roomID=${roomID}`);
 
   await expect(page.locator('.sn-results')).toBeVisible();
-  await expect(page.locator('[data-game-final-result]')).toHaveCount(0);
-  await page.getByRole('button', { name: '查看终局牌桌' }).click();
+  await expect(page.getByTestId('sixnimmt-round-summary')).toBeVisible();
+  await expectContainedFinalResult(page, 3);
+  await page.getByRole('button', { name: '查看本局牌桌' }).click();
   await expect(page.getByTestId('sixnimmt-play')).toBeVisible();
 
   const returnToResults = page.getByRole('button', {
-    name: /正在查看终局牌桌 · 返回结算/,
+    name: '返回小结',
   });
   await expect(returnToResults).toBeVisible();
   await returnToResults.click();

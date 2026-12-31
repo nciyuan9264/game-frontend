@@ -1,0 +1,14 @@
+.notice.notice {
+  position:absolute; z-index:40; top:var(--game-session-recovery-top,80px); right:14px;
+  display:flex; box-sizing:border-box; align-items:center; gap:12px;
+  width:min(480px,calc(100% - 28px)); height:auto; min-width:0; min-height:0;
+  flex:none; margin:0; padding:10px 12px; border:1px solid var(--game-feedback-border,var(--game-line,var(--game-ui-line)));
+  border-radius:8px; background:var(--game-feedback-bg,var(--game-panel,var(--game-ui-panel)));
+  color:var(--game-text,var(--game-ui-text)); box-shadow:0 8px 24px rgb(0 0 0 / 20%);
+}
+.copy {display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; overflow-wrap:anywhere;}
+.copy strong {font-size:14px; font-weight:500; line-height:1.5;}
+.copy span {font-size:12px; line-height:1.5; color:var(--game-muted,var(--game-ui-muted));}
+.notice .retry {flex:none; min-height:44px; font-size:14px;}
+.notice.inDialog {top:14px; right:14px; z-index:100;}
+@media(max-width:767px) {.notice.notice {top:var(--game-session-recovery-top,65px);} }

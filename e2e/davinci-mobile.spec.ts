@@ -284,8 +284,8 @@ test('DaVinci preparation room fits a mobile viewport', async ({ page }) => {
   const { commands } = await mockSession(page, matchSnapshot());
   await page.goto(`/game/davinci/match?roomID=${roomID}`);
 
-  await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-  await expect(page.locator('[data-game-brand]')).toBeVisible();
+  await expect(page.locator('[data-game-room-heading]')).toBeVisible();
+  await expect(page.locator('[data-game-shell-header]')).toHaveCount(0);
   await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
   await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
   const heading = page.getByRole('heading', { name: new RegExp(roomID) });
@@ -333,12 +333,12 @@ test('DaVinci final board can reopen the results panel on mobile', async ({ page
   const topbarActions = page.locator('[data-game-mobile-topbar-actions] > button');
   await expect(topbarActions).toHaveCount(2);
   await expect.poll(() => topbarActions.evaluateAll(buttons =>
-    buttons.map(button => button.getBoundingClientRect().height))).toEqual([34, 34]);
+    buttons.map(button => button.getBoundingClientRect().height))).toEqual([44, 44]);
   await expectNoHorizontalOverflow(page);
   await page.setViewportSize({ width: 356, height: 783 });
   await expect(page.getByRole('button', { name: '打开终局结算' })).toBeVisible();
   await expect.poll(() => topbarActions.evaluateAll(buttons =>
-    buttons.map(button => button.getBoundingClientRect().height))).toEqual([34, 34]);
+    buttons.map(button => button.getBoundingClientRect().height))).toEqual([44, 44]);
   await expectNoHorizontalOverflow(page);
 
   await page.getByRole('button', { name: '打开终局结算' }).click();
@@ -402,7 +402,14 @@ test('DaVinci desktop play stage is bounded on an ultra-wide viewport', async ({
   expect(canvasBox).not.toBeNull();
   expect(stageBox!.width).toBeLessThanOrEqual(1700.5);
   expect(stageBox!.height).toBeLessThanOrEqual(1000.5);
-  expect(stageBox!.y).toBeLessThanOrEqual(1);
+  const frame = await page.locator('[data-game-shell-content]').boundingBox();
+  expect(frame).not.toBeNull();
+  expect(frame!.width).toBeLessThanOrEqual(1700.5);
+  expect(frame!.height).toBeLessThanOrEqual(1000.5);
+  expect(Math.abs(frame!.x+frame!.width/2-2557/2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(frame!.y+frame!.height/2-1293/2)).toBeLessThanOrEqual(1);
+  expect(stageBox!.y).toBeGreaterThanOrEqual(frame!.y-1);
+  expect(stageBox!.y+stageBox!.height).toBeLessThanOrEqual(frame!.y+frame!.height+1);
   expect(canvasBox!.width).toBeGreaterThan(0);
   expect(canvasBox!.height).toBeGreaterThan(0);
   await expectNoHorizontalOverflow(page);

@@ -4,7 +4,7 @@ import {
   type Page,
   type TestInfo,
 } from '@playwright/test';
-import { expectMobileFinalResultLayout } from './helpers';
+import { expectContainedFinalResult } from './helpers/final-result-frame';
 
 const roomID = 'quoridor_layout';
 const matchID = `${roomID}-r1`;
@@ -341,21 +341,14 @@ test('Quoridor public pages stay stable across target viewports', async ({
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/game/quoridor');
-    const mobile = viewport.width <= 760;
-    await expect(mobile
-      ? page.locator('[data-game-mobile-lobby-hero]')
-      : page.getByTestId('quoridor-lobby-hero')).toBeVisible();
-    await expect((mobile
-      ? page.locator('[data-game-mobile-lobby-facts]')
-      : page.getByTestId('quoridor-lobby-facts'))
+    await expect(page.locator('[data-game-mobile-lobby-hero]')).toBeVisible();
+    await expect(page.locator('[data-game-mobile-lobby-facts]')
       .locator(':scope > span')).toHaveCount(3);
     await expectNoOverflow(page);
     await capture(page, testInfo, `lobby-${viewport.width}x${viewport.height}`);
 
     await page.goto('/game/quoridor/guide');
-    await expect(mobile
-      ? page.locator('[data-game-mobile-guide-visual]')
-      : page.getByTestId('quoridor-guide-visual')).toBeVisible();
+    await expect(page.locator('[data-game-mobile-guide-visual]')).toBeVisible();
     await expectNoOverflow(page);
   }
 });
@@ -492,12 +485,13 @@ test('Quoridor mobile results and final board keep a compact usable shell', asyn
   await page.goto(`/game/quoridor/match?roomID=${roomID}`);
 
   await expect(page.getByTestId('result-page')).toBeVisible();
-  await expectMobileFinalResultLayout(page);
+  await expect(page.locator('[data-game-final-result]')).toHaveAttribute('data-game-final-result-variant', 'quiet');
+  await expectContainedFinalResult(page, 3);
   await expect(page.locator('[data-game-final-result-actions]'))
     .not.toHaveClass(/page-actions/);
   await expect(page.getByText('这一局最后的模样')).toHaveCount(0);
   await expect(page.getByText(/权威结算/)).toHaveCount(0);
-  await expect(page.locator('.result-player-list article')).toHaveCount(2);
+  await expect(page.getByRole('list', { name: '双方对局结果' }).getByRole('listitem')).toHaveCount(2);
   await capture(page, testInfo, 'mobile-results');
 
   await page.getByRole('button', { name: '回看棋盘' }).click();
@@ -566,7 +560,7 @@ test('Quoridor desktop keeps board, actions, and journal visible', async ({
     && command.includes('"row":3')
     && command.includes('"column":3')
     && command.includes('"orientation":"h"'))).toBe(true);
-  const desktopTopbar = page.locator('[data-game-desktop-topbar]');
+  const desktopTopbar = page.locator('[data-game-match-topbar]');
   await expect(desktopTopbar.getByRole('button', { name: '认输' })).toBeVisible();
   await expect(desktopTopbar.getByRole('button', { name: '打开对局菜单' })).toHaveCount(0);
 });

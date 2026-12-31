@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectMobileFinalResultLayout } from './helpers';
 import { captureOthello } from './othello-screenshots';
 
@@ -197,27 +197,6 @@ async function expectNoOverflow(page: Page) {
     document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 }
 
-async function expectVerticalScroll(anchor: Locator) {
-  const state = await anchor.evaluate(element => {
-    let current: HTMLElement | null = element as HTMLElement;
-    while (current) {
-      const overflowY = getComputedStyle(current).overflowY;
-      if (overflowY === 'auto' || overflowY === 'scroll') {
-        current.scrollTop = current.scrollHeight;
-        return {
-          clientHeight: current.clientHeight,
-          scrollHeight: current.scrollHeight,
-          scrollTop: current.scrollTop,
-        };
-      }
-      current = current.parentElement;
-    }
-    return null;
-  });
-  expect(state?.scrollHeight).toBeGreaterThan(state?.clientHeight ?? 0);
-  expect(state?.scrollTop).toBeGreaterThan(0);
-}
-
 test('Othello mobile board and action dock fit 390x844', async ({ page }) => {
   const pageErrors: Error[] = [];
   page.on('pageerror', error => pageErrors.push(error));
@@ -275,7 +254,9 @@ test('Othello mobile board and action dock fit 390x844', async ({ page }) => {
   expect(box?.height).toBeGreaterThan(300);
   await expectNoOverflow(page);
   await page.setViewportSize({ width: 390, height: 667 });
-  await expectVerticalScroll(board);
+  await expect(board).toBeInViewport();
+  await expect(page.locator('[data-game-match-actions]')).toBeInViewport();
+  expect(await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight)).toBeLessThanOrEqual(1);
   expect(pageErrors).toEqual([]);
 });
 
@@ -283,7 +264,7 @@ test('Othello desktop keeps board and sidebar visible at 1440x900', async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await mockSession(page);
   await page.goto(`/game/othello/match?roomID=${roomID}`);
-  const desktopTopbar = page.locator('[data-game-desktop-topbar]');
+  const desktopTopbar = page.locator('[data-game-match-topbar]');
   await expect(desktopTopbar.getByRole('button', { name: '认输' })).toBeVisible();
   await expect(desktopTopbar.getByRole('button', { name: '打开对局菜单' })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '黑白之间，一步转机。' })).toBeVisible();

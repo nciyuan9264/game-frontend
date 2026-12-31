@@ -428,7 +428,7 @@ test('Fugitive mobile lobby uses product chrome and shared entry flows', async (
   await expect(roomLookup).toBeVisible();
   await expect(roomLookup).toHaveAttribute('placeholder', '输入完整房间号');
   await expect(page.getByText('输入完整房间号，找到朋友的追逐。')).toHaveCount(0);
-  await expect(roomLookup).toHaveCSS('font-size', '12px');
+  await expect(roomLookup).toHaveCSS('font-size', '16px');
   await expect(roomLookup).toHaveCSS('padding-left', '10px');
   await expect(roomLookup).toHaveCSS('padding-right', '10px');
   await expect(roomLookup.locator('xpath=..')).toHaveCSS('margin-top', '12px');
@@ -458,11 +458,11 @@ test('Fugitive desktop clips the rail profile image inside its avatar', async ({
   await mockLobby(page, avatarDataURL);
   await page.goto('/game/fugitive');
 
-  const railAvatar = page.locator('.rail-avatar');
+  const railAvatar = page.locator('.side-nav').getByRole('link',{name:'个人资料',exact:true});
   const monogram = railAvatar.locator('.profile-monogram');
   const image = monogram.locator('img');
   await expect(image).toBeVisible();
-  await expect(railAvatar).toHaveCSS('overflow', 'hidden');
+  await expect(monogram).toHaveCSS('overflow', 'hidden');
 
   const [railBox, monogramBox, imageBox] = await Promise.all([
     railAvatar.boundingBox(),
@@ -472,14 +472,13 @@ test('Fugitive desktop clips the rail profile image inside its avatar', async ({
   expect(railBox).not.toBeNull();
   expect(monogramBox).not.toBeNull();
   expect(imageBox).not.toBeNull();
-  expect(railBox!.width).toBe(32);
-  expect(railBox!.height).toBe(32);
-  for (const box of [monogramBox!, imageBox!]) {
-    expect(box.x).toBeGreaterThanOrEqual(railBox!.x);
-    expect(box.y).toBeGreaterThanOrEqual(railBox!.y);
-    expect(box.x + box.width).toBeLessThanOrEqual(railBox!.x + railBox!.width);
-    expect(box.y + box.height).toBeLessThanOrEqual(railBox!.y + railBox!.height);
-  }
+  expect(monogramBox!.width).toBe(40);
+  expect(monogramBox!.height).toBe(40);
+  expect(imageBox!.x).toBeGreaterThanOrEqual(monogramBox!.x);
+  expect(imageBox!.y).toBeGreaterThanOrEqual(monogramBox!.y);
+  expect(imageBox!.x+imageBox!.width).toBeLessThanOrEqual(monogramBox!.x+monogramBox!.width);
+  expect(imageBox!.y+imageBox!.height).toBeLessThanOrEqual(monogramBox!.y+monogramBox!.height);
+  await expect(railAvatar).toBeInViewport();
   await expectNoDocumentOverflow(page);
 });
 
@@ -492,8 +491,9 @@ for (const viewport of [
     await mockSession(page, roomSnapshot(), 'match');
     await page.goto(`/game/fugitive/match?roomID=${roomID}`);
 
-    await expect(page.locator('[data-game-shell-header]')).toBeVisible();
-    await expect(page.locator('[data-game-brand]')).toBeVisible();
+    await expect(page.locator('[data-game-room-heading]')).toBeVisible();
+  await expect(page.locator('[data-game-shell-header]')).toHaveCount(0);
+
     await expect(page.locator('[data-game-shell-platform-home]')).toBeHidden();
     await expect(page.locator('[data-game-shell-profile]')).toBeHidden();
     const seats = page.locator('[data-game-mobile-room-seat]');
@@ -603,12 +603,15 @@ test('Fugitive mobile result and final board controls stay aligned', async ({ pa
   const routeDetail = page.getByRole('dialog', { name: '09 号藏身点' });
   await expect(routeDetail.getByText('该地点在终局结算后公开。')).toBeVisible();
   await expect(routeDetail.getByText(/04（\+2）/)).toBeVisible();
-  await routeDetail.getByRole('button', { name: '关闭弹窗' }).click();
+  await routeDetail.getByRole('button', { name: '关闭面板' }).click();
   const settlement = page.getByTestId('fugitive-mobile-dock')
     .getByRole('button', { name: /查看结算/ });
   const settlementBox = await settlement.boundingBox();
   expect(settlementBox).not.toBeNull();
-  expect(844 - settlementBox!.y - settlementBox!.height).toBeGreaterThanOrEqual(12);
+  const dock=await page.getByTestId('fugitive-mobile-dock').evaluate(node=>({bottom:parseFloat(getComputedStyle(node).paddingBottom),gap:parseFloat(getComputedStyle(node).getPropertyValue('--game-match-control-gap'))}));
+  expect(dock.bottom).toBeGreaterThanOrEqual(dock.gap);
+  expect(Math.abs(844-settlementBox!.y-settlementBox!.height-dock.bottom)).toBeLessThanOrEqual(1);
+  expect(settlementBox!.height).toBeGreaterThanOrEqual(44);
 
   await page.getByRole('button', { name: '追逐记录' }).click();
   const historyDialog = page.getByRole('dialog', { name: '每一步，都留下痕迹。' });
@@ -638,18 +641,23 @@ test('Fugitive desktop game chrome is bounded on an ultra-wide viewport', async 
   await mockSession(page);
   await page.goto(`/game/fugitive/match?roomID=${roomID}`);
 
-  const frames = page.locator('.game-header, .game-main');
+  const outer=await page.locator('[data-game-shell-content]').boundingBox();
+  expect(outer).not.toBeNull();
+  expect(outer!.width).toBeLessThanOrEqual(1700.5);
+  expect(outer!.width).toBeGreaterThanOrEqual(1699);
+  const frames = page.locator('[data-game-match-topbar], .game-main');
   await expect(frames).toHaveCount(2);
   const geometry = await frames.evaluateAll(elements => elements.map(element => {
     const box = element.getBoundingClientRect();
     return {
       width: box.width,
       center: box.left + box.width / 2,
+      allocated: element.parentElement!.clientWidth-parseFloat(getComputedStyle(element.parentElement!).paddingLeft)-parseFloat(getComputedStyle(element.parentElement!).paddingRight),
     };
   }));
   for (const frame of geometry) {
     expect(frame.width).toBeLessThanOrEqual(1700.5);
-    expect(frame.width).toBeGreaterThanOrEqual(1699);
+    expect(Math.abs(frame.width-frame.allocated)).toBeLessThanOrEqual(1);
     expect(Math.abs(frame.center - 2557 / 2)).toBeLessThanOrEqual(1);
   }
   await expectNoDocumentOverflow(page);
