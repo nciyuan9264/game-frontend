@@ -18,7 +18,7 @@ test.afterAll(() => { child?.kill(); if (directory) rmSync(directory, { recursiv
 async function geometry(page: Page) {
   return page.evaluate(() => {
     const box = (selector: string) => { const rect = document.querySelector(selector)!.getBoundingClientRect(); return { top: rect.top, width: rect.width, height: rect.height, bottom: rect.bottom }; };
-    return { board: box('[data-game-board-area]'), action: box('[data-game-board-actions]'), primary: box('[data-game-primary-action]'), document: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } };
+    return { board: box('[data-game-board-area]'), action: box('[data-game-board-actions]'), primary: box('[data-game-primary-action]'), tiles: [...document.querySelectorAll('.hn-track-tile')].map(node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; }), document: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } };
   });
 }
 async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>) {
@@ -27,6 +27,8 @@ async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>
   expect(current.document.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(current.document.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(current.primary.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
+  const board = await page.locator('[data-game-board-area]').boundingBox();
+  for (const tile of current.tiles) { expect(tile.left).toBeGreaterThanOrEqual(board!.x - 1); expect(tile.right).toBeLessThanOrEqual(board!.x + board!.width + 1); expect(tile.top).toBeGreaterThanOrEqual(board!.y - 1); expect(tile.bottom).toBeLessThanOrEqual(board!.y + board!.height + 1); expect(tile.width).toBeGreaterThanOrEqual(24); expect(tile.height).toBeGreaterThanOrEqual(24); }
 }
 async function live(page: Page) {
   const now = new Date().toISOString();
@@ -176,6 +178,20 @@ test('reduced motion keeps real decisions reachable and omits ornamental playbac
   }
   expect(commands).toBe(3);
 });
+
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  test(`starting athletes use their own lane without covering square 1 at ${width}×${height}`, async ({ page }) => {
+    test.skip(production, 'readonly race fixtures only exist in development');
+    await page.setViewportSize({ width, height });
+    await page.goto('/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=race-main&controls=0&roomID=PREVIEW-HUNAO');
+    await expect(page.locator('.hn-start-zone')).toBeVisible();
+    const start = await page.locator('.hn-start-zone').boundingBox(), first = await page.locator('.hn-track-tile[data-position="1"]').boundingBox();
+    const runner = await page.locator('.hn-runner[data-position="0"] .hn-runner-figure').first().boundingBox();
+    expect(runner!.y + runner!.height).toBeLessThan(first!.y);
+    expect(Math.abs(runner!.y + runner!.height / 2 - (start!.y + start!.height / 2))).toBeLessThanOrEqual(1);
+    await stable(page, await geometry(page));
+  });
+}
 for (const [width, height] of [[320, 568], [390, 844], [700, 844], [767, 844], [768, 844], [1440, 900], [2560, 1440]]) {
   test(`public geometry agrees with Acquire at ${width}×${height}`, async ({ page }) => {
     test.skip(production, 'readonly fixtures only exist in development');
