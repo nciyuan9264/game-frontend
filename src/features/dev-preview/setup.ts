@@ -36,6 +36,7 @@ const profile = {
 };
 
 const maxPlayers: Record<PreviewGame, number> = {
+ cascadia: 4,
   sevenwonders: 2,
   acquire: 6,
   yahtzee: 4,
@@ -88,6 +89,7 @@ function roomMetrics(game: PreviewGame) {
   if (game === 'tickettoride') return { tickettoride: { progressCurrent: 0, progressTotal: 0 } };
   if (game === 'catan') return { catan: { progressCurrent: 0, progressTotal: 0 } };
   const metrics = {
+ cascadia: {progressCurrent:0,progressTotal:80},
     hunao:{progressCurrent:0,progressTotal:4},
     goldminer:{progressCurrent:0,progressTotal:8},
     yahtzee: { progressCurrent: 8, progressTotal: 52 },
@@ -189,6 +191,7 @@ function rooms(game: PreviewGame, scene: PreviewScene) {
 }
 
 const rankGames = new Set<PreviewGame>([
+ 'cascadia',
  'hunao',
  'goldminer',
   'sevenwonders',

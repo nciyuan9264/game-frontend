@@ -159,6 +159,11 @@ function gamePayload(
   payload: unknown,
 ): ClientCommandPayload {
   const objectPayload = record(payload) ?? {};
+  if (gameType === 'cascadia') {
+    if (commandType === 'game_commit_turn') return { cascadia: { commitTurn: objectPayload as unknown as import('@/api/generated/game-platform').CascadiaCommitPayload } };
+    if (commandType === 'game_refresh_wildlife') return { cascadia: { refreshWildlife: objectPayload as unknown as import('@/api/generated/game-platform').CascadiaRefreshPayload } };
+    if (commandType === 'game_configure') return { cascadia: { configure: objectPayload as unknown as import('@/api/generated/game-platform').CascadiaSetup } };
+  }
   if (gameType === "hunao") {
  const action = objectPayload as unknown as HunaoActionPayload;
  switch(commandType){

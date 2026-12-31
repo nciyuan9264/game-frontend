@@ -1,5 +1,6 @@
 import React from 'react';
 const forms: Record<string, React.ReactNode> = {
+    cascadia: <><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m12 6-4 6h2l-4 5h12l-4-5h2l-4-6ZM12 17v3"/></>,
  hunao:<><path d="M5 22V3m0 1c5-4 9 4 14 0v10c-5 4-9-4-14 0"/><path d="M3 22h4"/></>,
     carcassonne: <><path d="M4 20V9h4V5h3v4h2V5h3v4h4v11H4Z"/><path d="M10 20v-5a2 2 0 0 1 4 0v5M4 12h4m8 0h4M5 5V3m14 2V3"/></>,
     catan: <><path d="m12 2 8.6 5v10L12 22l-8.6-5V7L12 2Z"/><path d="m7 13 5-4 5 4M9 12v6h6v-6M12 2v4M3.4 17l3.5-2M20.6 17l-3.5-2"/></>,

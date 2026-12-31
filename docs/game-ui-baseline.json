@@ -9,7 +9,8 @@
     "yahtzee",
     "carcassonne",
     "goldminer",
-    "hunao"
+    "hunao",
+    "cascadia"
   ],
   "legacyGames": [
     "davinci",
@@ -115,6 +116,7 @@
     "yahtzee": ".yz-play",
     "carcassonne": ".cc-play",
     "goldminer": ".gm-match",
-    "hunao": ".hn-play-content"
+    "hunao": ".hn-play-content",
+    "cascadia": ".cascadia-play"
   }
 }

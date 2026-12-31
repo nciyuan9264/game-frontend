@@ -1,6 +1,7 @@
 import type { GameUIID } from "./types";
 // Existing game copy and chapter metadata; runtime decisions remain in the feature.
 export const gamePresentation = {
+ cascadia:{room:{gameLabel:'山野旅程',ownerActionLabel:'开始旅程',summaryTitle:'同行者到齐，就走进山野。',ownerHint:'每人二十手，好友和 AI 使用相同规则。'},profile:{eyebrow:'YOUR FIELD JOURNAL',historyTitle:'旅程手记'},guide:{chapters:[],eyebrow:'THE CASCADIA GUIDE'}},
  hunao:{room:{gameLabel:"胡闹运动会",ownerActionLabel:"开始招募",summaryTitle:"怪队友到齐，就开场。",ownerHint:"标准3–6人，36名选手，四场赛程。"},profile:{eyebrow:"YOUR RACE RECORD",historyTitle:"赛事记录"},guide:{chapters:[],eyebrow:"THE WEIRD TEAM GUIDE"}},
  goldminer:{room:{gameLabel:"矿友营地",ownerActionLabel:"开始采矿",summaryTitle:"矿友到齐，就开工。",ownerHint:"合作1–8人，对抗2–8人；最多八关，现金累计。"},profile:{eyebrow:"MINER PROFILE",historyTitle:"采矿记录"},guide:{chapters:[],eyebrow:"MINING GUIDE"}},
   "forsale": {

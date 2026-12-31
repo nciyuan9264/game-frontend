@@ -1,0 +1,30 @@
+{
+  "artifactId": "6b35e200cd812f023da86959",
+  "source": "src/assets/illustrations.ts",
+  "files": [
+    {
+      "file": "landscape.webp",
+      "sha256": "60bad4a2e20fa18c7aac47e9346a2ed01803af5dd839ecb82becff4fe7ccfe70"
+    },
+    {
+      "file": "bear.webp",
+      "sha256": "0e8ad37a3bd70a3e37f341e54396ca45d3d79006a1e51bb3bf81532356a0bbce"
+    },
+    {
+      "file": "elk.webp",
+      "sha256": "a97f2bb1c14c97fbf8551e7701743a5c825c5ec30959d553716d33314d348af7"
+    },
+    {
+      "file": "salmon.webp",
+      "sha256": "ea2fd99b8ec92ca530716b500709550d43f00b0ebb443d05ba8f12cec1e726a5"
+    },
+    {
+      "file": "hawk.webp",
+      "sha256": "7743f5f0eb76848336e87b75f9aa7986d10c0980b07007a27fcef719a7416472"
+    },
+    {
+      "file": "fox.webp",
+      "sha256": "bb369007cd6dfe2a18a4d3b7c5829e935793b2a838d6fcdf4c9bfdfb063cc095"
+    }
+  ]
+}
