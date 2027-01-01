@@ -753,3 +753,38 @@ test('event dock expands for distinct decisions without compressing any map cell
   expect(new Set(heights).size).toBeGreaterThan(1);
   expect(grids.every(grid => grid.every((cell, index) => Math.abs(cell.width - grids[0][index].width) <= 1 && Math.abs(cell.height - grids[0][index].height) <= 1))).toBe(true);
 });
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`prototype road and every stacked player label stay visible at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    const initial = JSON.parse(readFileSync(path.resolve('src/features/hunao/testdata/initial-race-six.json'), 'utf8'));
+    await live(page, { snapshot: initial, players: 6 }); await expect(page.locator('[data-hunao-track]')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
+    const badges = page.locator('.hn-player-labels .hn-runner-badge');
+    await expect(badges).toHaveCount(6); expect(await badges.allTextContents()).toEqual(['1', '2', '3', '4', '5', '6']);
+    await expect(page.locator('.hn-runner .hn-runner-badge')).toHaveCount(0);
+    const layers = await page.locator('.hn-player-labels').evaluate(node => ({ root: node.parentElement!.classList.contains('hn-track-grid'), label: Number(getComputedStyle(node).zIndex), figures: Number(getComputedStyle(node.parentElement!.querySelector('.hn-runner-layer')!).zIndex), numbers: Number(getComputedStyle(node.parentElement!.querySelector('.hn-tile-number')!).zIndex) }));
+    expect(layers.root).toBe(true); expect(layers.label).toBeGreaterThan(layers.figures); expect(layers.label).toBeGreaterThan(layers.numbers);
+    for (const badge of await badges.all()) await expect(badge).toBeVisible();
+    const overlap = () => badges.evaluateAll(nodes => { const boxes = nodes.map(n => n.getBoundingClientRect()); return Math.max(0, ...boxes.flatMap((a, i) => boxes.slice(i + 1).map(b => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))))); });
+    await expect.poll(overlap).toBeLessThanOrEqual(1);
+    const board = await page.locator('[data-game-board-area]').boundingBox();
+    for (const badge of await badges.all()) { const b = await badge.boundingBox(); expect(b!.x).toBeGreaterThanOrEqual(board!.x - 1); expect(b!.y).toBeGreaterThanOrEqual(board!.y - 1); expect(b!.x + b!.width).toBeLessThanOrEqual(board!.x + board!.width + 1); expect(b!.y + b!.height).toBeLessThanOrEqual(board!.y + board!.height + 1); }
+    const ratio = await page.locator('.hn-track-road').evaluate(node => {
+      const tile = node.parentElement!.querySelector('.hn-track-tile')!.getBoundingClientRect(), gap = parseFloat(getComputedStyle(node.parentElement!).gap), paths = node.querySelectorAll('path'), step = Math.min(tile.width, tile.height) + gap;
+      return { outer: Number(paths[0].getAttribute('stroke-width')) / step, inner: Number(paths[1].getAttribute('stroke-width')) / step };
+    });
+    expect(ratio.outer).toBeCloseTo(width < 768 ? 59 / 57 : 65 / 60, 2); expect(ratio.inner).toBeCloseTo(width < 768 ? 53 / 57 : 59 / 60, 2);
+    await stable(page, await geometry(page)); await page.screenshot({ path: testInfo.outputPath('six-player-labels.png') });
+    const recovery = JSON.parse(readFileSync(path.resolve('src/features/hunao/testdata/recover-six.json'), 'utf8'));
+    await page.unrouteAll({ behavior: 'wait' }); await live(page, { snapshot: recovery, players: 6 }); await expect(page.locator('.hn-player-labels')).toBeVisible();
+    const racers = recovery.view.hunao.roomData.race.racers;
+    for (const position of [...new Set<number>(racers.map((r: { pos: number }) => r.pos))]) {
+      const members = racers.filter((r: { pos: number; eliminated: boolean }) => r.pos === position && !r.eliminated);
+      if (members.length < 2) continue;
+      const group = page.locator(`.hn-player-label[data-position="${position}"] .hn-runner-badge`);
+      expect(await group.allTextContents()).toEqual(members.map((r: { player: number }) => String(r.player + 1)));
+      for (const badge of await group.all()) await expect(badge).toBeVisible();
+    }
+    await stable(page, await geometry(page)); await page.screenshot({ path: testInfo.outputPath('pair-labels.png') });
+  });
+}
