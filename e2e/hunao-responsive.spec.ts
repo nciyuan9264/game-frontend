@@ -31,6 +31,10 @@ async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>
   expect(current.document.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(current.primary.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
   const board = await page.locator('[data-game-board-area]').boundingBox();
+  if (current.scene === 'race') for (const [index, tile] of current.tiles.entries()) {
+    expect(Math.abs(tile.width - baseline.tiles[index].width), `tile ${index + 1} width`).toBeLessThanOrEqual(1);
+    expect(Math.abs(tile.height - baseline.tiles[index].height), `tile ${index + 1} height`).toBeLessThanOrEqual(1);
+  }
   for (const tile of current.tiles) { expect(tile.left).toBeGreaterThanOrEqual(board!.x - 1); expect(tile.right).toBeLessThanOrEqual(board!.x + board!.width + 1); expect(tile.top).toBeGreaterThanOrEqual(board!.y - 1); expect(tile.bottom).toBeLessThanOrEqual(board!.y + board!.height + 1); expect(tile.width).toBeGreaterThanOrEqual(24); expect(tile.height).toBeGreaterThanOrEqual(24); }
 }
 async function live(page: Page, options: { players?: number; mode?: string; scene?: string; delay?: number; snapshot?: unknown } = {}) {
@@ -658,8 +662,8 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     const recovery = JSON.parse(readFileSync(path.resolve('src/features/hunao/testdata/recover-six.json'), 'utf8'));
     await page.unrouteAll({ behavior: 'wait' });
     await live(page, { players: 6, snapshot: recovery });
-    await expect(page.getByRole('region', { name: '我的本场选手' })).toBeVisible();
-    await expect(page.locator('.hn-athlete-state')).toHaveText('已绊倒');
+    if (width < 768 && height <= 640) await expect(page.getByRole('region', { name: '我的本场选手' })).toBeHidden();
+    else { await expect(page.getByRole('region', { name: '我的本场选手' })).toBeVisible(); await expect(page.locator('.hn-athlete-state')).toHaveText('已绊倒'); }
     await expect(page.locator('.hn-race-decision h2')).toHaveText('从绊倒中恢复');
     await expect(page.locator('.hn-decision-mark .lucide-dices')).toBeVisible();
     await expect(page.getByRole('button', { name: '恢复 / 跳过主移动', exact: true })).toBeEnabled();
@@ -686,15 +690,66 @@ test('empty event history leaves no placeholder text', async ({ page }) => {
   await expect(dialog).not.toContainText('本场尚未发生事件');
 });
 
-test('event dock expands for distinct decisions while all cells and confirmation remain reachable', async ({ page }) => {
-  test.skip(production, 'Recorded decision stages are development fixtures');
+test('particle canvas is prepared before interaction and remains idle without effects', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const heights = [];
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.clearRect;
+    (window as unknown as { hunaoIdleDraws: number }).hunaoIdleDraws = 0;
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) { if (this.canvas instanceof HTMLCanvasElement && this.canvas.classList.contains('hn-particles')) (window as unknown as { hunaoIdleDraws: number }).hunaoIdleDraws++; return draw.apply(this, args); };
+  });
+  await live(page, { players: 6, mode: 'draft' });
+  await expect(page.locator('.hn-particles')).toHaveAttribute('data-active', 'false');
+  expect(await page.locator('.hn-particles').evaluate((node: HTMLCanvasElement) => node.width > 0 && node.height > 0)).toBe(true);
+  await page.waitForTimeout(500);
+  const before = await page.evaluate(() => (window as unknown as { hunaoIdleDraws: number }).hunaoIdleDraws);
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => (window as unknown as { hunaoIdleDraws: number }).hunaoIdleDraws)).toBe(before);
+});
+
+for (const [width, height] of [[320, 844], [390, 844], [1440, 900]]) {
+  test(`borrowed athlete eyebrow stays on one line with consistent type at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    const states = JSON.parse(readFileSync(path.resolve('src/features/dev-preview/game-ui-states.json'), 'utf8'));
+    const recorded = states.hunao.find((entry: { key: string }) => entry.key === 'race-copy').view;
+    // Inspect the existing Twin's borrowed ability from the recorded state; rules and scores are unchanged.
+    const view = recorded.view.hunao, twin = view.roomData.race.racers.find((r: { borrowed?: string }) => r.borrowed);
+    view.playerId = view.roomData.playerOrder[twin.player];
+    await live(page, { snapshot: recorded });
+    const eyebrow = page.locator('.hn-own-eyebrow');
+    await expect(eyebrow.locator('.hn-ability-source')).toContainText('借用炼金术士');
+    const type = await eyebrow.evaluate(node => {
+      const source = node.querySelector('span')!, text = getComputedStyle(node), child = getComputedStyle(source);
+      const centers = [...source.getClientRects()].filter(rect => rect.width > 0).map(rect => rect.top + rect.height / 2);
+      return { whiteSpace: text.whiteSpace, equalType: text.fontSize === child.fontSize && text.fontFamily === child.fontFamily && text.lineHeight === child.lineHeight, singleLine: centers.length > 0 && Math.max(...centers) - Math.min(...centers) <= 4, height: node.getBoundingClientRect().height };
+    });
+    expect(type).toMatchObject({ whiteSpace: 'nowrap', equalType: true, singleLine: true });
+    expect(type.height).toBeLessThanOrEqual(13);
+    await page.screenshot({ path: testInfo.outputPath('borrowed-eyebrow.png') });
+  });
+}
+
+test('event dock expands for distinct decisions without compressing any map cells', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const heights = [], grids = [];
+  const recorded = JSON.parse(readFileSync(path.resolve('src/features/dev-preview/game-ui-states.json'), 'utf8')).hunao;
   for (const state of ['race-main', 'race-modify', 'race-copy']) {
-    await page.goto(`/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=${state}&controls=0&roomID=PREVIEW-HUNAO`);
+    await page.unrouteAll({ behavior: 'wait' });
+    await live(page, { snapshot: recorded.find((entry: { key: string }) => entry.key === state).view });
     await expect(page.locator('.hn-own-athlete')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
     await expect.poll(() => page.locator('[data-game-board-actions]').evaluate(n => n.getBoundingClientRect().height)).toBeGreaterThan(150);
     const measured = await geometry(page); await stable(page, measured); heights.push(Math.round(measured.action.height));
+    grids.push(measured.tiles.map(tile => ({ width: tile.width, height: tile.height })));
+    const style = await page.locator('.hn-tile-number').first().evaluate(n => ({ font: getComputedStyle(n).fontSize, background: getComputedStyle(n).backgroundColor }));
+    expect(style).toEqual({ font: '11px', background: 'rgba(0, 0, 0, 0)' });
+    const tag = await page.locator('.hn-track-title > span').first().evaluate(n => ({ font: getComputedStyle(n).fontSize, top: getComputedStyle(n).paddingTop }));
+    expect(tag).toEqual({ font: '10px', top: '2px' });
+    if (state === 'race-copy') {
+      const options = page.locator('.hn-decision-options button'); await expect(options).toHaveCount(4);
+      await options.last().scrollIntoViewIfNeeded(); await expect(options.last()).toBeInViewport(); await stable(page, measured);
+      if (await options.first().isEnabled()) { await options.first().click(); await stable(page, measured); await options.last().click(); await stable(page, measured); }
+    }
+    await page.screenshot({ path: testInfo.outputPath(state + '.png') });
   }
   expect(new Set(heights).size).toBeGreaterThan(1);
+  expect(grids.every(grid => grid.every((cell, index) => Math.abs(cell.width - grids[0][index].width) <= 1 && Math.abs(cell.height - grids[0][index].height) <= 1))).toBe(true);
 });

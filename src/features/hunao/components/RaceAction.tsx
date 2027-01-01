@@ -21,7 +21,7 @@ export function RaceAction({ data, race, own, event, pending, mine, writable, ac
     {copy && <button className="hn-latest-event" onClick={onLog} aria-label="查看本场事件记录"><Sparkles size={17} /><span><strong>{copy.title}</strong>{copy.detail && <small>{copy.detail}</small>}</span><ChevronRight size={16} /></button>}
     {a && ability && <section className="hn-own-athlete hn-current-athlete" aria-label="我的本场选手">
       <span className="hn-own-athlete-art" style={{ background: athleteColor(a.id) }}><AthletePortrait id={a.id} size={44} /></span>
-      <div><small className="hn-own-eyebrow">YOUR ATHLETE{borrowed && <span className="hn-ability-source"> · 借用{ability.name}</span>}</small><h3>{a.name}<span className="hn-athlete-state" data-warning={own?.tripped || own?.eliminated || undefined}>{own?.eliminated ? '已淘汰' : own?.tripped ? '已绊倒' : own?.rank ? `第 ${own.rank} 名` : '比赛中'}</span></h3><p>{own?.eliminated ? '本场能力已停止，已获积分保留。' : ability.ability}</p></div>
+      <div><small className="hn-own-eyebrow" title={`YOUR ATHLETE${borrowed ? ` · 借用${ability.name}` : ''}`}>YOUR ATHLETE{borrowed && <span className="hn-ability-source"> · 借用{ability.name}</span>}</small><h3>{a.name}<span className="hn-athlete-state" data-warning={own?.tripped || own?.eliminated || undefined}>{own?.eliminated ? '已淘汰' : own?.tripped ? '已绊倒' : own?.rank ? `第 ${own.rank} 名` : '比赛中'}</span></h3><p>{own?.eliminated ? '本场能力已停止，已获积分保留。' : ability.ability}</p></div>
       <ActionButton variant="quiet" aria-label={borrowed ? '查看当前借用能力' : `查看${a.name}能力`} onClick={() => onDetail(ability.id)}><Info size={18} /></ActionButton>
     </section>}
     <section className="hn-race-decision" aria-label="本次行动">

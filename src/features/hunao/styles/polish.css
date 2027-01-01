@@ -372,3 +372,14 @@
   .hn-track-footer:has(> header) { padding: 0; }
 }
 .hn-own-athlete .hn-own-athlete-art { display: grid; place-items: center; }
+.hn-own-athlete .hn-own-eyebrow { font-size: 8px; line-height: 12px; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hn-own-athlete .hn-own-eyebrow .hn-ability-source { display: inline; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
+.hunao-root .hn-tile-number { padding: 0; background: transparent; font-size: 11px; }
+.hunao-root .hn-tile-effect { padding: 0; background: transparent; font-size: 10px; }
+@media(max-width:767px) {
+  .hn-track-title > span { font-size: 10px; line-height: 12px; padding: 2px 6px; }
+  .hn-track[data-controls-folded] .hn-track-title > span { font-size: 10px; }
+}
+@media(max-width:767px) and (max-height:640px) {
+  .hn-race-action .hn-latest-event, .hn-race-action .hn-own-athlete { display: none; }
+}
