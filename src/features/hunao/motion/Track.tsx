@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { FastForward, Flag, SkipForward, Star, Trophy } from 'lucide-react';
 import type { HunaoRace, HunaoRacer, RoomPlayer } from '@/api/generated/game-platform';
 import { useGameElementSize } from '@/components/GameUI/GameViewport';
+import { useGameViewport } from '@/components/GameUI/GameViewport';
+import { mobileTrackMetrics } from './track-metrics';
 import { athlete, athleteArt, playerColor, wildTiles } from '../model/catalog';
 import { useHunaoEffects } from './Effects';
 import { DiceStage } from './Dice';
@@ -33,6 +35,13 @@ function stack(r: HunaoRacer, racers: HunaoRacer[]) {
   const group = racers.filter(x => !x.eliminated && x.pos === r.pos), index = group.findIndex(x => x.player === r.player);
   return { x: group.length > 1 ? index % 2 ? 9 : -9 : 0, y: index > 1 ? 4 : 0, visible: !r.eliminated && index >= 0 && index < 2 };
 }
+const placements = Array.from({ length: 31 }, (_, index) => placement(index - 1));
+const TrackTile = memo(function TrackTile({ position, wild, count, color, enabled, onTile }: { position: number; wild: boolean; count: number; color?: string; enabled: boolean; onTile: (position: number) => void }) {
+  const tile = wild ? wildTiles[position] : undefined;
+  return <button className="hn-track-tile" style={{ ...placements[position], '--tile-player-color': color } as CSSProperties} data-kind={tile?.kind} data-position={position} data-active={!!color || undefined} aria-label={`${position === 30 ? '终点' : `${position} 格`}${tile ? ` · ${tile.kind === 'star' ? '星格' : tile.kind === 'trip' ? '绊倒' : `移动 ${tile.value} 格`}` : ''} · ${count} 名选手`} disabled={!enabled} onClick={() => onTile(position)}>
+    {position !== 30 && <span className="hn-tile-number">{position}</span>}{tile && <span className="hn-tile-effect">{tile.kind === 'star' ? <Star size={11} /> : tile.kind === 'trip' ? '倒' : `${tile.value > 0 ? '+' : ''}${tile.value}`}</span>}
+  </button>;
+});
 export function Track({ race, racers = race.racers, cue, duration = 0, reduced = true, players = {}, order = [], fast = false, onFast, onSkip, onTile, legend, status, onScores }: {
   race: HunaoRace; racers?: HunaoRacer[]; cue?: RaceCue; duration?: number; reduced?: boolean;
   players?: Record<string, RoomPlayer>; order?: string[]; fast?: boolean; onFast?: () => void; onSkip?: () => void; onTile?: (position: number) => void;
@@ -40,21 +49,25 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
 }) {
   const { ref, size } = useGameElementSize<HTMLDivElement>(), runnerRefs = useRef(new Map<number, HTMLDivElement>()), effects = useHunaoEffects();
   const { ref: stageRef, size: stageSize } = useGameElementSize<HTMLElement>();
+  const viewport = useGameViewport();
+  const onTileRef = useRef(onTile); onTileRef.current = onTile;
+  const openTile = useCallback((position: number) => onTileRef.current?.(position), []);
   const startZone = useRef<HTMLSpanElement>(null), [start, setStart] = useState<{ x: number; y: number }>();
   const width = size?.width ?? 360, height = size?.height ?? 350, mobile = window.matchMedia('(max-width:767px)').matches;
   const columns = mobile ? 6 : 13, rows = 6, inset = 10;
   const minimumGridHeight = rows * 24 + (rows - 1) * 4 + inset;
-  const folded = mobile && !!stageSize && stageSize.height < (legend ? 318 : 270);
-  const caption = mobile && (!folded || !!stageSize && stageSize.height >= (legend ? 280 : 232));
-  const surfacePadding = folded ? 2 : 8, surfaceInset = 2 * surfacePadding + 2;
+  const metrics = mobileTrackMetrics(stageSize?.width ?? viewport.width - 28, viewport.height, !!legend);
+  const folded = mobile && metrics.folded;
+  const caption = mobile && !folded;
+  const surfacePadding = metrics.padding, surfaceInset = 2 * surfacePadding + 2;
   const mobileReserve = (folded ? 0 : 50) + surfaceInset + (caption ? 24 : 0) + (legend ? 44 : 0) + (caption ? 4 : 0) + (legend ? 4 : 0);
   const availableHeight = stageSize ? stageSize.height - (mobile ? mobileReserve : 44) : 350;
   const availableWidth = stageSize ? stageSize.width - (mobile ? surfaceInset : 0) : 360;
-  const candidate = Math.max(24, Math.min(42, (availableWidth - inset) / 7.2, (availableHeight - inset - (folded ? 44 : 0)) / (folded ? 6.2 : 7.2)));
-  const gridGap = mobile ? Math.max(0, Math.min(10, Math.floor(candidate * .24), Math.floor((availableHeight - inset - (folded ? 44 + 5 * 24 : 6 * 24)) / 5))) : 4;
+  const gridGap = mobile ? metrics.gap : 4;
   const stageGap = mobile ? folded ? 0 : 6 : stageSize ? Math.max(0, Math.min(8, stageSize.height - 44 - minimumGridHeight)) : 8;
-  const cellSize = stageSize ? Math.max(24, Math.min(mobile ? 42 : Infinity, (availableWidth - inset - (columns - 1) * gridGap) / columns, (availableHeight - (mobile ? 0 : stageGap) - inset - (rows - 1) * gridGap - (folded ? 44 : 0)) / (folded ? 5 : rows))) : undefined;
-  const { cells, cellWidth, cellHeight } = coordinates(width, height, mobile, folded, gridGap), previous = cue?.previous ?? racers;
+  const cellSize = mobile ? metrics.cell : stageSize ? Math.max(24, Math.min((availableWidth - inset - (columns - 1) * gridGap) / columns, (availableHeight - stageGap - inset - (rows - 1) * gridGap) / rows)) : undefined;
+  const coordinateGrid = useMemo(() => coordinates(width, height, mobile, folded, gridGap), [width, height, mobile, folded, gridGap]);
+  const { cellWidth, cellHeight } = coordinateGrid, previous = cue?.previous ?? racers;
   useLayoutEffect(() => {
     if (!ref.current || !startZone.current) return;
     const grid = ref.current.getBoundingClientRect(), zone = startZone.current.getBoundingClientRect(), css = getComputedStyle(ref.current);
@@ -62,10 +75,11 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
     const y = zone.top + zone.height / 2 - grid.top - parseFloat(css.borderTopWidth) - parseFloat(css.paddingTop);
     setStart(before => before?.x === x && before.y === y ? before : { x, y });
   }, [ref, size?.width, size?.height, mobile]);
-  if (start) cells[0] = start;
+  const cells = useMemo(() => start ? [start, ...coordinateGrid.cells.slice(1)] : coordinateGrid.cells, [start, coordinateGrid]);
   const figureWidth = Math.max(20, Math.min(mobile ? 38 : 44, cellWidth * (mobile ? .88 : .7), cellHeight * (mobile ? .88 : .76))), figureHeight = figureWidth * (mobile ? 47 / 42 : 1.23);
   const moveDuration = Math.max(.08, (duration - 70) / 1000), teleport = cue?.event?.motion === 'warp', push = cue?.event?.motion === 'push';
   const moving = racers.filter(r => r.pos !== (previous.find(p => p.player === r.player)?.pos ?? r.pos));
+  useEffect(() => { if (ref.current) effects.prepare(ref.current); }, [effects, ref]);
   useEffect(() => {
     if (!cue?.event || reduced) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -75,7 +89,10 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
       if (r.pos !== before.pos) {
         if (teleport) { effects.burst({ element, kind: 'power', color: '#b399d5' }); timers.push(setTimeout(() => effects.burst({ element, kind: 'power', color: '#b399d5' }), duration * .7)); }
         else if (push) effects.burst({ element, kind: 'power', color: '#e8a486' });
-        else effects.trail({ element, kind: [r.id, r.borrowed, r.copiedPower].includes('rocket_scientist') ? 'rocket' : 'dust', duration: Math.max(80, duration - 100) });
+        else if (ref.current) {
+          const route = runnerPath(cue, r.player, before.pos, r.pos), origin = stack(before, cue.previous), target = stack(r, racers);
+          effects.trail({ element, kind: [r.id, r.borrowed, r.copiedPower].includes('rocket_scientist') ? 'rocket' : 'dust', duration: Math.max(80, duration - 70), path: { anchor: ref.current, points: route.map((n, i) => ({ x: 5 + cells[n].x + (i === 0 ? origin.x : i === route.length - 1 ? target.x : 0), y: 5 + cells[n].y + (i === 0 ? origin.y : i === route.length - 1 ? target.y : 0) })) } });
+        }
       }
       if (r.points !== before.points) effects.burst({ element, kind: 'score', count: 26 });
       if (r.eliminated && !before.eliminated) effects.burst({ element, kind: 'power', color: '#b792b9' });
@@ -84,21 +101,19 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
     if (element && cue.event.kind === 'finish') effects.burst({ element, kind: 'finish', count: mobile ? 75 : 130 });
     else if (element && (cue.event.kind === 'power' || cue.event.kind === 'track')) effects.burst({ element, kind: 'power', color: cue.event.kind === 'track' ? '#b9c95d' : '#b399d5' });
     return () => timers.forEach(clearTimeout);
-  }, [cue, reduced, duration, effects, mobile, racers, teleport, push]);
+  }, [cue, reduced, duration, effects, mobile, racers, teleport, push, cells, ref]);
   const name = (index: number) => players[order[index]]?.displayName ?? `玩家 ${index + 1}`;
   const originLabel = `起点 · ${racers.filter(r => r.pos === 0 && !r.eliminated).length} 名选手`;
   const controls = <header className={mobile ? 'hn-track-heading' : undefined}>{!mobile && <button className="hn-start-position" aria-label={originLabel} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={16} /><span>起点</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button>}{mobile ? <div className="hn-track-title"><span>{folded ? race.wild ? '狂野' : '温和' : race.wild ? '狂野赛道' : '温和赛道'}</span><strong>{race.wild ? 'Wild Wilds' : 'Mild Mile'}<small>第 {race.lap + 1} / 4 场</small></strong></div> : <span>{race.wild ? '狂野赛道' : '温和赛道'}</span>}{onFast && <div className="hn-playback-controls"><button aria-label={fast ? '恢复正常动画速度' : '加速动画'} aria-pressed={fast} onClick={onFast}><FastForward size={18} /></button><button aria-label="跳过动画" disabled={!cue} onClick={onSkip}><SkipForward size={18} /></button>{onScores && !folded && <button aria-label="本场积分" onClick={onScores}><Trophy size={18} /></button>}</div>}</header>;
   const road = (mobile ? cells : cells.slice(1)).map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
   const grid = <div className="hn-track-grid" ref={ref} style={cellSize === undefined ? undefined : { width: cellSize * columns + (columns - 1) * gridGap + inset, height: cellSize * (folded ? 5 : rows) + (folded ? 44 : 0) + (rows - 1) * gridGap + inset, gap: gridGap, gridTemplateRows: folded ? 'repeat(5, minmax(0, 1fr)) 44px' : undefined, flex: 'none', alignSelf: 'center', '--hn-track-cell': `${cellSize}px` } as CSSProperties}>
-      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={road} fill="none" stroke={race.wild ? '#baaad1' : '#c7d698'} strokeWidth={Math.min(cellWidth, cellHeight) + 10} strokeLinecap="round" strokeLinejoin="round" /><path d={road} fill="none" stroke="#ffffff88" strokeWidth={Math.min(cellWidth, cellHeight) + 4} strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={road} fill="none" stroke={race.wild ? '#baaad1' : '#c7d698'} strokeWidth={Math.min(cellWidth, cellHeight) + 4} strokeLinecap="round" strokeLinejoin="round" /><path d={road} fill="none" stroke="#ffffff88" strokeWidth={Math.min(cellWidth, cellHeight)} strokeLinecap="round" strokeLinejoin="round" /></svg>
       <div className="hn-track-center"><img src={hero} alt="" /><p>怪队友俱乐部</p><span>WEIRD TEAM, GREAT RACE</span></div>
       {mobile && <><button className="hn-track-start hn-start-position" style={placement(-1)} data-position="0" aria-label={originLabel} onClick={() => onTile?.(0)} disabled={!onTile}><span className="hn-start-label">{racers.some(r => r.pos === 0 && !r.eliminated) ? '' : 'START'}</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button><div className="hn-track-footer">{folded ? controls : <><b>{race.wild ? 'WILD WILDS' : 'MILD MILE'}</b><span>全局赛道 · 点击格子查看选手</span></>}</div></>}
       {Array.from({ length: 30 }, (_, index) => {
-        const position = index + 1, tile = race.wild ? wildTiles[position] : undefined, occupied = racers.filter(r => r.pos === position && !r.eliminated);
+        const position = index + 1, occupied = racers.filter(r => r.pos === position && !r.eliminated);
         const current = occupied.find(r => r.player === (cue?.event?.actor ?? race.turn) && !r.rank);
-        return <button className="hn-track-tile" key={position} style={{ ...placement(index), '--tile-player-color': current && playerColor(current.player) } as CSSProperties} data-kind={tile?.kind} data-position={position} data-active={!!current || undefined} aria-label={`${position === 30 ? '终点' : `${position} 格`}${tile ? ` · ${tile.kind === 'star' ? '星格' : tile.kind === 'trip' ? '绊倒' : `移动 ${tile.value} 格`}` : ''} · ${occupied.length} 名选手`} disabled={!onTile} onClick={() => onTile?.(position)}>
-          {position !== 30 && <span className="hn-tile-number">{position}</span>}{tile && <span className="hn-tile-effect">{tile.kind === 'star' ? <Star size={12} /> : tile.kind === 'trip' ? '倒' : `${tile.value > 0 ? '+' : ''}${tile.value}`}</span>}
-        </button>;
+        return <TrackTile key={position} position={position} wild={race.wild} count={occupied.length} color={current && playerColor(current.player)} enabled={!!onTile} onTile={openTile} />;
       })}
       <div className="hn-runner-layer" aria-label="选手位置">
         <svg className="hn-route-layer" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">{!reduced && !teleport && !push && moving.map(r => {
