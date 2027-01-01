@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { motion } from 'motion/react';
-import { FastForward, Flag, SkipForward, Star } from 'lucide-react';
+import { FastForward, Flag, SkipForward, Star, Trophy } from 'lucide-react';
 import type { HunaoRace, HunaoRacer, RoomPlayer } from '@/api/generated/game-platform';
 import { useGameElementSize } from '@/components/GameUI/GameViewport';
 import { athlete, athleteArt, playerColor, wildTiles } from '../model/catalog';
@@ -17,35 +17,44 @@ function placement(index: number): Placement {
   else if (index < 14) { column = 13; row = index - 8; }
   else if (index < 25) { column = 26 - index; row = 6; }
   else { column = 1; row = 30 - index; }
-  const snakeRow = Math.floor(index / 6), snakeColumn = snakeRow % 2 ? 6 - index % 6 : index % 6 + 1;
+  const position = index + 1, snakeRow = Math.floor(position / 6), snakeColumn = snakeRow % 2 ? 6 - position % 6 : position % 6 + 1;
   return { '--ring-column': column, '--ring-row': row, '--snake-column': snakeColumn, '--snake-row': snakeRow + 1 };
 }
-function coordinates(width: number, height: number, mobile: boolean) {
-  const cols = mobile ? 6 : 13, rows = mobile ? 5 : 6, gap = 4;
-  const cellWidth = (width - (cols - 1) * gap) / cols, cellHeight = (height - (rows - 1) * gap) / rows;
-  const cells = Array.from({ length: 30 }, (_, i) => {
-    const p = placement(i), column = Number(p[mobile ? '--snake-column' : '--ring-column']), row = Number(p[mobile ? '--snake-row' : '--ring-row']);
-    return { x: (column - 1) * (cellWidth + gap) + cellWidth / 2, y: (row - 1) * (cellHeight + gap) + cellHeight / 2 };
+function coordinates(width: number, height: number, mobile: boolean, folded: boolean, gap: number) {
+  const cols = mobile ? 6 : 13, rows = 6;
+  const cellWidth = (width - (cols - 1) * gap) / cols, cellHeight = (height - (rows - 1) * gap - (folded ? 44 : 0)) / (folded ? 5 : rows);
+  const cells = Array.from({ length: mobile ? 31 : 30 }, (_, i) => {
+    const p = placement(mobile ? i - 1 : i), column = Number(p[mobile ? '--snake-column' : '--ring-column']), row = Number(p[mobile ? '--snake-row' : '--ring-row']);
+    return { x: (column - 1) * (cellWidth + gap) + cellWidth / 2, y: (row - 1) * (cellHeight + gap) + (folded && row === 6 ? 44 : cellHeight) / 2 };
   });
-  return { cells: [{ x: cells[0].x - cellWidth * .18, y: cells[0].y }, ...cells], cellWidth, cellHeight };
+  return { cells: mobile ? cells : [{ x: cells[0].x - cellWidth * .18, y: cells[0].y }, ...cells], cellWidth, cellHeight };
 }
 function stack(r: HunaoRacer, racers: HunaoRacer[]) {
   const group = racers.filter(x => !x.eliminated && x.pos === r.pos), index = group.findIndex(x => x.player === r.player);
   return { x: group.length > 1 ? index % 2 ? 9 : -9 : 0, y: index > 1 ? 4 : 0, visible: !r.eliminated && index >= 0 && index < 2 };
 }
-export function Track({ race, racers = race.racers, cue, duration = 0, reduced = true, players = {}, order = [], fast = false, onFast, onSkip, onTile }: {
+export function Track({ race, racers = race.racers, cue, duration = 0, reduced = true, players = {}, order = [], fast = false, onFast, onSkip, onTile, legend, status, onScores }: {
   race: HunaoRace; racers?: HunaoRacer[]; cue?: RaceCue; duration?: number; reduced?: boolean;
   players?: Record<string, RoomPlayer>; order?: string[]; fast?: boolean; onFast?: () => void; onSkip?: () => void; onTile?: (position: number) => void;
+  legend?: ReactNode; status?: string; onScores?: () => void;
 }) {
   const { ref, size } = useGameElementSize<HTMLDivElement>(), runnerRefs = useRef(new Map<number, HTMLDivElement>()), effects = useHunaoEffects();
   const { ref: stageRef, size: stageSize } = useGameElementSize<HTMLElement>();
   const startZone = useRef<HTMLSpanElement>(null), [start, setStart] = useState<{ x: number; y: number }>();
   const width = size?.width ?? 360, height = size?.height ?? 350, mobile = window.matchMedia('(max-width:767px)').matches;
-  const columns = mobile ? 6 : 13, rows = mobile ? 5 : 6, inset = 10, gridGap = 4;
-  const minimumGridHeight = rows * 24 + (rows - 1) * gridGap + inset;
-  const stageGap = stageSize ? Math.max(0, Math.min(mobile ? 4 : 8, stageSize.height - 44 - minimumGridHeight)) : mobile ? 4 : 8;
-  const cellSize = stageSize ? Math.max(24, Math.min((stageSize.width - inset - (columns - 1) * gridGap) / columns, (stageSize.height - 44 - stageGap - inset - (rows - 1) * gridGap) / rows)) : undefined;
-  const { cells, cellWidth, cellHeight } = coordinates(width, height, mobile), previous = cue?.previous ?? racers;
+  const columns = mobile ? 6 : 13, rows = 6, inset = 10;
+  const minimumGridHeight = rows * 24 + (rows - 1) * 4 + inset;
+  const folded = mobile && !!stageSize && stageSize.height < (legend ? 318 : 270);
+  const caption = mobile && (!folded || !!stageSize && stageSize.height >= (legend ? 280 : 232));
+  const surfacePadding = folded ? 2 : 8, surfaceInset = 2 * surfacePadding + 2;
+  const mobileReserve = (folded ? 0 : 50) + surfaceInset + (caption ? 24 : 0) + (legend ? 44 : 0) + (caption ? 4 : 0) + (legend ? 4 : 0);
+  const availableHeight = stageSize ? stageSize.height - (mobile ? mobileReserve : 44) : 350;
+  const availableWidth = stageSize ? stageSize.width - (mobile ? surfaceInset : 0) : 360;
+  const candidate = Math.max(24, Math.min(42, (availableWidth - inset) / 7.2, (availableHeight - inset - (folded ? 44 : 0)) / (folded ? 6.2 : 7.2)));
+  const gridGap = mobile ? Math.max(0, Math.min(10, Math.floor(candidate * .24), Math.floor((availableHeight - inset - (folded ? 44 + 5 * 24 : 6 * 24)) / 5))) : 4;
+  const stageGap = mobile ? folded ? 0 : 6 : stageSize ? Math.max(0, Math.min(8, stageSize.height - 44 - minimumGridHeight)) : 8;
+  const cellSize = stageSize ? Math.max(24, Math.min(mobile ? 42 : Infinity, (availableWidth - inset - (columns - 1) * gridGap) / columns, (availableHeight - (mobile ? 0 : stageGap) - inset - (rows - 1) * gridGap - (folded ? 44 : 0)) / (folded ? 5 : rows))) : undefined;
+  const { cells, cellWidth, cellHeight } = coordinates(width, height, mobile, folded, gridGap), previous = cue?.previous ?? racers;
   useLayoutEffect(() => {
     if (!ref.current || !startZone.current) return;
     const grid = ref.current.getBoundingClientRect(), zone = startZone.current.getBoundingClientRect(), css = getComputedStyle(ref.current);
@@ -54,7 +63,7 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
     setStart(before => before?.x === x && before.y === y ? before : { x, y });
   }, [ref, size?.width, size?.height, mobile]);
   if (start) cells[0] = start;
-  const figureWidth = Math.max(20, Math.min(mobile ? 36 : 44, cellWidth * .7, cellHeight * .76)), figureHeight = figureWidth * 1.23;
+  const figureWidth = Math.max(20, Math.min(mobile ? 38 : 44, cellWidth * (mobile ? .88 : .7), cellHeight * (mobile ? .88 : .76))), figureHeight = figureWidth * (mobile ? 47 / 42 : 1.23);
   const moveDuration = Math.max(.08, (duration - 70) / 1000), teleport = cue?.event?.motion === 'warp', push = cue?.event?.motion === 'push';
   const moving = racers.filter(r => r.pos !== (previous.find(p => p.player === r.player)?.pos ?? r.pos));
   useEffect(() => {
@@ -77,14 +86,17 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
     return () => timers.forEach(clearTimeout);
   }, [cue, reduced, duration, effects, mobile, racers, teleport, push]);
   const name = (index: number) => players[order[index]]?.displayName ?? `玩家 ${index + 1}`;
-  return <section className="hn-track" ref={stageRef} style={{ gap: stageGap }} aria-label="完整竞速赛道" data-hunao-track data-presenting={cue?.event?.serial} data-motion={cue?.event?.motion}>
-    <header><button className="hn-start-position" aria-label={`起点 · ${racers.filter(r => r.pos === 0 && !r.eliminated).length} 名选手`} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={16} /><span>起点</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button><span>{race.wild ? '狂野赛道' : '温和赛道'}</span>{onFast && <div className="hn-playback-controls"><button aria-label={fast ? '恢复正常动画速度' : '加速动画'} aria-pressed={fast} onClick={onFast}><FastForward size={18} /></button><button aria-label="跳过动画" disabled={!cue} onClick={onSkip}><SkipForward size={18} /></button></div>}</header>
-    <div className="hn-track-grid" ref={ref} style={cellSize === undefined ? undefined : { width: cellSize * columns + (columns - 1) * gridGap + inset, height: cellSize * rows + (rows - 1) * gridGap + inset, flex: 'none', alignSelf: 'center' }}>
-      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={cells.slice(1).map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ')} fill="none" stroke={race.wild ? '#d5c8e0' : '#cbd9a7'} strokeWidth={Math.min(cellWidth, cellHeight) + 4} strokeLinecap="round" strokeLinejoin="round" /></svg>
+  const originLabel = `起点 · ${racers.filter(r => r.pos === 0 && !r.eliminated).length} 名选手`;
+  const controls = <header className={mobile ? 'hn-track-heading' : undefined}>{!mobile && <button className="hn-start-position" aria-label={originLabel} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={16} /><span>起点</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button>}{mobile ? <div className="hn-track-title"><span>{folded ? race.wild ? '狂野' : '温和' : race.wild ? '狂野赛道' : '温和赛道'}</span><strong>{race.wild ? 'Wild Wilds' : 'Mild Mile'}<small>第 {race.lap + 1} / 4 场</small></strong></div> : <span>{race.wild ? '狂野赛道' : '温和赛道'}</span>}{onFast && <div className="hn-playback-controls"><button aria-label={fast ? '恢复正常动画速度' : '加速动画'} aria-pressed={fast} onClick={onFast}><FastForward size={18} /></button><button aria-label="跳过动画" disabled={!cue} onClick={onSkip}><SkipForward size={18} /></button>{onScores && !folded && <button aria-label="本场积分" onClick={onScores}><Trophy size={18} /></button>}</div>}</header>;
+  const road = (mobile ? cells : cells.slice(1)).map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
+  const grid = <div className="hn-track-grid" ref={ref} style={cellSize === undefined ? undefined : { width: cellSize * columns + (columns - 1) * gridGap + inset, height: cellSize * (folded ? 5 : rows) + (folded ? 44 : 0) + (rows - 1) * gridGap + inset, gap: gridGap, gridTemplateRows: folded ? 'repeat(5, minmax(0, 1fr)) 44px' : undefined, flex: 'none', alignSelf: 'center', '--hn-track-cell': `${cellSize}px` } as CSSProperties}>
+      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={road} fill="none" stroke={race.wild ? '#baaad1' : '#c7d698'} strokeWidth={Math.min(cellWidth, cellHeight) + 10} strokeLinecap="round" strokeLinejoin="round" /><path d={road} fill="none" stroke="#ffffff88" strokeWidth={Math.min(cellWidth, cellHeight) + 4} strokeLinecap="round" strokeLinejoin="round" /></svg>
       <div className="hn-track-center"><img src={hero} alt="" /><p>怪队友俱乐部</p><span>WEIRD TEAM, GREAT RACE</span></div>
+      {mobile && <><button className="hn-track-start hn-start-position" style={placement(-1)} data-position="0" aria-label={originLabel} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={14} /><span className="hn-start-label">{racers.some(r => r.pos === 0 && !r.eliminated) ? '' : 'START'}</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button><div className="hn-track-footer">{folded ? controls : <><b>{race.wild ? 'WILD WILDS' : 'MILD MILE'}</b><span>全局赛道 · 点击格子查看选手</span></>}</div></>}
       {Array.from({ length: 30 }, (_, index) => {
         const position = index + 1, tile = race.wild ? wildTiles[position] : undefined, occupied = racers.filter(r => r.pos === position && !r.eliminated);
-        return <button className="hn-track-tile" key={position} style={placement(index)} data-kind={tile?.kind} data-position={position} aria-label={`${position === 30 ? '终点' : `${position} 格`}${tile ? ` · ${tile.kind === 'star' ? '星格' : tile.kind === 'trip' ? '绊倒' : `移动 ${tile.value} 格`}` : ''} · ${occupied.length} 名选手`} disabled={!onTile} onClick={() => onTile?.(position)}>
+        const current = occupied.find(r => r.player === (cue?.event?.actor ?? race.turn) && !r.rank);
+        return <button className="hn-track-tile" key={position} style={{ ...placement(index), '--tile-player-color': current && playerColor(current.player) } as CSSProperties} data-kind={tile?.kind} data-position={position} data-active={!!current || undefined} aria-label={`${position === 30 ? '终点' : `${position} 格`}${tile ? ` · ${tile.kind === 'star' ? '星格' : tile.kind === 'trip' ? '绊倒' : `移动 ${tile.value} 格`}` : ''} · ${occupied.length} 名选手`} disabled={!onTile} onClick={() => onTile?.(position)}>
           <span className="hn-tile-number">{position === 30 ? <Flag size={14} /> : position}</span>{tile && <span className="hn-tile-effect">{tile.kind === 'star' ? <Star size={12} /> : tile.kind === 'trip' ? '倒' : `${tile.value > 0 ? '+' : ''}${tile.value}`}</span>}
         </button>;
       })}
@@ -111,6 +123,14 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
       </div>
       {cue?.dice.length ? <DiceStage key={`dice:${cue.id}`} cue={cue} duration={duration} players={players} order={order} reduced={reduced} /> : null}
       {cue?.event && !reduced && <EventSpotlight key={`spotlight:${cue.id}`} cue={cue} />}
-    </div>
-  </section>;
+    </div>;
+  const turnText = cue?.kind === 'intro' ? '选手亮相中' : cue?.dice.length ? '骰子滚动中' : cue?.event ? '能力与移动结算中' : status ?? (race.done ? '本场比赛已结束' : `轮到${name(race.pending?.actor ?? race.turn)}`);
+  return <>{!mobile && legend}<section className="hn-track" ref={stageRef} style={{ gap: stageGap }} aria-label="完整竞速赛道" data-hunao-track data-controls-folded={folded || undefined} data-cell-density={cellSize && cellSize < 36 ? 'compact' : 'normal'} data-presenting={cue?.event?.serial} data-motion={cue?.event?.motion}>
+    {!folded && controls}
+    {mobile ? <div className="hn-track-surface" data-wild={race.wild || undefined} style={{ padding: surfacePadding }}>
+      {caption && <div className="hn-track-caption"><span title={turnText}><i />{turnText}</span><span className="hn-race-prizes"><span><Trophy size={12} />{3 + race.lap} 分</span><span>银章 {1 + race.lap} 分</span></span></div>}
+      <div className="hn-track-grid-slot">{grid}</div>
+      {legend && <div className="hn-track-legend" aria-label="赛道玩家图例">{legend}</div>}
+    </div> : grid}
+  </section></>;
 }

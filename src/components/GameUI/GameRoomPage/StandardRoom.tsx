@@ -67,6 +67,7 @@ export interface StandardGameRoomPageProps<
   canStart?: boolean;
   denseSeats?: boolean;
   media?: ReactNode;
+  mediaPlacement?: 'backdrop' | 'lead';
   extension?: ReactNode;
   getPlayerName: (playerID: string) => string;
   getPlayerRole?: (
@@ -153,6 +154,7 @@ export function StandardGameRoomPage<
   canStart: canStartOverride,
   denseSeats,
   media,
+  mediaPlacement,
   extension,
   getPlayerName,
   getPlayerRole,
@@ -213,6 +215,7 @@ export function StandardGameRoomPage<
     canStart={canStart}
     denseSeats={denseSeats}
     media={media}
+    mediaPlacement={mediaPlacement}
     extension={extension}
     renderAvatar={renderAvatar}
     renderSeatDecoration={renderSeatDecoration}

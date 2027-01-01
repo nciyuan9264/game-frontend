@@ -216,14 +216,14 @@ test('runner details keep the inspected players while the real race continues', 
 });
 
 for (const [width, height] of [[320, 568], [390, 844]]) {
-  test(`starting athletes use their own lane without covering square 1 at ${width}×${height}`, async ({ page }) => {
+  test(`starting athletes occupy the first board cell without covering square 1 at ${width}×${height}`, async ({ page }) => {
     test.skip(production, 'readonly race fixtures only exist in development');
     await page.setViewportSize({ width, height });
     await page.goto('/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=race-main&controls=0&roomID=PREVIEW-HUNAO');
     await expect(page.locator('.hn-start-zone')).toBeVisible();
     const start = await page.locator('.hn-start-zone').boundingBox(), first = await page.locator('.hn-track-tile[data-position="1"]').boundingBox();
     const runner = await page.locator('.hn-runner[data-position="0"] .hn-runner-figure').first().boundingBox();
-    expect(runner!.y + runner!.height).toBeLessThan(first!.y);
+    expect(runner!.x + runner!.width).toBeLessThan(first!.x);
     expect(Math.abs(runner!.y + runner!.height / 2 - (start!.y + start!.height / 2))).toBeLessThanOrEqual(1);
     await stable(page, await geometry(page));
   });
@@ -266,6 +266,102 @@ test('height tiers, safe area and larger action text retain reachable confirmati
     expect(owner).toBe('auto');
   }
 });
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`room artwork, themed AI portraits and dialog close colors at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await live(page, { players: 6, scene: 'room-ready' });
+    const artwork = page.locator('[data-hunao-room-artwork]');
+    await expect(artwork).toBeVisible();
+    await expect.poll(() => artwork.locator('img').evaluate(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0)).toBe(true);
+    const media = await artwork.boundingBox(), seat = await page.locator('[data-game-mobile-room-seat]').first().boundingBox();
+    expect(media!.y + media!.height).toBeLessThan(seat!.y);
+    expect(media!.height).toBeGreaterThan(90);
+    expect(await page.locator('[data-game-mobile-room-stage]').evaluate(node => getComputedStyle(node).backgroundImage)).toContain('radial-gradient');
+    await expect(page.locator('[data-hunao-ai-portrait]')).toHaveCount(5);
+    await expect.poll(() => page.locator('[data-hunao-ai-portrait] img').evaluateAll(nodes => nodes.every(node => (node as HTMLImageElement).complete && (node as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    const portraitFit = await page.locator('[data-hunao-ai-portrait]').evaluateAll(nodes => nodes.every(node => {
+      const frame = node.closest('[data-game-avatar]')!.getBoundingClientRect(), art = node.querySelector('img')!.getBoundingClientRect();
+      return Math.abs(frame.width - frame.height) <= 1 && art.width < frame.width && art.height < frame.height && getComputedStyle(node).backgroundColor !== 'rgba(0, 0, 0, 0)';
+    }));
+    expect(portraitFit).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath('room-artwork.png') });
+    const openers = [page.getByRole('button', { name: '赛程与组队', exact: true }), page.getByRole('button', { name: '房间设置', exact: true }), page.getByRole('button', { name: '邀请好友', exact: true }), page.getByRole('button', { name: '管理席位 2', exact: true }), page.locator('[data-game-room-actions] button')];
+    for (const opener of openers) {
+      await opener.click(); await page.mouse.move(0, 0);
+      const dialog = page.getByRole('dialog'), close = dialog.getByRole('button', { name: '关闭面板', exact: true });
+      await expect(dialog).toBeVisible();
+      const colors = await close.evaluate(node => { const css = getComputedStyle(node); return { background: css.backgroundColor, text: css.color, width: node.getBoundingClientRect().width }; });
+      expect(colors.background).toBe('rgb(237, 240, 220)'); expect(colors.text).toBe('rgb(82, 99, 76)'); expect(colors.width).toBeGreaterThanOrEqual(44);
+      if (await dialog.locator('[data-game-room-start-players]').count()) {
+        await expect(dialog.locator('[data-hunao-ai-portrait]')).toHaveCount(5);
+        await page.screenshot({ path: testInfo.outputPath('start-portraits.png') });
+      }
+      if (width >= 768) { await close.hover(); await expect.poll(() => close.evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(227, 235, 200)'); }
+      await close.click(); await expect(dialog).toBeHidden();
+    }
+  });
+}
+
+for (const [width, height, safeArea, players] of [[320, 568, 0, 6], [320, 568, 24, 6], [390, 641, 24, 6], [390, 844, 0, 6], [390, 844, 0, 4]]) {
+  test(`prototype start, snake turns and detached finish at ${width}×${height} safe=${safeArea} players=${players}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await live(page, { players });
+    if (safeArea) await page.locator('[data-game-play-content]').evaluate((node, inset) => (node as HTMLElement).style.setProperty('padding-bottom', `calc(var(--game-match-section-gap) + ${inset}px)`, 'important'), safeArea);
+    await page.locator('.hn-athlete-choice:enabled').first().click();
+    await page.getByRole('button', { name: '锁定出场', exact: true }).click();
+    await expect(page.locator('.hn-track-start')).toBeVisible();
+    await expect(page.getByLabel('本场选手亮相', { exact: true })).toBeHidden();
+    const baseline = await geometry(page); await stable(page, baseline);
+    const boxes = await page.locator('[data-hunao-track] button[data-position]').evaluateAll(nodes => Object.fromEntries(nodes.map(node => { const b = node.getBoundingClientRect(); return [node.getAttribute('data-position'), { x: b.x, y: b.y, width: b.width, height: b.height }]; })));
+    expect(Object.keys(boxes)).toHaveLength(31);
+    expect(boxes['0'].y).toBe(boxes['1'].y); expect(boxes['0'].x).toBeLessThan(boxes['1'].x);
+    expect(boxes['5'].x).toBe(boxes['6'].x); expect(boxes['5'].y).toBeLessThan(boxes['6'].y);
+    expect(boxes['11'].x).toBe(boxes['12'].x); expect(boxes['11'].y).toBeLessThan(boxes['12'].y);
+    expect(boxes['29'].x).toBe(boxes['30'].x); expect(boxes['29'].y).toBeLessThan(boxes['30'].y);
+    expect(boxes['0'].width).toBeGreaterThanOrEqual(24); expect(boxes['0'].height).toBeGreaterThanOrEqual(24);
+    const surface = await page.locator('.hn-track-surface').boundingBox(), grid = await page.locator('.hn-track-grid').boundingBox();
+    const legend = page.getByLabel('赛道玩家图例', { exact: true }); await expect(legend).toBeVisible();
+    expect((await legend.boundingBox())!.y).toBeGreaterThanOrEqual(grid!.y + grid!.height);
+    await expect(legend.locator('.hn-player-strip > button')).toHaveCount(players);
+    if (height >= 761) {
+      expect(surface!.width - grid!.width).toBeGreaterThanOrEqual(40);
+      const gap = boxes['1'].x - boxes['0'].x - boxes['0'].width;
+      expect(gap / boxes['0'].width).toBeGreaterThanOrEqual(.18); expect(gap / boxes['0'].width).toBeLessThanOrEqual(.26);
+      expect(boxes['1'].width).toBeLessThanOrEqual(42.1);
+      await expect(page.locator('.hn-track-caption')).toBeVisible();
+      await page.getByRole('button', { name: '本场积分', exact: true }).click();
+      const scores = page.getByRole('dialog'); await expect(scores.getByRole('heading', { name: '参赛者积分', exact: true })).toBeVisible();
+      await expect(scores.locator('.hn-scores-dialog > div')).toHaveCount(players);
+      await scores.getByRole('button', { name: '关闭面板', exact: true }).click(); await stable(page, baseline);
+      if (players === 4) {
+        const visible = await legend.locator('.hn-player-strip').evaluate(node => { const rail = node.getBoundingClientRect(); return [...node.querySelectorAll('button')].every(button => { const b = button.getBoundingClientRect(); return b.left >= rail.left - 1 && b.right <= rail.right + 1; }); });
+        expect(visible).toBe(true);
+      }
+    }
+    await page.locator('.hn-track-start').click();
+    const dialog = page.getByRole('dialog'); await expect(dialog).toBeVisible();
+    expect(await dialog.getByRole('button', { name: '关闭面板', exact: true }).evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(237, 240, 220)');
+    await page.keyboard.press('Escape'); await stable(page, baseline);
+    await page.screenshot({ path: testInfo.outputPath('prototype-track.png') });
+  });
+}
+
+for (const [width, height] of [[320, 568], [390, 844]]) {
+  test(`four-player start dialog uses balanced rows and matching avatar frames at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height }); await live(page, { players: 4, scene: 'room-ready' });
+    await page.locator('[data-game-room-actions] button').click();
+    const dialog = page.getByRole('dialog'); await expect(dialog).toBeVisible();
+    const people = dialog.locator('[data-game-room-start-players] > span'); await expect(people).toHaveCount(4);
+    const boxes = await people.evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return { x: b.x, y: b.y }; }));
+    expect(boxes[0].y).toBe(boxes[1].y); expect(boxes[2].y).toBe(boxes[3].y); expect(boxes[0].x).toBe(boxes[2].x); expect(boxes[1].x).toBe(boxes[3].x); expect(boxes[2].y).toBeGreaterThan(boxes[0].y);
+    const frames = await people.locator('[data-game-avatar]').evaluateAll(nodes => nodes.map(node => { const b = node.getBoundingClientRect(); return { width: b.width, height: b.height }; }));
+    expect(frames).toEqual(Array.from({ length: 4 }, () => ({ width: 50, height: 50 })));
+    await expect(dialog.locator('[data-hunao-ai-portrait]')).toHaveCount(3);
+    await expect(dialog.getByRole('button', { name: '确认开局', exact: true })).toBeInViewport();
+    await page.screenshot({ path: testInfo.outputPath('four-player-start.png') });
+  });
+}
 
 for (const [width, height] of [[320, 568], [390, 641], [390, 760], [390, 844], [1440, 900]]) {
   test(`six-player reveal, track proportions and peer rail at ${width}×${height}`, async ({ page }, testInfo) => {

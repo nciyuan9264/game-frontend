@@ -59,6 +59,8 @@
 .roomCode b { min-width: 0; overflow-wrap: anywhere; }
 
 @media (max-width: 767px) {
+  .startPlayers:has(> span:nth-child(4):last-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .startPlayers:has(> span:nth-child(4):last-child) > span { justify-self: center; }
   .dialogHint,.roomCode { border-radius: var(--game-mobile-control-radius); }
   .inviteCode,.settingsChoices button { border-radius: var(--game-mobile-surface-radius); }
 }

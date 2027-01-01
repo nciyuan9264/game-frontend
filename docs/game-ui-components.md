@@ -95,6 +95,8 @@
 
 `ResponsiveDialog.contentLayout="stack"` 用于堆叠作品/摘要类内容：正文 padding 与区块 gap 使用同一 section-gap token，标题与 footer 的水平 inset 同步对齐。默认内容布局保持兼容，不允许游戏另外覆盖 dialog body 的结构尺寸。
 
+`GameRoomPage / StandardGameRoomPage.mediaPlacement` 控制准备房已有媒体 slot：默认 `backdrop` 保留座位背后的淡色装饰，`lead` 将媒体放在座位上方的正常流中。共享层负责媒体位置和 Mobile 14px / PC 18px 的座位前间距；游戏提供插图、语义背景和插图内部构图。不能由游戏覆盖共享媒体外框的 position/inset 来模拟这一布局。
+
 每个游戏提供：最小可辨识棋盘/目标尺寸、可用宽高约束、Tall/Regular/Compact 模块优先级、主要行动及可用性。核心模块不可被装饰、secondary 模块或全局 nav 挤出视口。
 
 ### 稳定棋盘与操作区：GameBoardActionLayout / GameActionPanel
