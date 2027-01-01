@@ -8,6 +8,9 @@
 .room.room [data-game-room-actions]>button {flex:none;min-height:44px;}
 .seatGrid {min-width:0;}
 .room :global([data-game-action-button]):active,.seatGrid>button:active {transform:none!important;}
+.room.room[data-game-room-media-placement='lead'] [data-game-mobile-room-stage] {background:var(--game-room-stage,var(--game-bg));}
+.room.room[data-game-room-media-placement='lead'] [data-game-mobile-room-media] {position:relative;inset:auto;z-index:0;display:block;opacity:1;pointer-events:none;margin-bottom:14px;}
+@media(min-width:768px) {.room.room[data-game-room-media-placement='lead'] [data-game-mobile-room-media] {margin-bottom:18px;}}
 @media(min-width:768px) and (max-width:1199px) {
  .room.room[data-game-room-variant='acquire-classic'] [data-game-room-content] {grid-template-columns:minmax(0,1fr);}
 }

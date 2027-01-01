@@ -40,6 +40,7 @@ export interface GameRoomPageProps {
   canStart: boolean;
   denseSeats?: boolean;
   media?: ReactNode;
+  mediaPlacement?: 'backdrop' | 'lead';
   extension?: ReactNode;
   renderAvatar: (player: GameMobileRoomPlayer, size: number) => ReactNode;
   renderSeatDecoration?: (player: GameMobileRoomPlayer, index: number) => ReactNode;
@@ -84,6 +85,7 @@ export function GameRoomPage({
   canStart,
   denseSeats,
   media,
+  mediaPlacement = 'backdrop',
   extension,
   renderAvatar,
   renderSeatDecoration,
@@ -100,7 +102,7 @@ export function GameRoomPage({
   const aiCount = players.filter(player => player.ai).length;
   const selfReady = players.find(player => player.self)?.ready;
 
-  return <div className={`${pageStyles.room} ${styles.mobileOnly}`} data-game-room-mobile data-game-room-page data-game-room-variant={variant}>
+  return <div className={`${pageStyles.room} ${styles.mobileOnly}`} data-game-room-mobile data-game-room-page data-game-room-variant={variant} data-game-room-media-placement={mediaPlacement}>
     <GameMatchTopbar scene="room" onBack={onLeave} backLabel="离开当前房间" title={title} kicker={kicker}
       actions={[
         ...(owner ? [{ id: 'settings' as const, label: '房间设置', onAction: onSettings }] : []),
