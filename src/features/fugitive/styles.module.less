@@ -1859,24 +1859,6 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 @media(max-width:700px){
  .fugitiveRoot{block-size:100dvh;min-height:0;overflow:hidden}
  .fugitiveRoot :global(.app){block-size:100%;min-height:0;padding-left:0;overflow:hidden}
- .fugitiveRoot :global(.app-underlay[data-game-shell='app']){
-  display:grid;block-size:100%;min-height:0;
-  grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden
- }
- .fugitiveRoot :global(.app-underlay[data-game-shell='app']>.topbar){
-  position:relative;top:auto;min-height:var(--game-mobile-header-min-height)
- }
- .fugitiveRoot :global(.app-underlay[data-game-shell='app']>.page-content){
-  display:flex;width:100%;height:100%;min-width:0;min-height:0;
-  flex-direction:column;padding:var(--game-mobile-page-gutter);overflow:hidden
- }
- .fugitiveRoot :global(.app-underlay[data-game-shell='app']>.app-footer){display:none}
- .fugitiveRoot :global(.app-underlay[data-game-shell='app']>.mobile-nav-wrap){
-  position:static;inset:auto;display:block;min-height:calc(
-   var(--game-mobile-nav-min-height) + env(safe-area-inset-bottom));
-  padding-bottom:env(safe-area-inset-bottom)
- }
- .fugitiveRoot :global(.mobile-nav-wrap>nav){height:auto;min-height:var(--game-mobile-nav-min-height)}
  .fugitiveRoot :global(.app-underlay[data-game-shell='app'].compact-mobile-footer>.profile-page),
  .fugitiveRoot :global(.app-underlay[data-game-shell='app'].compact-mobile-footer>.guide-page){
   min-height:0;padding-bottom:var(--game-mobile-page-gutter)
@@ -1901,3 +1883,166 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 
 /* Shared spacing role; board/card cells keep their domain geometry. */
 .hand-panel{padding:var(--game-match-control-gap,8px)}
+
+.fugitiveRoot :global(.scene-image) { display:none; }
+
+/* PC domain layout. Public page geometry remains owned by GameAppShell. */
+@media (min-width: 768px) {
+ .fugitiveRoot {
+  /* 2528×1696 artwork contains 3×2 cells. Render the sprite at its natural ratio. */
+  :global(.scene-art) { container-type:size; }
+  :global(.scene-art > span) { display:none; }
+  :global(.scene-art > .scene-image) {
+    --fugitive-scene-cell-width:max(100cqw, calc(100cqh * 158 / 159));
+    --fugitive-scene-cell-height:calc(var(--fugitive-scene-cell-width) * 159 / 158);
+    display:block; position:absolute; max-width:none; max-height:none;
+    width:calc(var(--fugitive-scene-cell-width) * 3); height:auto;
+    left:calc((100cqw - var(--fugitive-scene-cell-width)) / 2 - var(--fugitive-scene-column) * var(--fugitive-scene-cell-width));
+    top:calc((100cqh - var(--fugitive-scene-cell-height)) / 2 - var(--fugitive-scene-row) * var(--fugitive-scene-cell-height));
+  }
+  :global(.header-profile) { display:flex; min-width:0; align-items:center; gap:10px; text-decoration:none; }
+  :global(.header-profile-name) { display:block; min-width:0; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+  :global(.profile-monogram[data-game-avatar]) { background:#2c402c; color:#d4debe; border:1px solid #516349; }
+  :global(.hero-label) { display:none; }
+
+  /* Keep guide copy readable within the shared panel and scrollport. */
+  :global([data-game-public-page='guide'] [data-game-mobile-guide-panel]) {
+    height:min(var(--game-surface-height,680px),680px);
+  }
+  :global([data-game-public-page='guide'] [data-game-mobile-scroll-owner='guide']) {
+    flex:1; padding-top:12px; padding-bottom:16px;
+    > small {
+      display:block; font-family:var(--mono); font-size:11px; line-height:1.6;
+      letter-spacing:.12em; color:var(--muted);
+    }
+    > h1 {
+      max-width:22em; margin:12px 0 18px; font-size:28px; line-height:1.45;
+      font-weight:600; letter-spacing:0; text-wrap:balance;
+    }
+    > p {
+      max-width:40em; margin:0; font-size:15px; line-height:1.85;
+      color:var(--game-button-text); text-wrap:balance;
+      b { color:var(--ink); font-weight:600; white-space:nowrap; }
+    }
+    > ol {
+      display:flex; max-width:40em; flex-direction:column; gap:0;
+      margin:26px 0 0; padding-left:28px; list-style:decimal-leading-zero;
+      color:var(--game-button-text); font-size:15px; line-height:1.85;
+      > li { padding:16px 0 16px 10px; border-top:1px solid var(--line); text-wrap:pretty; }
+      > li::marker { color:var(--orange); font-family:var(--mono); font-size:12px; }
+    }
+  }
+
+  :global([data-testid='fugitive-play']) { height:100%; min-height:0; overflow:hidden; }
+  :global(.game-underlay[data-game-play-content]) { display:flex; min-height:0; flex-direction:column; }
+  :global(.game-main) { display:grid; height:100%; min-height:0; grid-template-rows:48px 40px minmax(0,1fr); gap:12px; padding:14px 24px; }
+  :global(.game-main > .match-strip) { min-height:0; }
+  :global(.player-summary) { min-width:0; max-width:48%; }
+  :global(.player-summary > span:not(.avatar)) { min-width:0; }
+  :global(.player-summary b) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  :global(.game-main > .turn-instruction) { height:40px; min-height:0; margin:0; }
+  :global(.turn-instruction > span) { min-width:0; }
+  :global(.turn-instruction b) { font-size:13px; }
+  :global(.turn-instruction > small) { flex:none; }
+  :global(.game-layout) { height:100%; min-height:0; grid-template-columns:minmax(0,1fr) 320px; gap:16px; }
+  :global(.game-left) { display:grid; min-height:0; grid-template-rows:minmax(0,1fr) 184px; gap:12px; }
+  :global(.route-board) { display:grid; min-width:0; min-height:0; grid-template-rows:55px 47px minmax(0,1fr) 38px; }
+  :global(.board-heading) { height:auto; min-height:0; }
+  :global(.route-scale) { height:auto; min-height:0; }
+  :global(.route-scroll) { min-height:0; height:100%; align-items:center; overflow-y:hidden; scrollbar-width:none; }
+  :global(.route-scroll::-webkit-scrollbar), :global(.hand-scroll::-webkit-scrollbar) { display:none; }
+  :global(.route-scroll:focus-visible), :global(.hand-scroll:focus-visible) { outline:2px solid var(--orange); outline-offset:-2px; }
+  :global(.stop-index), :global(.stop-state) { font-size:12px; line-height:14px; }
+  :global(.hidden-count) { font-size:12px; }
+  :global(.playing-card .card-corner > span) { font-size:11px; }
+  :global(.playing-card .card-location > span) { font-size:10px; }
+  :global(.compact-card .card-tag) { font-size:11px; line-height:1.2; }
+  :global(.next-stop) { align-self:center; }
+  :global(.board-footer) { min-height:0; padding:4px 16px; }
+  :global(.route-scroll-hint) { display:block; margin:0 8px; font-size:11px; color:#b6cd9c; white-space:nowrap; }
+  :global(.hand-panel) { display:flex; min-height:0; margin:0; padding:10px 12px; flex-direction:column; overflow:hidden; }
+  :global(.hand-panel .section-title) { min-height:24px; flex:none; margin:0 0 6px; }
+  :global(.hand-scroll), :global(.evidence-cards) { min-height:0; flex:1; align-items:center; overflow-y:hidden; scrollbar-width:none; }
+  :global(.hand-hint) { display:none; }
+  :global(.game-layout > .action-sidebar) { display:grid; min-width:0; min-height:0; grid-template-rows:auto minmax(0,1fr); gap:12px; overflow:hidden; }
+  :global(.action-sidebar .supply-panel) { min-width:0; margin:0; padding:10px; border:1px solid #35542e; border-radius:8px; background:#192e1d; }
+  :global(.supply-panel .section-title) { min-height:24px; margin:0 0 6px; }
+  :global(.supply-panel .section-title > span) { display:none; }
+  :global(.supply-panel .deck-row) { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+  :global(.supply-panel .draw-deck) { position:relative; display:grid; height:48px; min-width:0; grid-template-columns:24px minmax(0,1fr) auto; gap:8px; padding:8px; }
+  :global(.supply-panel .deck-emblem) { display:grid; width:24px; height:30px; font-size:12px; }
+  :global(.supply-panel .deck-info) { min-width:0; }
+  :global(.supply-panel .deck-info > b) { font-size:14px; letter-spacing:0; white-space:nowrap; }
+  :global(.supply-panel .deck-info > small) { display:none; }
+  :global(.supply-panel .deck-count) { grid-column:auto; display:flex; align-items:center; gap:4px; white-space:nowrap; }
+  :global(.supply-panel .deck-count > b) { font-size:14px; }
+  :global(.supply-panel .deck-count > small) { display:block; margin:0; font-size:11px; }
+  :global(.mission-card) { min-height:0; padding:14px; }
+  :global(.mission-card [data-game-action-body]) { padding:0 1px; }
+  :global(.mission-card [data-game-action-body] > p) { margin:12px 0; font-size:13px; line-height:1.6; color:#a9c095; }
+  :global(.mission-card .mission-heading h3) { font-size:16px; }
+  :global(.mission-card .mission-divider) { margin:12px 0; }
+  :global(.mission-card .current-location) { margin-bottom:12px; }
+  :global(.mission-card [data-game-primary-action]) { padding-top:10px; border-top:1px solid #38572e; }
+  :global(.mission-actions) { display:grid; grid-template-rows:44px 44px; gap:6px; }
+  :global(.mission-card [data-game-primary-action] .button) { min-height:44px; font-size:13px; }
+  :global(.mission-card .tip-slip) { font-size:12px; }
+  :global(.mission-card .journal-panel) { padding:12px 0 0; border:0; border-top:1px solid #38572e; background:transparent; border-radius:0; }
+  :global(.journal-line > p) { font-size:12px; }
+  :global(.game-footnote) { display:none; }
+  :global(.result-app) { display:flex; height:100%; min-height:0; flex-direction:column; overflow:hidden; }
+  :global(.result-app .result-art) { position:relative; height:160px; margin:0 0 20px; overflow:hidden; border-radius:8px; }
+  :global(.result-title h1) { font-size:32px; }
+  :global(.result-player-list > div) { display:flex; min-width:0; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid #38572e; }
+  :global(.result-player-list .avatar) { width:44px; height:44px; flex:none; }
+  :global(.result-player-list > div > span:not(.avatar)) { min-width:0; flex:1; }
+  :global(.result-player-list b), :global(.result-player-list small) { display:block; }
+  :global(.result-player-list strong) { display:flex; align-items:center; gap:6px; font-size:13px; }
+  :global(.result-stats) { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:20px 0; }
+  :global(.result-stats b), :global(.result-stats span) { display:block; }
+  :global(.result-stats b) { font-size:26px; }
+  :global(.result-stats span) { margin-top:6px; font-size:12px; }
+  :global(.result-app [data-game-final-result-note]) { display:none; }
+  :global(.catalog-toolbar) { height:auto; min-height:44px; flex-wrap:wrap; padding-bottom:12px; }
+  :global(.catalog-toolbar .tabs) { display:flex; flex-wrap:wrap; gap:8px; }
+  :global(.catalog-toolbar .tabs button) { min-height:36px; font-size:12px; }
+  :global(.catalog-toolbar .search-field) { display:flex; height:40px; }
+  :global(.catalog-toolbar .search-field input) { width:120px; font-size:13px; }
+  :global(.catalog-grid) { grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:12px; }
+  :global(.catalog-entry > .playing-card) { height:auto; aspect-ratio:45 / 61; }
+  :global(.library-page .button) { min-height:44px; font-size:13px; }
+ }
+}
+@media (min-width:768px) and (max-width:1199px) {
+ .fugitiveRoot :global(.game-main) { padding-right:20px; padding-left:20px; }
+ .fugitiveRoot :global(.game-layout) { grid-template-columns:minmax(0,1fr) 280px; gap:12px; }
+ .fugitiveRoot :global(.board-heading) { padding-right:12px; padding-left:12px; gap:8px; }
+ .fugitiveRoot :global(.board-heading .eyebrow) { display:none; }
+ .fugitiveRoot :global(.board-heading h2) { margin:0; }
+}
+@media (min-width:768px) and (max-height:760px) {
+ .fugitiveRoot {
+  :global(.game-main) { grid-template-rows:44px 40px minmax(0,1fr); gap:10px; padding-top:10px; padding-bottom:10px; }
+  :global(.game-left) { grid-template-rows:minmax(0,1fr) 152px; gap:10px; }
+  :global(.route-board) { grid-template-rows:40px 32px minmax(0,1fr) 28px; }
+  :global(.board-heading) { padding:5px 12px; }
+  :global(.board-heading .eyebrow) { display:none; }
+  :global(.board-heading h2) { margin:0; }
+  :global(.route-scale) { padding-top:3px; }
+  :global(.scale-line) { top:10px; }
+  :global(.route-position) { top:19px; }
+  :global(.route-position:before) { top:-9px; }
+  :global(.route-scroll) { padding:8px 16px; gap:20px; }
+  :global(.route-stop) { gap:6px; }
+  :global(.route-stop .playing-card), :global(.route-stop .card-back) { width:93px; height:124px; }
+  :global(.next-stop > div) { width:88px; height:124px; }
+  :global(.next-stop > span:last-child) { display:none; }
+  :global(.hand-panel) { padding:8px 10px; }
+  :global(.hand-panel .section-title) { min-height:22px; margin-bottom:4px; }
+  :global(.hand-scroll .compact-card) { width:74px; height:100px; }
+  :global(.hand-scroll .card-tag) { bottom:23px; }
+  :global(.board-footer > span:last-child) { display:none; }
+  :global(.mission-card .tip-slip) { display:none; }
+  :global(.mission-card .mission-heading), :global(.mission-card [data-game-action-body] > p), :global(.mission-card .mission-divider), :global(.mission-card .journal-panel) { display:none; }
+ }
+}

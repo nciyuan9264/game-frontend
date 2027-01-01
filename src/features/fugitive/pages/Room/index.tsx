@@ -62,11 +62,11 @@ export function Room({
     playerDisplayName(data.players[playerID], playerID);
   const renderMobileAvatar = (
     player: { name: string; avatar?: string; ai?: boolean },
-    _size: number,
+    size: number,
   ) => <ProfileMonogram profile={{
     name: player.name,
     avatar: player.avatar,
-  }} ai={player.ai} className="avatar" />;
+  }} ai={player.ai} desktopSize={size} className="avatar" />;
 
 
 {

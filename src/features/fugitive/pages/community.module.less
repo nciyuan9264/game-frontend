@@ -546,6 +546,14 @@
   }
 }
 
+@media (min-width:768px) {
+  .guideVisual.guideVisual {
+    width:min(100%, 480px, calc((var(--game-visible-height, 100dvh) - 220px) * 158 / 159));
+    height:auto; aspect-ratio:158 / 159; flex:none;
+    border:1px solid #52665d80; border-radius:8px;
+  }
+}
+
 .visualScene {
   position: absolute !important;
   inset: 0;

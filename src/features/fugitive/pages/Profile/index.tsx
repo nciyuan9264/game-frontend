@@ -68,7 +68,7 @@ export default function Profile() {
           description="同步身份、角色战绩与历史对局" />
         : <GameProfilePage
           avatar={<ProfileMonogram profile={profile.data}
-            className="profile-monogram" />}
+            className="profile-monogram" desktopSize={60} />}
           eyebrow="ONLINE FIELD AGENT"
           name={profile.data?.name || '城市追踪者'}
           playerID={profile.data?.id ?? '—'}

@@ -1,5 +1,5 @@
 import { ResponsiveDialog } from '@/components/GameUI/ResponsiveDialog';
-import { type ReactNode } from 'react';
+import { type CSSProperties, type ReactNode } from 'react';
 import { ArrowUpRight, Flag, Footprints, Plane, Route } from 'lucide-react';
 import hero from '../assets/hero.webp';
 import people from '../assets/people.webp';
@@ -35,11 +35,13 @@ export function Scene({
   index?: number;
   className?: string;
 }) {
-  return <span className={`scene-art ${className}`} aria-hidden="true">
+  return <span className={`scene-art ${className}`} aria-hidden="true"
+    style={{ '--fugitive-scene-column': index % 3, '--fugitive-scene-row': Math.floor(index / 3) % 2 } as CSSProperties}>
     <span style={{
       backgroundImage: `url(${ART.scenes})`,
       backgroundPosition: `${index % 3 * 50}% ${Math.floor(index / 3) % 2 * 100}%`,
     }} />
+    <img className="scene-image" data-fugitive-scene-image src={scenes} alt="" />
   </span>;
 }
 

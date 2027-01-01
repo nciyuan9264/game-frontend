@@ -6,6 +6,8 @@ import {
   GameFinalResult,
   GameFinalResultActions,
 } from '@/components/GameUI/GameFinalResult';
+import { useMobileViewport } from '@/features/game-core/hooks/useMobileViewport';
+import { ResultShareAction } from '@/features/game-core/result-share/ResultShareAction';
 import {
   Eyebrow,
   Portrait,
@@ -53,6 +55,7 @@ export function Results({
   rematchPending: boolean;
   rematchDisabled?: boolean;
 }) {
+  const { isMobile } = useMobileViewport();
   const result = data.result;
   if (!result) return null;
   const role = selfRole(data);
@@ -68,7 +71,7 @@ export function Results({
     item.revealed && item.card?.number !== 0).length;
 
   return <div className="game-app result-app">
-    <div className="topbar" data-game-result-topbar>
+    {isMobile && <div className="topbar" data-game-result-topbar>
       <header className="game-header result-topbar">
         <button className="icon-button" type="button" aria-label="返回大厅"
           onClick={onExit}><ArrowLeft size={20} /></button>
@@ -76,8 +79,11 @@ export function Results({
           <small>{roomName} · 线上对局</small></div>
         <span className="pill">已完成</span>
       </header>
-    </div>
+    </div>}
     <GameFinalResult
+      variant={isMobile ? 'default' : 'quiet'}
+      heading={isMobile ? undefined : '对局结算'}
+      headerActions={!isMobile && <ResultShareAction gameType="fugitive" matchID={data.matchID} presentation="icon" />}
       className="result-page"
       mobileInset="self"
       heroClassName="result-hero"
@@ -117,6 +123,7 @@ export function Results({
         <p className="result-explanation">{reasonText(result.reason, result.winnerRole)}</p>
       </>}
       actions={<GameFinalResultActions mode="live"
+        variant={isMobile ? 'default' : 'quiet'}
         share={{ gameType: 'fugitive', matchID: data.matchID }}
         onViewBoard={onReview} viewBoardLabel="查看终局牌桌"
         onLeave={onExit} canRestart={data.ownerID === data.playerId}

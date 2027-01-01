@@ -5,11 +5,13 @@ import { useContext } from 'react';
 import { GameSurfaceViewportContext } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
+import { GameActionPanel } from '@/components/GameUI/GameBoardActionLayout';
 import {
   useEffect,
   useMemo,
   useRef,
   useState,
+  type ReactNode,
 } from 'react';
 import {
   ArrowLeft,
@@ -110,6 +112,14 @@ function routeSprintSummary(routeCard: RouteCard) {
   return ` · 冲刺 +${value}`;
 }
 
+function MissionPanel({ children, primary, isMobile }: {
+  children: ReactNode; primary: ReactNode; isMobile: boolean;
+}) {
+  if (isMobile) return <section className="mission-card">{children}</section>;
+  return <GameActionPanel className="mission-card" name="fugitive-action-details"
+    label="当前行动" primary={primary}>{children}</GameActionPanel>;
+}
+
 function PlayContent({
   session,
   data,
@@ -127,7 +137,6 @@ function PlayContent({
   startNextMatchPending: boolean;
   connectionNotice?: string;
 }) {
-  const matchMobile = useMatchViewport().width < 768;
   const [panel, setPanel] = useState<Panel>();
   const [selected, setSelected] = useState<number>();
   const [sprints, setSprints] = useState<number[]>([]);
@@ -140,12 +149,15 @@ function PlayContent({
   const [reviewing, setReviewing] = useState(false);
   const routeScroll = useRef<HTMLDivElement>(null);
   const role = selfRole(data);
+  const isMobile = useMatchViewport().width < 768;
   const isRunner = role === 'fugitive';
   const phase = data.roomData.gameStatus;
   const revealAll = phase === 'end';
   const myTurn = isMyTurn(data);
   const enabled = session.connection.status === 'connected' && !session.pending;
   const active = enabled && myTurn;
+  const canFinishOpening = isRunner && phase === 'opening'
+    && data.roomData.openingHideoutsPlaced > 0;
   const canPlanSearch = !isRunner && myTurn
     && ['marshalSearch', 'manhunt'].includes(phase);
   const current = lastPrivateHideout(data);
@@ -153,6 +165,11 @@ function PlayContent({
   const known = knownNumbers(data);
   const countdown = useCountdown(data.roomData.turnDeadline);
   const selectedCard = data.hand.find(value => value.number === selected);
+  const hasReachableHideout = data.hand.some(candidate => canReach(
+    data, candidate.number,
+    data.hand.filter(item => item.number !== candidate.number && item.number !== 42)
+      .map(item => item.number),
+  ));
   const detailView = data.roomData.route[detail];
   const detailCard = detailView
     ? routeCardForViewer(detailView, role, peek, revealAll)
@@ -228,6 +245,18 @@ function PlayContent({
       setPanel(undefined);
     }
   };
+  const finishOpening = () => {
+    if (!active || !canFinishOpening) return;
+    if (session.submit('game_finish_opening')) {
+      setPanel(undefined);
+      setSelected(undefined);
+      setSprints([]);
+    }
+  };
+  const finishOpeningAction = phase === 'opening' && <button
+    className="button secondary" type="button"
+    disabled={!active || !canFinishOpening} onClick={finishOpening}>
+    完成初始路线</button>;
   const stepText = phase === 'end'
     ? '本局追逐已结束 · 正在查看终局牌桌'
     : !myTurn
@@ -235,7 +264,7 @@ function PlayContent({
       : phase === 'draw'
         ? `选择牌堆，还需抽 ${data.roomData.drawsRemaining} 张`
         : phase === 'opening'
-          ? '布置 1–2 处初始藏身点'
+          ? canFinishOpening ? '可继续布置第 2 处，也可完成初始路线' : '布置 1–2 处初始藏身点'
           : phase === 'manhunt'
             ? '最终追缉：一次失误，逃亡者就会逃脱'
             : isRunner
@@ -290,7 +319,10 @@ function PlayContent({
   {numbers.length > 1 && <p className="risk-copy"><TriangleAlert size={14} />
     全部猜中才会翻牌；任一错误，全不揭晓。</p>}</>;
 
-  const primaryAction = isRunner
+  const primaryAction = !isMobile && phase === 'end'
+    ? <button className="button primary full" type="button" onClick={() => setReviewing(false)}>
+      查看结算<ArrowRight size={17} /></button>
+    : isRunner
     ? <button className="button primary full" type="button"
       disabled={!active || !['opening', 'fugitiveAction'].includes(phase)}
       onClick={() => setPanel('choose')}>
@@ -299,6 +331,26 @@ function PlayContent({
       disabled={!canPlanSearch}
       onClick={() => setPanel('notebook')}>
       <Search size={17} />{phase === 'manhunt' ? '继续最终追缉' : '打开推理手册'}</button>;
+
+  const secondaryAction = <button className="button quiet full" type="button"
+    disabled={!active || (phase === 'opening' ? !canFinishOpening : phase !== 'fugitiveAction')}
+    onClick={phase === 'opening' ? finishOpening : () => setPanel('pass')}>
+    {phase === 'opening' ? '完成初始路线' : '原地潜伏 · 补 1 张牌'}</button>;
+  const searchAction = <button className="button green full" type="button"
+    disabled={!active || !numbers.length || markMode} onClick={() => setPanel('confirm-search')}>
+    {phase === 'manhunt' ? '确认最终追缉'
+      : numbers.length ? `搜查所选 ${numbers.length} 处` : '先选择搜查号码'}
+    <Search size={16} /></button>;
+  const desktopSupply = <section className="supply-panel desktop-supply">
+    <div className="section-title"><h3><Layers size={16} />公共牌堆</h3>
+      <span>牌堆按号码分段 · 内容朝下</span></div>{deckControls}</section>;
+  const journal = <section className="journal-panel"><div className="section-title">
+    <h3><History size={15} />追逐记录</h3>
+    <button className="text-button" type="button" onClick={() => setPanel('history')}>
+      全部 <ChevronRight size={14} /></button>
+  </div>{logs.slice(0, 2).map(item => <div key={item.id} className="journal-line"><i /><p>
+    <b>{names[item.role]}</b>{formatActionLog(item, data.roomData.players[item.playerID]?.ai === true)}
+  </p></div>)}</section>;
 
   const matchActionContent = (<div className="mobile-game-dock framework-game-dock"
         data-testid="fugitive-mobile-dock">
@@ -320,7 +372,8 @@ function PlayContent({
           {phase === 'end'
             ? <button className="button primary full" type="button"
               onClick={() => setReviewing(false)}>查看结算<ArrowRight size={16} /></button>
-            : <>{isRunner && phase === 'fugitiveAction'
+            : <>{isRunner && finishOpeningAction}
+              {isRunner && phase === 'fugitiveAction'
               && <button className="button secondary" type="button"
                 disabled={!active} onClick={() => setPanel('pass')}>潜伏</button>}
               {primaryAction}</>}
@@ -328,7 +381,7 @@ function PlayContent({
       </div>);
   return <div className={`game-app ${isRunner ? 'runner-game' : 'marshal-game'}`}
     data-testid="fugitive-play">
-    <GameMatchViewport actions={matchMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
+    <GameMatchViewport actions={isMobile ? matchActionContent : undefined} topbar={<GameMatchTopbar
         onBack={onLeave}
         backLabel="离开对局"
         kicker={`#${data.roomID} · 第 ${pad(data.roomData.roundNo)} 回合`}
@@ -405,6 +458,7 @@ function PlayContent({
                 pad(routeProgress)}</div>
             </div>
             <div className="route-scroll" ref={routeScroll}
+              tabIndex={0} role="region" data-game-scroll-region="fugitive-route" data-game-scroll-axis="x"
               aria-label="按出牌顺序排列的逃亡路线">
               {data.roomData.route.map((item, index) => {
                 const visibleCard = routeCardForViewer(item, role, peek, revealAll);
@@ -446,11 +500,7 @@ function PlayContent({
             </footer>
           </section>
 
-          <section className="supply-panel desktop-supply">
-            <div className="section-title"><h3><Layers size={16} />公共牌堆</h3>
-              <span>牌堆按号码分段 · 内容朝下</span></div>{deckControls}
-          </section>
-
+          {isMobile && desktopSupply}
           <section className="hand-panel">
             <div className="section-title"><h3>
               {isRunner ? <Footprints size={17} /> : <NotebookPen size={17} />}
@@ -461,7 +511,8 @@ function PlayContent({
                 <ChevronRight size={12} /></button>
             </div>
             {isRunner
-              ? <><div className="hand-scroll">{data.hand.map(item =>
+              ? <><div className="hand-scroll" tabIndex={0} role="region"
+                aria-label="我的私密手牌" data-game-scroll-region="fugitive-hand" data-game-scroll-axis="x">{data.hand.map(item =>
                 <CardFace key={item.number} card={item} compact
                   disabled={!active || !['opening', 'fugitiveAction'].includes(phase)
                     || item.number <= current}
@@ -477,8 +528,13 @@ function PlayContent({
           </section>
         </div>
 
-        <aside className="action-sidebar" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动" data-game-scroll-region="fugitive-actions-1" aria-label="当前行动">
-          <section className="mission-card">
+        <aside className="action-sidebar" data-game-layout-region="actions" data-game-region-priority="essential" data-game-region-label="当前行动"
+          data-game-scroll-region={isMobile ? 'fugitive-actions-1' : undefined} aria-label="当前行动">
+          {!isMobile && desktopSupply}
+          <MissionPanel isMobile={isMobile}
+            primary={phase === 'end' ? primaryAction : isRunner ? <div className="mission-actions">
+              {primaryAction}{secondaryAction}
+            </div> : searchAction}>
             <div className="mission-heading"><span className={`role-symbol ${isRunner ? 'orange' : ''}`}>
               {isRunner ? <Footprints size={21} /> : <Shield size={21} />}</span>
               <div><Eyebrow>YOUR MISSION</Eyebrow>
@@ -491,15 +547,8 @@ function PlayContent({
             {isRunner ? <>
               <div className="current-location"><span>当前地点 <b>{pad(current)}</b></span>
                 <span>基础可达 <b>{pad(Math.min(42, current + 1))}—{pad(Math.min(42, current + 3))}</b></span>
-              </div>{primaryAction}
-              {phase === 'opening' && data.roomData.openingHideoutsPlaced > 0
-                && <button className="button quiet full" type="button"
-                  disabled={!active}
-                  onClick={() => session.submit('game_finish_opening')}>
-                  完成初始路线</button>}
-              {phase === 'fugitiveAction' && <button className="button quiet full"
-                type="button" disabled={!active} onClick={() => setPanel('pass')}>
-                原地潜伏 · 补 1 张牌</button>}
+              </div>
+              {isMobile && <>{primaryAction}{secondaryAction}</>}
               <div className="tip-slip"><Info size={15} />
                 <span>多用的冲刺牌可以制造假线索，但也会消耗手牌。</span></div>
             </> : <>
@@ -507,37 +556,27 @@ function PlayContent({
                 <button className="icon-button" type="button"
                   onClick={() => setPanel('notebook')}><ArrowUpRight size={15} /></button>
               </div>{notebook}
-              <button className="button green full" type="button"
-                disabled={!active || !numbers.length || markMode}
-                onClick={() => setPanel('confirm-search')}>
-                {phase === 'manhunt' ? '确认最终追缉'
-                  : numbers.length ? `搜查所选 ${numbers.length} 处` : '先选择搜查号码'}
-                <Search size={16} /></button>
+              {isMobile && searchAction}
             </>}
-          </section>
-          <section className="journal-panel"><div className="section-title">
-            <h3><History size={15} />追逐记录</h3>
-            <button className="text-button" type="button"
-              onClick={() => setPanel('history')}>全部 <ChevronRight size={14} /></button>
-          </div>{logs.slice(0, 2).map(item =>
-            <div key={item.id} className="journal-line"><i /><p>
-              <b>{names[item.role]}</b>{formatActionLog(
-                item, data.roomData.players[item.playerID]?.ai === true,
-              )}</p></div>)}</section>
+          {!isMobile && journal}
+          </MissionPanel>
+          {isMobile && journal}
         </aside></div></GameMatchLayout>
         <footer className="game-footnote"><span>FUGITIVE / MIDNIGHT RUN</span>
           <span>服务端权威牌局 · 私密信息按身份投影</span></footer>
       </main></div></GameMatchViewport>
 
     {panel === 'choose' && isRunner && <Modal title="下一站，你想去哪里？"
-      kicker="PLAN YOUR NEXT MOVE" onClose={() => setPanel(undefined)}>
+      kicker="PLAN YOUR NEXT MOVE" onClose={() => setPanel(undefined)}
+      footer={finishOpeningAction}>
       <p className="muted">当前地点 {pad(current)}。选择更大的地点牌，必要时再加入冲刺。</p>
+      {canFinishOpening && <p className="notice">已布置 1 处初始藏身点。第 2 处可选；无需继续出牌，点击“完成初始路线”即可轮到追捕者抽牌。</p>}
       <div className="choose-grid">{data.hand.filter(item => item.number > current)
         .map(item => <CardFace key={item.number} card={item} compact
           onClick={() => choose(item.number)}
           tag={item.number - current <= 3 ? '可直达' : '需要冲刺'} />)}</div>
-      {!data.hand.some(item => item.number > current)
-        && <p className="notice">没有可用的下一地点。普通回合可以选择潜伏补牌。</p>}
+      {!hasReachableHideout && <p className="notice">当前手牌无法到达新的藏身点。
+        {canFinishOpening ? '可以完成初始路线，轮到追捕者抽牌。' : '普通回合可以选择潜伏补牌。'}</p>}
     </Modal>}
 
     {panel === 'move' && selectedCard && <Modal
