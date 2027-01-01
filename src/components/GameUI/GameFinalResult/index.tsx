@@ -12,6 +12,8 @@ const classes = (...values: Array<string | undefined>) =>
 export interface GameFinalResultProps {
   variant?: 'default' | 'quiet';
   heading?: string;
+  onBack?: () => void;
+  backLabel?: string;
   headerActions?: ReactNode;
   heroDecoration?: ReactNode;
   hero: ReactNode;
@@ -36,6 +38,8 @@ export interface GameFinalResultProps {
 export function GameFinalResult({
   variant = 'default',
   heading,
+  onBack,
+  backLabel = '返回游戏大厅',
   headerActions,
   heroDecoration,
   hero,
@@ -63,11 +67,12 @@ export function GameFinalResult({
   </div>;
   const actionRegion = <footer className={classes(styles.actions, actionsClassName)} data-game-final-result-actions>{actions}</footer>;
   const noteRegion = footerNote != null && <div className={classes(styles.footerNote, footerNoteClassName)} data-game-final-result-note>{footerNote}</div>;
-  return <main className={classes(styles.page, variant === 'quiet' ? styles.quietPage : undefined, className)} data-game-final-result
+  return <main className={classes(styles.page, variant === 'quiet' ? styles.quietPage : undefined, onBack ? styles.headedPage : undefined, className)} data-game-final-result
     data-game-final-result-variant={variant}
     data-game-final-result-inset={mobileInset} data-game-final-result-layout={desktopLayout}
     data-game-final-result-presentation={presentation === 'standard' ? presentation : undefined} data-testid={testId}>
-    {(heading || headerActions) && <header className={styles.heading} data-game-final-result-heading>
+    {(heading || headerActions || onBack) && <header className={styles.heading} data-game-final-result-heading>
+      {onBack && <button type="button" aria-label={backLabel} onClick={onBack}><ArrowLeft size={19} /></button>}
       <span><i aria-hidden="true" />{heading}</span>{headerActions}
     </header>}
     {variant === 'quiet' ? <>
@@ -96,10 +101,21 @@ export interface GameFinalResultPlayer {
   id: string; rank: number; name: string; value: number | string;
   avatar: ReactNode; unit?: string; self?: boolean;
   detail?: ReactNode; badge?: ReactNode; winner?: boolean;
+  scores?: Readonly<Record<string, number | undefined>>;
 }
-export function GameFinalResultStandings({ title, players, status, variant = 'default' }: {
-  title: string; players: GameFinalResultPlayer[]; status?: ReactNode; variant?: 'default' | 'quiet';
+export function GameFinalResultStandings({ title, players, status, variant = 'default', columns = [] }: {
+  title: string; players: GameFinalResultPlayer[]; status?: ReactNode; variant?: 'default' | 'quiet' | 'table';
+  columns?: readonly { id: string; label: string; current?: boolean }[];
 }) {
+  if (variant === 'table') return <div className={styles.tableStandings}>
+    <header className={styles.standingsHeading}><h2>{title}</h2><span>{status}</span></header>
+    <table aria-label={title}><thead><tr><th scope="col">选手</th>{columns.map(column => <th scope="col" key={column.id}>{column.label}</th>)}<th scope="col">总分</th></tr></thead>
+      <tbody>{players.map(player => <tr key={player.id} data-game-final-result-player data-self={player.self || undefined} data-result-winner={player.winner || undefined}>
+        <th scope="row"><div><span className={styles.tableRank}>{player.winner ? <Trophy size={14} /> : player.rank > 0 ? player.rank : '—'}</span>{player.avatar}<strong title={player.name}>{player.name}</strong>{player.self && <small>你</small>}</div></th>
+        {columns.map(column => <td key={column.id} data-current={column.current || undefined}>{player.scores?.[column.id] ?? '—'}</td>)}<td><b>{player.value}</b></td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
   if (variant === 'quiet') return <>
     <header className={styles.standingsHeading}>
       <h2>{title}</h2><span>{status}</span>

@@ -7,6 +7,39 @@
   min-width: 0;
 }
 
+.page.headedPage[data-game-final-result-presentation='standard'] {
+  padding: 0 !important;
+  > .heading {
+    display: flex; align-items: center; gap: 12px; flex: none; min-width: 0;
+    min-height: 72px; padding: 12px 32px; border-bottom: 1px solid var(--game-line);
+    > span { flex: 1; min-width: 0; color: var(--game-text); font-size: 14px; line-height: 1.4; }
+    > span > i { display: none; }
+    > button { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; padding: 0; border: 1px solid var(--game-line); border-radius: 6px; color: var(--game-text); background: transparent; }
+  }
+  > .standardScroll { padding-inline: 32px; }
+  > .actions { padding: 0 32px 24px !important; }
+}
+.tableStandings table { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tableStandings thead th { padding: 12px 3px; color: var(--game-muted); font-size: 12px; font-weight: 400; text-align: center; overflow-wrap: anywhere; }
+.tableStandings th:first-child { width: 44%; text-align: left; }
+.tableStandings th:last-child { width: 12%; }
+.tableStandings tbody > tr + tr { border-top: 1px solid var(--game-line); }
+.tableStandings tbody tr[data-self] { background: var(--game-soft); }
+.tableStandings tbody th, .tableStandings tbody td { padding: 12px 3px; text-align: center; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--game-text); overflow-wrap: anywhere; }
+.tableStandings tbody td[data-current] { color: var(--game-accent); font-weight: 600; }
+.tableStandings tbody td > b { color: var(--game-text); font-size: 18px; overflow-wrap: anywhere; }
+.tableStandings tbody th > div { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tableStandings tbody th strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; text-align: left; }
+.tableStandings tbody th small { flex: none; color: var(--game-accent); font-size: 11px; }
+.tableRank { display: flex; justify-content: center; align-items: center; flex: none; width: 16px; color: var(--game-accent); font-size: 12px; }
+@media(max-width:767px) {
+  .page.headedPage[data-game-final-result-presentation='standard'] {
+    > .heading { min-height: 57px; padding: 6px 14px; gap: 10px; }
+    > .standardScroll { padding-inline: 14px; }
+    > .actions { padding: 0 14px calc(14px + env(safe-area-inset-bottom)) !important; }
+  }
+}
+
 @media (min-width: 768px) {
   .page[data-game-final-result-layout='columns'][data-game-final-result-presentation='standard'] {
     max-width: 1434px !important;

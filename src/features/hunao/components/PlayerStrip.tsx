@@ -9,7 +9,7 @@ export function PlayerStrip({ data, racers, reduced, onOpen, presentation = 'car
   data: GameSnapshot; racers: HunaoRacer[]; reduced: boolean; onOpen: (id: string) => void; presentation?: 'cards' | 'track';
 }) {
   const d = data.roomData;
-  return <GameHorizontalRail name="hunao-players" label="参赛者积分，可左右滑动" activeID={d.currentPlayer}
+  return <GameHorizontalRail name="hunao-players" label={presentation === 'track' ? '编号与参赛者对应关系，可左右滑动' : '参赛者积分，可左右滑动'} activeID={d.currentPlayer}
     itemIDs={d.playerOrder} itemAttribute="data-hunao-player" reduced={reduced} className={`hn-player-rail${presentation === 'track' ? ' hn-track-player-rail' : ''}`} railClassName="hn-player-strip">
     {d.playerOrder.map((id, index) => {
       const shown = racers.find(r => r.player === index), latest = d.race?.racers.find(r => r.player === index);
@@ -20,8 +20,8 @@ export function PlayerStrip({ data, racers, reduced, onOpen, presentation = 'car
         <Avatar name={name} avatar={d.players[id].avatar} ai={d.players[id].ai} size={28} />
         {presentation === 'track' && <span className="hn-player-index" style={{ color: playerColor(index) }}>{index + 1}</span>}
         <span className="hn-player-identity"><span title={name}>{presentation === 'track' && id === data.playerId ? <><span className="hn-player-full-name">{name} · 你</span><span className="hn-player-short-name">你</span></> : <>{name}{presentation === 'cards' && id === data.playerId && ' · 你'}</>}</span>
-          <small>{d.gameStatus === 'race-result' ? `本场 +${data.playerData[id].roundScores.at(-1) ?? 0}` : current ? '正在行动' : `选手 ${index + 1}`}</small></span>
-        <b><ScoreCount value={score} reduced={reduced} /> 分</b>
+          {presentation === 'cards' && <small>{d.gameStatus === 'race-result' ? `本场 +${data.playerData[id].roundScores.at(-1) ?? 0}` : current ? '正在行动' : `选手 ${index + 1}`}</small>}</span>
+        {presentation === 'cards' && <b><ScoreCount value={score} reduced={reduced} /> 分</b>}
       </button>;
     })}
   </GameHorizontalRail>;
