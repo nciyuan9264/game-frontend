@@ -1,0 +1,326 @@
+{
+  "matchID": "preview-hunao-r1",
+  "roomID": "PREVIEW-HUNAO",
+  "schemaVersion": 2,
+  "seq": 16,
+  "type": "ROOM_SYNC",
+  "view": {
+    "hunao": {
+      "ownLineup": "alchemist",
+      "ownTeam": [
+        "alchemist",
+        "centaur",
+        "stickler",
+        "skipper"
+      ],
+      "ownerID": "preview-player",
+      "playerData": {
+        "ai_001": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_002": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_003": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_004": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_005": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "preview-player": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        }
+      },
+      "playerId": "preview-player",
+      "result": null,
+      "roomData": {
+        "activityLog": [
+          {
+            "serial": 1,
+            "title": "所有选手已揭晓",
+            "text": "先结算赛前能力，再开始主移动。",
+            "kind": "system",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          }
+        ],
+        "currentPlayer": "ai_001",
+        "draftIndex": 0,
+        "draftOrder": [],
+        "draftRound": 0,
+        "gameStatus": "race",
+        "lap": 0,
+        "mode": "random",
+        "phaseVersion": 4,
+        "playerOrder": [
+          "preview-player",
+          "ai_001",
+          "ai_002",
+          "ai_003",
+          "ai_004",
+          "ai_005"
+        ],
+        "players": {
+          "ai_001": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "阿栗",
+            "online": true,
+            "playerID": "ai_001",
+            "ready": true,
+            "seatIndex": 1,
+            "userID": ""
+          },
+          "ai_002": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "波波",
+            "online": true,
+            "playerID": "ai_002",
+            "ready": true,
+            "seatIndex": 2,
+            "userID": ""
+          },
+          "ai_003": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "小满",
+            "online": true,
+            "playerID": "ai_003",
+            "ready": true,
+            "seatIndex": 3,
+            "userID": ""
+          },
+          "ai_004": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "团团",
+            "online": true,
+            "playerID": "ai_004",
+            "ready": true,
+            "seatIndex": 4,
+            "userID": ""
+          },
+          "ai_005": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "米拉",
+            "online": true,
+            "playerID": "ai_005",
+            "ready": true,
+            "seatIndex": 5,
+            "userID": ""
+          },
+          "preview-player": {
+            "ai": false,
+            "avatar": "",
+            "displayName": "预览玩家",
+            "online": true,
+            "playerID": "preview-player",
+            "ready": true,
+            "seatIndex": 0,
+            "userID": "preview-player"
+          }
+        },
+        "pool": [],
+        "race": {
+          "done": false,
+          "endReason": "",
+          "lap": 0,
+          "phase": "ready",
+          "racers": [
+            {
+              "player": 0,
+              "id": "alchemist",
+              "pos": 0,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 0
+            },
+            {
+              "player": 1,
+              "id": "banana",
+              "pos": 0,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 0
+            },
+            {
+              "player": 2,
+              "id": "rocket_scientist",
+              "pos": 0,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 0
+            },
+            {
+              "player": 3,
+              "id": "blimp",
+              "pos": 0,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 0
+            },
+            {
+              "player": 4,
+              "id": "mastermind",
+              "pos": 0,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 0
+            },
+            {
+              "player": 5,
+              "id": "hare",
+              "pos": 0,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 0
+            }
+          ],
+          "ranked": [],
+          "turn": 1,
+          "turnCount": 1,
+          "wild": false
+        },
+        "schedule": "alternating",
+        "starter": 1,
+        "turnDeadline": "2027-01-01T16:08:12.710687661Z",
+        "turnNumber": 1,
+        "turnTimeoutMs": 120000
+      },
+      "visibility": "public"
+    }
+  }
+}

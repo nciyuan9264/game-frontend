@@ -372,6 +372,9 @@
   .hn-track-footer:has(> header) { padding: 0; }
 }
 .hn-own-athlete .hn-own-athlete-art { display: grid; place-items: center; }
+.hn-player-labels { position: absolute; inset: 5px; z-index: 8; pointer-events: none; }
+.hn-player-label { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.hn-player-label > .hn-runner-badge { right: auto; }
 .hn-own-athlete .hn-own-eyebrow { font-size: 8px; line-height: 12px; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hn-own-athlete .hn-own-eyebrow .hn-ability-source { display: inline; margin: 0; font: inherit; letter-spacing: inherit; color: inherit; }
 .hunao-root .hn-tile-number { padding: 0; background: transparent; font-size: 11px; }

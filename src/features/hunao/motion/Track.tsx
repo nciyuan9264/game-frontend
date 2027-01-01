@@ -35,6 +35,15 @@ function stack(r: HunaoRacer, racers: HunaoRacer[]) {
   const group = racers.filter(x => !x.eliminated && x.pos === r.pos), index = group.findIndex(x => x.player === r.player);
   return { x: group.length > 1 ? index % 2 ? 9 : -9 : 0, y: index > 1 ? 4 : 0, visible: !r.eliminated && index >= 0 && index < 2 };
 }
+function labelSlot(r: HunaoRacer, racers: HunaoRacer[], cellWidth: number, cellHeight: number, figureHeight: number, mobile: boolean) {
+  const group = racers.filter(x => !x.eliminated && x.pos === r.pos).sort((a, b) => a.player - b.player), index = group.findIndex(x => x.player === r.player);
+  const size = group.length > 2 ? Math.max(10, Math.min(12, Math.floor((cellWidth - 4) / 3))) : 16;
+  const start = !mobile && r.pos === 0;
+  if (group.length < 2 || index < 0) return { x: Math.min(13, cellWidth / 2 - size / 2), y: start ? -12 : -figureHeight / 2 + 5, size };
+  const columns = Math.min(group.length, 3, Math.max(1, Math.floor((cellWidth + 2) / (size + 2)))), row = Math.floor(index / columns), column = index % columns;
+  const rowCount = Math.min(columns, group.length - row * columns);
+  return { x: (column - (rowCount - 1) / 2) * (size + 2), y: (start ? size / 2 - 20 : -cellHeight / 2) + row * (size + 2), size };
+}
 const placements = Array.from({ length: 31 }, (_, index) => placement(index - 1));
 const TrackTile = memo(function TrackTile({ position, wild, count, color, enabled, onTile }: { position: number; wild: boolean; count: number; color?: string; enabled: boolean; onTile: (position: number) => void }) {
   const tile = wild ? wildTiles[position] : undefined;
@@ -106,8 +115,10 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
   const originLabel = `起点 · ${racers.filter(r => r.pos === 0 && !r.eliminated).length} 名选手`;
   const controls = <header className={mobile ? 'hn-track-heading' : undefined}>{!mobile && <button className="hn-start-position" aria-label={originLabel} onClick={() => onTile?.(0)} disabled={!onTile}><Flag size={16} /><span>起点</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button>}{mobile ? <div className="hn-track-title"><span>{folded ? race.wild ? '狂野' : '温和' : race.wild ? '狂野赛道' : '温和赛道'}</span><strong>{race.wild ? 'Wild Wilds' : 'Mild Mile'}<small>第 {race.lap + 1} / 4 场</small></strong></div> : <span>{race.wild ? '狂野赛道' : '温和赛道'}</span>}{onFast && <div className="hn-playback-controls"><button aria-label={fast ? '恢复正常动画速度' : '加速动画'} aria-pressed={fast} onClick={onFast}><FastForward size={18} /></button><button aria-label="跳过动画" disabled={!cue} onClick={onSkip}><SkipForward size={18} /></button>{onScores && !folded && <button aria-label="本场积分" onClick={onScores}><Trophy size={18} /></button>}</div>}</header>;
   const road = (mobile ? cells : cells.slice(1)).map((point, index) => `${index ? 'L' : 'M'}${point.x},${point.y}`).join(' ');
+  const prototypeCell = mobile ? 46 : 52, prototypeStep = mobile ? 57 : 60;
+  const roadScale = (Math.min(cellWidth, cellHeight) + gridGap) / prototypeStep;
   const grid = <div className="hn-track-grid" ref={ref} style={cellSize === undefined ? undefined : { width: cellSize * columns + (columns - 1) * gridGap + inset, height: cellSize * (folded ? 5 : rows) + (folded ? 44 : 0) + (rows - 1) * gridGap + inset, gap: gridGap, gridTemplateRows: folded ? 'repeat(5, minmax(0, 1fr)) 44px' : undefined, flex: 'none', alignSelf: 'center', '--hn-track-cell': `${cellSize}px` } as CSSProperties}>
-      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={road} fill="none" stroke={race.wild ? '#baaad1' : '#c7d698'} strokeWidth={Math.min(cellWidth, cellHeight) + 4} strokeLinecap="round" strokeLinejoin="round" /><path d={road} fill="none" stroke="#ffffff88" strokeWidth={Math.min(cellWidth, cellHeight)} strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <svg className="hn-track-road" viewBox={`0 0 ${width} ${height}`} aria-hidden="true"><path d={road} fill="none" stroke={race.wild ? '#baaad1' : '#c7d698'} strokeWidth={(prototypeCell + 13) * roadScale} strokeLinecap="round" strokeLinejoin="round" /><path d={road} fill="none" stroke="#ffffff88" strokeWidth={(prototypeCell + 7) * roadScale} strokeLinecap="round" strokeLinejoin="round" /></svg>
       <div className="hn-track-center"><img src={hero} alt="" /><p>怪队友俱乐部</p><span>WEIRD TEAM, GREAT RACE</span></div>
       {mobile && <><button className="hn-track-start hn-start-position" style={placement(-1)} data-position="0" aria-label={originLabel} onClick={() => onTile?.(0)} disabled={!onTile}><span className="hn-start-label">{racers.some(r => r.pos === 0 && !r.eliminated) ? '' : 'START'}</span><span className="hn-start-zone" ref={startZone} aria-hidden="true" /></button><div className="hn-track-footer">{folded ? controls : <><b>{race.wild ? 'WILD WILDS' : 'MILD MILE'}</b><span>全局赛道 · 点击格子查看选手</span></>}</div></>}
       {Array.from({ length: 30 }, (_, index) => {
@@ -131,11 +142,18 @@ export function Track({ race, racers = race.racers, cue, duration = 0, reduced =
             initial={false} animate={{ x, y, opacity: r.eliminated ? before.eliminated ? 0 : [1, .7, 0] : teleport && changed ? [1, 0, 0, target.visible ? 1 : 0] : target.visible ? 1 : changed ? [1, 1, 0] : 0 }}
             transition={{ duration: reduced ? 0 : changed ? moveDuration : .18, ease: 'linear', ...(teleport && changed ? { times: [0, .32, .34, 1] } : {}) }}>
             <span className="hn-runner-shadow" /><motion.img className="hn-runner-figure" src={athleteArt(r.id)} alt="" animate={{ rotate: r.tripped ? 68 : 0, y: changed && !reduced && !teleport ? [0, -6, 0, -4, 0] : 0 }} transition={{ rotate: { duration: reduced ? 0 : .3 }, y: { duration: reduced ? 0 : moveDuration } }} />
-            <span className="hn-runner-badge">{r.rank ? '★' : r.player + 1}</span>{delta !== 0 && <motion.span className="hn-score-pop" key={`${cue?.id}:score`} initial={{ opacity: 0, y: 0 }} animate={{ opacity: 1, y: reduced ? -18 : -25 }} transition={{ duration: reduced ? 0 : .4 }}>{delta > 0 ? '+' : ''}{delta}</motion.span>}
+            {delta !== 0 && <motion.span className="hn-score-pop" key={`${cue?.id}:score`} initial={{ opacity: 0, y: 0 }} animate={{ opacity: 1, y: reduced ? -18 : -25 }} transition={{ duration: reduced ? 0 : .4 }}>{delta > 0 ? '+' : ''}{delta}</motion.span>}
           </motion.div>;
         })}
         {cells.map((point, position) => { const total = racers.filter(r => !r.eliminated && r.pos === position).length; return total > 2 ? <span className="hn-stack-count" key={position} style={{ left: point.x + 11, top: point.y + (position === 0 ? 4 : 11) }}>+{total - 2}</span> : null; })}
       </div>
+      <div className="hn-player-labels" aria-hidden="true">{racers.map(r => {
+        const before = previous.find(p => p.player === r.player) ?? r, origin = labelSlot(before, previous, cellWidth, cellHeight, figureHeight, mobile), target = labelSlot(r, racers, cellWidth, cellHeight, figureHeight, mobile), solo = { x: Math.min(13, cellWidth / 2 - 8), y: -figureHeight / 2 + 5 }, changed = r.pos !== before.pos;
+        const route = runnerPath(cue, r.player, before.pos, r.pos), xs = route.map((n, i) => cells[n].x + (i === 0 ? origin.x : i === route.length - 1 ? target.x : solo.x)), ys = route.map((n, i) => cells[n].y + (i === 0 ? origin.y : i === route.length - 1 ? target.y : solo.y));
+        const x = reduced || !changed ? cells[r.pos].x + target.x : teleport ? [xs[0], xs[0], xs.at(-1)!, xs.at(-1)!] : xs;
+        const y = reduced || !changed ? cells[r.pos].y + target.y : teleport ? [ys[0], ys[0], ys.at(-1)!, ys.at(-1)!] : ys;
+        return <motion.div className="hn-player-label" key={r.player} data-player-label={r.player} data-position={r.pos} style={{ '--player-color': playerColor(r.player) } as CSSProperties} initial={false} animate={{ x, y, opacity: r.eliminated ? before.eliminated ? 0 : [1, .7, 0] : teleport && changed ? [1, 0, 0, 1] : 1 }} transition={{ duration: reduced ? 0 : changed ? moveDuration : .18, ease: 'linear', ...(teleport && changed ? { times: [0, .32, .34, 1] } : {}) }}><span className="hn-runner-badge" style={{ width: target.size, height: target.size, left: -target.size / 2, top: -target.size / 2, fontSize: target.size >= 16 ? 10 : 9 }}>{r.player + 1}</span></motion.div>;
+      })}</div>
       {cue?.dice.length ? <DiceStage key={`dice:${cue.id}`} cue={cue} duration={duration} players={players} order={order} reduced={reduced} /> : null}
       {cue?.event && !reduced && <EventSpotlight key={`spotlight:${cue.id}`} cue={cue} />}
     </div>;
