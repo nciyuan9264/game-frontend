@@ -3,11 +3,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   GameFinalResult,
   GameFinalResultActions,
+  GameFinalResultStandings,
 } from '.';
 
 afterEach(cleanup);
 
 describe('GameFinalResult', () => {
+  it('keeps a result back action separate from the reading and footer actions', () => {
+    const onBack = vi.fn();
+    const { container } = render(<GameFinalResult presentation="standard" mobileInset="self" heading="本场结算" onBack={onBack} hero="Hero" standings="Standings" actions={<button>下一场</button>} />);
+    fireEvent.click(screen.getByRole('button', { name: '返回游戏大厅' }));
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(container.querySelector('[data-game-scroll-region="final-result-body"]')?.querySelector('[data-game-final-result-actions]')).toBeNull();
+  });
+  it('renders zero, future rounds and total scores in distinct table columns', () => {
+    render(<GameFinalResultStandings variant="table" title="本场名次与积分" columns={[{ id: 'first', label: '01', current: true }, { id: 'second', label: '02' }]} players={[{ id: 'one', name: '怪队友', rank: 1, value: 7, avatar: <span>头像</span>, self: true, scores: { first: 0 } }]} />);
+    const table = screen.getByRole('table', { name: '本场名次与积分' });
+    expect([...table.querySelectorAll('thead th')].map(n => n.textContent)).toEqual(['选手', '01', '02', '总分']);
+    expect([...table.querySelectorAll('tbody td')].map(n => n.textContent)).toEqual(['0', '—', '7']);
+  });
   it('renders the result regions in the shared order', () => {
     const { container } = render(<GameFinalResult
       mobileInset="self"

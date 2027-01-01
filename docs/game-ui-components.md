@@ -243,6 +243,8 @@ GameDice/cube提供drawDiceCube、骰子静止/翻滚姿态与时间常量。Yah
 
 ### 留白结算：GameFinalResult
 
+标准结算可用 `onBack/backLabel` 启用共享 57/72px 标题栏，正文与固定 footer 的内侧间距由模板承担；未提供时保留既有结构。`GameFinalResultStandings variant="table"` 接收显式 `columns` 和每位玩家的 `scores`，统一渲染身份、逐场数值和总分；零分显示 `0`，尚未发生的场次显示 `—`。其他 standings 变体保持原行为。
+
 `variant="quiet"` 提供标题栏、`final-result-content` 具名滚动正文、固定底部行动与 720px 大屏宽度上限。游戏通过 `heading/headerActions/hero/heroDecoration/standings/summary/actions`（配合 `presentation="standard"`） 提供内容，不覆盖模板几何。`GameFinalResultStandings` 接收身份、头像、胜负与真实状态；`GameFinalResultStats` 接收真实数值与说明。主题通过 `--game-final-result-*` 配置纸面、文字、分隔线和数字字体。
 
 `GameFinalResultActions variant="quiet"` 将再开局放在第一行，回看与退出放在第二行；分享用 `ResultShareAction presentation="icon"` 放在标题栏，避免重复入口。回放模式只提供返回回放棋盘，非房主和 pending 保持真实禁用语义。默认变体保持原来的 DOM 顺序与操作排列。
