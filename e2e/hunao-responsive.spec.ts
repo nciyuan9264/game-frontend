@@ -21,19 +21,19 @@ test.afterAll(() => { child?.kill(); if (directory) rmSync(directory, { recursiv
 async function geometry(page: Page) {
   return page.evaluate(() => {
     const box = (selector: string) => { const rect = document.querySelector(selector)!.getBoundingClientRect(); return { top: rect.top, width: rect.width, height: rect.height, bottom: rect.bottom }; };
-    return { board: box('[data-game-board-area]'), action: box('[data-game-board-actions]'), primary: box('[data-game-primary-action]'), tiles: [...document.querySelectorAll('.hn-track-tile')].map(node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; }), document: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } };
+    return { scene: document.querySelector('[data-hunao-scene]')?.getAttribute('data-hunao-scene'), board: box('[data-game-board-area]'), action: box('[data-game-board-actions]'), primary: box('[data-game-primary-action]'), tiles: [...document.querySelectorAll('.hn-track-tile')].map(node => { const r = node.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; }), document: { width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight } };
   });
 }
 async function stable(page: Page, baseline: Awaited<ReturnType<typeof geometry>>) {
   const current = await geometry(page);
-  for (const key of ['board', 'action', 'primary'] as const) for (const field of ['top', 'width', 'height'] as const) expect(Math.abs(current[key][field] - baseline[key][field]), `${key}.${field}`).toBeLessThanOrEqual(1);
+  for (const key of ['board', 'action', 'primary'] as const) for (const field of (current.scene === 'race' ? ['width'] : ['top', 'width', 'height']) as ('top' | 'width' | 'height')[]) expect(Math.abs(current[key][field] - baseline[key][field]), `${key}.${field}`).toBeLessThanOrEqual(1);
   expect(current.document.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect(current.document.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(current.primary.bottom).toBeLessThanOrEqual(page.viewportSize()!.height);
   const board = await page.locator('[data-game-board-area]').boundingBox();
   for (const tile of current.tiles) { expect(tile.left).toBeGreaterThanOrEqual(board!.x - 1); expect(tile.right).toBeLessThanOrEqual(board!.x + board!.width + 1); expect(tile.top).toBeGreaterThanOrEqual(board!.y - 1); expect(tile.bottom).toBeLessThanOrEqual(board!.y + board!.height + 1); expect(tile.width).toBeGreaterThanOrEqual(24); expect(tile.height).toBeGreaterThanOrEqual(24); }
 }
-async function live(page: Page, options: { players?: number; mode?: string; scene?: string; delay?: number } = {}) {
+async function live(page: Page, options: { players?: number; mode?: string; scene?: string; delay?: number; snapshot?: unknown } = {}) {
   const now = new Date().toISOString();
   await page.route('**/pam-api/**', async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -43,13 +43,14 @@ async function live(page: Page, options: { players?: number; mode?: string; scen
     else if (pathname.includes('/rooms/')) data = { roomID: 'PREVIEW-HUNAO', gameType: 'hunao', status: options.scene ? 'match' : 'play', visibility: 'public', ownerUserID: 'preview-player', ownerPlayerID: 'preview-player', maxPlayers: 6, playerCount: options.players ?? 4, currentMatchID: 'preview-hunao-r1', currentMatchStatus: 'play', nextRoundNo: 2, createdAt: now, updatedAt: now, players: [{ userID: 'preview-player', playerID: 'preview-player', displayName: '预览玩家', seatIndex: 0, online: true, ai: false, ready: true }], metrics: { hunao: { progressCurrent: 0, progressTotal: 4 } }, turnTimeoutSeconds: 120 };
     await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ status_code: 200, message: 'ok', data }) });
   });
+  if (options.snapshot) await page.routeWebSocket(() => true, socket => socket.send(JSON.stringify(options.snapshot)));
   const target = new URL(engine);
   if (options.players) target.searchParams.set('players', String(options.players));
   if (options.mode) target.searchParams.set('mode', options.mode);
   if (options.scene) target.searchParams.set('scene', options.scene);
   await page.addInitScript(({ engine, delay }) => { const Socket = window.WebSocket; window.WebSocket = class extends Socket { constructor(_url: string | URL) { super(engine); } send(data: string | ArrayBufferLike | Blob | ArrayBufferView) { setTimeout(() => super.send(data), delay); } }; }, { engine: target.toString(), delay: options.delay ?? 180 });
   await page.goto('/game/hunao/match?roomID=PREVIEW-HUNAO');
-  await expect(page.locator(options.scene ? '[data-game-room-actions]' : '.hn-athlete-choice').first()).toBeVisible();
+  await expect(page.locator(options.snapshot ? '[data-game-play-content],[data-game-final-result]'  : options.scene ? '[data-game-room-actions]' : '.hn-athlete-choice').first()).toBeVisible();
 }
 for (const mode of ['draft', 'random']) {
   for (const [width, height, safeArea] of [[320, 568, 24], [390, 641, 24], [390, 844, 0], [1440, 900, 0]]) {
@@ -64,7 +65,9 @@ for (const mode of ['draft', 'random']) {
       await expect(page.locator('.hn-match-status')).toHaveCount(0);
       const baseline = await geometry(page);
       if (width < 768) {
-        expect(baseline.action.height).toBe(80);
+        const padding = await page.locator('[data-game-board-actions]').evaluate(node => { const frame = node.getBoundingClientRect(), primary = node.querySelector('[data-game-primary-action]')!.getBoundingClientRect(); return { top: primary.top - frame.top, bottom: frame.bottom - primary.bottom }; });
+        expect(Math.abs(padding.top - padding.bottom)).toBeLessThanOrEqual(1);
+        expect(baseline.action.height).toBeLessThanOrEqual(76);
         expect(baseline.primary.height).toBe(44);
         const row = await page.locator('.hn-selection-confirm').evaluate(node => {
           const outer = node.getBoundingClientRect(), status = node.querySelector('.hn-selection-status')!.getBoundingClientRect(), button = node.querySelector('button:not(.hn-selection-status)')!.getBoundingClientRect();
@@ -99,7 +102,7 @@ for (const mode of ['draft', 'random']) {
   }
 }
 for (const [width, height] of [[320, 568], [390, 844], [1024, 768], [1440, 900]]) {
-  test(`live choices, pending and turn changes remain stable at ${width}×${height}`, async ({ page }, testInfo) => {
+  test(`live choices remain reachable with a content-sized event dock at ${width}×${height}`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height });
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
     await live(page);
@@ -309,7 +312,7 @@ test('height tiers, safe area and larger action text retain reachable confirmati
     await page.goto('/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=race-copy&controls=0&roomID=PREVIEW-HUNAO');
     await expect(page.locator('[data-game-primary-action]')).toBeVisible();
     await page.locator('[data-game-play-content]').evaluate(node => (node as HTMLElement).style.setProperty('padding-bottom', 'calc(var(--game-match-section-gap) + 24px)', 'important'));
-    await page.addStyleTag({ content: '.hn-play-content [data-game-action-body] p{font-size:28px}.hn-play-content [data-game-action-body] h2{font-size:36px}.hn-decision-options button{font-size:28px}' });
+    await page.addStyleTag({ content: '.hn-play-content [data-game-action-body] p{font-size:28px;line-height:1.5}.hn-play-content [data-game-action-body] h2{font-size:36px}.hn-decision-options button{font-size:28px}' });
     const before = await geometry(page);
     const options = page.locator('.hn-decision-options button');
     await options.last().scrollIntoViewIfNeeded(); await options.last().click(); await stable(page, before);
@@ -518,7 +521,8 @@ for (const [width, height] of [[320, 568], [390, 641], [390, 760], [390, 844], [
     const rows = await rail.locator('button').evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
     expect(Math.max(...rows) - Math.min(...rows)).toBeLessThanOrEqual(1);
     await expect.poll(() => rail.evaluate(rail => { const current = rail.querySelector('[aria-current="true"]'); if (!current) return false; const a = current.getBoundingClientRect(), b = rail.getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; })).toBe(true);
-    const status = await page.locator('.hn-match-status').evaluate(node => { const outer = node.getBoundingClientRect(); return [...node.querySelectorAll('strong,small')].every(text => text.getBoundingClientRect().bottom <= outer.bottom && text.getBoundingClientRect().top >= outer.top); });
+    await expect(page.locator('.hn-match-status')).toHaveCount(0);
+    const status = await page.locator('.hn-own-athlete').evaluate(node => { const outer = node.getBoundingClientRect(); return [...node.querySelectorAll('h3,.hn-own-eyebrow')].every(text => text.getBoundingClientRect().bottom <= outer.bottom && text.getBoundingClientRect().top >= outer.top); });
     expect(status).toBe(true);
     await stable(page, baseline);
     const proportions = await page.locator('.hn-track-tile').evaluateAll(tiles => tiles.map(tile => { const b = tile.getBoundingClientRect(); return b.width / b.height; }));
@@ -628,3 +632,69 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     await expect(table).toBeVisible();
   });
 }
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`six-player final actions center and real recovery dock at ${width}×${height}`, async ({ page }, testInfo) => {
+    const final = JSON.parse(readFileSync(path.resolve('src/features/hunao/testdata/final-six.json'), 'utf8'));
+    await page.setViewportSize({ width, height });
+    await live(page, { players: 6, snapshot: final });
+    await expect(page.getByRole('table', { name: '最终名次与积分' }).locator('tbody tr')).toHaveCount(6);
+    await expect(page.locator('[data-game-final-result-actions]')).toBeInViewport();
+    const centered = await page.locator('.hn-final-actions').evaluate(node => {
+      const frame = node.getBoundingClientRect(), button = node.querySelector('[data-game-final-result-action="restart"]')!.getBoundingClientRect();
+      return Math.abs(frame.left + frame.width / 2 - button.left - button.width / 2);
+    });
+    expect(centered).toBeLessThanOrEqual(1);
+    await page.getByRole('table').locator('tbody tr').last().scrollIntoViewIfNeeded();
+    await page.screenshot({ path: testInfo.outputPath('six-player-final.png') });
+    await page.getByRole('button', { name: '本场回顾', exact: true }).click();
+    const recap = page.getByRole('dialog', { name: '本场事件记录', exact: true });
+    await expect(recap).toBeVisible();
+    await expect(recap).not.toContainText('所有位置已按本次移动同步更新');
+    const titles = await recap.locator('[data-hunao-event] strong').allTextContents();
+    expect(titles.some(title => /前进|后退|传送/.test(title))).toBe(true);
+    expect(titles.some(title => / · 能力$/.test(title))).toBe(false);
+    await page.keyboard.press('Escape');
+    const recovery = JSON.parse(readFileSync(path.resolve('src/features/hunao/testdata/recover-six.json'), 'utf8'));
+    await page.unrouteAll({ behavior: 'wait' });
+    await live(page, { players: 6, snapshot: recovery });
+    await expect(page.getByRole('region', { name: '我的本场选手' })).toBeVisible();
+    await expect(page.locator('.hn-athlete-state')).toHaveText('已绊倒');
+    await expect(page.locator('.hn-race-decision h2')).toHaveText('从绊倒中恢复');
+    await expect(page.locator('.hn-decision-mark .lucide-dices')).toBeVisible();
+    await expect(page.getByRole('button', { name: '恢复 / 跳过主移动', exact: true })).toBeEnabled();
+    await stable(page, await geometry(page));
+    await expect(page.locator('.hn-track-tile[data-position="30"] svg')).toHaveCount(0);
+    if (width < 768) expect(await page.locator('.hn-start-label').evaluate(n => getComputedStyle(n).fontSize)).toBe('10px');
+    if (width < 768 && height > 640) {
+      const copy = await page.locator('.hn-track-footer').evaluate(node => { const title = node.querySelector('b')!, note = node.querySelector('span')!; return { delta: Math.abs(title.getBoundingClientRect().left - note.getBoundingClientRect().left), title: getComputedStyle(title).fontSize, note: getComputedStyle(note).fontSize }; });
+      expect(copy).toEqual({ delta: 0, title: '13px', note: '11px' });
+    }
+    const controls = await page.locator('.hn-playback-controls button').evaluateAll(nodes => nodes.filter(n => n.getBoundingClientRect().width).map(n => { const a = n.getBoundingClientRect(), b = n.querySelector('svg')!.getBoundingClientRect(); return Math.max(Math.abs(a.x + a.width / 2 - b.x - b.width / 2), Math.abs(a.y + a.height / 2 - b.y - b.height / 2)); }));
+    expect(controls.every(delta => delta <= 1)).toBe(true);
+    await page.screenshot({ path: testInfo.outputPath('recovery-dock.png') });
+  });
+}
+
+test('empty event history leaves no placeholder text', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await live(page, { players: 6, mode: 'draft' });
+  await page.getByRole('button', { name: '赛事记录', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '本场事件记录', exact: true });
+  await expect(dialog).toBeVisible(); await expect(dialog.locator('.hn-event-order')).toBeVisible();
+  await expect(dialog.locator('[data-hunao-event]')).toHaveCount(0);
+  await expect(dialog).not.toContainText('本场尚未发生事件');
+});
+
+test('event dock expands for distinct decisions while all cells and confirmation remain reachable', async ({ page }) => {
+  test.skip(production, 'Recorded decision stages are development fixtures');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const heights = [];
+  for (const state of ['race-main', 'race-modify', 'race-copy']) {
+    await page.goto(`/game/hunao/match?__preview=1&game=hunao&scene=ui-state&state=${state}&controls=0&roomID=PREVIEW-HUNAO`);
+    await expect(page.locator('.hn-own-athlete')).toBeVisible(); await page.evaluate(() => document.fonts.ready);
+    await expect.poll(() => page.locator('[data-game-board-actions]').evaluate(n => n.getBoundingClientRect().height)).toBeGreaterThan(150);
+    const measured = await geometry(page); await stable(page, measured); heights.push(Math.round(measured.action.height));
+  }
+  expect(new Set(heights).size).toBeGreaterThan(1);
+});

@@ -5,9 +5,6 @@ import { GameHorizontalRail } from '@/components/GameUI/GameHorizontalRail';
 import { athlete, playerColor } from '../model/catalog';
 import { playerName, type GameSnapshot } from '../model/session';
 
-/** Recruitment and secret lineup share one stable card-selection scene. */
-export const selectionActionBudget = { normal: 80, compact: 80 };
-
 export function SelectionStage({ data, mine, reduced, feedback, originRef, children }: {
   data: GameSnapshot; mine: boolean; reduced: boolean; feedback?: string;
   originRef: Ref<HTMLDivElement>; children: ReactNode;

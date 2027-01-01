@@ -1,0 +1,3249 @@
+{
+  "matchID": "preview-hunao-r1",
+  "roomID": "PREVIEW-HUNAO",
+  "schemaVersion": 2,
+  "seq": 41,
+  "type": "ROOM_SYNC",
+  "view": {
+    "hunao": {
+      "ownLineup": "alchemist",
+      "ownTeam": [
+        "alchemist",
+        "centaur",
+        "stickler",
+        "skipper"
+      ],
+      "ownerID": "preview-player",
+      "playerData": {
+        "ai_001": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_002": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_003": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_004": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "ai_005": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        },
+        "preview-player": {
+          "locked": true,
+          "nextReady": false,
+          "roundScores": [],
+          "score": 0,
+          "teamCount": 4,
+          "used": []
+        }
+      },
+      "playerId": "preview-player",
+      "result": null,
+      "roomData": {
+        "activityLog": [
+          {
+            "serial": 1,
+            "title": "所有选手已揭晓",
+            "text": "先结算赛前能力，再开始主移动。",
+            "kind": "system",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 3,
+            "title": "掷出 2 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "banana",
+            "actor": 1,
+            "dice": [
+              {
+                "player": 1,
+                "value": 2
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 4,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "banana",
+            "actor": 1,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "1": [
+                0,
+                1,
+                2
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 6,
+            "title": "掷出 5 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "rocket_scientist",
+            "actor": 2,
+            "dice": [
+              {
+                "player": 2,
+                "value": 5
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 8,
+            "title": "火箭科学家 · 能力",
+            "text": "主移动翻倍，完成后绊倒。",
+            "kind": "power",
+            "source": "rocket_scientist",
+            "actor": 2,
+            "ability": "rocket_scientist",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 9,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "rocket_scientist",
+            "actor": 2,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "2": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9,
+                10
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 10,
+            "title": "香蕉 · 能力",
+            "text": "越过香蕉，完成移动后绊倒。",
+            "kind": "power",
+            "source": "banana",
+            "actor": 1,
+            "ability": "banana",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 11,
+            "title": "火箭科学家绊倒",
+            "text": "下次跳过主移动，其他能力仍然有效。",
+            "kind": "system",
+            "source": "rocket_scientist",
+            "actor": 2,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 12,
+            "title": "火箭科学家绊倒",
+            "text": "下次跳过主移动，其他能力仍然有效。",
+            "kind": "power",
+            "source": "rocket_scientist",
+            "actor": 2,
+            "ability": "rocket_scientist",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 14,
+            "title": "掷出 6 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "blimp",
+            "actor": 3,
+            "dice": [
+              {
+                "player": 3,
+                "value": 6
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 15,
+            "title": "飞艇 · 能力",
+            "text": "主移动 +3，骰子点数不变。",
+            "kind": "power",
+            "source": "blimp",
+            "actor": 3,
+            "ability": "blimp",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 16,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "blimp",
+            "actor": 3,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "3": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                9
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 17,
+            "title": "香蕉 · 能力",
+            "text": "越过香蕉，完成移动后绊倒。",
+            "kind": "power",
+            "source": "banana",
+            "actor": 1,
+            "ability": "banana",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 18,
+            "title": "飞艇绊倒",
+            "text": "下次跳过主移动，其他能力仍然有效。",
+            "kind": "system",
+            "source": "blimp",
+            "actor": 3,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 20,
+            "title": "策划大师 · 能力",
+            "text": "预测火箭科学家夺冠。",
+            "kind": "power",
+            "source": "mastermind",
+            "actor": 4,
+            "ability": "mastermind",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 22,
+            "title": "掷出 4 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "mastermind",
+            "actor": 4,
+            "dice": [
+              {
+                "player": 4,
+                "value": 4
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 23,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "mastermind",
+            "actor": 4,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "4": [
+                0,
+                1,
+                2,
+                3,
+                4
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 24,
+            "title": "香蕉 · 能力",
+            "text": "越过香蕉，完成移动后绊倒。",
+            "kind": "power",
+            "source": "banana",
+            "actor": 1,
+            "ability": "banana",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 25,
+            "title": "策划大师绊倒",
+            "text": "下次跳过主移动，其他能力仍然有效。",
+            "kind": "system",
+            "source": "mastermind",
+            "actor": 4,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 27,
+            "title": "掷出 3 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "hare",
+            "actor": 5,
+            "dice": [
+              {
+                "player": 5,
+                "value": 3
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 28,
+            "title": "兔子 · 能力",
+            "text": "主移动 +2，骰子点数不变。",
+            "kind": "power",
+            "source": "hare",
+            "actor": 5,
+            "ability": "hare",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 29,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "hare",
+            "actor": 5,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "5": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 30,
+            "title": "香蕉 · 能力",
+            "text": "越过香蕉，完成移动后绊倒。",
+            "kind": "power",
+            "source": "banana",
+            "actor": 1,
+            "ability": "banana",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 31,
+            "title": "兔子绊倒",
+            "text": "下次跳过主移动，其他能力仍然有效。",
+            "kind": "system",
+            "source": "hare",
+            "actor": 5,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              }
+            ]
+          },
+          {
+            "serial": 33,
+            "title": "掷出 5 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "alchemist",
+            "actor": 0,
+            "dice": [
+              {
+                "player": 0,
+                "value": 5
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 0,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 34,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "alchemist",
+            "actor": 0,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "0": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 35,
+            "title": "香蕉 · 能力",
+            "text": "越过香蕉，完成移动后绊倒。",
+            "kind": "power",
+            "source": "banana",
+            "actor": 1,
+            "ability": "banana",
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 36,
+            "title": "炼金术士绊倒",
+            "text": "下次跳过主移动，其他能力仍然有效。",
+            "kind": "system",
+            "source": "alchemist",
+            "actor": 0,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 0
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 38,
+            "title": "掷出 2 点",
+            "text": "确认最终点数后，再结算点数能力。",
+            "kind": "roll",
+            "source": "banana",
+            "actor": 1,
+            "dice": [
+              {
+                "player": 1,
+                "value": 2
+              }
+            ],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 2,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 39,
+            "title": "主移动",
+            "text": "所有位置已按本次移动同步更新。",
+            "kind": "move",
+            "source": "banana",
+            "actor": 1,
+            "motion": "move",
+            "dice": [],
+            "paths": {
+              "1": [
+                2,
+                3,
+                4
+              ]
+            },
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 41,
+            "title": "跳过主移动",
+            "text": "恢复站立，其他能力仍然结算。",
+            "kind": "system",
+            "source": "rocket_scientist",
+            "actor": 2,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 43,
+            "title": "跳过主移动",
+            "text": "恢复站立，其他能力仍然结算。",
+            "kind": "system",
+            "source": "blimp",
+            "actor": 3,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 45,
+            "title": "跳过主移动",
+            "text": "恢复站立，其他能力仍然结算。",
+            "kind": "system",
+            "source": "mastermind",
+            "actor": 4,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          },
+          {
+            "serial": 47,
+            "title": "跳过主移动",
+            "text": "恢复站立，其他能力仍然结算。",
+            "kind": "system",
+            "source": "hare",
+            "actor": 5,
+            "dice": [],
+            "paths": {},
+            "snapshot": [
+              {
+                "player": 0,
+                "id": "alchemist",
+                "pos": 5,
+                "tripped": true,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              },
+              {
+                "player": 1,
+                "id": "banana",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 2,
+                "id": "rocket_scientist",
+                "pos": 10,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 3,
+                "id": "blimp",
+                "pos": 9,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2
+              },
+              {
+                "player": 4,
+                "id": "mastermind",
+                "pos": 4,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 2,
+                "prediction": 2
+              },
+              {
+                "player": 5,
+                "id": "hare",
+                "pos": 5,
+                "tripped": false,
+                "rank": 0,
+                "points": 0,
+                "eliminated": false,
+                "eliminationOrder": 0,
+                "awards": [],
+                "turnsTaken": 1
+              }
+            ]
+          }
+        ],
+        "currentPlayer": "preview-player",
+        "draftIndex": 0,
+        "draftOrder": [],
+        "draftRound": 0,
+        "gameStatus": "race",
+        "lap": 0,
+        "mode": "random",
+        "phaseVersion": 29,
+        "playerOrder": [
+          "preview-player",
+          "ai_001",
+          "ai_002",
+          "ai_003",
+          "ai_004",
+          "ai_005"
+        ],
+        "players": {
+          "ai_001": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "阿栗",
+            "online": true,
+            "playerID": "ai_001",
+            "ready": true,
+            "seatIndex": 1,
+            "userID": ""
+          },
+          "ai_002": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "波波",
+            "online": true,
+            "playerID": "ai_002",
+            "ready": true,
+            "seatIndex": 2,
+            "userID": ""
+          },
+          "ai_003": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "小满",
+            "online": true,
+            "playerID": "ai_003",
+            "ready": true,
+            "seatIndex": 3,
+            "userID": ""
+          },
+          "ai_004": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "团团",
+            "online": true,
+            "playerID": "ai_004",
+            "ready": true,
+            "seatIndex": 4,
+            "userID": ""
+          },
+          "ai_005": {
+            "ai": true,
+            "avatar": "",
+            "displayName": "米拉",
+            "online": true,
+            "playerID": "ai_005",
+            "ready": true,
+            "seatIndex": 5,
+            "userID": ""
+          },
+          "preview-player": {
+            "ai": false,
+            "avatar": "",
+            "displayName": "预览玩家",
+            "online": true,
+            "playerID": "preview-player",
+            "ready": true,
+            "seatIndex": 0,
+            "userID": "preview-player"
+          }
+        },
+        "pool": [],
+        "race": {
+          "done": false,
+          "endReason": "",
+          "lap": 0,
+          "pending": {
+            "actor": 0,
+            "key": 48,
+            "kind": "main",
+            "options": [
+              {
+                "value": "recover",
+                "label": "恢复 / 跳过主移动"
+              }
+            ],
+            "text": "主移动前可以查看全场位置与能力。",
+            "title": "从绊倒中恢复"
+          },
+          "phase": "turn",
+          "racers": [
+            {
+              "player": 0,
+              "id": "alchemist",
+              "pos": 5,
+              "tripped": true,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 1
+            },
+            {
+              "player": 1,
+              "id": "banana",
+              "pos": 4,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 2
+            },
+            {
+              "player": 2,
+              "id": "rocket_scientist",
+              "pos": 10,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 2
+            },
+            {
+              "player": 3,
+              "id": "blimp",
+              "pos": 9,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 2
+            },
+            {
+              "player": 4,
+              "id": "mastermind",
+              "pos": 4,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 2,
+              "prediction": 2
+            },
+            {
+              "player": 5,
+              "id": "hare",
+              "pos": 5,
+              "tripped": false,
+              "rank": 0,
+              "points": 0,
+              "eliminated": false,
+              "eliminationOrder": 0,
+              "awards": [],
+              "turnsTaken": 2
+            }
+          ],
+          "ranked": [],
+          "turn": 0,
+          "turnCount": 12,
+          "wild": false
+        },
+        "schedule": "alternating",
+        "starter": 1,
+        "turnDeadline": "2027-01-01T13:07:40.975397678Z",
+        "turnNumber": 12,
+        "turnTimeoutMs": 120000
+      },
+      "visibility": "public"
+    }
+  }
+}
