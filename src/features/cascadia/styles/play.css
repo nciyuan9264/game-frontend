@@ -52,6 +52,7 @@
 .cascadia-root .forest-fern-far { width:150px; height:176px; right:-67px; top:-67px; opacity:.5; transform:rotate(165deg); }
 .cascadia-root .board-svg { position:relative; z-index:2; user-select:none; touch-action:none; cursor:grab; }
 .cascadia-root .board-svg [data-hex] { outline:none; }
+.cascadia-root .board-svg:focus,.cascadia-root .board-svg :focus { outline:none; }
 .cascadia-root .board-svg [role=button] { cursor:pointer; }
 .cascadia-root .is-panning .board-svg { cursor:grabbing; }
 .cascadia-root .hex-focus-ring { stroke:#fff0b5; opacity:0; pointer-events:none; filter:drop-shadow(0 0 3px #f0d48b88); }
