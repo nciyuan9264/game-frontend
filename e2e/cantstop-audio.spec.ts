@@ -5,11 +5,14 @@ import { installCompositionGame, type CompositionSnapshot } from './helpers/game
 
 const states = JSON.parse(readFileSync(new URL('../src/features/dev-preview/game-ui-states.json', import.meta.url), 'utf8')) as Record<string, { phase: string; view: CompositionSnapshot }[]>;
 const source = (phase: string) => structuredClone(states.cantstop.find(state => state.phase === phase)!.view);
-type AudioWindow = Window & { plays: string[]; buffers: Map<AudioBuffer, string>; contexts: Set<AudioContext>; gains: GainNode[] };
+type AudioWindow = Window & { plays: string[]; buffers: Map<AudioBuffer, string>; contexts: Set<AudioContext>; gains: GainNode[]; musicContexts: Set<AudioContext> };
 async function trackAudio(page: Page) {
   await page.addInitScript(() => {
     const app = window as AudioWindow;
     app.plays = []; app.buffers = new Map(); app.contexts = new Set(); app.gains = [];
+    app.musicContexts = new Set();
+    const media = AudioContext.prototype.createMediaElementSource;
+    AudioContext.prototype.createMediaElementSource = function (element) { app.musicContexts.add(this); return media.call(this, element); };
     const urls = new WeakMap<ArrayBuffer, string>(), nativeFetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await nativeFetch(...args), input = args[0], url = input instanceof Request ? input.url : String(input);
@@ -118,8 +121,8 @@ for (const [width, height, reduced] of [[320, 568, false], [390, 844, true], [14
     send();
     expect((await sounds(page)).filter(name => name === 'victory.wav')).toHaveLength(1);
     expect(new Set(await sounds(page))).toEqual(new Set(['roll-a.wav', 'roll-b.wav', 'land-full.wav', 'hold.wav', 'advance.wav', 'pattern.wav', 'pattern-strong.wav', 'bust.wav', 'victory.wav']));
-    expect(await page.evaluate(() => (window as AudioWindow).contexts.size)).toBe(1);
-    expect(await page.evaluate(() => (window as AudioWindow).gains.every(gain => Math.abs(gain.gain.value - .3) < 1e-6))).toBe(true);
+    expect(await page.evaluate(() => { const app = window as AudioWindow; return [...app.contexts].filter(context => !app.musicContexts.has(context)).length; })).toBe(1);
+    expect(await page.evaluate(() => { const app = window as AudioWindow; return app.gains.filter(gain => !app.musicContexts.has(gain.context as AudioContext)).every(gain => Math.abs(gain.gain.value - .3) < 1e-6); })).toBe(true);
     expect(commands.filter(command => command === 'game_roll_dice')).toHaveLength(2);
   });
 }

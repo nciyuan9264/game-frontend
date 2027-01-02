@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { useInRouterContext } from 'react-router-dom';
+import { GameMusic } from './GameMusic';
 import { createUiClickPlayer } from './uiClickAudio';
 import {
   resolveClickEventSound,
@@ -167,6 +169,7 @@ export function GameAudio({
 }: {
   soundPlayer?: ClickSoundPlayer;
 }) {
+  const inRouter = useInRouterContext();
   useEffect(() => {
     preloadGameSounds();
 
@@ -182,5 +185,5 @@ export function GameAudio({
     };
   }, [soundPlayer]);
 
-  return null;
+  return inRouter ? <GameMusic /> : null;
 }

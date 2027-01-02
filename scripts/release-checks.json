@@ -6,9 +6,15 @@
         "src/features/cantstop/pages/Results/",
         "src/features/cantstop/styles/result.css"
       ],
-      "unitPrefixes": ["src/features/cantstop/"],
-      "browserSpecs": ["e2e/cantstop-result-layout.spec.ts"],
-      "productionSpecs": ["e2e/cantstop-result-layout.spec.ts"]
+      "unitPrefixes": [
+        "src/features/cantstop/"
+      ],
+      "browserSpecs": [
+        "e2e/cantstop-result-layout.spec.ts"
+      ],
+      "productionSpecs": [
+        "e2e/cantstop-result-layout.spec.ts"
+      ]
     },
     {
       "name": "warchest-public",
@@ -33,7 +39,8 @@
     {
       "name": "game-audio",
       "paths": [
-        "src/components/GameUI/GameAudio/"
+        "src/components/GameUI/GameAudio/",
+        "public/game-music/"
       ],
       "unitPrefixes": [
         "src/components/GameUI/",
@@ -132,7 +139,9 @@
     "e2e/game-public-scroll.spec.ts",
     "e2e/loveletter-result-scroll.spec.ts",
     "e2e/forsale-result-layout.spec.ts",
-    "e2e/hunao-responsive.spec.ts"
+    "e2e/hunao-responsive.spec.ts",
+    "e2e/game-music.spec.ts",
+    "e2e/cantstop-audio.spec.ts"
   ],
   "productionSpecs": [
     "e2e/cantstop-result-layout.spec.ts",
@@ -177,6 +186,8 @@
     "e2e/game-public-scroll.spec.ts",
     "e2e/loveletter-result-scroll.spec.ts",
     "e2e/forsale-result-layout.spec.ts",
-    "e2e/hunao-responsive.spec.ts"
+    "e2e/hunao-responsive.spec.ts",
+    "e2e/game-music.spec.ts",
+    "e2e/cantstop-audio.spec.ts"
   ]
 }

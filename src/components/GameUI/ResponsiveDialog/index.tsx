@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { GameMusicControl } from '../GameAudio/GameMusicControl';
 import { ClickFeedback } from '../ClickFeedback';
 import rootStyles from '../styles/root.module.less';
 import styles from './index.module.less';
@@ -23,6 +24,7 @@ export interface ResponsiveDialogProps {
   contentLayout?: 'default' | 'stack';
   contentSizing?: 'content' | 'stable';
   contentKey?: string;
+  hideMusicControl?: boolean;
 }
 
 export function ResponsiveDialog({
@@ -40,6 +42,7 @@ export function ResponsiveDialog({
   contentLayout = 'default',
   contentSizing = 'content',
   contentKey,
+  hideMusicControl = false,
 }: ResponsiveDialogProps) {
   const context = useGameUI();
   const viewport = useGameViewport();
@@ -98,6 +101,7 @@ export function ResponsiveDialog({
       <div>{eyebrow && <small>{eyebrow}</small>}<h2 id={titleId}>{title}</h2></div>
       {dismissible && <button type="button" aria-label="关闭面板"
         onClick={onClose}><X size={21} /></button>}
+      {!hideMusicControl && config && dismissible && <GameMusicControl />}
     </header>
     <div className={styles.body} data-game-dialog-body data-game-dialog-content-layout={contentLayout}>{children}</div>
     {footer && <footer className={styles.footer} data-game-dialog-footer>{footer}</footer>}

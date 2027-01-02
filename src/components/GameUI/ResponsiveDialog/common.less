@@ -80,6 +80,17 @@
 .dialog {color:var(--game-text,var(--game-ui-text,#fff3d8));background:var(--game-dialog-bg,var(--game-bg,var(--game-ui-background,#143b30)));}
 @media(prefers-reduced-motion:reduce) {.dialog[open] {animation:none;}}
 
+.dialog.dialog .header:has(> [data-game-music-control]) {
+  h2 { padding-right: 96px; }
+  > [data-game-music-control] { right: 69px; }
+}
+@media(max-width:767px) {
+  .dialog.dialog .header:has(> [data-game-music-control]) > [data-game-music-control] { right: 64px; }
+}
+.dialog.dialog[data-game-dialog-content-layout='stack'] .header > [data-game-music-control] {
+  right: calc(var(--game-dialog-content-gap) + 48px);
+}
+
 .dialog.dialog[data-game-dialog-placement='center'] {position:fixed;top:calc(var(--game-visible-top,0px) + var(--game-visible-height,100dvh)/2);bottom:auto;margin:0 auto;transform:translateY(-50%);}
 .dialog.dialog[data-game-dialog-placement='bottom'] {position:fixed;top:auto;bottom:calc(100dvh - var(--game-visible-top,0px) - var(--game-visible-height,100dvh));margin:0 auto;}
 @media(max-width:767px){.dialog.dialog[data-game-dialog-placement='adaptive']{position:fixed;top:auto;bottom:calc(100dvh - var(--game-visible-top,0px) - var(--game-visible-height,100dvh));margin:0 auto;}}

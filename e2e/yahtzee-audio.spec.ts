@@ -12,12 +12,16 @@ type AudioWindow = Window & {
   soundBuffers: Map<AudioBuffer, string>;
   soundContexts: Set<AudioContext>;
   soundGains: GainNode[];
+  musicContexts: Set<AudioContext>;
 };
 
 async function trackAudio(page: Page) {
   await page.addInitScript(() => {
     const app = window as AudioWindow;
     app.soundPlays = []; app.soundBuffers = new Map(); app.soundContexts = new Set(); app.soundGains = [];
+    app.musicContexts = new Set();
+    const media = AudioContext.prototype.createMediaElementSource;
+    AudioContext.prototype.createMediaElementSource = function (element) { app.musicContexts.add(this); return media.call(this, element); };
     const dataUrls = new WeakMap<ArrayBuffer, string>(), nativeFetch = window.fetch;
     window.fetch = async (...args) => {
       const response = await nativeFetch(...args);
@@ -131,8 +135,8 @@ for (const [width, height] of [[1440, 900], [393, 695]]) {
     await page.getByRole('button', { name: '返回结算' }).click();
     expect((await sounds(page)).filter(name => name === 'victory.wav')).toHaveLength(1);
     expect(new Set(await sounds(page))).toEqual(new Set(['roll-a.wav', 'roll-b.wav', 'land-full.wav', 'hold.wav', 'pattern.wav', 'pattern-strong.wav', 'yahtzee.wav', 'victory.wav']));
-    expect(await page.evaluate(() => (window as AudioWindow).soundContexts.size)).toBe(1);
-    expect(await page.evaluate(() => (window as AudioWindow).soundGains.every(gain => Math.abs(gain.gain.value - .3) < 1e-6))).toBe(true);
+    expect(await page.evaluate(() => { const app = window as AudioWindow; return [...app.soundContexts].filter(context => !app.musicContexts.has(context)).length; })).toBe(1);
+    expect(await page.evaluate(() => { const app = window as AudioWindow; return app.soundGains.filter(gain => !app.musicContexts.has(gain.context as AudioContext)).every(gain => Math.abs(gain.gain.value - .3) < 1e-6); })).toBe(true);
     expect(commands.filter(command => command === 'game_roll_dice')).toHaveLength(3);
   });
 }

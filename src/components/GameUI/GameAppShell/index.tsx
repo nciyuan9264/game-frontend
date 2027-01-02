@@ -4,6 +4,7 @@ import { GameUIProvider } from '@/features/game-core/ui/context';
 import { getGameUIConfig, gameThemeStyle } from '@/features/game-core/ui/registry';
 import { Link, NavLink } from 'react-router-dom';
 import layoutStyles from './index.module.less';
+import { GameMusicControl } from '../GameAudio/GameMusicControl';
 import { GameSurfaceViewportContext, useGameElementSize, useGameLayoutViewport, viewportStyle } from '../GameViewport';
 
 export interface GameShellNavigationItem {
@@ -193,6 +194,7 @@ export function GameAppShell({
           {renderBreadcrumb(title)}
         </span>
         <div className={classes.tools} data-game-shell-tools>
+          <GameMusicControl />
           {environmentLabel && <span className={classes.environment}
             data-game-shell-environment><i />{environmentLabel}</span>}
           {!inMatch && <Link

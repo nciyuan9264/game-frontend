@@ -17,7 +17,11 @@ test.beforeAll(async () => {
   child = spawn(binary, [], { env });
   engine = await new Promise<string>((resolve, reject) => { const timer = setTimeout(() => reject(new Error('preview did not start')), 15000); child!.stdout!.on('data', chunk => { const match = String(chunk).match(/HUNAO_PREVIEW_WS=(\S+)/); if (match) { clearTimeout(timer); resolve(match[1]); } }); child!.once('exit', code => reject(new Error(`preview exited: ${code}`))); });
 });
-test.afterAll(() => { child?.kill(); if (directory) rmSync(directory, { recursive: true, force: true }); });
+test.afterAll(() => {
+  child?.kill(); child = undefined;
+  if (directory) rmSync(directory, { recursive: true, force: true });
+  directory = ''; engine = process.env.HUNAO_TEST_ENGINE || '';
+});
 async function geometry(page: Page) {
   return page.evaluate(() => {
     const box = (selector: string) => { const rect = document.querySelector(selector)!.getBoundingClientRect(); return { top: rect.top, width: rect.width, height: rect.height, bottom: rect.bottom }; };

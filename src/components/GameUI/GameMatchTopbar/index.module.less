@@ -23,6 +23,7 @@
 .topbar button:active {transform:none!important;}
 :global([data-game-match-topbar]) ~ :global([data-game-desktop-topbar]) {display:none!important;}
 @media(max-width:767px) {
+ .topbar[data-game-music-tight] > :global([data-game-music-control]) { display: none; }
  .topbar.topbar {height:auto;min-height:57px;padding:0 10px;gap:8px;}
  .identity>small {font-size:8px;} .identity>strong {font-size:14px;}
  .status {max-width:88px;font-size:11px;overflow:hidden;white-space:nowrap;}
