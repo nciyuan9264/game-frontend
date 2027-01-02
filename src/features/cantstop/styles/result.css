@@ -1,0 +1,45 @@
+/* The standings header and rows share tracks, including the fixed avatar window. */
+.cs-result-board {
+  --cs-result-columns: 24px 38px minmax(0, 1fr) 80px 90px;
+  --cs-result-column-gap: 10px;
+}
+
+.cs-result-board .cs-score-head,
+.cs-result-board .cs-result-player {
+  display: grid;
+  grid-template-columns: var(--cs-result-columns);
+  column-gap: var(--cs-result-column-gap);
+  padding-inline: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cs-result-board .cs-score-head > span:first-child { grid-column: 1 / 4; }
+.cs-result-board .cs-score-head { font-size: 12px; }
+.cs-result-board .cs-result-player { min-height: 64px; font-size: 14px; }
+.cs-result-board .cs-result-player > span:first-child { font-size: 12px; }
+.cs-result-board .cs-result-player > .cs-avatar {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px;
+  min-height: 38px;
+}
+.cs-result-board .cs-result-player > div { min-width: 0; }
+.cs-result-board .cs-result-player > div b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.cs-result-board .cs-result-player > div small {
+  display: block;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1199px) {
+  .cs-result-board {
+    --cs-result-columns: 18px 38px minmax(0, 1fr) 52px 60px;
+    --cs-result-column-gap: 8px;
+  }
+}

@@ -14,6 +14,7 @@ import {
   savedStepCount,
 } from '../../model/board';
 import { playerLabel, playerName, type GameSnapshot } from '../../model/session';
+import '../../styles/result.css';
 
 export function Results({
   data,
@@ -66,12 +67,12 @@ export function Results({
       {ranked.map((id, index) => {
         const player = data.roomData.players[id];
         return <article key={id}
-          className={id === data.playerId ? 'self' : ''}>
+          className={`cs-result-player${id === data.playerId ? ' self' : ''}`}>
           <span>{String(index + 1).padStart(2, '0')}</span>
           <PlayerAvatar name={playerName(id, data.roomData.players)}
             avatar={player?.avatar} ai={player?.ai} size={38} />
-          <div><b>{playerLabel(id, data.roomData.players)}</b>
-            <small>{id === winnerID ? '本局登顶者' : `第 ${index + 1} 名`}</small></div>
+          <div><b title={playerLabel(id, data.roomData.players)}>{playerName(id, data.roomData.players)}</b>
+            <small>{id === winnerID ? '本局登顶者' : `第 ${index + 1} 名`}{player?.ai && ' · AI'}</small></div>
           <strong>{claimedCount(data, id)} / 3</strong>
           <span className="cs-route-score">{savedStepCount(data.playerData[id])}</span>
         </article>;

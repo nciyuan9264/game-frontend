@@ -1,6 +1,16 @@
 {
   "focusedScopes": [
     {
+      "name": "cantstop-result",
+      "paths": [
+        "src/features/cantstop/pages/Results/",
+        "src/features/cantstop/styles/result.css"
+      ],
+      "unitPrefixes": ["src/features/cantstop/"],
+      "browserSpecs": ["e2e/cantstop-result-layout.spec.ts"],
+      "productionSpecs": ["e2e/cantstop-result-layout.spec.ts"]
+    },
+    {
       "name": "warchest-public",
       "paths": [
         "src/features/warchest/styles/public-shell.css",
@@ -125,6 +135,7 @@
     "e2e/hunao-responsive.spec.ts"
   ],
   "productionSpecs": [
+    "e2e/cantstop-result-layout.spec.ts",
     "e2e/cascadia-live.spec.ts",
     "e2e/cascadia-nature.spec.ts",
     "e2e/cascadia-production.spec.ts",

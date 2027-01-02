@@ -143,3 +143,20 @@ test('focused audio and gameplay paths leave other shared scenes and unknown ass
   assert.deepEqual(room.scopes, ['game:cantstop']);
   assert.equal(room.browserSpecs.includes('e2e/cantstop-responsive.spec.ts'), true);
 });
+
+test('Can’t Stop result changes validate the actual standings in development and production', () => {
+  const selected = planForRoot(process.cwd(), [
+    'src/features/cantstop/pages/Results/index.tsx', 'src/features/cantstop/styles/result.css',
+    'e2e/cantstop-result-layout.spec.ts',
+  ]);
+  assert.deepEqual(selected.scopes, ['browser-tests', 'cantstop-result']);
+  assert.deepEqual(selected.browserSpecs, ['e2e/cantstop-result-layout.spec.ts']);
+  assert.deepEqual(selected.productionSpecs, ['e2e/cantstop-result-layout.spec.ts']);
+  assert.equal(selected.typecheck && selected.uiBaseline && selected.build, true);
+  assert.equal(selected.unitTests.every(file => file.startsWith('src/features/cantstop/')), true);
+  const mixed = planForRoot(process.cwd(), [
+    'src/features/cantstop/styles/result.css', 'src/features/cantstop/pages/Room/index.tsx',
+  ]);
+  assert.equal(mixed.scopes.includes('game:cantstop'), true);
+  assert.equal(mixed.browserSpecs.includes('e2e/cantstop-responsive.spec.ts'), true);
+});
