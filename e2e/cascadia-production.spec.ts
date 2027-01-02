@@ -11,6 +11,57 @@ const rects = (page: Page) => page.evaluate(() => Object.fromEntries(['board', '
   const selector = name === 'board' ? '[data-game-board-area]' : name === 'actions' ? '[data-game-board-actions]' : '[data-game-primary-action]';
   const r = document.querySelector(selector)!.getBoundingClientRect(); return [name, { top: r.top, left: r.left, width: r.width, height: r.height }];
 })));
+const terrainCenterOffset = (node: Element) => {
+  const graphic = node.closest('.hex-material') as SVGGraphicsElement, terrain = node as SVGGraphicsElement;
+  const a = new DOMPoint(0, 0).matrixTransform(graphic.getScreenCTM()!), b = new DOMPoint(0, 0).matrixTransform(terrain.getScreenCTM()!);
+  return Math.hypot(a.x - b.x, a.y - b.y);
+};
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`Cascadia terrain rotation ${width}: centered six directions and authoritative commit`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height }); const views: CascadiaRoomView[] = [];
+    await connectCascadia(page, views, engine!); await page.goto('/game/cascadia/match?roomID=PREVIEW-CASCADIA');
+    await page.getByRole('button', { name: '开始旅程', exact: true }).click(); await page.getByRole('button', { name: /确认开局/ }).click();
+    await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled();
+    const initial = views.at(-1)!, index = initial.roomData.marketTiles.findIndex(tile => tile.habitats.length === 2);
+    expect(index).toBeGreaterThanOrEqual(0); const tile = initial.roomData.marketTiles[index];
+    await page.getByRole('button', { name: `选择组合 ${index + 1}`, exact: true }).click();
+    await clickMapCell(page, page.locator('.board-svg [data-hex=empty][role=button]').first());
+    const draft = page.locator('.board-svg [data-hex=tile][data-selected=true]');
+    const point = await draft.getAttribute('data-cell'); const original = await rects(page);
+    const faces = [draft.locator('.terrain-face'), page.locator('.cascadia-picked .terrain-face')];
+    for (let step = 0; step <= 7; step++) {
+      if (step) await page.getByRole('button', { name: '顺时针旋转60度', exact: true }).click();
+      const rotation = step % 6;
+      for (const face of faces) {
+        const expected = Array.from({ length: 6 }, (_, side) => tile.habitats[(side - rotation + 6) % 6 < 3 ? 0 : 1]);
+        await expect.poll(() => face.evaluate(terrainCenterOffset)).toBeLessThanOrEqual(.5);
+        await expect.poll(() => face.evaluate(node => {
+          const graphic = node.closest('.hex-material') as SVGGraphicsElement, terrain = node as SVGGraphicsElement;
+          const radius = Math.abs(graphic.querySelector<SVGPolygonElement>('clipPath polygon')!.points.getItem(0).y);
+          const polygons = [...node.querySelectorAll<SVGPolygonElement>('polygon')];
+          return Array.from({ length: 6 }, (_, side) => {
+            const angle = (side * 60 - 60) * Math.PI / 180;
+            const probe = new DOMPoint(Math.cos(angle) * radius * .72, Math.sin(angle) * radius * .72).matrixTransform(graphic.getScreenCTM()!).matrixTransform(terrain.getScreenCTM()!.inverse());
+            const polygon = polygons.find(polygon => polygon.isPointInFill(probe));
+            return polygon?.getAttribute('fill')?.match(/-(forest|mountain|prairie|wetland|river)\)/)?.[1] ?? '';
+          });
+        })).toEqual(expected);
+      }
+      const current = await rects(page); for (const name of ['board', 'actions', 'primary']) for (const key of ['top', 'left', 'width', 'height']) expect(Math.abs(current[name][key] - original[name][key])).toBeLessThanOrEqual(1);
+      if (step === 1 || step === 6) await page.screenshot({ path: info.outputPath(`rotation-${width}-${step}.png`) });
+    }
+    await page.getByRole('button', { name: '放归动物', exact: true }).click();
+    await page.getByRole('button', { name: '确认回合', exact: true }).click();
+    await expect.poll(() => views.at(-1)?.playerData[views.at(-1)!.playerId].turns).toBe(1);
+    const committed = views.at(-1)!.playerData[initial.playerId].board.find(cell => cell.id === tile.id)!;
+    expect(committed.rotation).toBe(1);
+    const placed = page.locator(`.board-svg [data-hex=tile][data-cell="${point}"]`);
+    await expect(placed).toBeVisible();
+    await expect.poll(() => placed.locator('.terrain-face').evaluate(terrainCenterOffset)).toBeLessThanOrEqual(.5);
+    await info.attach('rotation-commit.json', { body: JSON.stringify({ tile, committed }), contentType: 'application/json' });
+  });
+}
 
 for (const [width, height] of [[320, 568], [360, 800], [390, 844], [700, 641], [767, 761], [768, 760], [1024, 768], [1440, 900], [1920, 1080], [2560, 1440]]) {
   test(`Cascadia built application: stable real turn ${width}×${height}`, async ({ page }, testInfo) => {
