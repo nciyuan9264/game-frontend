@@ -6,6 +6,7 @@ import { GameSurfaceViewportContext } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import { GameActionPanel } from '@/components/GameUI/GameBoardActionLayout';
+import { GameScrollRegion } from '@/components/GameUI/GameScrollRegion';
 import {
   useEffect,
   useMemo,
@@ -118,6 +119,16 @@ function MissionPanel({ children, primary, isMobile }: {
   if (isMobile) return <section className="mission-card">{children}</section>;
   return <GameActionPanel className="mission-card" name="fugitive-action-details"
     label="当前行动" primary={primary}>{children}</GameActionPanel>;
+}
+
+function PlaySurface({ children, isMobile }: { children: ReactNode; isMobile: boolean }) {
+  if (isMobile) return <GameScrollRegion name="fugitive-table" aria-label="玩家、逃亡路线与手牌"
+    className="game-main" data-game-match-body="stage" data-game-match-group>
+    {children}
+  </GameScrollRegion>;
+  return <main className="game-main" data-game-match-body="stage" data-game-match-group>
+    {children}
+  </main>;
 }
 
 function PlayContent({
@@ -403,7 +414,7 @@ function PlayContent({
           <button className="icon-button" type="button" aria-label="对局规则"
             onClick={() => setPanel('rules')}><BookOpen size={19} /></button>
         </header>
-      </div><GameSessionRecovery connection={session.connection} feedback={session.feedback || connectionNotice} /><main className="game-main" data-game-match-body="stage" data-game-match-group>
+      </div><GameSessionRecovery connection={session.connection} feedback={session.feedback || connectionNotice} /><PlaySurface isMobile={isMobile}>
         <section className="match-strip framework-player-strip" aria-label="玩家概览">
           {(['fugitive', 'marshal'] as const).map(item => {
             const playerID = Object.keys(data.playerData).find(id =>
@@ -564,7 +575,7 @@ function PlayContent({
         </aside></div></GameMatchLayout>
         <footer className="game-footnote"><span>FUGITIVE / MIDNIGHT RUN</span>
           <span>服务端权威牌局 · 私密信息按身份投影</span></footer>
-      </main></div></GameMatchViewport>
+      </PlaySurface></div></GameMatchViewport>
 
     {panel === 'choose' && isRunner && <Modal title="下一站，你想去哪里？"
       kicker="PLAN YOUR NEXT MOVE" onClose={() => setPanel(undefined)}

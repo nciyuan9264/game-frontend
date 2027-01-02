@@ -682,6 +682,56 @@ for (const viewport of [
   });
 }
 
+for (const [role, width, height] of [
+  ['fugitive', 320, 568], ['fugitive', 360, 640], ['fugitive', 390, 600],
+  ['fugitive', 667, 375], ['fugitive', 767, 640], ['marshal', 320, 568],
+] as const) {
+  test(`Fugitive mobile ${role} can scroll to the complete hand at ${width}×${height}`, async ({ page }, testInfo) => {
+    await page.setViewportSize({ width, height });
+    await mockSession(page, role === 'fugitive' ? gameSnapshot() : marshalSearchSnapshot());
+    await page.goto(`/game/fugitive/match?roomID=${roomID}`);
+    await expect(page.getByTestId('fugitive-route')).toBeVisible();
+    const content = page.locator('[data-game-match-body="stage"]');
+    const frames = page.locator('[data-game-match-topbar-row], [data-game-match-body="stage"], [data-game-match-actions]');
+    const geometry = () => frames.evaluateAll(nodes => nodes.map(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return { x, y, width, height };
+    }));
+    const before = await geometry();
+    expect(before).toHaveLength(3);
+    const bounds = (await content.boundingBox())!;
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    await page.mouse.wheel(0, 700);
+    await expect.poll(() => content.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    const card = page.locator(role === 'fugitive'
+      ? '.hand-panel .compact-card' : '.hand-panel .evidence-card').last();
+    await card.evaluate(node => node.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+    const hand = (await card.boundingBox())!;
+    expect(hand.y).toBeGreaterThanOrEqual(bounds.y - 1);
+    expect(hand.y + hand.height).toBeLessThanOrEqual(bounds.y + bounds.height + 1);
+    const offset = await content.evaluate(node => node.scrollTop);
+    if (role === 'fugitive') {
+      await card.click();
+      await expect(page.getByRole('dialog')).toContainText('前往 42 号藏身点');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      expect(Math.abs(await content.evaluate(node => node.scrollTop) - offset)).toBeLessThanOrEqual(1);
+    }
+    const after = await geometry();
+    for (let i = 0; i < before.length; i++) for (const metric of ['x', 'y', 'width', 'height'] as const) {
+      expect(Math.abs(before[i][metric] - after[i][metric]), `${i}.${metric}`).toBeLessThanOrEqual(1);
+    }
+    const actions = (await page.getByTestId('fugitive-mobile-dock').boundingBox())!;
+    expect(actions.y + actions.height).toBeLessThanOrEqual(height + 1);
+    for (const button of await page.locator('.dock-actions button').all()) {
+      expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await expectNoDocumentOverflow(page);
+    expect(await page.evaluate(() => document.scrollingElement!.scrollTop)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath('hand-scrolled.png') });
+  });
+}
+
 test('Fugitive mobile route and action dock fit 390x844', async ({ page }) => {
   const pageErrors: Error[] = [];
   page.on('pageerror', error => pageErrors.push(error));

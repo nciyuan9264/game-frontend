@@ -1225,12 +1225,13 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 .rule-list>p{font-size:12px;line-height:1.95}
 .rule-list b{font-size:13px}
 
+}
+@media(max-width:767px){
 /* Game: keep cards interactive; compact only the decorative areas. */
 .game-header{height:50px;padding:0 9px;gap:3px}
 .game-header .icon-button{width:40px;height:40px}
 .game-room{display:none}
 .game-header .brand-small b{font-size:20px}
-.game-main{padding:7px 12px 137px}
 .match-strip{min-height:49px}
 .player-summary{min-width:102px;gap:6px}
 .player-summary .avatar{height:29px;width:29px;border-width:1px}
@@ -1327,7 +1328,7 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 .evidence-card>svg{top:8px;right:4px;width:9px;height:9px}
 .evidence-card .scene-art{margin-top:3px}
 .game-footnote{display:none}
-.mobile-game-dock{position:fixed;display:block;bottom:0;left:0;right:0;padding:9px 16px max(10px,env(safe-area-inset-bottom));background:#17251b;border-top:1px solid #425a3b;z-index:11;box-shadow:0 -6px 20px #051b1055}
+.mobile-game-dock{display:block;background:#17251b;border-top:1px solid #425a3b;z-index:11;box-shadow:0 -6px 20px #051b1055}
 .dock-caption{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:#b1c4a4;font-size:10px;min-height:20px}
 .dock-caption em{border-right:1px solid #506447;padding-right:7px;margin-right:7px;font-size:9px;color:#91a481}
 .dock-caption>button{height:28px;width:40px}
@@ -1366,6 +1367,8 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 .notebook-modal .guess-summary>button{min-height:36px}
 .notebook-modal .risk-copy{font-size:11px!important}
 
+}
+@media(max-width:700px){
 /* Ranking: visible self-location and readable touch rows. */
 .leaderboard-page .split-heading h1{font-size:25px}
 .leaderboard-page .split-heading{position:relative;display:block;padding-right:0}
@@ -1784,12 +1787,13 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
  .record-row>.record-copy{margin-left:0}
  .record-row>.record-copy>small{font-size:9px}
  .record-row>svg{width:13px}
+}
+@media(max-width:767px){
  .game-header{height:57px;padding:0 8px;gap:1px}
  .game-header>.brand,.game-header>.header-line,.game-header>.spacer{display:none}
  .game-room{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px;margin-left:3px;margin-right:4px}
  .game-room>b{font-size:14px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .game-room>small{font-size:9px;line-height:1.5;color:#a3b397;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .game-main{padding:8px 12px 197px}
  .framework-player-strip{display:grid;grid-template-columns:1fr 1fr;gap:7px;border:0;min-height:54px;padding:0}
  .framework-player-strip .player-summary{display:flex;min-width:0;min-height:54px;padding:7px 8px;text-align:left;gap:7px;border:1px solid #394e36;border-radius:6px;background:#1c2b20}
  .framework-player-strip .player-summary.acting-player{border-color:#b4965f;box-shadow:inset 0 -2px #b4965f55}
@@ -1811,7 +1815,7 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
  .hand-panel .section-title{min-height:30px;margin-bottom:4px}
  .hand-panel .section-title>.text-button{min-height:30px;font-size:9px;gap:3px}
  .game-main .hand-hint{display:none}
- .framework-game-dock{padding:8px 14px max(12px,env(safe-area-inset-bottom));background:#17251b}
+ .framework-game-dock{background:#17251b}
  .dock-bank-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;min-height:17px}
  .dock-bank-heading h3{font-size:11px;line-height:17px;font-weight:550}
  .dock-bank-heading small{font-size:9px;color:#a9bc9b;line-height:17px}
@@ -1833,6 +1837,8 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
  .watch-action-note>svg{grid-row:1/3}
  .watch-action-note small{font-size:9px;color:#95ac87;grid-column:2}
  .game-app .draw-toast{bottom:216px}
+}
+@media(max-width:700px){
  .result-page{padding-top:15px}
  [data-game-result-topbar]{display:none}
  .result-page .result-art{height:96px}
@@ -1883,6 +1889,17 @@ padding-bottom:calc(66px + env(safe-area-inset-bottom))
 
 /* Shared spacing role; board/card cells keep their domain geometry. */
 .hand-panel{padding:var(--game-match-control-gap,8px)}
+
+/* The mobile table scrolls within GameMatchViewport; its topbar and actions stay fixed. */
+@media(max-width:767px){
+ .fugitiveRoot :global([data-game-scroll-region='fugitive-table']) { -webkit-overflow-scrolling:touch; }
+ .fugitiveRoot :global([data-game-scroll-region='fugitive-table'][data-game-match-body] > *) { flex:none; }
+ .fugitiveRoot :global([data-game-scroll-region='fugitive-table'] .route-scroll) {
+  height:auto; min-height:148px; overflow-y:hidden;
+ }
+ .fugitiveRoot :global([data-game-scroll-region='fugitive-table'] .hand-scroll),
+ .fugitiveRoot :global([data-game-scroll-region='fugitive-table'] .evidence-cards) { overflow-y:hidden; }
+}
 
 .fugitiveRoot :global(.scene-image) { display:none; }
 

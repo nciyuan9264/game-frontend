@@ -38,3 +38,14 @@ PC 玩法插画在分配区域内使用受限尺寸居中展示，保留原配�
 生产浏览器检查覆盖 768×640、1024×640、1024×768、1440×900、1920×1080、2560×1440 的全部四个章节。正文内部滚动可到达最后一条规则，章节切换和正文滚动时面板、Tab 与行动外框变化≤1px；另验 1024×640 的 200% 正文字号。改动前后的 Fugitive 390×844、Acquire / War Chest 390×844 和 1440×900 玩法截图逐像素一致。TypeScript 与 Vite 生产构建通过。
 
 截图及尺寸记录位于 [.artifacts/fugitive-guide-typography](../.artifacts/fugitive-guide-typography/validation.json)，其中 [1440px 身份章节](../.artifacts/fugitive-guide-typography/guide-1440x900-chapter-1.png) 与 [1024px 短屏](../.artifacts/fugitive-guide-typography/guide-1024x640-chapter-1.png) 可直接查看。
+
+## Mobile 短屏对局滚动
+
+Mobile 的对局内容使用共享 `GameScrollRegion`，名称为 `fugitive-table`。玩家概览、回合说明、逃亡路线和手牌在顶栏与主要行动之间纵向浏览；顶栏和行动继续由 `GameMatchViewport` 固定分配空间。PC 保留原有 main 与布局。
+
+内容区的直接子项不参与纵向压缩，路线和手牌按自然高度排列。路线与手牌各自保留横向浏览，禁止产生第二个纵向滚动 owner。旧的固定行动定位与底部补偿 padding 已删除。游戏专属移动样式对齐共享的 767px 断点，覆盖宽手机与横屏。
+
+- Tall：通常可同时看到路线与手牌，长内容按需在 `fugitive-table` 中浏览。
+- Regular / Compact：保持原牌面与文字尺寸，用内容区滚动查看完整路线和手牌，主要行动始终可达。
+- 高度预算：共享 57px 顶栏、section-gap、实际行动栏与 safe area 先占空间，内容区使用剩余高度；不增加 document/body 滚动，也不缩放整页。
+- 验收包含 320×568、360×640、390×600、667×375、767×640 及追捕者短屏。真实滚轮后可完整查看手牌；选牌并打开/关闭弹窗时滚动位置保留，内容视口、顶栏和主要行动外框变化≤1px。
