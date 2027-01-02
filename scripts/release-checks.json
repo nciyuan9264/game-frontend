@@ -84,6 +84,25 @@
         "e2e/cantstop-game-feel.spec.ts",
         "e2e/cantstop-material.spec.ts"
       ]
+    },
+    {
+      "name": "cascadia-map-input",
+      "paths": [
+        "e2e/helpers/cascadia-map.ts"
+      ],
+      "unitPrefixes": [
+        "src/features/cascadia/"
+      ],
+      "browserSpecs": [
+        "e2e/cascadia-live.spec.ts",
+        "e2e/cascadia-nature.spec.ts",
+        "e2e/cascadia-production.spec.ts"
+      ],
+      "productionSpecs": [
+        "e2e/cascadia-live.spec.ts",
+        "e2e/cascadia-nature.spec.ts",
+        "e2e/cascadia-production.spec.ts"
+      ]
     }
   ],
   "browserSpecs": [

@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import type { CascadiaRoomView } from '../src/api/generated/game-platform';
 
 import { connectCascadia } from './helpers/cascadia';
+import { clickMapCell } from './helpers/cascadia-map';
+
+test.use({ hasTouch: true });
 
 const engine = process.env.CASCADIA_PREVIEW_WS;
 test.skip(!engine, 'Requires the local Cascadia authority harness');
@@ -21,11 +24,12 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     for (let turn = 1; turn <= 20; turn++) {
       await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled({ timeout: 15000 });
       await page.getByRole('button', { name: '选择组合 1', exact: true }).click();
-      await page.getByLabel('栖地落点候选').locator('button').first().click();
+      await clickMapCell(page, page.locator('.board-svg [data-hex=empty][role=button]').first());
       await expect(page.getByRole('tab', { name: '安置动物', exact: true })).toHaveAttribute('aria-selected', 'true');
-      const animals = page.getByLabel('动物落点候选').locator('button');
-      if (await animals.count()) await animals.first().click(); else await page.getByRole('button', { name: '放归动物', exact: true }).click();
-      await page.getByRole('button', { name: '确认本手', exact: true }).click();
+      const animals = page.locator('.board-svg [data-hex=tile][role=button]');
+      if (await animals.count()) await clickMapCell(page, animals.first()); else await page.getByRole('button', { name: '放归动物', exact: true }).click();
+      await page.getByRole('button', { name: /^(确认回合|完成旅程)$/, exact: true }).click();
+      await expect.poll(() => views.at(-1)?.playerData[views.at(-1)!.playerId].turns).toBe(turn);
       if (turn === 1) await testInfo.attach('first-turn.json', { body: JSON.stringify(views.at(-1)), contentType: 'application/json' });
     }
     await expect(page.locator('[data-game-final-result]')).toBeVisible({ timeout: 15000 });

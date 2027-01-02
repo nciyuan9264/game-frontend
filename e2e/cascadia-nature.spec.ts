@@ -2,6 +2,9 @@ import { test, expect } from '@playwright/test';
 import type { CascadiaRoomView } from '../src/api/generated/game-platform';
 import { animalNames } from '../src/features/cascadia/model/types';
 import { connectCascadia } from './helpers/cascadia';
+import { clickMapCell } from './helpers/cascadia-map';
+
+test.use({ hasTouch: true });
 
 const engine = process.env.CASCADIA_PREVIEW_WS;
 test.skip(!engine, 'Requires the local Cascadia authority harness');
@@ -24,23 +27,22 @@ test('Cascadia real nature tokens: earn, combine and refresh', async ({ page }, 
     if (index < 0) index = Math.max(0, market.marketTiles.findIndex(tile => tile.habitats.length === 1));
     await page.getByRole('button', { name: `选择组合 ${index + 1}`, exact: true }).click();
     const point = market.legalPlacements[0], animal = market.marketAnimals[index], tile = market.marketTiles[index];
-    await page.getByLabel('栖地落点候选').locator('button').first().click();
+    await clickMapCell(page, page.locator('.board-svg [data-hex=empty][role=button]').first());
     const targets = [...mine.board, { ...tile, ...point }].filter(cell => !('animal' in cell && cell.animal) && cell.wildlife.includes(animal));
     const target = targets.find(cell => cell.habitats.length === 1) ?? targets[0];
     if (target) {
-      const option = page.getByLabel('动物落点候选').getByRole('button', { name: `${animalNames[animal]} ${target.q},${target.r}`, exact: true });
-      for (let n = 0; n < 4 && !await option.count(); n++) await page.getByRole('button', { name: '下一页候选', exact: true }).click();
-      await option.click();
+      await clickMapCell(page, page.getByRole('button', { name: `安置${animalNames[animal]} ${target.q},${target.r}`, exact: true }));
     } else await page.getByRole('button', { name: '放归动物', exact: true }).click();
-    await page.getByRole('button', { name: '确认本手', exact: true }).click();
+    await page.getByRole('button', { name: /^(确认回合|完成旅程)$/, exact: true }).click();
+    await expect.poll(() => latest?.playerData[latest.playerId].turns).toBe(turn + 1);
   }
   await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled();
   const beforeMix = latest!.playerData[latest!.playerId].nature; expect(beforeMix).toBeGreaterThanOrEqual(2);
   await page.getByRole('button', { name: '使用标记', exact: true }).click();
   await page.getByRole('button', { name: '自由组合栖地 1', exact: true }).click(); await page.getByRole('button', { name: '自由组合动物 2', exact: true }).click();
   await page.getByRole('button', { name: '继续规划这组组合', exact: true }).click();
-  await page.getByLabel('栖地落点候选').locator('button').first().click(); await page.getByRole('button', { name: '放归动物', exact: true }).click();
-  await page.getByRole('button', { name: '确认本手', exact: true }).click();
+  await clickMapCell(page, page.locator('.board-svg [data-hex=empty][role=button]').first()); await page.getByRole('button', { name: '放归动物', exact: true }).click();
+  await page.getByRole('button', { name: /^(确认回合|完成旅程)$/, exact: true }).click();
   await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled();
   expect(latest!.playerData[latest!.playerId].nature).toBe(beforeMix - 1);
   const turns = latest!.roomData.completedTurns, board = latest!.playerData[latest!.playerId].board;
