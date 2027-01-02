@@ -1,0 +1,30 @@
+/* Identity and progress have separate rows; every seat uses the same height. */
+.cs-play .cs-player-rail {min-width:0;}
+.cs-play .cs-players-row {grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(160px,1fr);gap:var(--game-match-control-gap,8px);padding:2px;scroll-padding-inline:2px;scroll-snap-type:x proximity;}
+.cs-play .cs-players-row .cs-player-chip {display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:38px 20px;gap:6px;height:84px;min-height:84px;padding:9px 10px;scroll-snap-align:start;}
+.cs-play .cs-player-identity {display:flex;min-width:0;align-items:center;gap:8px;}
+.cs-play .cs-player-name {flex:1;min-width:0;gap:3px;}
+.cs-play .cs-players-row .cs-player-name b {min-width:0;gap:0;font-size:14px;line-height:20px;}
+.cs-play .cs-player-label {display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cs-play .cs-player-name small {overflow:hidden;font-size:11px;line-height:15px;text-overflow:ellipsis;}
+.cs-play .cs-player-identity .cs-game-avatar {width:32px!important;height:32px!important;min-width:32px;min-height:32px;}
+.cs-play .cs-player-progress {display:flex;min-width:0;align-items:center;justify-content:space-between;gap:6px;}
+.cs-play .cs-player-progress .cs-flag-count {position:static;flex:none;margin:0;gap:3px;height:20px;white-space:nowrap;}
+.cs-play .cs-flag-count>b {font-family:'CantStop Play Manrope','Noto Sans SC Variable','Noto Sans SC',sans-serif;font-size:19px;font-weight:800;line-height:20px;font-variant-numeric:tabular-nums;}
+.cs-play .cs-flag-count>small {font-size:11px;line-height:16px;}
+.cs-play .cs-flag-count>svg {flex:none;width:12px;height:12px;}
+.cs-play .cs-player-progress .cs-flag-dots {position:static;align-items:center;gap:3px;margin-left:3px;}
+.cs-play .cs-player-kind {flex:none;padding:0 3px;border:1px solid #cfd8c2;border-radius:3px;color:#62765b;font-size:11px;line-height:16px;}
+@media(max-width:767px) {
+  .cs-play .cs-players-row {grid-auto-columns:minmax(102px,1fr);}
+  .cs-play .cs-players-row .cs-player-chip {grid-template-rows:32px 20px;gap:4px;height:72px;min-height:72px;padding:7px 6px;}
+  .cs-play .cs-player-identity {gap:6px;}
+  .cs-play .cs-players-row .cs-player-name b {font-size:13px;line-height:20px;}
+  .cs-play .cs-player-name small {display:none;}
+  .cs-play .cs-players-row .cs-player-identity .cs-game-avatar {width:32px!important;height:32px!important;}
+  .cs-play .cs-players-row .cs-flag-count {grid-column:auto;justify-content:flex-start;}
+  .cs-play .cs-players-row .cs-flag-count>b {font-size:19px;}
+}
+@media(max-width:767px) and (max-height:640px) {
+  .cs-play .cs-board-side>.cs-player-rail {display:none;}
+}

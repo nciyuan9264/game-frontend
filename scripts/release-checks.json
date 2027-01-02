@@ -19,6 +19,54 @@
         "e2e/warchest-public-shell.spec.ts",
         "e2e/warchest-army-room.spec.ts"
       ]
+    },
+    {
+      "name": "game-audio",
+      "paths": [
+        "src/components/GameUI/GameAudio/"
+      ],
+      "unitPrefixes": [
+        "src/components/GameUI/",
+        "src/features/game-core/",
+        "src/features/yahtzee/"
+      ],
+      "browserSpecs": [
+        "e2e/game-ui-contract.spec.ts",
+        "e2e/game-public-pages.spec.ts",
+        "e2e/game-session-terminal.spec.ts",
+        "e2e/yahtzee-audio.spec.ts",
+        "e2e/acquire-play-motion.spec.ts"
+      ],
+      "productionSpecs": [
+        "e2e/game-session-terminal.spec.ts",
+        "e2e/yahtzee-audio.spec.ts",
+        "e2e/acquire-play-motion.spec.ts"
+      ]
+    },
+    {
+      "name": "cantstop-play",
+      "paths": [
+        "src/features/cantstop/pages/Play/",
+        "src/features/cantstop/components/PlayPanel/",
+        "src/features/cantstop/components/PlayEffects/",
+        "public/game-sounds/cantstop/"
+      ],
+      "unitPrefixes": [
+        "src/features/cantstop/"
+      ],
+      "browserSpecs": [
+        "e2e/cantstop-audio.spec.ts",
+        "e2e/cantstop-player-layout.spec.ts",
+        "e2e/cantstop-game-feel.spec.ts",
+        "e2e/cantstop-material.spec.ts",
+        "e2e/cantstop-game-feel-live.spec.ts"
+      ],
+      "productionSpecs": [
+        "e2e/cantstop-audio.spec.ts",
+        "e2e/cantstop-player-layout.spec.ts",
+        "e2e/cantstop-game-feel.spec.ts",
+        "e2e/cantstop-material.spec.ts"
+      ]
     }
   ],
   "browserSpecs": [

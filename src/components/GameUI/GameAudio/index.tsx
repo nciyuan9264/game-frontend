@@ -18,6 +18,15 @@ export type GameSound =
   | 'tile-place'
   | 'create-company'
   | 'stock-buy'
+  | 'cantstop-roll-a'
+  | 'cantstop-roll-b'
+  | 'cantstop-land'
+  | 'cantstop-select'
+  | 'cantstop-advance'
+  | 'cantstop-bank'
+  | 'cantstop-summit'
+  | 'cantstop-bust'
+  | 'cantstop-victory'
   | 'yahtzee-roll-a'
   | 'yahtzee-roll-b'
   | 'yahtzee-land'
@@ -44,6 +53,15 @@ const soundDefinitions: Record<GameSound, SoundDefinition> = {
   'tile-place': { url: '/game-sounds/tile-place.mp3', volume: 0.5 },
   'create-company': { url: '/game-sounds/create-company.mp3', volume: 0.5 },
   'stock-buy': { url: '/game-sounds/stock-buy.mp3', volume: 0.5 },
+  'cantstop-roll-a': { url: '/game-sounds/yahtzee/roll-a.wav', volume: 0.3 },
+  'cantstop-roll-b': { url: '/game-sounds/yahtzee/roll-b.wav', volume: 0.3 },
+  'cantstop-land': { url: '/game-sounds/yahtzee/land-full.wav', volume: 0.3 },
+  'cantstop-select': { url: '/game-sounds/yahtzee/hold.wav', volume: 0.3 },
+  'cantstop-advance': { url: '/game-sounds/cantstop/advance.wav', volume: 0.3 },
+  'cantstop-bank': { url: '/game-sounds/yahtzee/pattern.wav', volume: 0.3 },
+  'cantstop-summit': { url: '/game-sounds/yahtzee/pattern-strong.wav', volume: 0.3 },
+  'cantstop-bust': { url: '/game-sounds/cantstop/bust.wav', volume: 0.3 },
+  'cantstop-victory': { url: '/game-sounds/yahtzee/victory.wav', volume: 0.3 },
   'yahtzee-roll-a': { url: '/game-sounds/yahtzee/roll-a.wav', volume: 0.3 },
   'yahtzee-roll-b': { url: '/game-sounds/yahtzee/roll-b.wav', volume: 0.3 },
   'yahtzee-land': { url: '/game-sounds/yahtzee/land-full.wav', volume: 0.3 },
@@ -74,8 +92,9 @@ const getBufferedPlayer = (definition: SoundDefinition) => {
   return player;
 };
 const uiClickPlayer = getBufferedPlayer(soundDefinitions['ui-click']);
-const isBufferedSound = (sound: string) => sound === 'ui-click' || sound.startsWith('yahtzee-');
-const defaultSounds = (Object.keys(soundDefinitions) as GameSound[]).filter(sound => !sound.startsWith('yahtzee-'));
+const isGameCue = (sound: string) => sound.startsWith('yahtzee-') || sound.startsWith('cantstop-');
+const isBufferedSound = (sound: string) => sound === 'ui-click' || isGameCue(sound);
+const defaultSounds = (Object.keys(soundDefinitions) as GameSound[]).filter(sound => !isGameCue(sound));
 
 const canUseAudio = () => (
   typeof Audio !== 'undefined'

@@ -301,12 +301,6 @@
  .cs-match-live .cs-pairings:not(.count-1) strong {justify-content:space-between;width:100%;gap:3px;}
  .cs-match-live .cs-pairings:not(.count-1) strong em {font-size:11px;line-height:1.4;text-align:left;}
  .cs-match-live .cs-pairings:not(.count-1) .cs-selection-circle {width:13px;height:13px;}
- .cs-match-live .cs-players-row.players-4 .cs-player-chip {grid-template-columns:22px minmax(0,1fr);padding:6px;gap:5px;}
- .cs-match-live .cs-players-row.players-4 .cs-player-chip .cs-avatar {width:22px!important;height:22px!important;}
- .cs-match-live .cs-players-row.players-4 .cs-player-name b {font-size:11px;gap:3px;}
- .cs-match-live .cs-players-row.players-4 .cs-player-name em {font-size:6px;}
- .cs-match-live .cs-players-row.players-4 .cs-flag-count>b {font-size:17px;}
- .cs-match-live .cs-players-row.players-4 .cs-flag-dots {top:calc(100% + 1px);}
 }
 @media(max-width:360px) {
  .cs-match-live .cs-live-decision .cs-decision-controls>button {font-size:13px;min-height:44px;padding:10px 10px;}

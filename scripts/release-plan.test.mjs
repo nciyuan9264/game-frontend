@@ -112,3 +112,34 @@ test('main push builds the checked out source before publishing', () => {
   assert.match(workflow, /cancel-in-progress: false/);
   assert.match(workflow, /_releases\/\$\{GITHUB_SHA\}\/previous/);
 });
+
+test('game audio keeps shared contracts and covers Acquire, Yahtzee and Can’t Stop in production', () => {
+  const selected = planForRoot(process.cwd(), ['src/components/GameUI/GameAudio/index.tsx',
+    'public/game-sounds/cantstop/advance.wav', 'src/features/cantstop/pages/Play/index.tsx']);
+  assert.deepEqual(selected.scopes, ['cantstop-play', 'game-audio']);
+  for (const spec of ['e2e/game-ui-contract.spec.ts', 'e2e/game-public-pages.spec.ts', 'e2e/game-session-terminal.spec.ts']) {
+    assert.equal(selected.browserSpecs.includes(spec), true, spec);
+  }
+  for (const spec of ['e2e/cantstop-audio.spec.ts', 'e2e/cantstop-player-layout.spec.ts', 'e2e/cantstop-game-feel.spec.ts',
+    'e2e/cantstop-material.spec.ts', 'e2e/yahtzee-audio.spec.ts', 'e2e/acquire-play-motion.spec.ts', 'e2e/game-session-terminal.spec.ts']) {
+    assert.equal(selected.productionSpecs.includes(spec), true, spec);
+  }
+  assert.equal(selected.browserSpecs.includes('e2e/cantstop-game-feel-live.spec.ts'), true);
+  assert.equal(selected.productionSpecs.includes('e2e/game-ui-contract.spec.ts'), false, 'Developer-preview routes belong in development checks');
+  for (const prefix of ['src/components/GameUI/GameAudio/', 'src/features/game-core/', 'src/features/cantstop/', 'src/features/yahtzee/']) {
+    assert.equal(selected.unitTests.some(file => file.startsWith(prefix)), true, prefix);
+  }
+  assert.equal(selected.lintAll, false);
+  assert.equal(selected.typecheck && selected.build && selected.uiBaseline, true);
+});
+
+test('focused audio and gameplay paths leave other shared scenes and unknown assets on their original gates', () => {
+  const shared = planForRoot(process.cwd(), ['src/components/GameUI/GameAppShell/index.tsx']);
+  assert.deepEqual(shared.scopes, ['shared']);
+  assert.equal(shared.productionSpecs.includes('e2e/warchest-court.spec.ts'), true);
+  const unknown = planForRoot(process.cwd(), ['public/unregistered-sounds/new.wav']);
+  assert.equal(unknown.unitAll && unknown.lintAll, true);
+  const room = planForRoot(process.cwd(), ['src/features/cantstop/pages/Room/index.tsx']);
+  assert.deepEqual(room.scopes, ['game:cantstop']);
+  assert.equal(room.browserSpecs.includes('e2e/cantstop-responsive.spec.ts'), true);
+});

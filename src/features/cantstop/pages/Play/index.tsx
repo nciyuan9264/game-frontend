@@ -1,5 +1,6 @@
 import { useGameViewport as useMatchViewport } from '@/components/GameUI/GameViewport';
 import { GameMatchLayout } from '@/components/GameUI/GameMatchLayout';
+import { GameHorizontalRail } from '@/components/GameUI/GameHorizontalRail';
 import { GameMatchViewport } from '@/components/GameUI/GameMatchViewport';
 import {
   useEffect,
@@ -60,9 +61,11 @@ import {
 import { Results } from '../Results';
 import { PlayPanel } from '../../components/PlayPanel';
 import { useClimbEffects } from '../../components/PlayEffects/useClimbEffects';
+import { useClimbAudio } from '../../components/PlayEffects/useClimbAudio';
 import { MotionCanvas } from '../../components/PlayEffects/MotionCanvas';
 import type { ClimbEvent } from '../../components/PlayEffects/events';
 import '../../components/PlayEffects/index.css';
+import '../../components/PlayEffects/players.css';
 
 function useCountdown(deadline?: string) {
   const [now, setNow] = useState(Date.now());
@@ -75,26 +78,34 @@ function useCountdown(deadline?: string) {
   return `${Math.ceil(Math.max(0, new Date(deadline).getTime() - now) / 1000)}s`;
 }
 
-function PlayerBar({ data, event }: { data: GameSnapshot; event?: ClimbEvent }) {
-  return <section className={`cs-players-row players-${data.roomData.playerOrder.length}`}>
+function PlayerBar({ data, event, reduced }: { data: GameSnapshot; event?: ClimbEvent; reduced: boolean }) {
+  return <GameHorizontalRail name="cantstop-players" label="玩家与登顶进度，可左右滑动"
+    activeID={data.roomData.currentPlayer} itemIDs={data.roomData.playerOrder} itemAttribute="data-cs-player" reduced={reduced}
+    className="cs-player-rail" railClassName={`cs-players-row players-${data.roomData.playerOrder.length}`}>
     {data.roomData.playerOrder.map(id => {
       const player = data.roomData.players[id];
       const seat = player?.seatIndex ?? 0;
       const active = id === data.roomData.currentPlayer;
       const self = id === data.playerId;
       const style = { '--player': playerColor(seat) } as CSSProperties;
-      return <article key={id} style={style}
+      const name = playerName(id, data.roomData.players);
+      const status = data.result?.winnerID === id ? '本局登顶者'
+        : active ? isTransition(data) ? '本轮已结束' : '本回合行动' : player?.online || player?.ai ? '等待回合' : '暂时离线';
+      return <article key={id} style={style} data-cs-player={id} aria-current={active ? 'true' : undefined}
+        aria-label={`${name}${player?.ai ? '，AI 玩家' : self ? '，你' : ''}，${status}，已占领 ${claimedCount(data, id)} 条路线，共 ${TARGET_COLUMNS} 条`}
         className={`cs-player-chip ${active ? 'current' : ''} ${self ? 'self' : ''}`}>
+        <div className="cs-player-identity">
         <GameAvatar className="cs-avatar cs-game-avatar" name={playerName(id, data.roomData.players)} avatar={player?.avatar} ai={player?.ai} size={32}
           renderFallback={() => player?.ai ? <Bot size={18} strokeWidth={1.5} /> : <b>{Array.from(playerName(id, data.roomData.players))[0] || '山'}</b>} />
-        <div className="cs-player-name"><b title={playerName(id, data.roomData.players)}><span className="cs-player-label">{playerName(id, data.roomData.players)}</span>{player?.ai && <em>AI</em>}</b>
-          <small>{data.result?.winnerID === id ? '本局登顶者'
-            : active ? isTransition(data) ? '本轮已结束' : '本回合行动' : player?.online || player?.ai ? '等待回合' : '暂时离线'}</small></div>
+        <div className="cs-player-name"><b title={name}><span className="cs-player-label">{name}</span></b>
+          <small>{status}</small></div></div>
+        <div className="cs-player-progress">
         <span className="cs-flag-count" data-cs-credit={event?.kind === 'bank' && event.playerID === id && event.claims.length ? event.key : undefined}><Flag size={13} />
           <b>{claimedCount(data, id)}</b><small>/{TARGET_COLUMNS}</small>{data.roomData.gameStatus !== 'end' && <span className="cs-flag-dots" aria-hidden="true">{[0,1,2].map(index => <i key={index} className={index < claimedCount(data,id) ? 'filled' : ''} />)}</span>}</span>
+        {(player?.ai || self) && <span className="cs-player-kind">{player?.ai ? 'AI' : '你'}</span>}</div>
       </article>;
     })}
-  </section>;
+  </GameHorizontalRail>;
 }
 
 function Board({
@@ -228,6 +239,7 @@ export function Play({
   const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   useEffect(() => { const media = window.matchMedia('(prefers-reduced-motion: reduce)'), update = () => setReduced(media.matches); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
   const feel = useClimbEffects(data, reduced);
+  const audio = useClimbAudio(data);
   const [selectedActionID, setSelectedActionID] = useState<string>();
   const [hoveredActionID, setHoveredActionID] = useState<string>();
   const [panel, setPanel] = useState<'rules' | 'scores' | 'log' | 'routes'>();
@@ -262,7 +274,7 @@ export function Play({
   const submitAdvance = () => {
     if (enabled && isMyTurn(data) && phase === 'choose' && selectedOption) session.submit('game_advance', { actionID: selectedOption.actionID });
   };
-  const roll = () => { if (enabled && isMyTurn(data) && (phase === 'roll' || phase === 'decide') && session.submit('game_roll_dice')) setRollRequest(value => value + 1); };
+  const roll = () => { if (enabled && isMyTurn(data) && (phase === 'roll' || phase === 'decide') && session.submit('game_roll_dice')) { audio.rollAudio(); setRollRequest(value => value + 1); } };
   const bank = () => { if (enabled && isMyTurn(data) && phase === 'decide' && turnGain(data) > 0) session.submit('game_bank'); };
   const latestLog = [...data.roomData.activityLog].slice(-8).reverse();
   const ranked = [...data.roomData.playerOrder].sort((a, b) =>
@@ -311,7 +323,7 @@ export function Play({
       <button type="button" aria-label="牌桌菜单" onClick={() => setPanel('routes')}>
         <Settings2 size={18} /></button>
     </header>{session.feedback && <div className="cs-game-toast">{session.feedback}</div>}<GameMatchLayout variant="table"><main className="cs-game-layout"><section className="cs-board-side" data-game-match-group data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
-      <PlayerBar data={data} event={feel.event} />
+      <PlayerBar data={data} event={feel.event} reduced={reduced} />
       <Board data={data} preview={preview} event={feel.event} flying={feel.flying} mobile={matchMobile && phase !== 'end'} onProgress={() => setPanel('routes')} />
       {!matchMobile && <><div className="cs-under-board"><RunnerSlots data={data} />
         <span>{isChoosing(data) ? '选择配对后，棋盘会预览落点'
@@ -322,9 +334,9 @@ export function Play({
       <PlayPanel data={data} enabled={enabled}
         selectedActionID={selectedActionID}
         hoveredActionID={hoveredActionID}
-        setSelectedActionID={setSelectedActionID}
+        setSelectedActionID={value => { if (value !== selectedActionID) audio.selectAudio(); setSelectedActionID(value); }}
         setHoveredActionID={setHoveredActionID}
-        onRoll={roll} onAdvance={submitAdvance} onBank={bank} request={rollRequest} reduced={reduced} onLand={feel.land} pending={session.pending?.type} />
+        onRoll={roll} onAdvance={submitAdvance} onBank={bank} request={rollRequest} reduced={reduced} onLand={index => { feel.land(index); audio.landAudio(); }} pending={session.pending?.type} />
       <section className="cs-event-panel" data-game-scroll-region="cantstop-recent-actions" aria-label="最近行动"><header><h3>最近记录</h3>
         <button type="button" onClick={() => setPanel('log')}>
           <History size={15} /></button></header>

@@ -32,6 +32,8 @@ git push origin HEAD:main
 
 游戏从 gameCatalog 注册表枚举，新增游戏的同名前缀用例自动纳入选择。没有专属浏览器用例时补公共对局契约。多个范围取并集，旧路径删除或重命名仍参与选择。没有适用单元测试的范围不伪造测试通过；计划显示实际选中文件。生产浏览器检查指向本地 build 的 preview，不操作线上房间。需要真实引擎的用例使用相邻 game-platform 仓库，或 GAMEBUS_BACKEND_DIR；需要账号的用例仍需相应测试环境，不能跳过失败后提交。
 
+音频播放器的 `game-audio` 范围保留共享 GameUI / game-core 单元检查与公共页、对局和会话终止契约，并在本地生产构建验证 Acquire、Yahtzee 和 Can’t Stop。`cantstop-play` 将局内代码、动效和专属音效资源绑定到玩家条、音效、棋盘、材质及真实引擎旅程；准备房和其他共享组件继续使用原有范围，未登记的资源仍进入完整基线。
+
 验证日志和计划保存在 `/tmp/gamebus-precommit-*`，成功记录在当前 Git 工作树的 `gamebus-precommit-report.json`。失败保留日志并阻止提交，不生成可复用的成功记录。本地需准备 Chromium；按实际用例准备其他浏览器。
 
 ## 自动部署
