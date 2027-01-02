@@ -57,8 +57,8 @@ export function Board({label='生态地图',board,legalPoints=[],draft,animalAt,
   <div className="board-corner-label"><span className="tiny-label">{label}</span><span>{board.length} 块栖地</span></div>
   <svg className="board-svg" width="100%" height="100%" viewBox={`0 0 ${dims.w} ${dims.h}`} aria-label={`${label} · 六边形栖息地地图`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end}>
    <TerrainDefs id={id}/>
-   <motion.g initial={false} animate={{x:dims.w/2+pan.x,y:dims.h/2+pan.y,scale}} transition={cameraTransition} style={{originX:'0px',originY:'0px'}}>
-    <motion.g initial={false} animate={{x:-cx,y:-cy}} transition={cameraTransition} style={{originX:'0px',originY:'0px'}}>
+   <motion.g initial={false} animate={{x:dims.w/2+pan.x,y:dims.h/2+pan.y,scale}} transition={cameraTransition} style={{originX:'0px',originY:'0px',transformBox:'view-box'}}>
+    <motion.g initial={false} animate={{x:-cx,y:-cy}} transition={cameraTransition} style={{originX:'0px',originY:'0px',transformBox:'view-box'}}>
      {slots.map(c=>{
       if(equal(c,draft))return null;const p=toXY(c),active=mode==='tile'&&!locked;
       return <g key={coordKey(c)} data-hex="empty" data-cell={coordKey(c)} transform={`translate(${p.x},${p.y})`} pointerEvents={active?'auto':'none'} role={active?'button':undefined} tabIndex={active?0:-1} aria-label={`放置地块 ${c.q},${c.r}`} onKeyDown={e=>accessibleClick(e,()=>{if(active)onSpace?.(c)})} onClick={()=>{if(!moved.current&&active)onSpace?.(c)}} className={`empty-hex ${active?'selectable':''}`}>

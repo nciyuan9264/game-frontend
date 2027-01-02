@@ -43,6 +43,20 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     await page.goto('/game/cascadia/replay/1001'); await expect(page.locator('.board-svg')).toBeVisible();
     await expect(page.getByText('只读回放', { exact: true })).toBeVisible();
     await expect(page.locator('.board-svg')).toHaveAttribute('aria-label', /的山野 · 六边形栖息地地图/);
+    await page.getByRole('button', { name: '最终局面', exact: true }).click();
+    await expect(page.locator('.board-svg [data-hex=tile]')).toHaveCount(23);
+    await page.getByRole('button', { name: '适应地图', exact: true }).click();
+    await expect.poll(() => page.locator('.board-svg').evaluate(svg => {
+      const bounds = svg.getBoundingClientRect();
+      const centers = [...svg.querySelectorAll<SVGGraphicsElement>('[data-hex=tile]')].map(cell => new DOMPoint(0, 0).matrixTransform(cell.getScreenCTM()!));
+      const x = (Math.min(...centers.map(p => p.x)) + Math.max(...centers.map(p => p.x))) / 2;
+      const y = (Math.min(...centers.map(p => p.y)) + Math.max(...centers.map(p => p.y))) / 2;
+      return Math.max(Math.abs(x - bounds.left - bounds.width / 2), Math.abs(y - bounds.top - bounds.height / 2));
+    })).toBeLessThanOrEqual(1);
+    const map = await page.locator('.board-svg').boundingBox();
+    const controls = await page.locator('[data-game-replay-controls]').boundingBox();
+    expect(map!.y + map!.height).toBeLessThanOrEqual(controls!.y);
+    expect(map!.height).toBeLessThanOrEqual(height * .65 + 1);
     await page.screenshot({ path: testInfo.outputPath(`replay-${width}.png`) });
     await testInfo.attach('final-authority.json', { body: JSON.stringify(final), contentType: 'application/json' });
   });
