@@ -61,7 +61,7 @@ export function Board({label='生态地图',board,legalPoints=[],draft,animalAt,
     <motion.g initial={false} animate={{x:-cx,y:-cy}} transition={cameraTransition} style={{originX:'0px',originY:'0px'}}>
      {slots.map(c=>{
       if(equal(c,draft))return null;const p=toXY(c),active=mode==='tile'&&!locked;
-      return <g key={coordKey(c)} data-hex="empty" data-cell={coordKey(c)} transform={`translate(${p.x},${p.y})`} role={active?'button':undefined} tabIndex={active?0:-1} aria-label={`放置地块 ${c.q},${c.r}`} onKeyDown={e=>accessibleClick(e,()=>{if(active)onSpace?.(c)})} onClick={()=>{if(!moved.current&&active)onSpace?.(c)}} className={`empty-hex ${active?'selectable':''}`}>
+      return <g key={coordKey(c)} data-hex="empty" data-cell={coordKey(c)} transform={`translate(${p.x},${p.y})`} pointerEvents={active?'auto':'none'} role={active?'button':undefined} tabIndex={active?0:-1} aria-label={`放置地块 ${c.q},${c.r}`} onKeyDown={e=>accessibleClick(e,()=>{if(active)onSpace?.(c)})} onClick={()=>{if(!moved.current&&active)onSpace?.(c)}} className={`empty-hex ${active?'selectable':''}`}>
        <motion.g initial={false} animate={{opacity:active?1:.24}} transition={{duration:reduced?0:.22}}>
         <polygon className="slot-fill" points={hexPoints(radius-1)} fill="currentColor" strokeWidth="1.3" strokeDasharray="3 5"/>
         {active&&<path className="slot-plus" d="M-5 0H5M0 -5V5" fill="none" strokeWidth="1.5" strokeLinecap="round"/>}
@@ -73,7 +73,7 @@ export function Board({label='生态地图',board,legalPoints=[],draft,animalAt,
       const p=toXY(c),hasDraft=equal(c,draft),isAnimalTarget=equal(c,animalAt),selected=hasDraft||isAnimalTarget;
       const legal=mode==='animal'&&!!activeAnimal&&!c.animal&&c.wildlife.includes(activeAnimal)&&!readOnly&&!locked;
       const placed=isAnimalTarget?activeAnimal:c.animal;
-      return <g key={c.id} data-hex="tile" data-cell={coordKey(c)} data-selected={selected?'true':'false'} role={legal?'button':undefined} tabIndex={legal?0:-1} aria-pressed={legal?isAnimalTarget:undefined} aria-label={legal?`安置${animalNames[activeAnimal!]} ${c.q},${c.r}`:undefined} transform={`translate(${p.x},${p.y})`} onClick={()=>{if(!moved.current&&legal)onAnimal?.(c)}} onKeyDown={e=>accessibleClick(e,()=>{if(legal)onAnimal?.(c)})} className={`map-tile ${legal?'selectable':''} ${selected?'is-selected':''}`}>
+      return <g key={c.id} data-hex="tile" data-cell={coordKey(c)} data-selected={selected?'true':'false'} pointerEvents={legal?'auto':'none'} role={legal?'button':undefined} tabIndex={legal?0:-1} aria-pressed={legal?isAnimalTarget:undefined} aria-label={legal?`安置${animalNames[activeAnimal!]} ${c.q},${c.r}`:undefined} transform={`translate(${p.x},${p.y})`} onClick={()=>{if(!moved.current&&legal)onAnimal?.(c)}} onKeyDown={e=>accessibleClick(e,()=>{if(legal)onAnimal?.(c)})} className={`map-tile ${legal?'selectable':''} ${selected?'is-selected':''}`}>
        {(selected||legal)&&<HexHalo radius={radius} active={selected}/>}
        <motion.g tabIndex={-1} initial={reduced?false:{scale:hasDraft?.78:.9,y:hasDraft?-18:7,opacity:0}} animate={{scale:1,y:0,opacity:1}} transition={reduced?{duration:0}:{type:'spring',stiffness:350,damping:22,mass:.7,delay:initialIds.current.has(c.id)?Math.min(i*.018,.22):0}} whileTap={legal&&!reduced?{scale:.94}:undefined} style={{originX:'0px',originY:'0px'}}>
         <HexGraphic tile={c} animal={placed} radius={radius-1.8} id={id} selected={selected} dim={mode==='animal'&&!legal&&!selected&&!readOnly} arriving={isAnimalTarget}/>
