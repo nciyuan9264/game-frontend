@@ -3,6 +3,13 @@ import type { CascadiaRoomView } from '../src/api/generated/game-platform';
 import { connectCascadia } from './helpers/cascadia';
 import { clickMapCell, positionMapCell } from './helpers/cascadia-map';
 
+declare global {
+  interface Window {
+    __cascadiaEffectsProbe: { watch: boolean; moves: boolean; reads: number; gradients: number; ambient: number; action: number };
+    __setCascadiaVisibility: (hidden: boolean) => void;
+  }
+}
+
 test.use({ hasTouch: true });
 
 const engine = process.env.CASCADIA_PREVIEW_WS;
@@ -157,5 +164,67 @@ for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
     await page.getByRole('button', { name: '确认回合', exact: true }).click();
     await expect.poll(() => views.at(-1)?.playerData[views.at(-1)!.playerId].turns).toBe(1);
     await info.attach('direct-map-input.json', { body: JSON.stringify({ original, ready, current: views.at(-1) }), contentType: 'application/json' });
+  });
+}
+
+
+for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+  test(`Cascadia effects performance ${width}: cached geometry, background cadence and lifecycle`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height }); const views: CascadiaRoomView[] = [];
+    await page.addInitScript(() => {
+      const probe = window.__cascadiaEffectsProbe = { watch: false, moves: false, reads: 0, gradients: 0, ambient: 0, action: 0 };
+      document.addEventListener('pointermove', () => { if (probe.moves) probe.watch = true; }, true);
+      document.addEventListener('pointermove', () => { if (probe.moves) probe.watch = false; });
+      const rect = Element.prototype.getBoundingClientRect;
+      Element.prototype.getBoundingClientRect = function () { if (probe.watch && this.matches('.board-svg,.particle-layer,.cascadia-map')) probe.reads++; return rect.call(this); };
+      const gradient = CanvasRenderingContext2D.prototype.createRadialGradient;
+      CanvasRenderingContext2D.prototype.createRadialGradient = function (...args) { if (this.canvas.matches('.particle-layer')) probe.gradients++; return gradient.apply(this, args); };
+      const clear = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...args) { if (this.canvas.matches('.particle-layer')) { if (this.canvas.classList.contains('ambient-particles')) probe.ambient++; else probe.action++; } return clear.apply(this, args); };
+      let hidden = false;
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+      window.__setCascadiaVisibility = value => { hidden = value; document.dispatchEvent(new Event('visibilitychange')); };
+    });
+    await connectCascadia(page, views, engine!); await page.goto('/game/cascadia/match?roomID=PREVIEW-CASCADIA');
+    await page.getByRole('button', { name: '开始旅程', exact: true }).click(); await page.getByRole('button', { name: /确认开局/ }).click();
+    await expect(page.getByRole('button', { name: '选择组合 1', exact: true })).toBeEnabled();
+    await page.evaluate(() => document.fonts.ready); await page.waitForTimeout(400);
+    const initial = views.at(-1)!, original = await rects(page), action = page.locator('.action-particles'), ambient = page.locator('.ambient-particles');
+    const reads = await page.evaluate(() => { const p = window.__cascadiaEffectsProbe; p.reads = 0; p.gradients = 0; p.watch = true; document.querySelector<HTMLButtonElement>('[aria-label="选择组合 1"]')!.click(); p.watch = false; return p.reads; });
+    expect(reads).toBe(0);
+    const bounds = (await page.locator('.board-svg').boundingBox())!, x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2;
+    const input = await page.context().newCDPSession(page);
+    await page.evaluate(() => { window.__cascadiaEffectsProbe.reads = 0; window.__cascadiaEffectsProbe.moves = true; });
+    await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x - 20, y, id: 1 }, { x: x + 20, y, id: 2 }] });
+    for (let step = 1; step <= 12; step++) await input.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 20 - step, y, id: 1 }, { x: x + 20 + step, y, id: 2 }] });
+    await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await input.detach();
+    expect(await page.evaluate(() => { window.__cascadiaEffectsProbe.moves = false; window.__cascadiaEffectsProbe.watch = false; return window.__cascadiaEffectsProbe.reads; })).toBe(0);
+    await page.waitForTimeout(2500);
+    expect(await page.evaluate(() => window.__cascadiaEffectsProbe.gradients)).toBe(0);
+    const cadence = await page.evaluate(async () => { const p = window.__cascadiaEffectsProbe; p.ambient = 0; p.action = 0; const start = performance.now(); await new Promise(resolve => setTimeout(resolve, 600)); return { elapsed: performance.now() - start, frames: p.ambient, action: p.action }; });
+    expect(cadence.frames).toBeGreaterThan(0); expect(cadence.frames).toBeLessThanOrEqual(cadence.elapsed / 32.8 + 2); expect(cadence.action).toBe(0);
+    await page.getByRole('button', { name: '重选', exact: true }).click(); await page.getByRole('button', { name: '选择组合 1', exact: true }).click();
+    await expect.poll(async () => Number(await action.getAttribute('data-particles'))).toBeGreaterThan(0);
+    await page.evaluate(() => window.__setCascadiaVisibility(true)); await expect(action).toHaveAttribute('data-particles', '0');
+    await page.getByRole('button', { name: '重选', exact: true }).click();
+    const different = initial.roomData.marketAnimals.findIndex(animal => animal !== initial.roomData.marketAnimals[0]), next = different > 0 ? different : 1;
+    await page.getByRole('button', { name: `选择组合 ${next + 1}`, exact: true }).click(); await expect(action).toHaveAttribute('data-particles', '0');
+    await page.evaluate(() => { const p = window.__cascadiaEffectsProbe; p.action = 0; window.__setCascadiaVisibility(false); }); await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.__cascadiaEffectsProbe.action)).toBe(0); await expect(action).toHaveAttribute('data-particles', '0');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await expect(ambient).toHaveAttribute('data-ambient', '0');
+    await page.evaluate(() => { const p = window.__cascadiaEffectsProbe; p.ambient = 0; p.action = 0; }); await page.waitForTimeout(200);
+    expect(await page.evaluate(() => window.__cascadiaEffectsProbe.ambient + window.__cascadiaEffectsProbe.action)).toBe(0);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const target = page.locator('.board-svg [data-hex=empty][role=button]').first(); await positionMapCell(page, target); await target.focus(); await target.press('Enter');
+    await expect(page.getByRole('tab', { name: '安置动物', exact: true })).toHaveAttribute('aria-selected', 'true');
+    const animals = page.locator('.board-svg [data-hex=tile][role=button]'); let animalPoint: string | null = null;
+    if (await animals.count()) { animalPoint = await animals.first().getAttribute('data-cell'); await clickMapCell(page, animals.first()); } else await page.getByRole('button', { name: '放归动物', exact: true }).click();
+    const ready = await rects(page); for (const name of ['board', 'actions', 'primary']) for (const key of ['top', 'left', 'width', 'height']) expect(Math.abs(ready[name][key] - original[name][key])).toBeLessThanOrEqual(1);
+    await page.screenshot({ path: info.outputPath(`effects-${width}.png`) });
+    await page.getByRole('button', { name: '确认回合', exact: true }).click(); await expect.poll(() => views.at(-1)?.playerData[initial.playerId].turns).toBe(1);
+    const committed = views.at(-1)!.playerData[initial.playerId].board;
+    expect(committed.some(cell => cell.id === initial.roomData.marketTiles[next].id)).toBe(true);
+    if (animalPoint) expect(committed.find(cell => `${cell.q},${cell.r}` === animalPoint)?.animal).toBe(initial.roomData.marketAnimals[next]);
+    await info.attach('effects-performance.json', { body: JSON.stringify({ cadence, reads, original, ready, committed }), contentType: 'application/json' });
   });
 }
