@@ -7,6 +7,7 @@ import { athleteArt, athleteColor } from '../model/catalog';
 import '../styles/game.css';
 import '../styles/motion.css';
 import '../styles/polish.css';
+import '../styles/cards.css';
 export function Avatar({ name, avatar, ai, size = 36 }: { name: string; avatar?: string; ai?: boolean; size?: number }) {
   const known: Record<string, string> = { 阿栗: 'banana', 波波: 'gunk', 小满: 'legs', 团团: 'coach', 米粒: 'hare' };
   const choices = ['banana', 'gunk', 'legs', 'coach', 'hare', 'rocket_scientist'];

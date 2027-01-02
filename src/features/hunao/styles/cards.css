@@ -1,0 +1,17 @@
+/* Shared rows align card bodies and footers while keeping all ability text. */
+.hunao-root .hn-card-grid .hn-athlete-card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  row-gap: 0;
+}
+.hunao-root .hn-card-grid .hn-athlete-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+}
+.hunao-root .hn-card-grid .hn-athlete-art,
+.hunao-root .hn-card-grid .hn-card-detail { flex: none; }
+.hunao-root .hn-card-grid .hn-athlete-content { flex: 1; min-width: 0; }
