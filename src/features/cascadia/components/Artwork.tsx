@@ -29,7 +29,7 @@ export function HexGraphic({tile,animal,radius=38,id,selected=false,dim=false,ar
  <defs><clipPath id={`terrain-clip-${clip}`}><polygon points={hexPoints(radius)}/></clipPath></defs>
  <polygon points={hexPoints(radius+.2)} transform="translate(0,3.2)" fill="#3d4d36" stroke="#746f4e" strokeWidth="1.4"/>
  <polygon points={hexPoints(radius+.3)} fill={`url(#${id}-rim)`} stroke={selected?'#e8c776':'#d5c99d'} strokeWidth={selected?3:1.5}/>
- <g clipPath={`url(#terrain-clip-${clip})`}><motion.g className="terrain-face" initial={false} animate={{rotate:turn.current.angle}} transition={reduced?{duration:0}:{type:'spring',stiffness:320,damping:30}} style={{originX:'0px',originY:'0px'}}>
+ <g clipPath={`url(#terrain-clip-${clip})`}><motion.g className="terrain-face" initial={false} animate={{rotate:turn.current.angle}} transition={reduced?{duration:0}:{type:'spring',stiffness:320,damping:30}} style={{originX:'50%',originY:'50%',transformBox:'fill-box'}}>
  {vertices.map((v,i)=><polygon key={i} points={`0,0 ${v.map(n=>n*1.18).join(',')} ${vertices[(i+1)%6].map(n=>n*1.18).join(',')}`} fill={`url(#${id}-${tile.habitats.length===1?tile.habitats[0]:tile.habitats[i<3?0:1]})`}/>)}
  </motion.g></g>
  <polygon points={hexPoints(radius)} fill={`url(#${id}-surface)`}/>
