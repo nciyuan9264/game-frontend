@@ -8,10 +8,12 @@ function scrollTo(rail: HTMLElement, left: number, reduced: boolean) {
   else rail.scrollLeft = left;
 }
 export function GameHorizontalRail({ name, label, activeID, itemIDs, itemAttribute = 'data-game-rail-item', reduced = false,
-  children, className = '', railClassName = '', fadeClassName = '', railAttributes, scrollableAttribute }: {
+  children, className = '', railClassName = '', fadeClassName = '', railAttributes, scrollableAttribute, followKey }: {
   name: string; label: string; activeID: string; itemIDs: readonly string[]; itemAttribute?: `data-${string}`;
   reduced?: boolean; children: ReactNode; className?: string; railClassName?: string; fadeClassName?: string;
   railAttributes?: DataAttributes; scrollableAttribute?: `data-${string}`;
+  /** Recenter for a new activity even when it belongs to the same item. */
+  followKey?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, start: 0, left: 0, moved: false });
@@ -47,7 +49,7 @@ export function GameHorizontalRail({ name, label, activeID, itemIDs, itemAttribu
       update();
     });
     return () => cancelAnimationFrame(frame);
-  }, [activeID, getRail, ids, itemAttribute, reduced, update]);
+  }, [activeID, followKey, getRail, ids, itemAttribute, reduced, update]);
   const move = (direction: number) => {
     const rail = getRail(); if (!rail) return;
     const maximum = rail.scrollWidth - rail.clientWidth;

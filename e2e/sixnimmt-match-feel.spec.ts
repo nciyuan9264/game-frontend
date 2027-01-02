@@ -16,7 +16,7 @@ async function open(page:Page,preference:'b'|undefined,value=initial()){
  return{commands,publish:(frame:CompositionSnapshot)=>socket!.send(JSON.stringify(frame)),ack:(command:typeof commands[number],accepted=true)=>socket!.send(JSON.stringify({schemaVersion:2,type:'COMMAND_RESULT',roomID:value.roomID,matchID:value.matchID,seq:value.seq+1,commandID:command.commandID,accepted,message:accepted?'':'这次操作未完成，请重试'}))};
 }
 const geometry=(page:Page)=>page.evaluate(()=>Object.fromEntries(['[data-game-match-topbar-row]','.sn-table','.sn-hand-panel','[data-game-match-actions]','.sn-action-panel [data-game-primary-action]','[data-game-match-actions] > .sn-mobile-dock > button'].flatMap(selector=>{const e=document.querySelector(selector);if(!e)return[];const r=e.getBoundingClientRect();return[[selector,{x:r.x,y:r.y,width:r.width,height:r.height}]];})));
-async function consistentSectionGaps(page:Page){const gaps=await page.evaluate(()=>{const root=document.querySelector('.sn-play-match')!,rect=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();return{expected:parseFloat(getComputedStyle(root).getPropertyValue('--game-match-control-gap')),board:rect('.sn-table').top-rect('.sn-board-band').bottom,hand:rect('.sn-hand-rail').top-rect('.sn-hand-panel>header').bottom};});expect(Math.abs(gaps.board-gaps.expected),'public queue to table').toBeLessThanOrEqual(1);expect(Math.abs(gaps.hand-gaps.expected),'hand toolbar to cards').toBeLessThanOrEqual(1);}
+async function consistentSectionGaps(page:Page){const gaps=await page.evaluate(()=>{const root=document.querySelector('.sn-play-match')!,rect=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();return{expected:parseFloat(getComputedStyle(root).getPropertyValue('--game-match-control-gap')),expectedHand:parseFloat(getComputedStyle(document.querySelector('.sn-hand-panel')!).rowGap),board:rect('.sn-table').top-rect('.sn-board-band').bottom,hand:rect('.sn-hand-rail').top-rect('.sn-hand-panel>header').bottom};});expect(Math.abs(gaps.board-gaps.expected),'public queue to table').toBeLessThanOrEqual(1);expect(Math.abs(gaps.hand-gaps.expectedHand),'hand toolbar to cards').toBeLessThanOrEqual(1);}
 async function readableCardNumbers(page:Page){
  const samples=await page.locator('.sn-number-three-digits .sn-card-number').evaluateAll(nodes=>nodes.map(node=>{const number=node.getBoundingClientRect(),card=node.closest('.sn-number-card')!.getBoundingClientRect();return{text:node.textContent,left:number.left-card.left,right:card.right-number.right};}));
  expect(samples.length).toBeGreaterThan(0);for(const sample of samples){expect(sample.left,sample.text+' left').toBeGreaterThanOrEqual(1);expect(sample.right,sample.text+' right').toBeGreaterThanOrEqual(1);}
@@ -38,10 +38,131 @@ function resolved(value:CompositionSnapshot,card:number){const next=structuredCl
  const rows=structuredClone(d.roomData.rows);for(const p of placements){rows[p.rowIndex].cards=p.kind==='place'?[...rows[p.rowIndex].cards,p.card]:[p.card];rows[p.rowIndex].bullheads=rows[p.rowIndex].cards.reduce((n,c)=>n+(c===55?7:c%11===0?5:c%10===0?3:c%5===0?2:1),0);d.playerData[p.playerID].roundPenalty+=p.penalty;d.playerData[p.playerID].totalPenalty+=p.penalty;d.playerData[p.playerID].locked=false;}
  d.roomData.lastResolution={resolutionID:'r1-t2',roundNo:1,turnNo:2,rowsBefore:structuredClone(d.roomData.rows),selections,placements,rowsAfter:rows,complete:true};d.roomData.rows=rows;d.roomData.gameStatus='selecting';d.roomData.turnNo=3;d.roomData.pendingChoice=undefined;d.roomData.lockedPlayerIDs=[];d.privateData.hand=d.privateData.hand.filter(c=>c!==card);d.privateData.legalCards=[...d.privateData.hand];d.privateData.lockedCard=undefined;return next;
 }
+
+for (const [width, height, safeArea] of [
+ [320, 568, 0], [320, 568, 34], [375, 667, 0], [390, 640, 0],
+ [390, 641, 0], [390, 641, 34], [390, 760, 0], [390, 761, 0],
+ [390, 844, 0], [767, 640, 0], [768, 568, 0], [1440, 568, 0], [2560, 1440, 0],
+]) test(`Six Nimmt public queue keeps player names ${width}×${height} safe ${safeArea}`, async ({page}, info) => {
+ await page.setViewportSize({width, height});
+ const value = initial(10);
+ const data = value.view.sixnimmt as unknown as SixNimmtRoomView;
+ const publicData = states.find(state => state.key === 'revealing')!.view.view.sixnimmt as unknown as SixNimmtRoomView;
+ data.roomData.lastResolution = structuredClone(publicData.roomData.lastResolution);
+ const longName = '名字很长的同桌玩家';
+ const ids = data.roomData.playerOrder;
+ ids.forEach((id, index) => { data.roomData.players[id].displayName = ['N次元', '阿麦', '栗子'][index % 3]; });
+ data.roomData.players[data.roomData.lastResolution!.selections.at(-1)!.playerID].displayName = longName;
+ const channel = await open(page, undefined, value);
+ if (safeArea) await page.addStyleTag({content: `[data-game-match-actions] > .sn-mobile-dock {padding-bottom:calc(var(--game-match-control-gap) + ${safeArea}px)!important;}`});
+ const queue = page.locator('.sn-queue-cards');
+ const padding = await page.evaluate(() => {
+  const style = getComputedStyle(document.querySelector('.sn-queue-rail')!);
+  return {top: parseFloat(style.paddingTop), left: parseFloat(style.paddingLeft), hand: parseFloat(getComputedStyle(document.querySelector('.sn-hand-cards')!).paddingTop)};
+ });
+ expect(padding.top).toBe(width < 768 ? 4 : 6);
+ expect(padding.left).toBe(width < 768 ? 6 : 8);
+ if (height <= 640 || safeArea) expect(padding.hand).toBe(4);
+ await expect(page.locator('.sn-hand-panel h2')).toBeVisible();
+ const history = await page.getByRole('button', {name: '查看出牌记录', exact: true}).boundingBox();
+ expect(history!.width).toBe(44); expect(history!.height).toBe(44);
+ await expect(queue.locator('[data-sn-queue-card]')).toHaveCount(10);
+ const names = await queue.locator('small').evaluateAll(nodes => nodes.map(node => {
+  const box = node.getBoundingClientRect(), card = node.parentElement!.getBoundingClientRect(), style = getComputedStyle(node);
+  return {display: style.display, fontSize: parseFloat(style.fontSize), width: box.width, height: box.height, top: box.top - card.top, bottom: card.bottom - box.bottom};
+ }));
+ await info.attach('queue-names.json', {body: JSON.stringify(names), contentType: 'application/json'});
+ for (const name of names) {
+  expect(name.display).not.toBe('none');
+  expect(name.fontSize).toBeGreaterThanOrEqual(12);
+  expect(name.width).toBeGreaterThanOrEqual(24);
+  expect(name.height).toBeGreaterThanOrEqual(14);
+  expect(name.top).toBeGreaterThanOrEqual(0);
+  expect(name.bottom).toBeGreaterThanOrEqual(0);
+ }
+ for (const row of await page.locator('.sn-table-row').all()) await expect(row).toBeInViewport({ratio: 1});
+ await page.screenshot({path: info.outputPath('queue-player-names.png')});
+ const before = await geometry(page);
+ await page.getByRole('button', {name: '选择手牌 36', exact: true}).click();
+ await stable(page, before);
+ await page.getByRole('button', {name: '锁定 36', exact: true}).first().click();
+ await expect.poll(() => channel.commands.length).toBe(1);
+ await stable(page, before);
+ channel.ack(channel.commands[0], false);
+ await expect(page.getByRole('button', {name: '锁定 36', exact: true}).first()).toBeEnabled();
+ const peer = structuredClone(value); peer.seq++;
+ const peerData = peer.view.sixnimmt as unknown as SixNimmtRoomView;
+ peerData.playerData[ids[1]].locked = true;
+ channel.publish(peer);
+ await expect(page.locator('[data-sn-player="' + ids[1] + '"]')).toContainText('已锁定');
+ await stable(page, before);
+ await queue.focus();
+ for (let step = 0; step < 10; step++) await queue.press('ArrowRight');
+ const last = queue.locator('[data-sn-queue-card]').last();
+ await expect(last).toBeInViewport({ratio: 1});
+ await expect(last).toHaveAttribute('title', new RegExp(longName));
+ await stable(page, before);
+ expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(1);
+ expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+ await page.screenshot({path: info.outputPath('queue-long-name.png')});
+});
+
+for (const [width, height] of [[320, 568], [375, 667], [1440, 900]]) {
+ for (const targetIndex of [0, 9]) test(`Six Nimmt collection follows hidden player ${targetIndex} at ${width}×${height}`, async ({page}, info) => {
+  await page.setViewportSize({width, height});
+  const value = initial(10), data = value.view.sixnimmt as unknown as SixNimmtRoomView;
+  const targetID = data.roomData.playerOrder[targetIndex];
+  const channel = await open(page, undefined, value), before = await geometry(page);
+  const rail = page.locator('.sn-players-bar');
+  await rail.evaluate((node, targetIndex) => { node.scrollLeft = targetIndex === 0 ? node.scrollWidth : 0; }, targetIndex);
+  const target = page.locator('[data-sn-player="' + targetID + '"]');
+  await expect(target).not.toBeInViewport();
+  await page.evaluate(targetID => {
+   const samples: {visible: boolean; x: number; y: number; expectedX: number; expectedY: number}[] = [];
+   Object.assign(window, {snCollectionTargets: samples});
+   const translate = CanvasRenderingContext2D.prototype.translate;
+   CanvasRenderingContext2D.prototype.translate = function(x, y) {
+    const play = document.querySelector('[data-testid="sixnimmt-play"]') as HTMLElement | null;
+    if (this.canvas.classList.contains('sn-motion-canvas') && play?.dataset.snStage === 'collect') {
+     const player = document.querySelector('[data-sn-player="' + targetID + '"]')!.getBoundingClientRect();
+     const rail = document.querySelector('.sn-players-bar')!.getBoundingClientRect();
+     const score = document.querySelector('[data-sn-score="' + targetID + '"]')!.getBoundingClientRect();
+     const canvas = this.canvas.getBoundingClientRect();
+     samples.push({visible: player.left >= rail.left - 1 && player.right <= rail.right + 1,
+      x, y, expectedX: score.x + score.width / 2 - canvas.x, expectedY: score.y + score.height / 2 - canvas.y});
+    }
+    return translate.call(this, x, y);
+   };
+  }, targetID);
+  const next = resolved(value, 36), result = next.view.sixnimmt as unknown as SixNimmtRoomView;
+  result.roomData.lastResolution!.placements[0].playerID = targetID;
+  result.roomData.lastResolution!.selections.find(selection => selection.card === 36)!.playerID = targetID;
+  result.playerData[data.playerId].roundPenalty = result.playerData[data.playerId].totalPenalty = 0;
+  result.playerData[targetID].roundPenalty = result.playerData[targetID].totalPenalty = 8;
+  channel.publish(next);
+  await expect(page.getByTestId('sixnimmt-play')).toHaveAttribute('data-sn-stage', 'collect');
+  await expect(target).toBeInViewport({ratio: 1});
+  await stable(page, before);
+  await page.screenshot({path: info.outputPath('following-player.png')});
+  await expect.poll(() => page.getByTestId('sixnimmt-play').getAttribute('data-sn-stage')).not.toBe('collect');
+  const samples = await page.evaluate(() => (window as unknown as {snCollectionTargets: {visible: boolean; x: number; y: number; expectedX: number; expectedY: number}[]}).snCollectionTargets);
+  expect(samples.length).toBeGreaterThan(10);
+  expect(samples.every(sample => sample.visible)).toBe(true);
+  const landing = samples.at(-1)!;
+  expect(Math.abs(landing.x - landing.expectedX)).toBeLessThanOrEqual(1);
+  expect(Math.abs(landing.y - landing.expectedY)).toBeLessThanOrEqual(1);
+  await info.attach('collection-targets.json', {body: JSON.stringify(samples), contentType: 'application/json'});
+  await page.getByRole('button', {name: '跳过入列动画', exact: true}).first().click();
+  await expect(page.getByTestId('sixnimmt-play')).toHaveAttribute('data-sn-motion-active', 'false');
+  await stable(page, before);
+  expect(channel.commands).toHaveLength(0);
+ });
+}
+
 for(const preference of [undefined,'b']as const){
  for(const [width,height]of [[320,568],[360,800],[390,640],[390,641],[390,760],[390,761],[390,844],[767,760],[768,568],[1440,568],[768,900],[1024,768],[1440,900],[2560,1440]])test('Six Nimmt '+(preference ?? 'default')+' bounded match '+width+'×'+height,async({page},info)=>{
   await page.setViewportSize({width,height});const value=initial(10),layout=value.view.sixnimmt as unknown as SixNimmtRoomView;layout.roomData.turnNo=1;layout.privateData.hand.push(55);layout.privateData.hand.sort((a,b)=>a-b);layout.privateData.legalCards=[...layout.privateData.hand];await open(page,preference,value);const before=await geometry(page);
-  expect(before['[data-game-match-topbar-row]'].height).toBe(width<768?57:72);if(width<768)expect(before['[data-game-match-actions]'].height).toBe(83);
+  expect(before['[data-game-match-topbar-row]'].height).toBe(width<768?57:72);if(width<768)expect(before['[data-game-match-actions]'].height).toBe(height<=760?65:83);
   await expect(page.locator('.sn-table-row')).toHaveCount(4);for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});
   await expect.poll(()=>page.getByTestId('sixnimmt-play').evaluate(e=>e.scrollHeight-e.clientHeight)).toBeLessThanOrEqual(1);await expect(page.getByRole('button',{name:'选择手牌',exact:true}).first()).toBeInViewport({ratio:1});
   await consistentSectionGaps(page);await readableCardNumbers(page);await readablePlayerMarks(page);await page.getByRole('button',{name:'选择手牌 36',exact:true}).click();await stable(page,before);await expect(page.getByRole('button',{name:'切换对局风格',exact:true})).toHaveCount(0);expect(await page.locator('.sn-play-match').evaluate(node=>getComputedStyle(node).getPropertyValue('--sn-paper').trim())).toBe('#faf5e9');
@@ -50,7 +171,7 @@ for(const preference of [undefined,'b']as const){
  for(const [width,height]of [[320,568],[390,641],[390,844]])test('Six Nimmt '+(preference ?? 'default')+' safe area '+width+'×'+height,async({page},info)=>{
   await page.setViewportSize({width,height});const value=initial(10),layout=value.view.sixnimmt as unknown as SixNimmtRoomView;layout.roomData.turnNo=1;layout.privateData.hand.push(55);layout.privateData.legalCards=[...layout.privateData.hand];await open(page,preference,value);
   await page.addStyleTag({content:'[data-game-match-actions] > .sn-mobile-dock {padding-bottom:calc(var(--game-match-control-gap) + 34px)!important;}'});
-  await expect.poll(()=>page.locator('[data-game-match-actions]').evaluate(node=>node.getBoundingClientRect().height)).toBe(height<=640?103:107);
+  await expect.poll(()=>page.locator('[data-game-match-actions]').evaluate(node=>node.getBoundingClientRect().height)).toBe(height<=760?99:107);
   const before=await geometry(page);for(const row of await page.locator('.sn-table-row').all())await expect(row).toBeInViewport({ratio:1});await readableCardNumbers(page);await consistentSectionGaps(page);
   await page.getByRole('button',{name:'选择手牌 36',exact:true}).click();await stable(page,before);await expect(page.getByRole('button',{name:'切换对局风格',exact:true})).toHaveCount(0);expect(await page.locator('.sn-play-match').evaluate(node=>getComputedStyle(node).getPropertyValue('--sn-paper').trim())).toBe('#faf5e9');await stable(page,before);await expect(page.getByRole('button',{name:'锁定 36',exact:true}).first()).toBeInViewport({ratio:1});await page.screenshot({path:info.outputPath('safe-area.png')});
  });

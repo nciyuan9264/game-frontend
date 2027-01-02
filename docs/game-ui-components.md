@@ -91,6 +91,8 @@
 
 `GameScrollRegion` 声明 `axis`、模块名称、可访问标题和浏览方式。横向 owner 隐藏滚动条；纵向 owner 只在分配的空间内滚动。不要全局隐藏 scrollbar 或创建多层 scroll chain。
 
+`GameHorizontalRail` 根据 `activeID` 显示当前项；可选 `followKey` 表示一次新活动，在同一玩家连续行动或用户已手动浏览到其他位置时重新定位。牛头王传入当前入列动画的key，准备布局帧后再测量收牌终点。未传入该字段的既有调用保持原有跟随时机。
+
 `GameHorizontalRail` 复用具名横向 owner，提供触摸/鼠标拖拽、滚轮、左右键和当前玩家定位；接收 activeID、itemIDs、卡片定位属性与游戏专属卡片。Azul 与 Yahtzee 共用浏览模板，各自保留卡片内容和主题尺寸。
 
 `ResponsiveDialog.contentLayout="stack"` 用于堆叠作品/摘要类内容：正文 padding 与区块 gap 使用同一 section-gap token，标题与 footer 的水平 inset 同步对齐。默认内容布局保持兼容，不允许游戏另外覆盖 dialog body 的结构尺寸。
@@ -139,6 +141,8 @@ import {
 `GameAppShell` 按 `basePath` 提供主题 context；壳层之外的 loading / 弹窗使用显式 `gameType`。独立组件展示可用 `GameUIProvider`。
 
 `GameMatchViewport` 已支持 `topbar/status/actions` 固定槽位与弹性 stage。`variant` 用于声明类别；现有领域布局仍由 feature 编排，不能误认为传入类别即可自动完成短屏适配。阶段二将收敛领域模块 slots 与移动顺序。
+
+`--game-match-stage-bottom-gap` 可单独配置正文底部空白，默认沿用section-gap；由共享视口处理安全区，不改变横向gutter、顶部间距或模块padding。牛头王短屏使用4px，将这段空白留给出牌归属信息。
 
 静态配置负责主题、资源、文案和能力声明。运行时 props 负责玩家、房间、比分、deadline、连接状态、合法行动、数据加载和回调。不能把随机骰子、示例分数、固定“当前玩家”或后端状态写进静态配置。
 

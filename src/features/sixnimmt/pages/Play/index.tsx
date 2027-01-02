@@ -64,9 +64,9 @@ function useCountdown(deadline?: string) {
 }
 
 
-function PlayerBar({ data, scores }: { data: GameSnapshot; scores?: PresentedScores }) {
+function PlayerBar({ data, scores, active }: { data: GameSnapshot; scores?: PresentedScores; active?: ActivePlacement }) {
   const revealing = data.roomData.gameStatus === 'revealing';
-  return <GameHorizontalRail name="sixnimmt-players" label="玩家状态" activeID={data.playerId} itemIDs={data.roomData.playerOrder} itemAttribute="data-sn-player" className="sn-player-rail" railClassName="sn-players-bar" reduced>
+  return <GameHorizontalRail name="sixnimmt-players" label="玩家状态" activeID={active?.placement.playerID ?? data.roomData.pendingChoice?.playerID ?? data.playerId} followKey={active?.key} itemIDs={data.roomData.playerOrder} itemAttribute="data-sn-player" className="sn-player-rail" railClassName="sn-players-bar" reduced>
     {data.roomData.playerOrder.map(id => {
       const player = data.roomData.players[id], score = data.playerData[id], self = id === data.playerId;
       const resolution = data.roomData.lastResolution;
@@ -226,7 +226,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
     <div ref={motion.root} className="sn-play" data-testid="sixnimmt-play" data-game-play-content data-game-match-flow="column" data-sn-motion-active={!!motion.active} data-sn-stage={motion.active?.stage} data-sn-placement-card={motion.active?.placement.card} data-sn-active-card={motion.active?.stage === 'flight' ? motion.active.placement.card : undefined}>
       <GameMatchLayout variant="table" preserve><main className="sn-game-layout">
         <div className="sn-table-column" data-game-layout-region="board" data-game-region-priority="essential" data-game-region-label="棋盘">
-          <PlayerBar data={data} scores={motion.presentedScores} />
+          <PlayerBar data={data} scores={motion.presentedScores} active={motion.active} />
           <section className="sn-board-region" aria-label="公共牌桌与入列顺序">
             <div className="sn-board-band"><ResolutionQueue data={data} active={motion.active} completedCards={motion.completedCards} /></div>
             <Table data={data} rows={motion.presentedRows ?? data.roomData.rows} selectedCard={selectedCard} selectedRow={selectedRow} onSelectRow={setSelectedRow} active={motion.active} />

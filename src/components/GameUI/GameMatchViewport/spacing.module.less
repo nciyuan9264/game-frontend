@@ -10,7 +10,7 @@
 }
 .frame [data-game-play-content] {
   row-gap: var(--game-match-section-gap) !important;
-  padding: 0 var(--game-match-gutter) var(--game-match-section-gap) !important;
+  padding: 0 var(--game-match-gutter) var(--game-match-stage-bottom-gap, var(--game-match-section-gap)) !important;
 }
 .frame [data-game-play-content] > :not(dialog):not([data-game-dialog]):not([role='dialog']) {
   margin-block: 0 !important;
@@ -34,8 +34,8 @@
     --game-match-surface-padding: var(--game-mobile-surface-padding, 18px);
     --game-match-control-gap: 8px;
   }
-  .frame [data-game-play-content] { padding-bottom: calc(var(--game-match-section-gap) + env(safe-area-inset-bottom)) !important; }
-  .frame:has(> [data-game-match-actions]) [data-game-play-content] { padding-bottom: var(--game-match-section-gap) !important; }
+  .frame [data-game-play-content] { padding-bottom: calc(var(--game-match-stage-bottom-gap, var(--game-match-section-gap)) + env(safe-area-inset-bottom)) !important; }
+  .frame:has(> [data-game-match-actions]) [data-game-play-content] { padding-bottom: var(--game-match-stage-bottom-gap, var(--game-match-section-gap)) !important; }
 }
 @media (max-width: 767px) and (max-height: 640px) { .frame { --game-match-control-gap: 6px; } }
 
