@@ -90,7 +90,7 @@ export function Play({ session, data, onLeave, onStartNextMatch, startNextMatchP
       actions={[{ id: 'rules', label: '计分快速参考', onAction: () => setDialog('rules') }]} />
   } actions={
     <MatchActions mode={mode} density={density} option={option} rollCount={d.rollCount} interactive={interactive} canRoll={canRoll}
-      rolling={session.pending?.type === 'game_roll_dice'} scoring={session.pending?.type === 'game_score'} currentName={currentName}
+      rolling={session.pending?.type === 'game_roll_dice'} scoring={session.pending?.type === 'game_score'}
       onRoll={roll} onConfirm={confirm} onOwnCard={() => showCard(data.playerId)} onCurrentPlayer={() => openPlayer(d.currentPlayer)} onCloseReview={() => setReview(false)} />
   }>
     <div ref={feel.root} className={`yz-play ${reduced ? 'yz-reduced' : ''}`} data-game-play-content data-yz-density={density}>
