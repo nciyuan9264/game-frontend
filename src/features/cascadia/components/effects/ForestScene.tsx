@@ -1,3 +1,4 @@
+import {memo} from 'react';
 import {landscape} from '../../assets/illustrations';
 
 function Frond({angle,scale=1}:{angle:number,scale?:number}){
@@ -14,7 +15,7 @@ function Frond({angle,scale=1}:{angle:number,scale?:number}){
 }
 
 /** Scenery is outside the camera transform and never intercepts map gestures. */
-export function ForestScene(){
+export const ForestScene=memo(function ForestScene(){
  return <div className="forest-scene" aria-hidden="true">
   <img className="forest-landscape" src={landscape} alt="" draggable={false}/>
   <div className="forest-clearing"/>
@@ -23,4 +24,4 @@ export function ForestScene(){
   <svg className="forest-fern forest-fern-far" viewBox="0 0 180 210" focusable="false"><Frond angle={-39} scale={.8}/><Frond angle={4}/><Frond angle={43} scale={.82}/></svg>
   <svg className="forest-fern forest-fern-near" viewBox="0 0 180 210" focusable="false"><Frond angle={-48} scale={.8}/><Frond angle={-7}/><Frond angle={36} scale={.86}/></svg>
  </div>;
-}
+});

@@ -1,4 +1,4 @@
-import React,{useId,useRef} from 'react';
+import React,{memo,useId,useRef} from 'react';
 import {motion,useReducedMotion} from 'motion/react';
 import {type Animal,animalColors,animalNames,type Tile,habitatColors} from '../model/types';
 export const paths:Record<string,string>={
@@ -11,7 +11,7 @@ export const paths:Record<string,string>={
 export function AnimalGlyph({animal,size=24,className=''}:{animal:Animal,size?:number,className?:string}){return <svg aria-hidden viewBox="-1 -1 44 40" width={size} height={size} className={className}><path d={paths[animal]} fill="currentColor"/></svg>}
 export function Token({animal,size=36,label=false}:{animal:Animal,size?:number,label?:boolean}){return <span className="token-with-label"><span className="animal-token" title={animalNames[animal]} style={{'--token':animalColors[animal],width:size,height:size} as React.CSSProperties}><AnimalGlyph animal={animal} size={size*.67}/></span>{label&&<span>{animalNames[animal]}</span>}</span>}
 export const hexPoints=(radius:number)=>Array.from({length:6},(_,i)=>{const a=(i*60-90)*Math.PI/180;return `${Math.cos(a)*radius},${Math.sin(a)*radius}`}).join(' ');
-export function TerrainDefs({id}:{id:string}){return <defs>
+export const TerrainDefs=memo(function TerrainDefs({id}:{id:string}){return <defs>
  <linearGradient id={`${id}-surface`} x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stopColor="#fff8d9" stopOpacity=".22"/><stop offset=".55" stopColor="#fff8d9" stopOpacity="0"/><stop offset="1" stopColor="#142b22" stopOpacity=".18"/></linearGradient>
  <linearGradient id={`${id}-rim`} x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stopColor="#fff3ce"/><stop offset=".5" stopColor="#e6d3a4"/><stop offset="1" stopColor="#98825b"/></linearGradient>
  {Object.keys(animalColors).map(a=><radialGradient key={a} id={`${id}-coin-${a}`} cx=".32" cy=".22" r=".85"><stop offset="0" stopColor="#fff2c6"/><stop offset=".23" stopColor={animalColors[a as Animal]}/><stop offset="1" stopColor={animalColors[a as Animal]}/></radialGradient>)}
@@ -20,7 +20,7 @@ export function TerrainDefs({id}:{id:string}){return <defs>
  <pattern id={`${id}-prairie`} width="25" height="22" patternUnits="userSpaceOnUse"><rect width="25" height="22" fill={habitatColors.prairie}/><path d="M7 13L4 8M7 13V6M7 13L10 8M18 21V15M18 21L21 17" stroke="#9e8548" opacity=".46" strokeWidth="1.2"/></pattern>
  <pattern id={`${id}-wetland`} width="30" height="28" patternUnits="userSpaceOnUse"><rect width="30" height="28" fill={habitatColors.wetland}/><path d="M3 22Q10 18 17 22M16 8Q23 4 30 8" fill="none" stroke="#e1e1b1" opacity=".55"/><path d="M10 20V11M10 16L7 13M10 14L13 11" stroke="#607e6c" opacity=".4" strokeWidth="1.2"/></pattern>
  <pattern id={`${id}-river`} width="34" height="25" patternUnits="userSpaceOnUse"><rect width="34" height="25" fill={habitatColors.river}/><path d="M-3 7Q6 3 15 7T35 7M9 19Q18 15 28 19" fill="none" stroke="#d0e5d9" opacity=".6" strokeWidth="1.5"/></pattern>
- </defs>}
+ </defs>});
 export function HexGraphic({tile,animal,radius=38,id,selected=false,dim=false,arriving=false}:{tile:Tile,animal?:string,radius?:number,id:string,selected?:boolean,dim?:boolean,arriving?:boolean}){
  const reduced=useReducedMotion(),clip=useId().replace(/:/g,''),turn=useRef({last:tile.rotation,angle:tile.rotation*60});
  if(turn.current.last!==tile.rotation){turn.current.angle+=((tile.rotation-turn.current.last+6)%6)*60;turn.current.last=tile.rotation}
@@ -39,6 +39,6 @@ export function HexGraphic({tile,animal,radius=38,id,selected=false,dim=false,ar
  {animal?<motion.g key={animal} className="wildlife-piece" initial={arriving&&!reduced?{scale:1.45,y:-22,opacity:0}:false} animate={{scale:1,y:0,opacity:1}} transition={reduced?{duration:0}:{type:'spring',stiffness:330,damping:19,mass:.7}} style={{originX:'0px',originY:'0px'}}><ellipse cy="3.1" rx={radius*.49} ry={radius*.44} fill="#142a21" opacity=".3"/><circle cy="1.7" r={radius*.48} fill="#847353"/><circle r={radius*.48} fill={`url(#${id}-coin-${animal})`} stroke="#f8edcc" strokeWidth="2.2"/><circle r={radius*.40} fill="none" stroke="#fff9db" strokeOpacity=".24" strokeWidth=".75"/><g transform={`translate(${-radius*.33},${-radius*.29}) scale(${radius*.016})`}><path d={paths[animal]} fill="#fff8e8"/></g></motion.g>:<g>{tile.wildlife.map((a,i)=><g key={a} transform={`translate(${(i-(tile.wildlife.length-1)/2)*17},5)`}><circle cy="1" r="9" fill="#263f30" opacity=".2"/><circle r="8.5" fill="#f6edcd" opacity=".94"/><g transform="translate(-6,-5) scale(.28)"><path d={paths[a]} fill="#294838"/></g></g>)}</g>}
  </motion.g>
 }
-export function TilePreview({tile,size=76,animal}:{tile:Tile,size?:number,animal?:Animal}){const id=useId().replace(/:/g,'');return <svg viewBox="-44 -46 88 92" width={size} height={size} aria-hidden><TerrainDefs id={id}/><HexGraphic tile={tile} animal={animal} id={id} radius={41}/></svg>}
+export const TilePreview=memo(function TilePreview({tile,size=76,animal}:{tile:Tile,size?:number,animal?:Animal}){const id=useId().replace(/:/g,'');return <svg viewBox="-44 -46 88 92" width={size} height={size} aria-hidden><TerrainDefs id={id}/><HexGraphic key={tile.id} tile={tile} animal={animal} id={id} radius={41}/></svg>},(a,b)=>a.size===b.size&&a.animal===b.animal&&a.tile.id===b.tile.id&&a.tile.rotation===b.tile.rotation&&a.tile.habitats.length===b.tile.habitats.length&&a.tile.habitats.every((h,i)=>h===b.tile.habitats[i])&&a.tile.wildlife.length===b.tile.wildlife.length&&a.tile.wildlife.every((h,i)=>h===b.tile.wildlife[i]));
 
 export function CascadiaMark({size=32,className}:{size?:number|string,className?:string}) { return <svg width={size} height={size} className={className} viewBox="0 0 40 44" fill="none" aria-hidden="true"><path d="M20 2L37 12V32L20 42L3 32V12Z" stroke="currentColor" strokeWidth="1.3"/><path d="M20 9L12 22H16L9 31H31L24 22H28L20 9Z" fill="currentColor"/><path d="M20 30V36" stroke="currentColor" strokeWidth="1.5"/></svg>;}

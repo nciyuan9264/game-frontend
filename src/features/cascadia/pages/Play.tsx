@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, Leaf, RotateCw, Undo2 } from 'lucide-react';
 import { ActionButton } from '@/components/GameUI/ActionButton';
 import { GameFinalResult, GameFinalResultActions, GameFinalResultStandings, GameFinalResultStats } from '@/components/GameUI/GameFinalResult';
@@ -30,11 +30,11 @@ export function Play({ data, session, onLeave, onRestart, restartPending = false
   const selectionKey = `${data.matchID}:${room.turnNumber}:${room.marketTiles.map(tile => tile.id).join(',')}:${room.marketAnimals.join(',')}`;
   const reset = useCallback(() => { setTileIndex(undefined); setAnimalIndex(undefined); setTileAt(undefined); setAnimalAt(undefined); setDiscard(false); setRotation(0); setMode('tile'); setMix(false); }, []);
   useEffect(() => { reset(); }, [selectionKey, reset]); // A new authoritative display invalidates a local draft.
-  const lastCommit = room.activityLog.filter(action => action.kind === 'commit').at(-1);
+  const lastCommit = useMemo(() => room.activityLog.filter(action => action.kind === 'commit').at(-1), [room.activityLog]);
   const lastEffect = useRef(lastCommit?.id);
   useEffect(() => { if (lastCommit?.id && lastCommit.id !== lastEffect.current) { effects.current?.burst(map.current, 'confirm'); lastEffect.current = lastCommit.id; } }, [lastCommit?.id]);
   const tile = tileIndex == null ? undefined : room.marketTiles[tileIndex]; const animal = animalIndex == null ? undefined : room.marketAnimals[animalIndex] as Animal;
-  const draft: Cell | undefined = tile && tileAt ? { ...tile, ...tileAt, rotation } : undefined;
+  const draft: Cell | undefined = useMemo(() => tile && tileAt ? { ...tile, ...tileAt, rotation } : undefined, [tile, tileAt, rotation]);
   const myBoard = mine?.board ?? []; const boardWithDraft = [...myBoard, ...(draft ? [draft] : [])];
   const animalOptions = animal ? boardWithDraft.filter(cell => canPlaceAnimal(cell, animal)) : [];
   const useNature = mix; const natureCost = useNature ? 1 : 0;
